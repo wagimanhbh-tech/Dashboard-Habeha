@@ -9,19 +9,32 @@ var KUNCI = '';
 
 function doGet() { return out_({ ok: true, payload: { status: 'Dasbor Usaha siap' } }); }
 
+var BACA_ = { get_spreadsheet: 1, get_values: 1, get_many: 1 };
+
 function doPost(e) {
-  var lock = LockService.getScriptLock();
+  var lock = null;
   try {
-    lock.waitLock(25000);
     var req = JSON.parse(e.postData.contents);
     if (KUNCI && req.key !== KUNCI) return out_({ ok: false, message: 'Kunci salah' });
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var inp = req.input || {};
+    /* Membaca tidak memakai kunci, jadi cepat dan tidak saling menunggu. Hanya penulisan yang antre. */
+    if (!BACA_[req.tool]) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
     switch (req.tool) {
       case 'get_spreadsheet':
         return out_({ ok: true, payload: { properties: { title: ss.getName() },
           sheets: ss.getSheets().map(function (s) { return { properties: { title: s.getName() } }; }) } });
       case 'get_values': return out_({ ok: true, payload: { values: getValues_(ss, inp.range) } });
+      case 'get_many': {
+        /* Satu panggilan untuk semua sheet: judul + isi, cocok dengan nama tanpa peduli huruf besar/kecil */
+        var byName = {};
+        var titles = ss.getSheets().map(function (s) { byName[String(s.getName()).trim().toLowerCase()] = s.getName(); return s.getName(); });
+        var vals = (inp.ranges || []).map(function (a1) {
+          var i = a1.lastIndexOf('!'), nm = byName[a1.slice(0, i).replace(/^'(.*)'$/, '$1').trim().toLowerCase()];
+          return nm ? getValues_(ss, "'" + nm.replace(/'/g, "''") + "'!" + a1.slice(i + 1)) : null;
+        });
+        return out_({ ok: true, payload: { title: ss.getName(), titles: titles, values: vals } });
+      }
       case 'update_values': setValues_(ss, inp.range, inp.values, false); return out_({ ok: true, payload: {} });
       case 'append_values': setValues_(ss, inp.range, inp.values, true); return out_({ ok: true, payload: {} });
       case 'update_spreadsheet':
@@ -36,7 +49,7 @@ function doPost(e) {
     }
   } catch (err) {
     return out_({ ok: false, message: String(err && err.message || err) });
-  } finally { try { lock.releaseLock(); } catch (x) {} }
+  } finally { if (lock) { try { lock.releaseLock(); } catch (x) {} } }
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

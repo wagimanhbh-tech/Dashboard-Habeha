@@ -511,6 +511,12 @@ th.ns:last-child{border-top-right-radius:8px}
   #srcDetails{padding:10px 16px}
 }
 @media (max-width:1099px){.top .brand{display:flex}}
+
+/* layar masuk: pintasan daftar/masuk dan pengaturan koneksi */
+.gswitch{margin:14px 0 0;font-size:14px;color:var(--fg-2);text-align:center}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:underline}
+.gate-card details.gconn{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.gate-card details.gconn>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--fg-2);margin-bottom:10px}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -2507,14 +2513,17 @@ var S={
 /* ---------- koneksi Google Sheets ---------- */
 var mcpP=null,dlP=null;
 function appsShim(url,key){
-  return{callTool:async function(sv,tool,input){
+  var o={};
+  o.many=async function(ranges){var r=await o.callTool('x','get_many',{ranges:ranges});return payloadOf(r)||{}};
+  o.callTool=async function(sv,tool,input){
     var r,j;
     try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',tool:tool,input:input})})}
     catch(e){throw{code:'server_unavailable',message:String(e&&e.message||e)}}
     try{j=await r.json()}catch(e){throw{code:'upstream_error',message:'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
     if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.message)||'ditolak'};
     return{payload:j.payload}
-  }};
+  };
+  return o;
 }
 function parseApps(s){
   var m=String(s||'').trim().match(/^(https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec)(?:\?(.*))?$/);
@@ -2574,38 +2583,63 @@ function call(m,tool,input){return m.callTool(SERVER,tool,input,{cache:false})}
 function parseId(s){s=String(s||'').trim();var m=s.match(/\/d\/([a-zA-Z0-9_-]+)/);if(m)return m[1];return/^[a-zA-Z0-9_-]{20,}$/.test(s)?s:''}
 function sheetRef(n){return S.titleMap[n]||n}
 
-async function loadAll(silent){
+async function loadAll(silent,only){
   if(S.busy)return;
   S.busy=true;
+  var part=!!(only&&only.length&&S.conn.state==='ok'&&S.titleMap&&S.idx);
   if(!silent){S.conn={state:'loading'};S.connMsg='';renderSource()}
+  var skip=false;
   try{
     var m=await getMcp();
     if(!m)throw{code:'capability_disabled'};
-    var meta=payloadOf(await call(m,'get_spreadsheet',{spreadsheetId:S.sheetId,fields:['properties.title','sheets.properties.title']}));
-    var titles=((meta&&meta.sheets)||[]).map(function(s){return s.properties&&s.properties.title}).filter(Boolean);
-    var title=(meta&&meta.properties&&meta.properties.title)||'Google Sheets';
-    var titleMap={},missing=[];
-    SHEETS.forEach(function(n){var t=titles.find(function(x){return norm(x)===norm(n)});if(t)titleMap[n]=t;else missing.push(n)});
-    var have=SHEETS.filter(function(n){return titleMap[n]});
-    var results=await Promise.all(have.map(function(n){
-      return call(m,'get_values',{spreadsheetId:S.sheetId,range:titleMap[n]+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+(SCHEMA[n].rows||5000)}).then(function(r){return{n:n,v:rowsOf(r)}});
-    }));
-    var next=emptyData(),idx={},problems=[];
-    results.forEach(function(r){
-      var o=toObjects(r.n,r.v);
-      if(o.missing.length)problems.push('Sheet '+r.n+': kolom tidak ditemukan ('+o.missing.join(', ')+')');
-      else if(o.empty)problems.push('Sheet '+r.n+' masih kosong');
-      else{next[SCHEMA[r.n].key]=o.objs;idx[r.n]=o.idx}
-      if(o.skipped)problems.push('Sheet '+r.n+': '+o.skipped+' baris dilewati karena tanggal tidak terbaca');
-    });
-    S.data=next;S.idx=idx;S.titleMap=titleMap;S.missing=missing;S.problems=problems;
-    S.demo=false;S.title=title;S.conn={state:'ok',at:new Date()};S.connMsg='';
-    if(!silent)$('srcDetails').open=!!(missing.length||problems.length);
+    var title,titleMap,missing,have,results;
+    var rangeOf=function(n){return(titleMap?titleMap[n]:n)+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+(SCHEMA[n].rows||5000)};
+    var mapTitles=function(titles){
+      titleMap={};missing=[];
+      SHEETS.forEach(function(n){var t=titles.find(function(x){return norm(x)===norm(n)});if(t)titleMap[n]=t;else missing.push(n)});
+      have=SHEETS.filter(function(n){return titleMap[n]});
+    };
+    if(part){
+      titleMap=S.titleMap;title=S.title;missing=S.missing;
+      have=SHEETS.filter(function(n){return only.indexOf(n)>=0&&titleMap[n]});
+    }
+    if(m.many&&!part){
+      var all=await m.many(SHEETS.map(rangeOf));
+      title=all.title||'Google Sheets';mapTitles(all.titles||[]);
+      results=have.map(function(n){return{n:n,v:(all.values||[])[SHEETS.indexOf(n)]||[]}});
+    }else{
+      if(!part){
+        var meta=payloadOf(await call(m,'get_spreadsheet',{spreadsheetId:S.sheetId,fields:['properties.title','sheets.properties.title']}));
+        title=(meta&&meta.properties&&meta.properties.title)||'Google Sheets';
+        mapTitles(((meta&&meta.sheets)||[]).map(function(s){return s.properties&&s.properties.title}).filter(Boolean));
+      }
+      if(m.many){
+        var got=await m.many(have.map(rangeOf));
+        results=have.map(function(n,i){return{n:n,v:(got.values||[])[i]||[]}});
+      }else results=await Promise.all(have.map(function(n){
+        return call(m,'get_values',{spreadsheetId:S.sheetId,range:rangeOf(n)}).then(function(r){return{n:n,v:rowsOf(r)}});
+      }));
+    }
+    var sig=part?'':JSON.stringify(results.map(function(r){return r.v}));
+    if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true}
+    else{
+      var next=part?S.data:emptyData(),idx=part?S.idx:{},problems=part?S.problems:[];
+      results.forEach(function(r){
+        var o=toObjects(r.n,r.v);
+        if(o.missing.length){if(!part)problems.push('Sheet '+r.n+': kolom tidak ditemukan ('+o.missing.join(', ')+')')}
+        else if(o.empty){if(!part)problems.push('Sheet '+r.n+' masih kosong');else next[SCHEMA[r.n].key]=[]}
+        else{next[SCHEMA[r.n].key]=o.objs;idx[r.n]=o.idx}
+        if(o.skipped&&!part)problems.push('Sheet '+r.n+': '+o.skipped+' baris dilewati karena tanggal tidak terbaca');
+      });
+      S.data=next;S.idx=idx;S.titleMap=titleMap;S.missing=missing;S.problems=problems;S.sig=part?'':sig;
+      S.demo=false;S.title=title;S.conn={state:'ok',at:new Date()};S.connMsg='';
+      if(!silent)$('srcDetails').open=!!(missing.length||problems.length);
+    }
   }catch(e){
     if(silent&&S.conn.state==='ok'){S.conn.stale=errMsg(e)}
     else{S.conn={state:'error'};S.connMsg=errMsg(e)}
   }finally{S.busy=false}
-  renderAll();
+  if(!skip)renderAll();
 }
 function connect(raw){
   var ap=parseApps(raw);
@@ -2743,7 +2777,8 @@ async function commit(fid,spec){
     setMsg(fid,(isAmbiguous(err)?'Hasil penyimpanan belum pasti, periksa sheet sebelum mencoba lagi. ':'')+errMsg(err)+(done.length?' Sudah tersimpan: '+done.join(', ')+'.':''),true);
   }finally{S.busy=false}
   var keep=S.msg[fid];
-  await loadAll(true);
+  var touched=[];spec.appends.forEach(function(a){touched.push(a[0])});spec.updates.forEach(function(u){touched.push(u.sheet)});spec.deletes.forEach(function(d){touched.push(d.sheet)});
+  await loadAll(true,touched.filter(function(n,i){return touched.indexOf(n)===i}));
   S.msg[fid]=keep;renderAll();
 }
 function nextNo(list,field,defPrefix,w){
@@ -5158,9 +5193,9 @@ function gmsg(t,err){S.gmsg={t:t,err:!!err};var el=$('gMsg');if(el){el.textConte
 function renderGate(){
   var c=S.conn,h,gm=S.gmsg||{t:'',err:false};
   var msg='<p class="msg'+(gm.err?' err':'')+'" id="gMsg" role="alert">'+esc(gm.t)+'</p>';
-  var sheetBox=(c.state==='ok'||TETAP)?'':'<form class="gsheet" id="gSheetForm" data-gate-conn><label for="gSheet">Tautan Web App Apps Script atau Google Sheets<input id="gSheet" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" value="'+esc($('sheetUrl').value||'')+'"></label><button type="submit" class="btn">Hubungkan</button></form>';
+  var sheetBox='<form class="gsheet" id="gSheetForm" data-gate-conn><label for="gSheet">Tautan Web App Apps Script atau Google Sheets<input id="gSheet" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" value="'+esc($('sheetUrl').value||'')+'"></label><button type="submit" class="btn">Hubungkan</button></form>';
   var owner=S.auth.isOwner?'<button type="button" class="btn" data-act="gate-owner">Masuk sebagai pemilik halaman</button>':'';
-  var note='<p class="gnote">Masuk dengan User ID dan sandi yang dibuat Admin. Menu yang terbuka mengikuti jabatan Anda. Ini pembatas tampilan dasbor; data di Google Sheets tetap perlu dilindungi lewat pengaturan berbagi Google.</p>';
+  var note='<p class="gnote">Menu yang terbuka mengikuti jabatan Anda. Ini pembatas tampilan dasbor; data di Google Sheets tetap perlu dilindungi lewat pengaturan berbagi Google.</p>';
   if(c.state==='loading'||access().mode==='wait'){
     h='<h2>Memeriksa akun…</h2><p class="hint">Membaca daftar pengguna dari Google Sheets.</p><button type="button" class="btn primary lg" disabled>Mohon tunggu</button>';
   }else if(needBootstrap()){
@@ -5172,13 +5207,23 @@ function renderGate(){
     var demo=c.state!=='ok';
     var noCol=c.state==='ok'&&S.idx.Pengguna&&S.idx.Pengguna.userId===undefined;
     var noSheet=c.state==='ok'&&!S.idx.Pengguna;
-    var hint=demo?(TETAP?'<p class="hint">Belum dapat terhubung ke data perusahaan.'+(S.connMsg?' '+esc(S.connMsg):'')+'</p><div class="actions"><button type="button" class="btn primary" data-act="gate-retry">Coba lagi</button></div>':(c.state==='error'&&S.connMsg?'<p class="msg err" role="alert">Gagal menghubungkan: '+esc(S.connMsg)+'</p><p class="hint">Periksa tautan, lalu coba lagi. Pastikan konektor Google Sheets sudah terpasang dan halaman ini diizinkan mengaksesnya.</p>':'<p class="hint">Dasbor masih kosong. Tempel tautan Google Sheets Anda di bawah untuk mulai memakai data sendiri.</p>')):
-      (noSheet?'<p class="hint">Sheet Pengguna belum ada di Google Sheets ini.</p><div class="actions"><button type="button" class="btn primary" data-act="seed-yes">Siapkan sheet kosong</button></div>':
-      (noCol?'<p class="hint">Sheet Pengguna belum punya kolom <b>User ID</b> dan <b>Sandi</b>. Tambahkan judul kolom itu di baris 1 (di kanan kolom Aktif), lalu muat ulang.</p>':'<p class="hint">Terhubung ke '+esc(S.title||'Google Sheets')+'.</p>'));
-    h='<h2>Masuk</h2>'+hint+(demo||noSheet?'':
+    var daftar=S.gateMode==='daftar'&&!demo&&!noSheet&&!noCol;
+    var st='';
+    if(demo){
+      if(c.state==='error'&&S.connMsg)st='<p class="msg err" role="alert">Belum terhubung: '+esc(S.connMsg)+'</p>';
+      else st='<p class="hint">Belum terhubung ke data. Buka "Pengaturan koneksi" di bawah untuk menempel tautan Web App Apps Script atau Google Sheets.</p>';
+      if(TETAP)st+='<div class="actions"><button type="button" class="btn primary" data-act="gate-retry">Coba lagi</button></div>';
+    }else if(noSheet)st='<p class="hint">Sheet Pengguna belum ada di Google Sheets ini.</p><div class="actions"><button type="button" class="btn primary" data-act="seed-yes">Siapkan sheet kosong</button></div>';
+    else if(noCol)st='<p class="hint">Sheet Pengguna belum punya kolom <b>User ID</b> dan <b>Sandi</b>. Tambahkan judul kolom itu di baris 1 (di kanan kolom Aktif), lalu muat ulang.</p>';
+    var form=daftar?
+      '<p class="hint">Isi data di bawah. Akun baru aktif setelah disetujui Admin.</p><form class="gform" id="gRegForm" data-gate-reg><label for="rNama">Nama<input id="rNama" autocomplete="name" required></label><label for="rUser">User ID<input id="rUser" autocomplete="username" placeholder="huruf kecil, angka, titik" autocapitalize="none" spellcheck="false" required></label>'+
+      '<label for="rPass">Sandi (minimal 6 karakter)<input id="rPass" type="password" autocomplete="new-password" required></label><label for="rPass2">Ulangi sandi<input id="rPass2" type="password" autocomplete="new-password" required></label>'+msg+
+      '<button type="submit" class="btn primary lg" id="gateGo">Daftar</button></form><p class="gswitch">Sudah punya akun? <button type="button" class="linkbtn" data-act="gate-mode" data-m="login">Masuk</button></p>':
       '<form class="gform" id="gLoginForm" data-gate-login><label for="lgUser">User ID<input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>'+
       '<label for="lgPass">Sandi<input id="lgPass" type="password" autocomplete="current-password" required></label>'+msg+
-      '<button type="submit" class="btn primary lg" id="gateGo">Masuk</button></form>')+'<div class="gspace"></div>'+(owner?'<div class="actions">'+owner+'</div>':'')+sheetBox+note;
+      '<button type="submit" class="btn primary lg" id="gateGo">Masuk</button></form>'+(demo||noSheet||noCol?'':'<p class="gswitch">Belum punya akun? <button type="button" class="linkbtn" data-act="gate-mode" data-m="daftar">Daftar</button></p>');
+    var conn=(c.state==='ok'||TETAP)?'':'<details class="gconn"'+(demo?' open':'')+'><summary>Pengaturan koneksi</summary>'+sheetBox+'</details>';
+    h='<h2>'+(daftar?'Daftar akun':'Masuk')+'</h2>'+(c.state==='ok'&&!noSheet&&!noCol&&!daftar?'':st)+form+(owner?'<div class="actions">'+owner+'</div>':'')+conn+note;
   }
   if(S._gateHtml!==h){S._gateHtml=h;$('gateCard').innerHTML=h}
 }
@@ -5194,6 +5239,7 @@ async function doLogin(){
   var now=Date.now();
   if(S.lockUntil&&now<S.lockUntil)return gmsg('Terlalu banyak percobaan. Coba lagi '+Math.ceil((S.lockUntil-now)/1000)+' detik lagi.',true);
   if(!uid||!pw)return gmsg('Isi User ID dan sandi.',true);
+  if(S.conn.state!=='ok'&&!S.demo)return gmsg('Data belum termuat. Periksa Pengaturan koneksi.',true);
   S.loginBusy=true;gmsg('Memeriksa…');
   try{
     var rec=findUser(uid),ok=false;
@@ -5210,6 +5256,22 @@ async function doLogin(){
     afterAccess();window.scrollTo(0,0);
   }catch(e){gmsg(shortMsg(e&&e.message)||'Gagal memeriksa sandi.',true)}
   finally{S.loginBusy=false}
+}
+async function doRegister(){
+  var nama=v('rNama').trim(),uid=normUid(v('rUser')),p1=$('rPass').value,p2=$('rPass2').value;
+  if(!nama||!uid)return gmsg('Isi nama dan User ID.',true);
+  if(!/^[a-z0-9._-]{3,30}$/.test(uid))return gmsg('User ID 3-30 karakter: huruf kecil, angka, titik, strip.',true);
+  if(!pwOk(p1))return gmsg('Sandi minimal 6 karakter.',true);
+  if(p1!==p2)return gmsg('Pengulangan sandi tidak sama.',true);
+  if(S.conn.state!=='ok'||!S.idx.Pengguna)return gmsg('Data belum termuat. Periksa Pengaturan koneksi.',true);
+  if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid}))return gmsg('User ID sudah dipakai. Pilih yang lain.',true);
+  gmsg('Mengirim pendaftaran…');
+  try{
+    var hs=await pwHash(p1);
+    await commit('gMsgDummy',{appends:[['Pengguna',[{nama:nama,email:'',uid:'',peran:'Staf',akses:'',mode:'Lihat',aktif:'Tidak',userId:uid,sandi:hs}]]],ok:'Pendaftaran terkirim.'});
+    if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid})){S.gateMode='login';S._gateHtml='';S.gmsg={t:'Pendaftaran terkirim. Akun bisa dipakai setelah Admin mengaktifkannya.',err:false};renderGate()}
+    else gmsg((S.msg.gMsgDummy&&S.msg.gMsgDummy.t)||'Pendaftaran belum tersimpan. Periksa koneksi.',true);
+  }catch(e){gmsg(shortMsg(e&&e.message)||'Gagal mendaftar.',true)}
 }
 async function doBootstrap(){
   var nama=v('bNama').trim(),uid=normUid(v('bUser')),p1=$('bPass').value,p2=$('bPass2').value;
@@ -5447,12 +5509,12 @@ function onRangeChange(e){
 }
 $('fFrom').addEventListener('change',onRangeChange);$('fTo').addEventListener('change',onRangeChange);
 $('fCat').addEventListener('change',function(){S.cat=this.value;renderKpis();renderView()});
-$('fQ').addEventListener('input',function(){S.q=this.value;S.limit={};renderKpis();renderView()});
+var qT=0;$('fQ').addEventListener('input',function(){S.q=this.value;S.limit={};clearTimeout(qT);qT=setTimeout(function(){renderKpis();renderView()},220)});
 document.addEventListener('submit',function(e){
   var d0=e.target&&e.target.dataset;
-  if(d0&&(d0.gateLogin!==undefined||d0.gateBoot!==undefined||d0.gateConn!==undefined)){
+  if(d0&&(d0.gateLogin!==undefined||d0.gateBoot!==undefined||d0.gateConn!==undefined||d0.gateReg!==undefined)){
     e.preventDefault();
-    if(d0.gateLogin!==undefined)doLogin();else if(d0.gateBoot!==undefined)doBootstrap();else{gmsg('');connect($('gSheet').value)}
+    if(d0.gateLogin!==undefined)doLogin();else if(d0.gateReg!==undefined)doRegister();else if(d0.gateBoot!==undefined)doBootstrap();else{gmsg('');connect($('gSheet').value)}
     return;
   }
   var id=d0&&d0.form;
@@ -5542,6 +5604,7 @@ document.addEventListener('click',function(e){
   else if(a==='ed-del-yes'){if(!S.busy)(S.ed.confirm==='all'?onEdDeleteAll:onEdDelete)()}
   else if(a==='pk-track'){S.pkResi=ds.r;location.hash='#pklacak'}
   else if(a==='akun-seed'){if(!S.data.akun.length)commit('akunForm',{appends:[['Akun',defaultAkun()]],ok:'Bagan akun disimpan. Setiap akun sekarang bisa diubah.'})}
+  else if(a==='gate-mode'){S.gateMode=ds.m==='daftar'?'daftar':'login';S.gmsg=null;S._gateHtml='';renderGate()}
   else if(a==='gate-retry'){if(S.sheetId)loadAll(false)}
   else if(a==='menu-open'){S.menuOpen=true;renderSheet()}
   else if(a==='menu-close'){S.menuOpen=false;renderSheet()}
