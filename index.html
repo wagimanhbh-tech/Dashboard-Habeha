@@ -2505,7 +2505,7 @@ var S={
   rekapGran:'bulanan',fx:{brand:'',kurir:'',gudang:'',platform:''},period:'bulan',from:lsGet('dasbor.from',''),to:lsGet('dasbor.to',''),cat:'',q:'',tab:'ringkasan',last:{},
   sort:{penjualan:{k:'tgl',d:-1},piutang:{k:'umur',d:-1},hutang:{k:'umur',d:-1},stok:{k:'rasio',d:1},kas:{k:'tgl',d:-1},aset:{k:'kode',d:1},akun:{k:'kode',d:1},pajak:{k:'tgl',d:-1},fpk:{k:'tgl',d:-1},fpm:{k:'tgl',d:-1}},
   limit:{},idx:{},titleMap:{},sheetId:'',title:'',confirmSeed:false,confirmClear:false,busy:false,missing:[],problems:[],connMsg:'',
-  tax:loadTax(),company:lsGet('dasbor.set.perusahaan',lsGet('dasbor.company','')),signBuat:lsGet('dasbor.signBuat',''),signMgr:lsGet('dasbor.signMgr',''),signGm:lsGet('dasbor.signGm',''),done:loadDone(),
+  tax:loadTax(),company:lsGet('dasbor.set.perusahaan',lsGet('dasbor.company','')),signBuat:lsGet('dasbor.signBuat',''),signMgr:lsGet('dasbor.signMgr',''),signGm:lsGet('dasbor.signGm',''),signAcc:lsGet('dasbor.signAcc',''),signFin:lsGet('dasbor.signFin',''),done:loadDone(),
   fpMode:'keluar',rpt:'labarugi',rptAkun:'all',glAkun:'1200',pjkJournal:true,msg:{},
   jf:{tgl:iso(TODAY),ket:'',lines:[{akun:'',debit:'',kredit:''},{akun:'',debit:'',kredit:''}]}
 };
@@ -4885,7 +4885,7 @@ function paCan(step){
 function paNama(step){
   var A=access(),own=(A.mode==='ok'&&!A.admin&&A.nama)?A.nama:'';
   if(own)return own;
-  var fb=step==='setuju'?(S.signMgr||'Manager Operasional'):step==='tahu'?(S.signGm||'General Manager'):step==='periksa'?'Accounting':'Finance';
+  var fb=step==='setuju'?(S.signMgr||'Manager Operasional'):step==='tahu'?(S.signGm||'General Manager'):step==='periksa'?(S.signAcc||'Accounting'):(S.signFin||'Finance');
   return(A.mode==='ok'&&A.nama)?A.nama:fb;
 }
 function paDivDef(){
@@ -5325,7 +5325,7 @@ function getSet(k,def){
 }
 function applySettings(){
   S.company=getSet('perusahaan',lsGet('dasbor.company',''));
-  S.signBuat=getSet('signBuat',lsGet('dasbor.signBuat',''));S.signMgr=getSet('signMgr',lsGet('dasbor.signMgr',''));S.signGm=getSet('signGm',lsGet('dasbor.signGm',''));
+  S.signBuat=getSet('signBuat',lsGet('dasbor.signBuat',''));S.signMgr=getSet('signMgr',lsGet('dasbor.signMgr',''));S.signGm=getSet('signGm',lsGet('dasbor.signGm',''));S.signAcc=getSet('signAcc','');S.signFin=getSet('signFin','');
   var dt=loadTaxDefaults();
   Object.keys(dt).forEach(function(k){var x=getSet('tax.'+k,'');if(x!==''){var n=+x;if(isFinite(n)&&(n>0||k.indexOf('tgl')===0))S.tax[k]=n}});
   S.ppnDefault=getSet('ppnDefault','Ya')==='Tidak'?'Tidak':'Ya';
@@ -5418,12 +5418,12 @@ function onSetCo(){
 }
 function viewSetPengesahan(){
   var form=formCard('setSgForm','Nama penandatangan default',
-    inp('sgBuat','Dibuat oleh (staf)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('sgMgr','Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off"')+inp('sgGm','General Manager','value="'+esc(S.signGm)+'" autocomplete="off"'),
-    'Simpan','Nama ini dicetak pada blok pengesahan di semua laporan dan form, dan dicatat saat dokumen disetujui. Kosongkan bila ingin tanda tangan basah saja.','s8');
+    inp('sgBuat','Dibuat oleh (staf)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('sgMgr','Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off"')+inp('sgGm','General Manager','value="'+esc(S.signGm)+'" autocomplete="off"')+inp('sgAcc','Accounting (pemeriksa pengajuan)','value="'+esc(S.signAcc)+'" autocomplete="off"')+inp('sgFin','Finance (pencair pengajuan)','value="'+esc(S.signFin)+'" autocomplete="off"'),
+    'Simpan','Nama ini dicetak pada blok pengesahan di semua laporan dan form, dan dicatat saat dokumen disetujui. Nama Accounting dan Finance dipakai sebagai nama bawaan di Pengajuan Anggaran bila yang memproses tidak punya akun. Kosongkan bila ingin tanda tangan basah saja.','s8');
   var paper='<section class="card s4"><h2>Pratinjau pengesahan</h2>'+signHtml({divisi:'Umum',kind:'x'})+'</section>';
   return'<div class="grid">'+form+paper+'</div>';
 }
-function onSetSg(){setMsg('setSgForm','Menyimpan…',false);saveSettings('setSgForm',{signBuat:v('sgBuat').trim(),signMgr:v('sgMgr').trim(),signGm:v('sgGm').trim()},'Penandatangan disimpan.')}
+function onSetSg(){setMsg('setSgForm','Menyimpan…',false);saveSettings('setSgForm',{signBuat:v('sgBuat').trim(),signMgr:v('sgMgr').trim(),signGm:v('sgGm').trim(),signAcc:v('sgAcc').trim(),signFin:v('sgFin').trim()},'Penandatangan disimpan.')}
 function viewSetUmum(){
   var form=formCard('setUmForm','Preferensi tampilan dan input',
     sel('suPer','Periode awal saat dasbor dibuka',SET_PERIODE.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(getSet('periode','bulan'))?' selected':'')+'>'+x[1]+'</option>'}).join(''))+
