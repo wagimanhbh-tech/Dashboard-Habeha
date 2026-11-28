@@ -519,6 +519,8 @@ th.ns:last-child{border-top-right-radius:8px}
 .gate-card details.gconn>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--fg-2);margin-bottom:10px}
 
 a.btn{text-decoration:none}
+
+.chks.stack .chk{display:flex;width:100%}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -686,6 +688,7 @@ var SCHEMA={
   Target:{key:'target',need:'tgl',cols:[['Periode','tgl','date'],['Brand','brand','str'],['Target Penjualan','jual','num'],['Target Spending','spend','num'],['Target ROAS','roas','num']]},
   Pencairan:{key:'pencairan',need:'tglCair',rows:20000,cols:[['Tgl Cair','tglCair','date'],['No Resi','resi','str'],['Toko','toko','str'],['Tgl Kirim','tglKirim','date'],['Tgl Sampai','tglSampai','date'],['Penerima','penerima','str'],['Telp','telp','str'],['Alamat','alamat','str'],['Kabupaten','kab','str'],['Kecamatan','kec','str'],['Isi Paket','isi','str'],['Ongkir','ongkir','num'],['Biaya COD','fee','num'],['Grand Total','total','num'],['Jenis','jenis','str'],['CS','cs','str']]},
   Agregator:{key:'agregator',need:null,cols:[['Kode','kode','str'],['Nama Agregator','nama','str'],['Jenis','jenis','str'],['Aktif','aktif','str'],['Keterangan','ket','str']]},
+  TutupBuku:{key:'tutupbuku',need:'periode',cols:[['Periode','periode','str'],['Status','status','str'],['Tanggal','tgl','date'],['Oleh','oleh','str'],['Catatan','cat','str']]},
   Pengiriman:{key:'pengiriman',need:'tglKirim',rows:20000,cols:[['Sumber','sumber','str'],['ID','id','str'],['No Resi','resi','str'],['Tgl Kirim','tglKirim','date'],['Tgl Status','tglStatus','date'],['Status','status','str'],['Status Paket','stPaket','str'],['Penerima','penerima','str'],['Telp','telp','str'],['Kabupaten','kab','str'],['Isi Paket','isi','str'],['Qty','qty','num'],['Nilai Barang','nilai','num'],['COD','cod','num'],['Tagihan','tagihan','num'],['Biaya COD','fee','num'],['Pencairan','pencairan','num'],['Jenis','jenis','str'],['CS','cs','str'],['Ekspedisi','eks','str'],['Kota Pengirim','kota','str']]},
   SaldoKurir:{key:'saldok',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['Keterangan','ket','str'],['Ref','ref','str'],['Kategori','kat','str'],['Nominal','nom','num'],['Status','st','str']]},
   Iklan:{key:'iklan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Iklan','no','str'],['Brand','brand','str'],['Platform','platform','str'],['Spending','spend','num'],['Omzet Iklan','omz','num'],['Keterangan','ket','str']]},
@@ -693,7 +696,7 @@ var SCHEMA={
   Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt']]},
   Pajak:{key:'pajak',need:'tgl',cols:[['Tanggal','tgl','date'],['Jenis Pajak','jenis','str'],['Masa Bulan','masaB','num'],['Masa Tahun','masaT','num'],['Dasar Pengenaan','dasar','num'],['Tarif Persen','tarif','num'],['Jumlah','jumlah','num'],['Status','status','str'],['Keterangan','ket','str']]}
 };
-var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator'];
+var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku'];
 function emptyData(){var o={};SHEETS.forEach(function(n){o[SCHEMA[n].key]=[]});return o}
 function toObjects(name,values){
   var sc=SCHEMA[name];
@@ -2340,6 +2343,9 @@ async function readXlsx(buf){
     if(m){var rm=rel.match(new RegExp('<Relationship\\b[^>]*?Id="'+m[1]+'"[^>]*>'));var tg=rm&&rm[0].match(/Target="([^"]+)"/);if(tg)path=tg[1].charAt(0)==='/'?tg[1].slice(1):'xl/'+tg[1].replace(/^\.\//,'')}
   }
   var xml=await z.read(path);if(!xml)throw new Error('Lembar kerja pertama tidak ditemukan.');
+  return parseSheetXml(xml,shared);
+}
+function parseSheetXml(xml,shared){
   var rows=[];
   (xml.match(/<row\b[\s\S]*?<\/row>/g)||[]).forEach(function(rw){
     var rn=+(rw.match(/<row\b[^>]*?\br="(\d+)"/)||[0,rows.length+1])[1],row=[];
@@ -2356,6 +2362,22 @@ async function readXlsx(buf){
     rows[rn-1]=row;
   });
   return rows;
+}
+async function readXlsxAll(buf){
+  var z=await unzip(buf),shared=[],ss=await z.read('xl/sharedStrings.xml');
+  if(ss){(ss.match(/<si\b[\s\S]*?<\/si>/g)||[]).forEach(function(si){var t='';(si.match(/<t\b[^>]*>[\s\S]*?<\/t>/g)||[]).forEach(function(x){t+=xmlUnesc(x.replace(/^<t\b[^>]*>/,'').replace(/<\/t>$/,''))});shared.push(t)})}
+  var wb=await z.read('xl/workbook.xml'),rel=await z.read('xl/_rels/workbook.xml.rels'),out={};
+  if(!wb||!rel)throw new Error('Berkas Excel tidak dikenali.');
+  var ms=wb.match(/<sheet\b[^>]*>/g)||[];
+  for(var i=0;i<ms.length;i++){
+    var nm=(ms[i].match(/\bname="([^"]*)"/)||[])[1],rid=(ms[i].match(/r:id="([^"]+)"/)||[])[1];
+    if(nm==null||!rid)continue;
+    var rm=rel.match(new RegExp('<Relationship\\b[^>]*?Id="'+rid+'"[^>]*>')),tg=rm&&rm[0].match(/Target="([^"]+)"/);
+    if(!tg)continue;
+    var path=tg[1].charAt(0)==='/'?tg[1].slice(1):'xl/'+tg[1].replace(/^\.\//,''),xml=await z.read(path);
+    if(xml)out[xmlUnesc(nm)]=parseSheetXml(xml,shared);
+  }
+  return out;
 }
 function parseCsv(text){
   var rows=[],row=[],cur='',q=false,i=0,sep=(text.split('\n')[0].match(/;/g)||[]).length>(text.split('\n')[0].match(/,/g)||[]).length?';':',';
@@ -2582,8 +2604,74 @@ function xlsxBuild(sheets){
   return bin2str(zipStore(files));
 }
 
+
+/* ---------- tutup buku, backup dan reset ---------- */
+function ymOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function ymLabel(ym){var m=String(ym).split('-');return pad(+m[1])+'-'+m[0]}
+function closedMap(D){var m={};(D.tutupbuku||[]).forEach(function(x){if(x.periode)m[x.periode]=String(x.status||'').trim().toLowerCase()==='tutup'});return m}
+function isClosed(D,d){return!!(d&&closedMap(D)[ymOf(d)])}
+var LOCK_SHEETS=['Jurnal','Kas','Penjualan','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
+/* Mengembalikan periode (yyyy-mm) tertutup pertama yang akan tersentuh oleh perubahan, atau ''. */
+function lockViolation(D,spec){
+  var cm=closedMap(D),hit='';
+  function chk(sheet,o,extra){
+    if(hit||LOCK_SHEETS.indexOf(sheet)<0)return;
+    [o&&o.tgl,extra].forEach(function(d){if(!hit&&d instanceof Date&&cm[ymOf(d)])hit=ymOf(d)});
+  }
+  (spec.appends||[]).forEach(function(a){a[1].forEach(function(o){chk(a[0],o)})});
+  (spec.updates||[]).forEach(function(u){chk(u.sheet,u.obj,u.field==='tgl'?u.value:null)});
+  (spec.deletes||[]).forEach(function(d){(d.objs||[]).forEach(function(o){chk(d.sheet,o)})});
+  return hit;
+}
+function akunTipeMap(D){
+  var m={};defaultAkun().forEach(function(a){m[String(a.kode)]=a.tipe});
+  (D.akun||[]).forEach(function(a){m[String(a.kode)]=a.tipe});return m;
+}
+function periodSummary(D,ym){
+  var tm=akunTipeMap(D),by={},pend=0,hpp=0,beban=0,n=0,unk={};
+  (D.jurnal||[]).forEach(function(l){
+    if(!(l.tgl instanceof Date)||ymOf(l.tgl)!==ym)return;
+    var e=by[l.no]||(by[l.no]={d:0,k:0});e.d+=l.debit;e.k+=l.kredit;
+    var t=tm[String(l.akun)];if(!t){unk[l.akun]=1;return}
+    if(t==='Pendapatan')pend+=l.kredit-l.debit;else if(t==='HPP')hpp+=l.debit-l.kredit;else if(t==='Beban')beban+=l.debit-l.kredit;
+  });
+  var bad=[];Object.keys(by).forEach(function(k){n++;if(Math.abs(by[k].d-by[k].k)>0.5)bad.push(k)});
+  return{n:n,pend:pend,hpp:hpp,beban:beban,laba:pend-hpp-beban,tidakSeimbang:bad,akunTakDikenal:Object.keys(unk)};
+}
+var RESET_GROUPS=[
+  ['trx','Transaksi penjualan dan keuangan',['Penjualan','Piutang','Kas','Pembelian','Jurnal','Pajak'],'Penjualan, Piutang, Kas, Pembelian, Jurnal, Pajak'],
+  ['gdg','Gudang dan Purchasing',['Mutasi','PO'],'Mutasi stok dan Purchase Order'],
+  ['kirim','Pengiriman dan Paket',['Paket','Lacak','Pencairan','SaldoKurir','Pengiriman'],'Paket, pelacakan, pencairan COD, saldo kurir, rekap pengiriman'],
+  ['mkt','Spending iklan',['Iklan'],'Data biaya iklan'],
+  ['setuju','Persetujuan dan Pengajuan Anggaran',['Persetujuan','Pengajuan','PengajuanItem'],'Riwayat persetujuan dan semua pengajuan'],
+  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset'],'Barang, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
+  ['tutup','Status tutup buku',['TutupBuku'],'Semua periode kembali terbuka'],
+  ['set','Pengaturan perusahaan dan logo',['Pengaturan'],'Nama perusahaan, pengesahan, logo']
+];
+function backupSheets(D,withUser){
+  var out=[];
+  SHEETS.forEach(function(n){
+    if(n==='Pengguna'&&!withUser)return;
+    var rows=sheetTable(n,D);
+    if(n==='Pengaturan')rows=rows.filter(function(r,i){return i===0||String(r[0])!=='logo'});
+    out.push({name:n,rows:rows});
+  });
+  return out;
+}
+/* Baca isi backup (hasil readXlsxAll) menjadi objek per sheet. */
+function parseBackup(all){
+  var out=[];
+  SHEETS.forEach(function(n){
+    var rows=all[n];if(!rows)return;
+    var o=toObjects(n,rows);
+    if(o.missing&&o.missing.length)out.push({name:n,error:'kolom tidak lengkap ('+o.missing.join(', ')+')',n:0,objs:[]});
+    else out.push({name:n,n:o.objs.length,objs:o.objs,skipped:o.skipped||0});
+  });
+  return out;
+}
+
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={xlsxBuild:xlsxBuild,rowsToCsv:rowsToCsv,masterTable:masterTable,MASTER_SETS:MASTER_SETS,penjualanExport:penjualanExport,agregatorMap:agregatorMap,agregatorBaru:agregatorBaru,agregatorNames:agregatorNames,defaultAgregator:defaultAgregator,NO_AGR:NO_AGR,sheetTable:sheetTable,isCashCode:isCashCode,cashAccts:cashAccts,refreshCash:refreshCash,kbCalc:kbCalc,PA_DIV:PA_DIV,PA_ST:PA_ST,paItems:paItems,paCair:paCair,paSigners:paSigners,paNextStep:paNextStep,paTotal:paTotal,dataUrlJpeg:dataUrlJpeg,detectKind:detectKind,parsePengirimanJ:parsePengirimanJ,parsePencairanJ:parsePencairanJ,pcDedupe:pcDedupe,kirimPlg:kirimPlg,pwHash:pwHash,pwVerify:pwVerify,normUid:normUid,pwOk:pwOk,planPosting:planPosting,pgRec:pgRec,pgStats:pgStats,pgMaps:pgMaps,pgCair:pgCair,pgPlan:pgPlan,pgUpsert:pgUpsert,parsePengirimanE:parsePengirimanE,parsePengirimanG:parsePengirimanG,readXlsx:readXlsx,parseCsv:parseCsv,pcStats:pcStats,skStats:skStats,pcRecon:pcRecon,skPenarikan:skPenarikan,pcDedupe:pcDedupe,parsePencairan:parsePencairan,parseSaldo:parseSaldo,detectKind:detectKind,kabMap:kabMap,normKab:normKab,rCair:rCair,mkStats:mkStats,genMarketing:genMarketing,brandOfKat:brandOfKat,fmtRoas:fmtRoas,pctOf:pctOf,PLATFORM:PLATFORM,PK_ST:PK_ST,pkTelat:pkTelat,pkOpen:pkOpen,kurirStats:kurirStats,rekapBuild:rekapBuild,rekapMatrix:rekapMatrix,GRAN:GRAN,genPaket:genPaket,pkLacak:pkLacak,PRESET:PRESET,PERAN:PERAN,GROUP_IDS:GROUP_IDS,AP_ST:AP_ST,signLabels:signLabels,KIND_DIV:KIND_DIV,genData:genData,buildReport:buildReport,pdfFromReport:pdfFromReport,reportToCsv:reportToCsv,glBal:glBal,acctMap:acctMap,acct:acct,nat:nat,taksirPph:taksirPph,deadlines:deadlines,TAXDEF:TAXDEF,REPORTS:REPORTS,toObjects:toObjects,rowsFor:rowsFor,SCHEMA:SCHEMA,SHEETS:SHEETS,pdate:pdate,num:num,iso:iso,addDays:addDays,startOfDay:startOfDay,sisaPiut:sisaPiut,sisaHut:sisaHut,asetAkum:asetAkum,ppnRows:ppnRows,diffDays:diffDays,deprM:deprM,perBulan:perBulan,lastPostIdx:lastPostIdx,fmtN:fmtN,wrapText:wrapText,tw:tw,defaultAkun:defaultAkun,stokByGudang:stokByGudang,kartuStok:kartuStok,integritas:integritas,hasRef:hasRef,gudangList:gudangList};
+  module.exports={readXlsxAll:readXlsxAll,parseBackup:parseBackup,backupSheets:backupSheets,RESET_GROUPS:RESET_GROUPS,periodSummary:periodSummary,lockViolation:lockViolation,closedMap:closedMap,isClosed:isClosed,ymOf:ymOf,ymLabel:ymLabel,LOCK_SHEETS:LOCK_SHEETS,xlsxBuild:xlsxBuild,rowsToCsv:rowsToCsv,masterTable:masterTable,MASTER_SETS:MASTER_SETS,penjualanExport:penjualanExport,agregatorMap:agregatorMap,agregatorBaru:agregatorBaru,agregatorNames:agregatorNames,defaultAgregator:defaultAgregator,NO_AGR:NO_AGR,sheetTable:sheetTable,isCashCode:isCashCode,cashAccts:cashAccts,refreshCash:refreshCash,kbCalc:kbCalc,PA_DIV:PA_DIV,PA_ST:PA_ST,paItems:paItems,paCair:paCair,paSigners:paSigners,paNextStep:paNextStep,paTotal:paTotal,dataUrlJpeg:dataUrlJpeg,detectKind:detectKind,parsePengirimanJ:parsePengirimanJ,parsePencairanJ:parsePencairanJ,pcDedupe:pcDedupe,kirimPlg:kirimPlg,pwHash:pwHash,pwVerify:pwVerify,normUid:normUid,pwOk:pwOk,planPosting:planPosting,pgRec:pgRec,pgStats:pgStats,pgMaps:pgMaps,pgCair:pgCair,pgPlan:pgPlan,pgUpsert:pgUpsert,parsePengirimanE:parsePengirimanE,parsePengirimanG:parsePengirimanG,readXlsx:readXlsx,parseCsv:parseCsv,pcStats:pcStats,skStats:skStats,pcRecon:pcRecon,skPenarikan:skPenarikan,pcDedupe:pcDedupe,parsePencairan:parsePencairan,parseSaldo:parseSaldo,detectKind:detectKind,kabMap:kabMap,normKab:normKab,rCair:rCair,mkStats:mkStats,genMarketing:genMarketing,brandOfKat:brandOfKat,fmtRoas:fmtRoas,pctOf:pctOf,PLATFORM:PLATFORM,PK_ST:PK_ST,pkTelat:pkTelat,pkOpen:pkOpen,kurirStats:kurirStats,rekapBuild:rekapBuild,rekapMatrix:rekapMatrix,GRAN:GRAN,genPaket:genPaket,pkLacak:pkLacak,PRESET:PRESET,PERAN:PERAN,GROUP_IDS:GROUP_IDS,AP_ST:AP_ST,signLabels:signLabels,KIND_DIV:KIND_DIV,genData:genData,buildReport:buildReport,pdfFromReport:pdfFromReport,reportToCsv:reportToCsv,glBal:glBal,acctMap:acctMap,acct:acct,nat:nat,taksirPph:taksirPph,deadlines:deadlines,TAXDEF:TAXDEF,REPORTS:REPORTS,toObjects:toObjects,rowsFor:rowsFor,SCHEMA:SCHEMA,SHEETS:SHEETS,pdate:pdate,num:num,iso:iso,addDays:addDays,startOfDay:startOfDay,sisaPiut:sisaPiut,sisaHut:sisaHut,asetAkum:asetAkum,ppnRows:ppnRows,diffDays:diffDays,deprM:deprM,perBulan:perBulan,lastPostIdx:lastPostIdx,fmtN:fmtN,wrapText:wrapText,tw:tw,defaultAkun:defaultAkun,stokByGudang:stokByGudang,kartuStok:kartuStok,integritas:integritas,hasRef:hasRef,gudangList:gudangList};
 }
 
 /* ===== Antarmuka ===== */
@@ -2608,7 +2696,7 @@ var GROUPS=[
  {id:'umum',l:'Umum',tabs:[['ringkasan','Ringkasan'],['penjualan','Penjualan'],['jualbrand','Rekap per Brand'],['stok','Stok'],['alur','Alur dan Integrasi']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['hutang','Hutang'],['anggaran','Anggaran'],['proyeksi','Proyeksi Kas']]},
- {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['aset','Aset Tetap'],['akun','Bagan Akun']]},
+ {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['aset','Aset Tetap'],['akun','Bagan Akun'],['tutupbuku','Tutup Buku']]},
  {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan']]},
  {id:'purchasing',l:'Purchasing',tabs:[['beli','Ringkasan'],['po','Purchase Order'],['terimapo','Penerimaan dan Faktur'],['pemasok','Pemasok'],['rekom','Rekomendasi Pesan']]},
  {id:'paket',l:'Monitoring Paket',tabs:[['pkdash','Ringkasan'],['pkdaftar','Daftar Paket'],['pkbuat','Buat Paket'],['pklacak','Pelacakan'],['pkkurir','Kinerja Kurir'],['pkkirim','Rekap Pengiriman'],['pkplg','Per Pelanggan'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir']]},
@@ -2617,11 +2705,11 @@ var GROUPS=[
  {id:'persetujuan',l:'Persetujuan',tabs:[['antrean','Antrean'],['riwayat','Riwayat']]},
  {id:'pajak',l:'Pajak',tabs:[['ppn','PPN'],['pph','PPh'],['faktur','Faktur Pajak'],['kalender','Kalender Pajak']]},
  {id:'pengguna',l:'Pengguna',tabs:[['pengguna','Pengguna dan Akses']]},
- {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak']]},
+ {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak'],['setbackup','Backup dan Reset']]},
  {id:'laporan',l:'Laporan',tabs:[['laporan','Laporan Keuangan'],['rekap','Rekap Periodik']]}
 ];
 var TABS=[];GROUPS.forEach(function(g){g.tabs.forEach(function(t){TABS.push(t[0])})});
-var TF={saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pkbuat:'',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
+var TF={saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pkbuat:'',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
 function groupOf(tab){for(var i=0;i<GROUPS.length;i++)for(var j=0;j<GROUPS[i].tabs.length;j++)if(GROUPS[i].tabs[j][0]===tab)return GROUPS[i];return GROUPS[0]}
 
 function loadTax(){
@@ -2786,8 +2874,10 @@ async function writeChunks(m,title,rows){
   var CH=400;
   for(var i=0;i<rows.length;i+=CH)await call(m,'update_values',{spreadsheetId:S.sheetId,range:title+'!A'+(i+1),values:rows.slice(i,i+CH)});
 }
+function isAdm(){var A=access();return!!(A.admin||(S.auth&&S.auth.isOwner))}
+function needAdmin(){if(isAdm())return false;toast('Hanya Admin yang dapat melakukan ini.',true);return true}
 async function clearData(){
-  if(S.busy)return;
+  if(S.busy||needAdmin())return;
   if(String(($('clrWord')||{}).value||'').trim().toUpperCase()!=='KOSONGKAN'){toast('Ketik KOSONGKAN untuk melanjutkan.',true);return}
   S.busy=true;S.confirmClear=false;S.connMsg='Mengosongkan data…';renderSource();
   try{
@@ -2800,7 +2890,7 @@ async function clearData(){
   var keep=S.connMsg;await loadAll(true);S.connMsg=keep;renderSource();
 }
 async function seedSheet(){
-  if(S.busy)return;
+  if(S.busy||(S.idx.Pengguna&&needAdmin()))return;
   S.busy=true;S.confirmSeed=false;S.connMsg='Menyiapkan sheet kosong…';renderSource();
   var done=[],skipped=[];
   try{
@@ -2857,8 +2947,10 @@ async function appendObjs(m,name,objs){
 async function commit(fid,spec){
   if(S.busy)return;
   spec.appends=spec.appends||[];spec.updates=spec.updates||[];spec.deletes=spec.deletes||[];
+  var lk=lockViolation(S.data,spec);
+  if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   if(!S.demo){
-    var OPT={Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1};
+    var OPT={TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1};
     spec.appends=spec.appends.filter(function(a){return!OPT[a[0]]||S.idx[a[0]]});
     spec.updates=spec.updates.filter(function(u){return!OPT[u.sheet]||S.idx[u.sheet]});
   }
@@ -3658,7 +3750,7 @@ async function downloadReport(kind,fmt){
 }
 
 /* ---------- render ---------- */
-var VIEWS={mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkbuat:viewPkBuat,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
+var VIEWS={tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkbuat:viewPkBuat,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
 function renderView(){
   if(S._rv){S._rvAgain=1;return}
   S._rv=1;
@@ -4508,6 +4600,221 @@ function flowCair(){
     '<p class="hint" style="margin-top:8px"><span class="lg solid"></span> alur data &nbsp; <span class="lg dash"></span> posting jurnal otomatis &nbsp; Klik kotak untuk membuka menunya.</p>'+ol+'</section>';
 }
 
+
+/* ---------- Tutup Buku ---------- */
+function tbMissing(){return!S.demo&&!S.idx.TutupBuku}
+function tbSetupCard(){
+  if(!tbMissing())return'';
+  return'<section class="card s12"><h2>Sheet TutupBuku belum ada</h2><p class="hint">Status tutup buku disimpan di sheet <b>TutupBuku</b> pada Google Sheets Anda. Sheet lain tidak diubah.</p><div class="actions" style="margin-top:10px"><button type="button" class="btn primary" data-act="mk-tb"'+(S.busy||!isAdm()?' disabled':'')+'>Buat sheet TutupBuku</button></div>'+(isAdm()?'':'<p class="hint">Hanya Admin yang dapat membuatnya.</p>')+'</section>';
+}
+async function makeTbSheet(){
+  if(S.busy||needAdmin())return;
+  S.busy=true;renderSource();renderView();
+  try{
+    var m=await getMcp();if(!m)throw{code:'capability_disabled'};
+    var meta=payloadOf(await call(m,'get_spreadsheet',{spreadsheetId:S.sheetId,fields:['sheets.properties.title']}));
+    var titles=((meta&&meta.sheets)||[]).map(function(s){return s.properties&&s.properties.title}).filter(Boolean);
+    if(!titles.some(function(t){return norm(t)==='tutupbuku'}))await call(m,'update_spreadsheet',{spreadsheetId:S.sheetId,requests:[{addSheet:{properties:{title:'TutupBuku'}}}]});
+    await writeChunks(m,'TutupBuku',rowsFor('TutupBuku',[]));
+    toast('Sheet TutupBuku siap.');
+  }catch(e){toast((isAmbiguous(e)?'Hasil belum pasti, periksa sheet. ':'')+errMsg(e),true)}
+  finally{S.busy=false}
+  await loadAll(true);renderAll();
+}
+function tbCanClose(){var A=access();return!!(isAdm()||(A.mode==='ok'&&!A.ro&&canGroup('accounting')))}
+function viewTutupBuku(){
+  var D=S.data,cm=closedMap(D),yrs={},now=TODAY.getFullYear();
+  yrs[now]=1;D.jurnal.forEach(function(l){if(l.tgl instanceof Date)yrs[l.tgl.getFullYear()]=1});(D.tutupbuku||[]).forEach(function(x){var y=+String(x.periode).slice(0,4);if(y)yrs[y]=1});
+  var ys=Object.keys(yrs).map(Number).sort(function(a,b){return b-a});
+  if(!S.tbYear||!yrs[S.tbYear])S.tbYear=now;
+  var y=S.tbYear,can=tbCanClose()&&!tbMissing(),adm=isAdm(),rows='',openN=0;
+  for(var m=1;m<=12;m++){
+    var ym=y+'-'+pad(m),sm=periodSummary(D,ym),closed=!!cm[ym],future=new Date(y,m-1,1)>TODAY;
+    if(!closed&&(sm.n||!future))openN+=sm.n?1:0;
+    var act='';
+    if(closed)act=adm&&!tbMissing()?'<button type="button" class="btn sm" data-tb="reopen|'+ym+'"'+(S.busy?' disabled':'')+'>Buka kembali</button>':'';
+    else if(can&&!future)act='<button type="button" class="btn sm primary" data-tb="tutup|'+ym+'"'+(S.busy?' disabled':'')+'>Tutup buku</button>';
+    var bad=sm.tidakSeimbang.length?' <span class="dim">('+sm.tidakSeimbang.length+' jurnal tidak seimbang)</span>':'';
+    rows+='<tr><th scope="row">'+ymLabel(ym)+'</th><td class="r">'+nf.format(sm.n)+'</td><td class="r">'+rp(sm.pend)+'</td><td class="r">'+rp(sm.hpp+sm.beban)+'</td><td class="r'+(sm.laba<0?' neg':'')+'">'+rp(sm.laba)+'</td><td>'+(closed?chip('Ditutup','ok'):future?chip('Belum berjalan',''):chip('Terbuka','warn'))+bad+'</td><td>'+act+'</td></tr>';
+  }
+  var conf='';
+  if(S.tbConfirm){
+    var cf=S.tbConfirm.split('|'),k=cf[0],ym2=cf[1];
+    if(k==='tutup'){
+      var s=periodSummary(D,ym2),prev=new Date(+ym2.slice(0,4),+ym2.slice(5)-2,1),pk=ymOf(prev),warn=[];
+      var okC=!s.tidakSeimbang.length;
+      if(!okC)warn.push('Jurnal tidak seimbang: '+s.tidakSeimbang.slice(0,8).join(', ')+(s.tidakSeimbang.length>8?' dan '+(s.tidakSeimbang.length-8)+' lainnya':'')+'. Perbaiki dulu.');
+      if(s.akunTakDikenal.length)warn.push('Kode akun belum ada di Bagan Akun: '+s.akunTakDikenal.join(', ')+'. Tetap bisa ditutup, tetapi tidak masuk hitungan laba.');
+      var older=Object.keys(D.jurnal.reduce(function(o,l){if(l.tgl instanceof Date&&ymOf(l.tgl)<ym2&&!cm[ymOf(l.tgl)])o[ymOf(l.tgl)]=1;return o},{}));
+      if(older.length)warn.push('Periode sebelumnya masih terbuka: '+older.sort().map(ymLabel).join(', ')+'.');
+      conf='<section class="card s12"><h2>Tutup buku '+ymLabel(ym2)+'</h2><div class="kpis">'+kpi('Jurnal',nf.format(s.n))+kpi('Pendapatan',rp(s.pend))+kpi('HPP dan beban',rp(s.hpp+s.beban))+kpi('Laba bersih',rp(s.laba),'',s.laba<0)+'</div>'+
+        '<ul class="checks" style="margin-top:12px"><li><div><b>Semua jurnal seimbang</b><span>Debit sama dengan kredit pada setiap nomor jurnal.</span></div>'+(okC?chip('Lolos','ok'):chip('Gagal','crit'))+'</li></ul>'+
+        warn.map(function(w){return'<p class="hint" style="margin-top:8px">• '+esc(w)+'</p>'}).join('')+
+        '<div class="form-grid" style="margin-top:12px">'+inp('tbCat','Catatan (opsional)','autocomplete="off"','wide')+'</div>'+
+        '<p class="hint" style="margin-top:8px">Setelah ditutup, Jurnal, Kas, Penjualan, Pembelian, Piutang, Pajak, Aset, Mutasi, dan PO pada tanggal di bulan ini tidak bisa ditambah, diubah, atau dihapus. Hanya Admin yang dapat membukanya kembali.</p>'+
+        '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-tb="ok|'+ym2+'"'+(okC&&!S.busy?'':' disabled')+'>Ya, tutup periode</button><button type="button" class="btn" data-tb="batal|">Batal</button></div></section>';
+    }else if(k==='reopen'){
+      conf='<section class="card s12"><h2>Buka kembali '+ymLabel(ym2)+'?</h2><p class="hint">Periode akan terbuka dan transaksinya bisa diubah lagi. Tindakan ini dicatat di sheet TutupBuku.</p><div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-tb="reok|'+ym2+'"'+(S.busy?' disabled':'')+'>Ya, buka kembali</button><button type="button" class="btn" data-tb="batal|">Batal</button></div></section>';
+    }
+  }
+  var yrBtn=can&&openN>1&&!S.tbConfirm?'<button type="button" class="btn" data-tb="tahun|'+y+'"'+(S.busy?' disabled':'')+'>Tutup semua bulan berjalan di '+y+'</button>':'';
+  var msg=S.msg.tbForm;
+  return'<div class="grid">'+tbSetupCard()+conf+'<section class="card s12"><div class="sumline"><label class="inl">Tahun <select id="tbYear">'+ys.map(function(v){return'<option'+(v===y?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>'+yrBtn+'</div>'+
+    '<p class="msg'+(msg&&msg.err?' err':'')+'" data-for="tbForm" style="margin:8px 0">'+esc(msg?msg.t:'')+'</p>'+
+    '<div class="tablewrap"><table class="rtbl2"><thead><tr><th>Periode</th><th class="r">Jurnal</th><th class="r">Pendapatan</th><th class="r">HPP dan beban</th><th class="r">Laba bersih</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="hint" style="margin-top:10px">Tutup buku mengunci transaksi bulan tersebut. Saldo awal bulan berikutnya otomatis mengikuti saldo akhir dari jurnal.</p></section></div>';
+}
+async function onTb(act,ym){
+  if(act==='batal'){S.tbConfirm='';renderView();return}
+  if(act==='tutup'||act==='reopen'||act==='tahun'){
+    if(act==='reopen'&&needAdmin())return;
+    if(act!=='reopen'&&!tbCanClose()){toast('Anda tidak punya akses menutup buku.',true);return}
+    if(act==='tahun'){onTbYear(+ym);return}
+    S.tbConfirm=act+'|'+ym;renderView();return;
+  }
+  var A=access(),who=whoName(A);
+  if(act==='ok'){
+    if(!tbCanClose())return;
+    var s=periodSummary(S.data,ym);if(s.tidakSeimbang.length){toast('Masih ada jurnal tidak seimbang.',true);return}
+    S.tbConfirm='';
+    commit('tbForm',{appends:[['TutupBuku',[{periode:ym,status:'Tutup',tgl:TODAY,oleh:who,cat:v('tbCat').trim()}]]],ok:'Periode '+ymLabel(ym)+' ditutup buku.'});
+  }else if(act==='reok'){
+    if(needAdmin())return;
+    S.tbConfirm='';
+    commit('tbForm',{appends:[['TutupBuku',[{periode:ym,status:'Buka',tgl:TODAY,oleh:who,cat:'Dibuka kembali'}]]],ok:'Periode '+ymLabel(ym)+' dibuka kembali.'});
+  }
+}
+function onTbYear(y){
+  var D=S.data,cm=closedMap(D),list=[],bad=[];
+  for(var m=1;m<=12;m++){
+    var ym=y+'-'+pad(m),s=periodSummary(D,ym);
+    if(cm[ym]||!s.n)continue;
+    if(s.tidakSeimbang.length)bad.push(ymLabel(ym));else list.push(ym);
+  }
+  if(bad.length){toast('Jurnal tidak seimbang di '+bad.join(', ')+'. Perbaiki dulu.',true);return}
+  if(!list.length){toast('Tidak ada bulan terbuka yang berisi transaksi.');return}
+  var who=whoName(access());
+  commit('tbForm',{appends:[['TutupBuku',list.map(function(ym){return{periode:ym,status:'Tutup',tgl:TODAY,oleh:who,cat:'Tutup tahun '+y}})]],ok:list.length+' periode ditutup: '+list.map(ymLabel).join(', ')+'.'});
+}
+
+/* ---------- Backup, pulihkan, reset ---------- */
+function bkState(){
+  if(!S.bk)S.bk={withUser:true,file:null,items:null,word:'',rs:{trx:true,gdg:false,kirim:false,mkt:false,setuju:false,master:false,tutup:false,set:false,akun:false},auto:true,restoreAuto:true};
+  return S.bk;
+}
+function viewBackup(){
+  if(!isAdm())return'<div class="grid"><section class="card s12"><h2>Backup dan Reset</h2><p class="hint">Menu ini hanya untuk Admin.</p></section></div>';
+  var b=bkState(),D=S.data,tot=0;SHEETS.forEach(function(n){tot+=(D[SCHEMA[n].key]||[]).length});
+  var last='';try{last=localStorage.getItem('dasbor.lastBackup')||''}catch(e){}
+  var bm=S.msg.bkBackup,rm=S.msg.bkRestore,xm=S.msg.bkReset;
+  var backup='<section class="card s12"><h2>Backup data</h2><p class="hint">Unduh seluruh isi dasbor ('+nf.format(tot)+' baris di '+SHEETS.length+' sheet) sebagai satu berkas Excel. Simpan di tempat aman.</p>'+
+    '<label class="chk" style="margin-top:10px"><input type="checkbox" id="bkUser"'+(b.withUser?' checked':'')+'> Sertakan akun pengguna (User ID dan sandi terenkripsi)</label>'+
+    '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-bk="backup"'+(S.busy?' disabled':'')+'>Unduh backup (Excel)</button></div>'+
+    '<p class="hint" style="margin-top:8px">'+(last?'Backup terakhir dari perangkat ini: '+esc(last)+'. ':'')+'Logo perusahaan tidak ikut karena terlalu besar untuk sel Excel; unggah ulang bila perlu. Berkas ini berisi data usaha, jangan dibagikan ke sembarang orang.</p><p class="msg'+(bm&&bm.err?' err':'')+'" data-for="bkBackup">'+esc(bm?bm.t:'')+'</p></section>';
+  var items='';
+  if(b.items){
+    items='<div style="margin-top:12px"><b>'+esc(b.file||'')+'</b> berisi:</div><div class="chks" style="margin-top:6px">'+b.items.map(function(it,i){
+      var dis=it.error||!(S.demo||S.idx[it.name]);
+      return'<label class="chk"><input type="checkbox" id="bkIt_'+i+'"'+(it.on&&!dis?' checked':'')+(dis?' disabled':'')+'> '+esc(it.name)+' <span class="dim">('+(it.error?esc(it.error):dis?'sheet belum ada di Google Sheets ini':nf.format(it.n)+' baris')+')</span></label>';
+    }).join('')+'</div>'+
+    '<label class="chk" style="margin-top:10px"><input type="checkbox" id="bkRAuto"'+(b.restoreAuto?' checked':'')+'> Unduh backup kondisi sekarang sebelum memulihkan</label>'+
+    '<div class="form-grid" style="margin-top:10px">'+inp('bkRWord','Ketik PULIHKAN untuk melanjutkan','autocomplete="off" value="'+esc(b.rword||'')+'"','wide')+'</div>'+
+    '<p class="hint" style="margin-top:8px">Isi sheet yang dicentang akan <b>diganti</b> dengan isi berkas. Akun Pengguna tidak dicentang secara bawaan; mengganti akun bisa membuat Anda tidak bisa masuk.</p>'+
+    '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-bk="restore"'+(S.busy?' disabled':'')+'>Pulihkan data</button></div>';
+  }
+  var restore='<section class="card s12"><h2>Pulihkan dari backup</h2><p class="hint">Pilih berkas Excel hasil backup dari dasbor ini.</p>'+
+    '<div class="form-grid" style="margin-top:10px"><label for="bkFile" class="wide">Berkas backup (.xlsx)<input id="bkFile" type="file" accept=".xlsx"></label></div>'+items+
+    '<p class="msg'+(rm&&rm.err?' err':'')+'" data-for="bkRestore" style="margin-top:8px">'+esc(rm?rm.t:'')+'</p></section>';
+  var gl=RESET_GROUPS.map(function(g){
+    var n=0;g[2].forEach(function(s){n+=(D[SCHEMA[s].key]||[]).length});
+    return'<label class="chk"><input type="checkbox" id="rsG_'+g[0]+'"'+(b.rs[g[0]]?' checked':'')+'> <b>'+esc(g[1])+'</b> <span class="dim">('+nf.format(n)+' baris) '+esc(g[3])+'</span></label>';
+  }).join('')+'<label class="chk"><input type="checkbox" id="rsG_akun"'+(b.rs.akun?' checked':'')+'> <b>Bagan Akun</b> <span class="dim">('+nf.format(D.akun.length)+' akun) dikembalikan ke daftar bawaan</span></label>';
+  var reset='<section class="card s12"><h2>Reset data</h2><p class="hint">Mengosongkan data yang dicentang di Google Sheets. <b>Tidak bisa dibatalkan</b> kecuali Anda memulihkan dari backup. Akun Pengguna tidak pernah dihapus.</p>'+
+    '<div class="chks stack" style="margin-top:10px">'+gl+'</div>'+
+    '<label class="chk" style="margin-top:10px"><input type="checkbox" id="rsAuto"'+(b.auto?' checked':'')+'> Unduh backup otomatis sebelum reset (disarankan)</label>'+
+    '<div class="form-grid" style="margin-top:10px">'+inp('rsWord','Ketik RESET untuk melanjutkan','autocomplete="off" value="'+esc(b.word||'')+'"','wide')+'</div>'+
+    '<div class="actions" style="margin-top:12px"><button type="button" class="btn danger" data-bk="reset"'+(S.busy?' disabled':'')+'>Reset data terpilih</button></div>'+
+    '<p class="msg'+(xm&&xm.err?' err':'')+'" data-for="bkReset" style="margin-top:8px">'+esc(xm?xm.t:'')+'</p></section>';
+  return'<div class="grid">'+backup+restore+reset+'</div>';
+}
+function stamp(){var d=new Date();return iso(d)+'-'+pad(d.getHours())+pad(d.getMinutes())}
+async function doBackup(withUser,fid){
+  var name='backup-dasbor-'+stamp()+'.xlsx';
+  var ok=await saveFile(name,xlsxBuild(backupSheets(S.data,withUser)));
+  if(ok){try{localStorage.setItem('dasbor.lastBackup',fd(TODAY)+' '+hhmm(new Date()))}catch(e){}}
+  return ok;
+}
+async function onBackup(){
+  if(needAdmin())return;
+  var ok=await doBackup(bkState().withUser);
+  setMsg('bkBackup',ok?'Backup diunduh.':'Backup belum diunduh.',!ok);
+}
+async function onPickBackup(file){
+  if(needAdmin())return;
+  var b=bkState();b.items=null;b.file=file?file.name:null;
+  if(!file){renderView();return}
+  try{
+    var all=await readXlsxAll(await file.arrayBuffer()),items=parseBackup(all);
+    if(!items.length)throw new Error('Tidak ada sheet yang cocok. Pastikan ini berkas backup dari dasbor.');
+    items.forEach(function(it){it.on=!it.error&&it.name!=='Pengguna'&&it.n>0});
+    b.items=items;setMsg('bkRestore','',false);
+  }catch(e){b.items=null;setMsg('bkRestore',(e&&e.message)||'Berkas tidak bisa dibaca.',true)}
+  renderView();
+}
+async function onRestore(){
+  if(needAdmin()||S.busy)return;
+  var b=bkState();if(!b.items){setMsg('bkRestore','Pilih berkas backup dulu.',true);return}
+  var pick=b.items.filter(function(it){return it.on&&!it.error});
+  if(!pick.length){setMsg('bkRestore','Centang minimal satu sheet.',true);return}
+  if(String(($('bkRWord')||{}).value||'').trim().toUpperCase()!=='PULIHKAN'){setMsg('bkRestore','Ketik PULIHKAN untuk melanjutkan.',true);return}
+  if(b.restoreAuto&&!S.demo){if(!await doBackup(true)){setMsg('bkRestore','Dibatalkan: backup kondisi sekarang belum diunduh.',true);return}}
+  if(S.demo){
+    pick.forEach(function(it){S.data[SCHEMA[it.name].key]=it.objs.map(function(o){var c=Object.assign({},o);delete c._row;return c})});
+    setMsg('bkRestore','Dipulihkan sementara (belum terhubung ke Google Sheets).',false);renderAll();return;
+  }
+  S.busy=true;renderSource();setMsg('bkRestore','Memulihkan '+pick.length+' sheet…',false);
+  var done=[];
+  try{
+    var m=await getMcp();if(!m)throw{code:'capability_disabled'};
+    for(var i=0;i<pick.length;i++){
+      var it=pick[i];
+      await call(m,'batch_clear_values',{spreadsheetId:S.sheetId,ranges:[sheetRef(it.name)+'!A2:AZ']});
+      var objs=it.objs;
+      if(it.name==='Pengaturan'){var lg=(S.data.pengaturan||[]).filter(function(o){return o.kunci==='logo'});if(lg.length&&!objs.some(function(o){return o.kunci==='logo'}))objs=objs.concat(lg)}
+      await writeChunks(m,it.name,rowsFor(it.name,objs));
+      done.push(it.name);
+    }
+    setMsg('bkRestore','Selesai. Dipulihkan: '+done.join(', ')+'.',false);
+  }catch(e){setMsg('bkRestore',(isAmbiguous(e)?'Hasil belum pasti, periksa sheet. ':'')+errMsg(e)+(done.length?' Sudah dipulihkan: '+done.join(', ')+'.':''),true)}
+  finally{S.busy=false}
+  b.items=null;b.file=null;var keep=S.msg.bkRestore;await loadAll(true);S.msg.bkRestore=keep;renderAll();
+}
+async function onReset(){
+  if(needAdmin()||S.busy)return;
+  var b=bkState(),sheets=[],labels=[];
+  RESET_GROUPS.forEach(function(g){if(b.rs[g[0]]){g[2].forEach(function(s){sheets.push(s)});labels.push(g[1])}});
+  if(!sheets.length&&!b.rs.akun){setMsg('bkReset','Centang data yang ingin direset.',true);return}
+  if(String(($('rsWord')||{}).value||'').trim().toUpperCase()!=='RESET'){setMsg('bkReset','Ketik RESET untuk melanjutkan.',true);return}
+  if(b.auto&&!S.demo){if(!await doBackup(true)){setMsg('bkReset','Dibatalkan: backup belum diunduh.',true);return}}
+  if(b.rs.akun)labels.push('Bagan Akun');
+  if(S.demo){
+    sheets.forEach(function(s){S.data[SCHEMA[s].key]=[]});
+    if(b.rs.akun)S.data.akun=defaultAkun();
+    setMsg('bkReset','Direset sementara (belum terhubung ke Google Sheets).',false);renderAll();return;
+  }
+  S.busy=true;renderSource();setMsg('bkReset','Mereset…',false);
+  try{
+    var m=await getMcp();if(!m)throw{code:'capability_disabled'};
+    var rs=sheets.filter(function(n){return S.titleMap[n]&&n!=='Pengguna'}).map(function(n){return sheetRef(n)+'!A2:AZ'});
+    if(b.rs.akun&&S.titleMap.Akun)rs.push(sheetRef('Akun')+'!A2:AZ');
+    for(var i=0;i<rs.length;i+=6)await call(m,'batch_clear_values',{spreadsheetId:S.sheetId,ranges:rs.slice(i,i+6)});
+    if(b.rs.akun&&S.titleMap.Akun)await writeChunks(m,'Akun',rowsFor('Akun',defaultAkun()));
+    setMsg('bkReset','Selesai. Direset: '+labels.join(', ')+'.',false);
+  }catch(e){setMsg('bkReset',(isAmbiguous(e)?'Hasil belum pasti, periksa sheet. ':'')+errMsg(e),true)}
+  finally{S.busy=false}
+  b.word='';var keep=S.msg.bkReset;await loadAll(true);S.msg.bkReset=keep;renderAll();
+}
+
 /* ---------- Master Data: ringkasan, agregator, ekspor ---------- */
 var MD_LINK={barang:'stok',pemasok:'pemasok',brand:'mkbrand',akun:'akun',agregator:'mdagregator',pelanggan:'pkplg'};
 function agMissing(){return!S.demo&&!S.idx.Agregator}
@@ -4615,9 +4922,9 @@ function viewMdEkspor(){
 }
 async function saveFile(name,data){
   var dl=await getDl();
-  if(!dl){toast('Unduhan tidak tersedia di tampilan ini.',true);return}
-  try{await dl.save({filename:name,data:data});toast('File siap: '+name)}
-  catch(e){var c=e&&e.code;toast(c==='declined'?'Unduhan dibatalkan.':c==='rate_limited'?'Ada permintaan unduhan lain yang terbuka. Tunggu sebentar lalu coba lagi.':'Unduhan tidak bisa dilakukan di tampilan ini ('+(c||'galat')+').',c!=='declined')}
+  if(!dl){toast('Unduhan tidak tersedia di tampilan ini.',true);return false}
+  try{await dl.save({filename:name,data:data});toast('File siap: '+name);return true}
+  catch(e){var c=e&&e.code;toast(c==='declined'?'Unduhan dibatalkan.':c==='rate_limited'?'Ada permintaan unduhan lain yang terbuka. Tunggu sebentar lalu coba lagi.':'Unduhan tidak bisa dilakukan di tampilan ini ('+(c||'galat')+').',c!=='declined');return false}
 }
 async function exportMaster(id,fmt){
   if(id==='sel')id=S.mxSet||'all';
@@ -5824,6 +6131,13 @@ document.addEventListener('change',function(e){
   if(t.id==='impAkun'){impOpt().akun=t.value;renderView();return}
   if(t.id==='rptKind'){S.rpt=t.value;renderView();return}
   if(t.id==='mxSet'){S.mxSet=t.value;return}
+  if(t.id==='tbYear'){S.tbYear=+t.value;S.tbConfirm='';renderView();return}
+  if(t.id==='bkFile'){onPickBackup(t.files&&t.files[0]);return}
+  if(t.id==='bkUser'){bkState().withUser=t.checked;return}
+  if(t.id==='bkRAuto'){bkState().restoreAuto=t.checked;return}
+  if(t.id==='rsAuto'){bkState().auto=t.checked;return}
+  if(t.id.indexOf('rsG_')===0){bkState().rs[t.id.slice(4)]=t.checked;return}
+  if(t.id.indexOf('bkIt_')===0){var bi=bkState().items;if(bi)bi[+t.id.slice(5)].on=t.checked;return}
   if(t.id.indexOf('xjAg_')===0){var xa=xjState();xa.ag[t.dataset.n]=t.checked;renderView();return}
   if(t.id==='xjFrom'||t.id==='xjTo'){var xs=xjState();xs[t.id==='xjFrom'?'from':'to']=t.value;renderView();return}
   if(t.id==='xjAll'){var xb=xjState();xjNames().forEach(function(n){xb.ag[n]=t.checked});renderView();return}
@@ -5850,7 +6164,7 @@ document.addEventListener('change',function(e){
   if(t.dataset&&t.dataset.jl&&t.tagName==='SELECT'){var p=t.dataset.jl.split('|');if(S.jf.lines[+p[0]])S.jf.lines[+p[0]][p[1]]=t.value}
 });
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-period],[data-cat],[data-sort],[data-more],[data-act],[data-dl],[data-mdx],[data-xj],[data-pj],[data-fp],[data-edit],[data-print],[data-ap],[data-apform],[data-pa]');
+  var t=e.target.closest('[data-period],[data-cat],[data-sort],[data-more],[data-act],[data-dl],[data-mdx],[data-xj],[data-bk],[data-tb],[data-pj],[data-fp],[data-edit],[data-print],[data-ap],[data-apform],[data-pa]');
   if(!t)return;
   var ds=t.dataset;
   if(ds.period){if(ds.period==='kustom'&&(!S.from||!S.to)){var r0=range();S.from=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),1));S.to=iso(TODAY)}S.period=ds.period;renderNav();renderKpis();renderView();return}
@@ -5864,6 +6178,8 @@ document.addEventListener('click',function(e){
   if(ds.edit){var ez=ds.edit.split('|');openEditor(ez[0],+ez[1]);return}
   if(ds.fp){S.fpMode=ds.fp;renderView();return}
   if(ds.dl){var q=ds.dl.split('|');downloadReport(q[1],q[0]);return}
+  if(ds.bk){var bkv=ds.bk;if(bkv==='backup')onBackup();else if(bkv==='restore')onRestore();else if(bkv==='reset')onReset();return}
+  if(ds.tb){var tq=ds.tb.split('|');onTb(tq[0],tq[1]);return}
   if(ds.mdx){var qx=ds.mdx.split('|');exportMaster(qx[0],qx[1]);return}
   if(ds.xj){exportJual(ds.xj);return}
   if(ds.pj){var z=ds.pj.split('|');if(!S.busy)onPjAct(z[0],+z[1]);return}
@@ -5883,6 +6199,7 @@ document.addEventListener('click',function(e){
   else if(a==='pk-track'){S.pkResi=ds.r;location.hash='#pklacak'}
   else if(a==='akun-seed'){if(!S.data.akun.length)commit('akunForm',{appends:[['Akun',defaultAkun()]],ok:'Bagan akun disimpan. Setiap akun sekarang bisa diubah.'})}
   else if(a==='mk-ag'){makeAgSheet()}
+  else if(a==='mk-tb'){makeTbSheet()}
   else if(a==='ag-seed'){if(!S.data.agregator.length)commit('agForm',{appends:[['Agregator',defaultAgregator()]],ok:'Daftar agregator bawaan disimpan.'})}
   else if(a==='ag-sync'){syncAgregator()}
   else if(a==='gate-mode'){S.gateMode=ds.m==='daftar'?'daftar':'login';S.gmsg=null;S._gateHtml='';renderGate()}
