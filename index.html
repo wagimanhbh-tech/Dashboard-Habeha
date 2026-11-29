@@ -4463,7 +4463,7 @@ var EC={
   Agregator:{t:'Agregator',f:[['kode','Kode'],['nama','Nama agregator'],['jenis','Jenis','sel',['Agregator','Ekspedisi','Marketplace','Manual']],['aktif','Aktif','sel',['Ya','Tidak']],['ket','Keterangan']]},
   Pemasok:{t:'Pemasok',f:[['kode','Kode'],['nama','Nama pemasok'],['kontak','Kontak'],['telp','Telepon'],['email','Email'],['alamat','Alamat'],['termin','Termin bayar (hari)','num']]},
   Persetujuan:{t:'Pengajuan persetujuan',f:[['tgl','Tanggal','date'],['no','No Pengajuan'],['dok','Dokumen'],['ref','No Dokumen'],['divisi','Divisi'],['ring','Ringkasan'],['oleh','Diajukan oleh'],['status','Status','sel',AP_ST],['mgr','Manager Operasional'],['tglMgr','Tgl Manager','date'],['gm','General Manager'],['tglGm','Tgl GM','date'],['cat','Catatan']]},
-  Pengguna:{t:'Pengguna',f:[['nama','Nama'],['email','Email'],['userId','User ID'],['peran','Jabatan','sel',PERAN],['akses','Menu (pisahkan koma)'],['mode','Mode','sel',['Edit','Lihat']],['aktif','Aktif','sel',['Ya','Tidak']]]},
+  Pengguna:{t:'Pengguna',f:[['nama','Nama'],['email','Email'],['userId','User ID'],['peran','Jabatan','sel',PERAN],['akses','Menu dan sub menu yang boleh dibuka','menu'],['mode','Mode','sel',['Edit','Lihat']],['aktif','Aktif','sel',['Ya','Tidak']]]},
   Mutasi:{t:'Mutasi barang',f:[['tgl','Tanggal','date'],['no','No Dokumen'],['jenis','Jenis','sel',JENIS_MUT],['kode','Kode barang','sel',function(){return S.data.stok.map(function(s){return[s.kode,s.kode+' '+s.nama]})}],['gudang','Gudang'],['qty','Qty (minus = keluar)','num'],['ket','Keterangan']]}
 };
 var EHINT={Akun:'Kode akun bawaan dan akun yang sudah dipakai di jurnal dikunci agar laporan tetap konsisten, tetapi nama, tipe, dan saldo normalnya tetap bisa diubah. Akun berkode 1100 sampai 1249 dibaca sebagai rekening kas dan bank.',
@@ -4498,6 +4498,7 @@ function renderEditor(){
   var c=EC[S.ed.sheet],o=S.ed.obj,m=S.msg.edForm;
   var fields=edFields(S.ed.sheet).map(function(f,n){
     var id='ed_'+f[0],val=o[f[0]],t=f[2]||'str',cls=(t==='str'&&f[0]==='ket')?'wide':'';
+    if(t==='menu')return'<fieldset class="wide chks aks" id="ed_akses"><legend>'+esc(f[1])+'</legend>'+aksTree('e',val)+'</fieldset>';
     if(t==='date')return inp(id,f[1],'type="date" value="'+(val?iso(val):'')+'"',cls);
     if(t==='num')return inp(id,f[1],'type="number" step="any" value="'+esc(val==null?'':val)+'"',cls);
     if(t==='sel'){
@@ -4523,7 +4524,8 @@ function renderEditor(){
 function onEdSave(){
   var c=EC[S.ed.sheet],o=S.ed.obj,ups=[],ef=edFields(S.ed.sheet);
   for(var n=0;n<ef.length;n++){
-    var f=ef[n],t=f[2]||'str',raw=v('ed_'+f[0]),nv;
+    var f=ef[n],t=f[2]||'str',raw=t==='menu'?aksRead($('ed_akses')).join(','):v('ed_'+f[0]),nv;
+    if(t==='menu'&&!raw)return fail('edForm','Pilih minimal satu menu atau sub menu.');
     if(S.ed.sheet==='Akun'){if(f[0]==='kode'&&akunLocked(o))continue;if((f[0]==='kode'||f[0]==='nama')&&!raw.trim())return fail('edForm',f[1]+' tidak boleh kosong.');if(f[0]==='kode'&&raw.trim()!==o.kode&&S.data.akun.some(function(x){return x!==o&&x.kode===raw.trim()}))return fail('edForm','Kode '+raw.trim()+' sudah dipakai akun lain.')}
     if(t==='date'){nv=pdate(raw);if(!nv&&!((f[0]==='tglKirim'||f[0]==='tglMgr'||f[0]==='tglGm')&&raw===''))return fail('edForm',f[1]+' belum diisi dengan benar.');if(!nv&&!o[f[0]])continue;if(!o[f[0]]||+nv!==+o[f[0]])ups.push({sheet:S.ed.sheet,obj:o,field:f[0],value:nv});continue}
     if(t==='num'){nv=raw.trim()===''?0:num(raw);if(!isFinite(nv))return fail('edForm',f[1]+' harus berupa angka.')}
