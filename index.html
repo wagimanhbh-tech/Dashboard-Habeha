@@ -2770,14 +2770,14 @@ function fracStr(x){return Math.abs(x-11/12)<1e-6?'11/12':String(Math.round(x*10
 function parseFrac(s){s=String(s).trim().replace(',','.');var m=s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);if(m)return +m[1]/ +m[2];var n=parseFloat(s);return isNaN(n)?NaN:n}
 
 var GROUPS=[
- {id:'umum',l:'Umum',tabs:[['ringkasan','Ringkasan'],['penjualan','Penjualan'],['jualbrand','Rekap per Brand']]},
+ {id:'umum',l:'Umum',tabs:[['ringkasan','Ringkasan'],['penjualan','Penjualan'],['jualbrand','Rekap per Brand'],['pkkirim','Rekap Pengiriman']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['hutang','Hutang'],['anggaran','Anggaran'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir']]},
  {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['aset','Aset Tetap'],['akun','Bagan Akun'],['stok','Stok'],['tutupbuku','Tutup Buku']]},
  {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan']]},
  {id:'fulfillment',l:'Fulfillment',tabs:[['fpdaftar','Daftar Pesanan'],['fpproses','Proses Paket'],['fpcetak','Cetak Manifes']]},
  {id:'purchasing',l:'Purchasing',tabs:[['beli','Ringkasan'],['po','Purchase Order'],['terimapo','Penerimaan dan Faktur'],['pemasok','Pemasok'],['rekom','Rekomendasi Pesan']]},
- {id:'paket',l:'Monitoring Paket',tabs:[['pkdash','Ringkasan'],['pkdaftar','Daftar Paket'],['pkbuat','Buat Paket'],['pklacak','Pelacakan'],['pkkurir','Kinerja Kurir'],['pkkirim','Rekap Pengiriman'],['pkplg','Per Pelanggan']]},
+ {id:'paket',l:'Monitoring Paket',tabs:[['pkdash','Ringkasan'],['pkdaftar','Daftar Paket'],['pkbuat','Buat Paket'],['pklacak','Pelacakan'],['pkkurir','Kinerja Kurir'],['pkplg','Per Pelanggan']]},
  {id:'marketing',l:'Marketing',tabs:[['mkdash','Ringkasan'],['mktarget','Target Brand'],['mkiklan','Spending Iklan'],['mkkinerja','Kinerja dan ROAS'],['mkbrand','Brand']]},
  {id:'pengajuan',l:'Pengajuan Anggaran',tabs:[['pjbuat','Buat Pengajuan'],['pjdaftar','Daftar dan Persetujuan'],['pjcair','Pencairan']]},
  {id:'persetujuan',l:'Persetujuan',tabs:[['antrean','Antrean'],['riwayat','Riwayat']]},
@@ -6261,6 +6261,7 @@ function accessOf(rec,why){
   var raw=splitAkses(rec.akses),g=[],full={},part={},admin=rec.peran==='Admin';
   raw.forEach(function(t){var i=t.indexOf('/');if(i>0){var gid=t.slice(0,i);if(g.indexOf(gid)<0)g.push(gid);(part[gid]=part[gid]||[]).push(t.slice(i+1))}else{full[t]=1;if(g.indexOf(t)<0)g.push(t)}});
   Object.keys(full).forEach(function(k){delete part[k]});
+  if(admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'){GROUP_IDS.forEach(function(x){if(g.indexOf(x)<0)g.push(x)})}
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
