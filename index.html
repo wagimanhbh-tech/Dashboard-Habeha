@@ -5056,14 +5056,15 @@ function picOnly(){var A=access();return A.mode==='ok'&&PIC_ROLES.indexOf(A.pera
 function tpMissing(){return!S.demo&&!S.idx.TargetPIC}
 function picCalc(D,o){
   var r0=o.from,r1=o.to,inR2=function(d){return d&&(!r0||d>=r0)&&(!r1||d<r1)};
-  var names=[],role={};
-  (D.pengguna||[]).forEach(function(u){if(PIC_ROLES.indexOf(u.peran)>=0&&u.aktif!=='Tidak'&&u.nama){if(names.indexOf(u.nama)<0)names.push(u.nama);role[u.nama]=u.peran}});
+  var names=[],role={},alias={},nk=function(t){return String(t||'').trim().toLowerCase()};
+  (D.pengguna||[]).forEach(function(u){if(u.nama){alias[nk(u.nama)]=u.nama;if(u.userId)alias[nk(u.userId)]=u.nama}if(PIC_ROLES.indexOf(u.peran)>=0&&u.aktif!=='Tidak'&&u.nama){if(names.indexOf(u.nama)<0)names.push(u.nama);role[u.nama]=u.peran}});
+  var who=function(x){return alias[nk(x.sales)]||x.sales};
   var sales=(D.penjualan||[]).filter(function(x){return inR2(x.tgl)});
-  sales.forEach(function(x){var n=x.sales;if(n&&names.indexOf(n)<0&&(!o.only||o.only===n)){names.push(n)}});
+  sales.forEach(function(x){var n=who(x);if(n&&names.indexOf(n)<0&&(!o.only||o.only===n)){names.push(n)}});
   if(o.only)names=names.filter(function(n){return n===o.only});
   var pk={};(D.paket||[]).forEach(function(p){if(p.faktur)(pk[p.faktur]||(pk[p.faktur]=[])).push(p)});
   var rows=names.map(function(n){
-    var L=sales.filter(function(x){return x.sales===n}),fk={},cod=0,non=0,fcod={},fnon={};
+    var L=sales.filter(function(x){return who(x)===n}),fk={},cod=0,non=0,fcod={},fnon={};
     L.forEach(function(x){fk[x.faktur]=1;if(x.metode==='COD'){cod+=x.total;fcod[x.faktur]=1}else{non+=x.total;fnon[x.faktur]=1}});
     var kir=0,ret=0;Object.keys(fk).forEach(function(f){(pk[f]||[]).forEach(function(p){kir++;if(p.status==='Retur')ret++})});
     var tg=sum((D.targetpic||[]).filter(function(t){return t.pic===n&&t.tgl&&(!r0||t.tgl>=monthStart(r0))&&(!r1||t.tgl<r1)}),function(t){return t.target});
