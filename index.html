@@ -470,6 +470,7 @@ body.fixedsrc:not(.isadm) #srcDetails{display:none}
 :root[data-theme="dark"]{--side-bg:#08100F;--shadow:0 1px 2px rgba(0,0,0,.35)}
 .crumb,.sbbrand{display:none}
 .groups svg{display:none}
+.sbsec{display:none}.sbic{display:contents}
 .card,.filters,.top{box-shadow:var(--shadow)}
 .card{border-radius:12px}
 .btn{border-radius:8px}
@@ -501,7 +502,13 @@ th.ns:last-child{border-top-right-radius:8px}
   .groups a:hover{background:rgba(255,255,255,.07);color:var(--side-fg-hi)}
   .groups a[aria-current="true"]{background:var(--side-active);color:var(--side-fg-hi);font-weight:600}
   .groups a[aria-current="true"]::before{content:'';position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:#3DC4B8}
-  .groups svg{display:block;width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .groups svg{display:block;width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .groups .sbic{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:8px;background:rgba(255,255,255,.06);transition:background .15s,color .15s}
+  .groups a:hover .sbic{background:rgba(255,255,255,.12)}
+  .groups a[aria-current="true"] .sbic{background:#1FA397;color:#fff;box-shadow:0 2px 8px rgba(31,163,151,.35)}
+  .groups a{padding:5px 8px;gap:11px}
+  .sbsec{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.38);padding:14px 10px 5px}
+  .sbsec:first-child{padding-top:4px}
   .groups .cnt{margin-left:auto}
   .top{background:transparent;border:0;box-shadow:none;padding:0 0 4px;align-items:flex-end}
   .top .brand{display:none}
@@ -3352,9 +3359,9 @@ function renderNav(){
   var g=groupOf(S.tab);
   var A0=access(),VG=visibleGroups();
   var cb=$('crumb');if(cb){var tl=(g.tabs.find(function(t){return t[0]===S.tab})||g.tabs[0])[1];cb.innerHTML='<small>'+esc(g.l)+'</small><h2>'+esc(tl)+'</h2>'}
-  $('groups').innerHTML=VG.map(function(x){return'<a href="#'+(S.last[x.id]||gtabs(x)[0][0])+'"'+(x===g?' aria-current="true"':'')+'>'+bnIcon(x.id)+'<span>'+esc(x.l)+'</span>'+(x.id==='persetujuan'&&S.data.persetujuan.filter(apAktif).length?' <span class="cnt">'+S.data.persetujuan.filter(apAktif).length+'</span>':'')+'</a>'}).join('');
+  $('groups').innerHTML=sbHtml(VG,g,false);
   renderBnav(VG,g);
-  if(!canGroup(g.id)){$('groups').innerHTML=VG.map(function(x){return'<a href="#'+(S.last[x.id]||gtabs(x)[0][0])+'">'+bnIcon(x.id)+'<span>'+esc(x.l)+'</span></a>'}).join('');$('tabs').innerHTML='';$('tabs').hidden=true;$('filters').hidden=true;return}
+  if(!canGroup(g.id)){$('groups').innerHTML=sbHtml(VG,g,true);$('tabs').innerHTML='';$('tabs').hidden=true;$('filters').hidden=true;return}
   $('tabs').innerHTML=gtabs(g).map(function(t){return'<a href="#'+t[0]+'"'+(t[0]===S.tab?' aria-current="page"':'')+'>'+esc(t[1])+'</a>'}).join('');
   $('tabs').hidden=gtabs(g).length<2;
   var f=TF[S.tab]||'';
@@ -3374,7 +3381,22 @@ var APPS_URL='https://script.google.com/macros/s/AKfycbzdQVCjhcEFgHPyDNQutQV3QPT
 var TETAP=SHEET_TETAP||APPS_URL;
 /* ---------- Tampilan aplikasi HP ---------- */
 var BN_PRI=['executive','umum','finance','pengajuan','persetujuan','accounting','warehouse','purchasing','paket','marketing','pajak','laporan'];
-var BN_ICON={master:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',accounting:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6',warehouse:'M3 21V9l9-5 9 5v12M7 21v-7h10v7M7 17.5h10',purchasing:'M3 4h2l2.5 11h10l2-8H7M9 20.2v.01M17 20.2v.01',paket:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',marketing:'M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6',pajak:'M19 5L5 19M7 8v.01M17 16v.01',pengguna:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5 6.5-5s6 1.5 6.5 5M17 5.5a3 3 0 0 1 0 5.5M18 15c2 .4 3.3 1.8 3.5 4',pengaturan:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',laporan:'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3',umum:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',finance:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12v3M16 13.5h2',pengajuan:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',persetujuan:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',menu:'M4 6h16M4 12h16M4 18h16',x:'M5 5l14 14M19 5L5 19',def:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+var BN_ICON={executive:'M3 3h8v10H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 16h8v5H3z',agenda:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17.5h2',marketplace:'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.7 1.3 2.5 2.7 2.5S9.3 10.7 9.3 9c0 1.7 1.3 2.5 2.7 2.5s2.7-.8 2.7-2.5c0 1.7 1.3 2.5 2.7 2.5S20 10.7 20 9M9.5 20v-5h5v5',fulfillment:'M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 13l2 2 4-4M9 18h6',master:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',accounting:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6',warehouse:'M3 21V9l9-5 9 5v12M7 21v-7h10v7M7 17.5h10',purchasing:'M3 4h2l2.5 11h10l2-8H7M9 20.2v.01M17 20.2v.01',paket:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',marketing:'M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6',pajak:'M19 5L5 19M7 8v.01M17 16v.01',pengguna:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5 6.5-5s6 1.5 6.5 5M17 5.5a3 3 0 0 1 0 5.5M18 15c2 .4 3.3 1.8 3.5 4',pengaturan:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',laporan:'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3',umum:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',finance:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12v3M16 13.5h2',pengajuan:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',persetujuan:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',menu:'M4 6h16M4 12h16M4 18h16',x:'M5 5l14 14M19 5L5 19',def:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+var SB_SEC=[['Menu utama',['executive','agenda','umum']],['Operasional',['marketplace','fulfillment','warehouse','purchasing','paket','marketing']],['Keuangan dan administrasi',['finance','accounting','pajak','pengajuan','persetujuan','laporan']],['Sistem',['master','pengguna','pengaturan']]];
+function sbHtml(VG,g,plain){
+  var out='',used={};
+  SB_SEC.forEach(function(sec){
+    var L=sec[1].map(function(id){return VG.find(function(x){return x.id===id})}).filter(Boolean);
+    if(!L.length)return;out+='<div class="sbsec" aria-hidden="true">'+esc(sec[0])+'</div>';
+    L.forEach(function(x){used[x.id]=1;out+=sbLink(x,g,plain)});
+  });
+  VG.forEach(function(x){if(!used[x.id])out+=sbLink(x,g,plain)});
+  return out;
+}
+function sbLink(x,g,plain){
+  var n=x.id==='persetujuan'?S.data.persetujuan.filter(apAktif).length:0;
+  return'<a href="#'+(S.last[x.id]||gtabs(x)[0][0])+'"'+(!plain&&x===g?' aria-current="true"':'')+'><i class="sbic">'+bnIcon(x.id)+'</i><span>'+esc(x.l)+'</span>'+(!plain&&n?' <span class="cnt">'+n+'</span>':'')+'</a>';
+}
 function bnIcon(id){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(BN_ICON[id]||BN_ICON.def)+'"/></svg>'}
 function renderBnav(VG,g){
   var el=$('bnav');if(!el)return;
@@ -3586,7 +3608,7 @@ function saleFormHtml(){
     '<label for="fOngkir" class="pf">Ongkir (Rp)<input id="fOngkir" type="number" min="0" step="1" value="0"></label>'+
     '<label for="fDiskon" class="pf">Diskon (Rp)<input id="fDiskon" type="number" min="0" step="1" value="0"></label>'+
     '<label for="fPpn" class="pf">PPN<select id="fPpn"><option value="Ya"'+(S.ppnDefault==='Tidak'?'':' selected')+'>Dengan PPN ('+dec(ppnEff(S.tax)*100)+'% efektif)</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option></select></label>'+
-    '<label for="fAkun" class="pf">Diterima di (bila lunas)<select id="fAkun">'+cashOptions()+'</select></label>'+
+    '<label for="fAkun" class="pf" id="fAkunL"'+(S.saleFill&&S.saleFill.fMetode&&S.saleFill.fMetode!=='lunas'?' hidden':'')+'>Diterima di (Non COD lunas)<select id="fAkun">'+cashOptions()+'</select></label>'+
     '<div class="calc posc full" id="fCalc"></div>'+
     '<div class="full salebtns"><button class="btn" type="submit" formnovalidate data-act="sale-mode" data-m="draft"'+(S.busy?' disabled':'')+'>'+(S.saleEdit?'Simpan Perubahan Draft':'Simpan sebagai Draft')+'</button><button class="btn primary" type="submit" data-act="sale-mode" data-m="pesan"'+(S.busy?' disabled':'')+'>Masuk ke Daftar Pesanan</button></div><div class="full"><button class="btn sm linkish" type="submit" data-act="sale-mode" data-m="langsung"'+(S.busy?' disabled':'')+'>Catat penjualan langsung (tanpa fulfillment)</button></div></form>'+
     '<p class="hint" style="margin-top:8px">Draft hanya tersimpan sebagai pesanan. Pesanan yang masuk ke daftar diproses divisi Fulfillment (Perlu Dikemas, Validasi Pesanan, Siap Dikirim, Dikirim). Faktur, piutang atau kas, PPN, HPP, jurnal, mutasi gudang, dan paket tercatat otomatis saat pesanan Dikirim. Ongkir yang ditagihkan ke pembeli dijurnal sebagai pengganti biaya transportasi (akun 6400).</p>'+
@@ -4277,6 +4299,7 @@ function pesananRow(o,status,no,tglKirim){
 function fillSale(){
   var f=S.saleFill;if(!f)return;S.saleFill=null;
   Object.keys(f).forEach(function(k){var e=$(k);if(e)e.value=f[k]});
+  var fl=$('fAkunL');if(fl&&$('fMetode'))fl.hidden=v('fMetode')!=='lunas';
   calcSale();
 }
 function editDraft(no){
@@ -7844,6 +7867,7 @@ document.addEventListener('input',function(e){
   if(t.closest&&t.closest('#saleBox')){
     if(t.id==='fBJenis'){bonusToggle()}
     if(t.id==='pcJenis'){pcToggle()}
+    if(t.id==='fMetode'){var fl=$('fAkunL');if(fl)fl.hidden=v('fMetode')!=='lunas'}
     if(t.id==='fProd'){var pp=S.data.stok.find(function(x){return x.kode===t.value});if(pp&&$('fHarga'))$('fHarga').value=pp.hjual}
     if(t.id==='fPel'){var lp=S.data.penjualan.filter(function(x){return x.pelanggan===t.value&&(x.hp||x.alamat)}).sort(function(a,b){return b.tgl-a.tgl})[0];if(lp)[['fHp','hp'],['fProv','prov'],['fKota','kota'],['fKec','kec'],['fAlamat','alamat']].forEach(function(z){var e=$(z[0]);if(e&&!e.value&&lp[z[1]])e.value=lp[z[1]]})}
     calcSale();
