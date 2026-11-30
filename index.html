@@ -5375,7 +5375,7 @@ function keyOf(sheet){return SCHEMA[sheet].key}
 function editCol(sheet,res){
   return{k:'_e',l:'',ns:1,v:function(){return 0},f:function(x){
     var o=res?res(x):x,i=o?S.data[keyOf(sheet)].indexOf(o):-1;
-    return i<0?'':'<button type="button" class="btn sm" data-edit="'+sheet+'|'+i+'" aria-label="Ubah">Ubah</button> <button type="button" class="btn sm" data-print="'+sheet+'|'+i+'" aria-label="Cetak form tanda tangan">Form</button>';
+    return i<0?'':'<button type="button" class="btn sm" data-edit="'+sheet+'|'+i+'" aria-label="Ubah">Ubah</button> <button type="button" class="btn sm" data-print="'+sheet+'|'+i+'" aria-label="Cetak form tanda tangan">'+(sheet==='Penjualan'?'Nota':'Form')+'</button>';
   }};
 }
 function edFields(sheet){var ix=S.idx&&S.idx[sheet];return EC[sheet].f.filter(function(f){return S.demo||!ix||ix[f[0]]!==undefined})}
@@ -6487,6 +6487,116 @@ function viewAlur0(){
     '<section class="card s12"><h2>Apa yang terjadi otomatis</h2>'+tbl+'</section></div>';
 }
 
+/* ---------- Nota Penjualan (2 per A4) ---------- */
+function terbilang(n){
+  n=Math.floor(Math.abs(n||0));if(n===0)return'Nol rupiah';
+  var s=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  function t(n){
+    if(n<12)return s[n];if(n<20)return t(n-10)+' belas';
+    if(n<100)return t(Math.floor(n/10))+' puluh'+(n%10?' '+t(n%10):'');
+    if(n<200)return'seratus'+(n%100?' '+t(n%100):'');
+    if(n<1000)return t(Math.floor(n/100))+' ratus'+(n%100?' '+t(n%100):'');
+    if(n<2000)return'seribu'+(n%1000?' '+t(n%1000):'');
+    if(n<1e6)return t(Math.floor(n/1000))+' ribu'+(n%1000?' '+t(n%1000):'');
+    if(n<1e9)return t(Math.floor(n/1e6))+' juta'+(n%1e6?' '+t(n%1e6):'');
+    if(n<1e12)return t(Math.floor(n/1e9))+' miliar'+(n%1e9?' '+t(n%1e9):'');
+    return t(Math.floor(n/1e12))+' triliun'+(n%1e12?' '+t(n%1e12):'');
+  }
+  var r=t(n)+' rupiah';return r.charAt(0).toUpperCase()+r.slice(1);
+}
+function notaData(faktur){
+  var L=S.data.penjualan.filter(function(x){return x.faktur===faktur});if(!L.length)return null;
+  var h=L[0],eff=ppnEff(S.tax),gross=0,dis=0,ong=0,ppn=0,dpp=0;
+  L.forEach(function(x){gross+=x.qty*x.harga;dis+=x.diskon||0;ong+=x.ongkir||0;ppn+=salePpn(x,eff);dpp+=x.total});
+  var kats=[];L.forEach(function(x){if(x.kategori&&kats.indexOf(x.kategori)<0)kats.push(x.kategori)});
+  return{h:h,items:L,gross:gross,dis:dis,ong:ong,ppn:ppn,dpp:dpp,noPpn:h.kenaPpn==='Tidak',kat:kats.join(', '),total:dpp+ppn+ong};
+}
+function notaPdf(faktur){
+  var N=notaData(faktur);if(!N)throw new Error('Faktur tidak ditemukan');
+  var meta=apSignMeta('Penjualan',faktur),pdf=makePdf(),W=pdf.W,H=pdf.H,M=30,CW=W-2*M;
+  var lg=dataUrlJpeg(meta.logo);if(lg)pdf.setImage(lg.bin,lg.w,lg.h);
+  var NAVY=[0.08,0.12,0.25],TEAL=[0,0.55,0.5],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],FILL=[0.95,0.97,0.98],BRD=[0.78,0.83,0.86],WHITE=[1,1,1],LIGHT=[0.85,0.9,0.95];
+  var sg=signLabels({divisi:'Finance'},meta),printed='Dicetak dari Dasbor Usaha, '+meta.printedAt;
+  function box(x,y,w,h,fill){if(fill)pdf.rect(x,y,w,h,fill);pdf.line(x,y,x+w,y,.5,BRD);pdf.line(x,y+h,x+w,y+h,.5,BRD);pdf.line(x,y,x,y+h,.5,BRD);pdf.line(x+w,y,x+w,y+h,.5,BRD)}
+  function cut(t,w,size,bold){var l=wrapText(t,w,size,bold);return l.length?l[0]:''}
+  var items=N.items,cap=items.length>7?30:7,half=items.length<=7,pages=[];
+  for(var i=0;i<items.length;i+=cap)pages.push(items.slice(i,i+cap));
+  var fx=[.056,.40,.19,.07,.145,.139];
+  function draw(yo,chunk,last,pi){
+    var y=yo+22,x0=M;
+    pdf.rect(x0,y,CW,42,NAVY);pdf.rect(x0,y+42,CW,2,TEAL);
+    var tx=x0+12;
+    if(lg){var lh=32,lw=Math.min(60,lg.w/lg.h*lh);lh=lw/(lg.w/lg.h);pdf.rect(x0+6,y+5,lw+6,32,WHITE);pdf.image(x0+9,y+5+(32-lh)/2,lw,lh);tx=x0+6+lw+16}
+    pdf.text(tx,y+15,cut(S.company||'',300,11,true),{size:11,bold:true,color:WHITE});
+    var ad=companyAddr();if(ad[0])pdf.text(tx,y+25,cut(ad[0],330,6.5),{size:6.5,color:LIGHT});
+    if(ad.length>1)pdf.text(tx,y+33,cut(ad.slice(1).join('  |  '),330,6.5),{size:6.5,color:LIGHT});
+    pdf.text(x0+CW-10,y+17,'NOTA PENJUALAN',{size:13,bold:true,color:WHITE,align:'r'});
+    pdf.text(x0+CW-10,y+29,'No. '+faktur+(pages.length>1?'  ('+(pi+1)+'/'+pages.length+')':''),{size:8,color:LIGHT,align:'r'});
+    y+=50;
+    var h=N.h,rh=15,ib=y;box(x0,ib,CW,rh*3,FILL);
+    pdf.line(x0+CW/2,ib,x0+CW/2,ib+rh*3,.5,BRD);pdf.line(x0,ib+rh,x0+CW,ib+rh,.4,BRD);pdf.line(x0,ib+rh*2,x0+CW,ib+rh*2,.4,BRD);
+    var cod=h.metode==='COD',nc=h.metode==='Non COD';
+    var L1=[['No. Faktur',faktur,1],['Tanggal',fd(h.tgl),0],['Kategori',N.kat||'-',0]],R1=[['Pelanggan',h.pelanggan||'-',1],['Status','[ '+(cod?'X':'  ')+' ] COD    [ '+(nc?'X':'  ')+' ] Non COD',0],['Ekspedisi',h.ekspedisi||'',0]];
+    L1.forEach(function(r,i){pdf.text(x0+8,ib+10+i*rh,r[0],{size:8,color:GRAY});pdf.text(x0+78,ib+10+i*rh,':',{size:8,color:GRAY});pdf.text(x0+88,ib+10+i*rh,cut(r[1],CW/2-100,8.5,!!r[2]),{size:8.5,bold:!!r[2],color:INK})});
+    R1.forEach(function(r,i){var rx=x0+CW/2;pdf.text(rx+8,ib+10+i*rh,r[0],{size:8,color:GRAY});pdf.text(rx+62,ib+10+i*rh,':',{size:8,color:GRAY});pdf.text(rx+72,ib+10+i*rh,cut(r[1],CW/2-84,8.5,!!r[2]),{size:8.5,bold:!!r[2],color:INK})});
+    y=ib+rh*3+6;
+    var cw=fx.map(function(f){return CW*f}),xs=[],xx=x0;cw.forEach(function(w){xs.push(xx);xx+=w});
+    pdf.rect(x0,y,CW,17,NAVY);
+    ['No','Nama Produk','Kategori','Qty','Harga Satuan','Jumlah'].forEach(function(t,i){var r=i>=3;pdf.text(r?xs[i]+cw[i]-6:i===0?xs[i]+cw[i]/2:xs[i]+6,y+11.5,t,{size:8,bold:true,color:WHITE,align:i===0?'c':r?'r':'l'})});
+    y+=17;var rt=y;
+    chunk.forEach(function(x,i){
+      var no=pi*cap+i+1;pdf.text(xs[0]+cw[0]/2,y+12,String(no),{size:8.5,color:INK,align:'c'});
+      pdf.text(xs[1]+6,y+12,cut(x.produk||'-',cw[1]-12,8.5,true),{size:8.5,bold:true,color:INK});
+      pdf.text(xs[2]+6,y+12,cut(x.kategori||'-',cw[2]-12,8.5),{size:8.5,color:INK});
+      pdf.text(xs[3]+cw[3]-6,y+12,nf.format(x.qty),{size:8.5,color:INK,align:'r'});
+      pdf.text(xs[4]+cw[4]-6,y+12,rp(x.harga),{size:8.5,color:INK,align:'r'});
+      pdf.text(xs[5]+cw[5]-6,y+12,rp(x.qty*x.harga),{size:8.5,color:INK,align:'r'});
+      y+=16;pdf.line(x0,y,x0+CW,y,.4,BRD);
+    });
+    pdf.line(x0,rt,x0,y,.5,BRD);pdf.line(x0+CW,rt,x0+CW,y,.5,BRD);
+    for(var c=1;c<xs.length;c++)pdf.line(xs[c],rt,xs[c],y,.3,BRD);
+    if(!last){pdf.text(x0+CW,y+12,'bersambung ke halaman berikutnya...',{size:7.5,color:GRAY,align:'r'});return}
+    y+=6;
+    var tw=CW*.4,tx0=x0+CW-tw,lw2=CW-tw-8,ty=y;
+    var T=[['Total DPP',rp(N.gross)],['PPN',N.noPpn?'Tidak kena PPN':rp(N.ppn)],['Ongkos Kirim',rp(N.ong)],['Diskon',rp(N.dis)]];
+    T.forEach(function(r,i){var ry=ty+i*14;if(i%2===0)pdf.rect(tx0,ry,tw,14,FILL);pdf.text(tx0+6,ry+10,r[0],{size:8,color:INK});pdf.text(tx0+tw-6,ry+10,r[1],{size:8,color:INK,align:'r'})});
+    pdf.line(tx0,ty,tx0+tw,ty,.5,BRD);pdf.line(tx0,ty,tx0,ty+56,.5,BRD);pdf.line(tx0+tw,ty,tx0+tw,ty+56,.5,BRD);
+    pdf.rect(tx0,ty+56,tw,19,NAVY);pdf.text(tx0+6,ty+69,N.noPpn?'TOTAL (tanpa PPN)':'TOTAL',{size:8.5,bold:true,color:WHITE});pdf.text(tx0+tw-6,ty+69,rp(N.total),{size:9.5,bold:true,color:WHITE,align:'r'});
+    box(x0,ty,lw2,26,FILL);pdf.text(x0+8,ty+10,'Terbilang',{size:8,bold:true,color:INK});
+    var tb=wrapText(terbilang(N.total),lw2-70,8,false);pdf.text(x0+62,ty+10,tb[0]||'',{size:8,color:INK});if(tb[1])pdf.text(x0+62,ty+20,tb[1],{size:8,color:INK});
+    box(x0,ty+30,lw2,32,FILL);pdf.text(x0+8,ty+41,'Catatan',{size:8,bold:true,color:INK});
+    var cat=wrapText(N.h.catatan||'-',lw2-70,8,false);cat.slice(0,2).forEach(function(l,i){pdf.text(x0+62,ty+41+i*10,l,{size:8,color:INK})});
+    y=ty+75+10;
+    var bw=(CW-16)/3;
+    sg.forEach(function(s,i){
+      var bx=x0+i*(bw+8);pdf.rect(bx,y,bw,68,FILL);
+      pdf.text(bx+bw/2,y+10,s.lbl,{size:7,color:GRAY,align:'c'});pdf.text(bx+bw/2,y+20,s.role,{size:8,bold:true,color:INK,align:'c'});
+      if(s.ok)pdf.text(bx+bw/2,y+30,'Disetujui di Dasbor Usaha',{size:6.5,color:TEAL,align:'c'});
+      pdf.line(bx+8,y+44,bx+bw-8,y+44,.6,INK);
+      pdf.text(bx+bw/2,y+54,s.name||'(                                  )',{size:7.5,bold:!!s.name,color:s.name?INK:GRAY,align:'c'});
+      pdf.text(bx+bw/2,y+64,s.tgl?'Tanggal: '+s.tgl:'Tanggal: ____ / ____ / ________',{size:6,color:GRAY,align:'c'});
+    });
+    y+=77;pdf.text(x0,y,printed,{size:6.5,color:GRAY});
+  }
+  pages.forEach(function(chunk,pi){
+    pdf.addPage();var last=pi===pages.length-1;
+    draw(0,chunk,last,pi);
+    if(half){
+      for(var x=M;x<W-M;x+=7)pdf.line(x,H/2,x+3.5,H/2,.4,[0.6,0.64,0.68]);
+      pdf.text(W/2,H/2+10,'- - - gunting di sini - - -',{size:6.5,color:GRAY,align:'c'});
+      draw(H/2,chunk,last,pi);
+    }
+  });
+  return pdf.finish();
+}
+async function printNota(faktur){
+  var dl=await getDl();
+  if(!dl){toast('Unduhan hanya tersedia saat halaman ini dibuka di Claude.',true);return}
+  var name='Nota_Penjualan_'+String(faktur).replace(/[^A-Za-z0-9_-]/g,'')+'_2_per_A4.pdf',data;
+  try{data=notaPdf(faktur)}catch(e){toast('Nota gagal disusun: '+shortMsg(e&&e.message),true);return}
+  try{await dl.save({filename:name,data:data});toast('File siap: '+name);logAdd('Cetak nota penjualan',faktur)}
+  catch(e){var c=e&&e.code;toast(c==='declined'?'Unduhan dibatalkan.':'Unduhan tidak bisa dilakukan di tampilan ini ('+(c||'galat')+').',c!=='declined')}
+}
 /* ---------- Form tanda tangan per transaksi ---------- */
 var SHEET_DIV={Brand:'Marketing',Target:'Marketing',Iklan:'Marketing',Paket:'Monitoring Paket',Penjualan:'Finance',Piutang:'Finance',Kas:'Finance',Anggaran:'Finance',Pembelian:'Purchasing',PO:'Purchasing',Pemasok:'Purchasing',Stok:'Warehouse',Mutasi:'Warehouse',Jurnal:'Accounting',Akun:'Accounting',Aset:'Accounting',Pajak:'Tax'};
 function fmtField(f,val){
@@ -6533,6 +6643,7 @@ function buildForm(sheet,o){
 }
 async function printForm(sheet,i){
   var o=S.data[keyOf(sheet)][i];if(!o)return;
+  if(sheet==='Penjualan'&&o.faktur)return printNota(o.faktur);
   var dl=await getDl();
   if(!dl){toast('Unduhan hanya tersedia saat halaman ini dibuka di Claude.',true);return}
   var name='form-'+sheet.toLowerCase()+'-'+String(o.no||o.faktur||o.kode||i+1).replace(/[^A-Za-z0-9_-]/g,'')+'.pdf',data;
