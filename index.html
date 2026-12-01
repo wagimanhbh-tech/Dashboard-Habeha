@@ -4502,6 +4502,48 @@ function fpListHtml(){
   }).join('');
   return head+(body||'<p class="empty" style="padding:24px">Tidak ada pesanan di tahap ini.</p>');
 }
+
+/* scan resi di Fulfillment */
+function fpScanLog(t,lv){S.fpLog=S.fpLog||[];S.fpLog.unshift({t:t,lv:lv,at:new Date()});S.fpLog=S.fpLog.slice(0,8)}
+function fpScanHtml(){
+  if((S.fpStage||'Perlu Dikemas')!=='Siap Dikirim')return'';
+  var a=S.fpActive?S.data.pesanan.find(function(x){return x.no===S.fpActive&&x.status==='Siap Dikirim'}):null;
+  var st=a?'<div class="banner"><span>Pesanan <b class="mono">'+esc(a.no)+'</b> ('+esc(a.pelanggan)+', '+esc(a.ekspedisi||'-')+') cocok. <b>Scan No. Resi / AWB sekarang.</b></span><button type="button" class="btn sm" data-act="fp-scan-reset">Batal</button></div>':'';
+  var lg=(S.fpLog||[]).map(function(x){return'<li><span class="chip '+(x.lv==='ok'?'ok':x.lv==='err'?'crit':'')+'">'+(x.lv==='ok'?'Berhasil':x.lv==='err'?'Gagal':'Info')+'</span> '+esc(x.t)+' <small class="dim">'+esc(x.at.toLocaleTimeString('id-ID'))+'</small></li>'}).join('');
+  return'<div class="fpscan" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px"><label for="fpScan" style="font-weight:700">Scan resi</label>'+
+    '<input id="fpScan" type="text" autocomplete="off" autocapitalize="characters" placeholder="Arahkan scanner lalu scan: ID pesanan, kemudian No. Resi / AWB" style="width:100%;margin-top:6px;font-size:16px"'+(S.busy?' disabled':'')+'>'+
+    '<p class="hint" style="margin-top:6px">Scan ID pesanan yang ada di daftar (tahap Siap Dikirim), lalu scan resi pada label paket. Pesanan langsung berstatus Dikirim dengan resi tersebut dan jurnal, stok, serta paket tercatat otomatis. Ekspedisi tanpa resi (kurir toko) langsung dikirim saat ID pesanan di-scan. Scanner USB atau Bluetooth yang menekan Enter otomatis bisa dipakai.</p>'+st+(lg?'<ul class="lst" style="margin-top:8px">'+lg+'</ul>':'')+'</div>';
+}
+function fpFocusScan(){setTimeout(function(){var el=$('fpScan');if(el&&!el.disabled)el.focus()},0)}
+async function fpScanDo(raw){
+  var code=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(!code)return;
+  if(S.busy||roBlock())return;
+  if((S.fpStage||'')!=='Siap Dikirim')return;
+  var ord=S.data.pesanan.find(function(p){return String(p.no).toUpperCase()===code});
+  if(ord){
+    if(ord.status!=='Siap Dikirim'){
+      fpScanLog(ord.no+(ord.status==='Dikirim'?' sudah dikirim'+(ord.resi?' (resi '+ord.resi+')':''):' masih berstatus '+ord.status+', proses dulu sampai Siap Dikirim'),'err');
+    }else if(KURIR.indexOf(ord.ekspedisi)>=0){
+      S.fpActive=ord.no;fpScanLog('Pesanan '+ord.no+' ditemukan ('+(ord.pelanggan||'-')+', '+ord.ekspedisi+'). Scan resi.','info');
+    }else{
+      S.fpResi[ord.no]='';S.fpActive='';
+      await fpAdvance([ord.no]);
+      var n1=S.data.pesanan.find(function(x){return x.no===ord.no});
+      fpScanLog(n1&&n1.status==='Dikirim'?'Pesanan '+ord.no+' dikirim (tanpa resi).':'Pesanan '+ord.no+': '+String((S.msg.fpForm&&S.msg.fpForm.t)||'gagal').split('\n').slice(-1)[0].replace(/^- /,''),n1&&n1.status==='Dikirim'?'ok':'err');
+    }
+  }else{
+    var act=S.fpActive?S.data.pesanan.find(function(x){return x.no===S.fpActive&&x.status==='Siap Dikirim'}):null;
+    if(!act){fpScanLog('"'+code+'" bukan ID pesanan di tahap Siap Dikirim. Scan ID pesanan dulu, baru resinya.','err')}
+    else{
+      var no=act.no;S.fpResi[no]=code;
+      await fpAdvance([no]);
+      var n2=S.data.pesanan.find(function(x){return x.no===no});
+      if(n2&&n2.status==='Dikirim'){fpScanLog('Pesanan '+no+' dikirim dengan resi '+code+'.','ok');S.fpActive=''}
+      else{fpScanLog('Pesanan '+no+': '+String((S.msg.fpForm&&S.msg.fpForm.t)||'gagal').split('\n').slice(-1)[0].replace(/^- /,'')+' Scan ulang resi.','err');delete S.fpResi[no]}
+    }
+  }
+  renderView();fpFocusScan();
+}
 function viewFpProses(){
   var D=S.data,st=S.fpStage||'Perlu Dikemas';S.fpSel=S.fpSel||{};S.fpResi=S.fpResi||{};
   var rows=fpRows(),nx=PS_NEXT[st],selN=rows.filter(function(p){return S.fpSel[p.no]}).length;
@@ -4514,7 +4556,7 @@ function viewFpProses(){
     (nx?'<button type="button" class="btn primary" data-act="fp-bulk"'+(S.busy||!selN?' disabled':'')+'>'+PS_BTN[st]+(selN?' ('+selN+')':'')+' &#8594;</button>':'')+
     (PS_PREV[st]?'<button type="button" class="btn" data-act="fp-back"'+(S.busy||!selN?' disabled':'')+'>Kembalikan</button>':'')+'</div>';
   var hint={'Perlu Dikemas':'Siapkan dan kemas barang sesuai daftar isi paket.','Validasi Pesanan':'Cek isi paket, alamat, dan stok. Yang tidak lolos tidak dipindahkan dan alasannya ditampilkan.','Siap Dikirim':'Isi No. Resi / AWB lalu kirim. Faktur, piutang atau kas, jurnal, HPP, mutasi stok, dan paket Monitoring Paket tercatat otomatis.','Dikirim':'Paket yang sudah dikirim. Cetak manifes di tab Cetak Manifes.'}[st];
-  return'<div class="grid">'+fpSetupCard()+'<section class="card s12 fpc"><div class="fphd"><span class="fpico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><div><h2>Fulfillment Center</h2><p class="hint">Alur logistik pesanan gudang. '+esc(hint)+'</p></div></div>'+fpStageBar()+tb+fpMsgHtml()+'<div id="fpList" class="fplist">'+fpListHtml()+'</div><div class="sumline" style="margin-top:10px"><span><b>'+rows.length+'</b> pesanan</span><span>Total tagihan <b>'+rp(sum(rows,function(p){return ordT(p).gross}))+'</b></span>'+(nx?'<span><b>'+selN+'</b> dipilih</span>':'')+'</div></section></div>';
+  return'<div class="grid">'+fpSetupCard()+'<section class="card s12 fpc"><div class="fphd"><span class="fpico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><div><h2>Fulfillment Center</h2><p class="hint">Alur logistik pesanan gudang. '+esc(hint)+'</p></div></div>'+fpStageBar()+tb+fpScanHtml()+fpMsgHtml()+'<div id="fpList" class="fplist">'+fpListHtml()+'</div><div class="sumline" style="margin-top:10px"><span><b>'+rows.length+'</b> pesanan</span><span>Total tagihan <b>'+rp(sum(rows,function(p){return ordT(p).gross}))+'</b></span>'+(nx?'<span><b>'+selN+'</b> dipilih</span>':'')+'</div></section></div>';
 }
 async function fpPickList(){
   var st=S.fpStage||'Perlu Dikemas',rows=fpRows(),sel=rows.filter(function(p){return S.fpSel&&S.fpSel[p.no]}),use=sel.length?sel:rows;
@@ -8029,6 +8071,7 @@ function balanceKpis(){
   });
 }
 document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target&&e.target.id==='fpScan'){e.preventDefault();var sv=e.target.value;e.target.value='';fpScanDo(sv);return}
   if(e.key==='Enter'&&document.body.classList.contains('locked')){var g=$('gateGo');if(g&&e.target.tagName!=='BUTTON'){e.preventDefault();g.click()}}
 });
 function accessNote(){
@@ -8435,6 +8478,7 @@ document.addEventListener('click',function(e){
   else if(a==='mp-chc'){mpS().chC=t.dataset.v;renderView()}
   else if(a==='mp-chm'){mpS().chM=t.dataset.v;renderView()}
   else if(a==='mp-save'){mpSave()}
+  else if(a==='fp-scan-reset'){S.fpActive='';renderView();fpFocusScan()}
   else if(a==='fp-refresh'){loadAll(true).then(renderAll)}
   else if(a==='fp-pick'){fpPickList()}
   else if(a==='fp-bulk'){fpAdvance(Object.keys(S.fpSel||{}))}
