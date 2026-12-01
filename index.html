@@ -816,7 +816,7 @@ var SCHEMA={
   Pembelian:{key:'pembelian',need:'tgl',cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Pemasok','pemasok','str'],['Keterangan','ket','str'],['DPP','dpp','num'],['PPN','ppn','num'],['Jatuh Tempo','jatuhTempo','date'],['Dibayar','dibayar','num'],['No Faktur Pajak','fp','str']]},
   Akun:{key:'akun',need:null,cols:[['Kode','kode','str'],['Nama Akun','nama','str'],['Tipe','tipe','str'],['Saldo Normal','normal','str']]},
   Jurnal:{key:'jurnal',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['No Jurnal','no','str'],['Keterangan','ket','str'],['Kode Akun','akun','str'],['Debit','debit','num'],['Kredit','kredit','num']]},
-  Aset:{key:'aset',need:'tgl',cols:[['Kode','kode','str'],['Nama Aset','nama','str'],['Tanggal Perolehan','tgl','date'],['Harga Perolehan','harga','num'],['Umur Bulan','umur','num'],['Nilai Residu','residu','num']]},
+  Aset:{key:'aset',need:'tgl',cols:[['Kode','kode','str'],['Nama Aset','nama','str'],['Tanggal Perolehan','tgl','date'],['Harga Perolehan','harga','num'],['Umur Bulan','umur','num'],['Nilai Residu','residu','num'],['No Urut','urut','num','opt'],['Kode Kategori','kat','str','opt'],['Entitas','ent','str','opt'],['Divisi','divisi','str','opt'],['Lokasi','lokasi','str','opt'],['PIC','pic','str','opt'],['Kondisi','kondisi','str','opt'],['Kelompok Pajak','kel','str','opt'],['Metode Pajak','metode','str','opt'],['Status','status','str','opt'],['Tgl Pelepasan','tglLepas','date','opt'],['Harga Pelepasan','hargaLepas','num','opt'],['Akum Saat Lepas','akumLepas','num','opt'],['Keterangan','ket','str','opt']]},
   Anggaran:{key:'anggaran',need:null,cols:[['Kode Akun','akun','str'],['Anggaran Bulanan','jumlah','num']]},
   Mutasi:{key:'mutasi',need:'tgl',cols:[['Tanggal','tgl','date'],['No Dokumen','no','str'],['Jenis','jenis','str'],['Kode Barang','kode','str'],['Gudang','gudang','str'],['Qty','qty','num'],['Keterangan','ket','str']]},
   Pesanan:{rows:20000,key:'pesanan',need:'no',cols:[['No Pesanan','no','str'],['Tanggal','tgl','date'],['Sales','sales','str'],['Divisi','divisi','str'],['Pelanggan','pelanggan','str'],['No HP','hp','str'],['Provinsi','prov','str'],['Kota','kota','str'],['Kecamatan','kec','str'],['Alamat','alamat','str'],['Metode','metode','str'],['Ekspedisi','ekspedisi','str'],['Ongkir','ongkir','num'],['Diskon','diskon','num'],['PPN','ppn','str'],['Akun Kas','akun','str'],['Gudang','gudang','str'],['Item','item','str'],['Status','status','str'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Tgl Kirim','tglKirim','date'],['Catatan','cat','str']]},
@@ -890,7 +890,7 @@ var COA=[
 ['3100','Modal Disetor','Ekuitas','Kredit'],['3200','Laba Ditahan','Ekuitas','Kredit'],
 ['4100','Penjualan','Pendapatan','Kredit'],['5100','Harga Pokok Penjualan','HPP','Debit'],
 ['6100','Beban Gaji','Beban','Debit'],['6200','Beban Sewa','Beban','Debit'],['6300','Beban Listrik, Air, dan Internet','Beban','Debit'],
-['6400','Beban Transportasi','Beban','Debit'],['6500','Beban Penyusutan','Beban','Debit'],['6600','Beban Jasa Profesional','Beban','Debit'],['6700','Beban Selisih Persediaan','Beban','Debit'],['6800','Beban Pemasaran dan Iklan','Beban','Debit'],['6810','Beban Promosi Bonus - Penjualan dan Marketing','Beban','Debit'],['6820','Beban Promosi Bonus - Customer Service dan CRM','Beban','Debit'],['6890','Beban Promosi Bonus - Divisi Lain','Beban','Debit']];
+['6400','Beban Transportasi','Beban','Debit'],['6500','Beban Penyusutan','Beban','Debit'],['6950','Rugi (Laba) Pelepasan Aset','Beban','Debit'],['6600','Beban Jasa Profesional','Beban','Debit'],['6700','Beban Selisih Persediaan','Beban','Debit'],['6800','Beban Pemasaran dan Iklan','Beban','Debit'],['6810','Beban Promosi Bonus - Penjualan dan Marketing','Beban','Debit'],['6820','Beban Promosi Bonus - Customer Service dan CRM','Beban','Debit'],['6890','Beban Promosi Bonus - Divisi Lain','Beban','Debit']];
 function defaultAkun(){return COA.map(function(c){return{kode:c[0],nama:c[1],tipe:c[2],normal:c[3]}})}
 var PAJAK_AKUN={'PPh 21':'2300','PPh 23':'2400','PPh 4(2)':'2500','PPh 25':'1600'};
 
@@ -919,8 +919,12 @@ var ASET0=[
 ['AST-004','Rak Gudang',new Date(2026,1,1),24000000,60,0],
 ['AST-005','Laptop (3 unit)',new Date(2026,6,15),27000000,36,0]
 ];
-function deprM(a,idx){return Math.max(0,Math.min(a.umur,idx-(a.tgl.getFullYear()*12+a.tgl.getMonth())+1))}
-function perBulan(a){return(a.harga-a.residu)/a.umur}
+function deprM(a,idx){
+  if(!(a.umur>0))return 0;
+  var end=idx;if(a.status==='Dilepas'&&a.tglLepas)end=Math.min(end,a.tglLepas.getFullYear()*12+a.tglLepas.getMonth()-1);
+  return Math.max(0,Math.min(a.umur,end-(a.tgl.getFullYear()*12+a.tgl.getMonth())+1))
+}
+function perBulan(a){return a.umur>0?(a.harga-a.residu)/a.umur:0}
 /* indeks bulan (tahun*12+bulan) terakhir yang penyusutannya sudah diposting per tanggal d (posting tiap tanggal 28) */
 function lastPostIdx(d){var i=d.getFullYear()*12+d.getMonth();return d.getDate()>=28?i:i-1}
 function genData(today,seed){
@@ -1579,7 +1583,7 @@ function glBal(jr,from,to){
 function nat(a,o){return o?(a.normal==='Kredit'?o.k-o.d:o.d-o.k):0}
 function sisaPiut(p){return Math.max(0,p.jumlah-p.dibayar)}
 function sisaHut(b){return Math.max(0,b.dpp+b.ppn-b.dibayar)}
-function asetAkum(a,today){return deprM(a,lastPostIdx(today))*perBulan(a)}
+function asetAkum(a,today){if(a.status==='Dilepas'&&a.tglLepas&&today>=a.tglLepas)return 0;return deprM(a,lastPostIdx(today))*perBulan(a)}
 function monthsSpan(from,to,first,today){
   var s=from&&first?(from>first?from:first):(from||first||today),e=addDays(to||addDays(today,1),-1);
   if(e<s)return 1;
@@ -1611,7 +1615,7 @@ function deadlines(P,today){
 }
 
 /* ===== Laporan (struktur data tunggal untuk layar, PDF, dan CSV) ===== */
-var REPORTS=[['jualpic','Rekap Penjualan per PIC Sales'],['retur','Laporan Analisis Retur Paket'],['gudanglap','Laporan Harian Gudang dan Pengiriman'],['petty','Laporan Kas Kecil (Petty Cash)'],['claim','Laporan Claim Paket'],['labarugi','Laba Rugi'],['neraca','Neraca'],['aruskas','Arus Kas'],['saldobank','Rincian Saldo Kas dan Bank'],['kasbank','Laporan Kas dan Bank per Rekening'],['saldo','Neraca Saldo'],['bukubesar','Buku Besar'],['piutang','Umur Piutang'],['hutang','Umur Hutang'],['anggaran','Anggaran dan Realisasi'],['aset','Aset Tetap dan Penyusutan'],['ppn','Rekap PPN'],['pajak','Rekap PPh dan Taksiran PPh Badan'],['spt','Perhitungan SPT Tahunan PPh Badan'],['stokgudang','Stok per Gudang'],['mutasi','Mutasi Barang'],['kartustok','Kartu Stok'],['reorder','Barang Perlu Dipesan'],['po','Daftar Purchase Order'],['pemasok','Pembelian per Pemasok'],['rekap','Rekap Periodik (Harian sampai Tahunan)'],['paket','Monitoring Paket'],['kurir','Kinerja Kurir'],['jualbrand','Rekap Penjualan per Brand'],['brand','Target vs Realisasi per Brand'],['iklan','Spending dan ROAS Iklan'],['pencairan','Pencairan Paket COD'],['pengiriman','Rekap Pengiriman dan Pencairan COD'],['kirimplg','Rekap Pengiriman per Pelanggan']];
+var REPORTS=[['asetdata','Daftar Inventaris Aset'],['asetfiskal','Daftar Penyusutan Fiskal Aset Tetap'],['jualpic','Rekap Penjualan per PIC Sales'],['retur','Laporan Analisis Retur Paket'],['gudanglap','Laporan Harian Gudang dan Pengiriman'],['petty','Laporan Kas Kecil (Petty Cash)'],['claim','Laporan Claim Paket'],['labarugi','Laba Rugi'],['neraca','Neraca'],['aruskas','Arus Kas'],['saldobank','Rincian Saldo Kas dan Bank'],['kasbank','Laporan Kas dan Bank per Rekening'],['saldo','Neraca Saldo'],['bukubesar','Buku Besar'],['piutang','Umur Piutang'],['hutang','Umur Hutang'],['anggaran','Anggaran dan Realisasi'],['aset','Aset Tetap dan Penyusutan'],['ppn','Rekap PPN'],['pajak','Rekap PPh dan Taksiran PPh Badan'],['spt','Perhitungan SPT Tahunan PPh Badan'],['stokgudang','Stok per Gudang'],['mutasi','Mutasi Barang'],['kartustok','Kartu Stok'],['reorder','Barang Perlu Dipesan'],['po','Daftar Purchase Order'],['pemasok','Pembelian per Pemasok'],['rekap','Rekap Periodik (Harian sampai Tahunan)'],['paket','Monitoring Paket'],['kurir','Kinerja Kurir'],['jualbrand','Rekap Penjualan per Brand'],['brand','Target vs Realisasi per Brand'],['iklan','Spending dan ROAS Iklan'],['pencairan','Pencairan Paket COD'],['pengiriman','Rekap Pengiriman dan Pencairan COD'],['kirimplg','Rekap Pengiriman per Pelanggan']];
 function perLabel(o){return o.from?'Periode '+fd(o.from)+' s.d. '+fd(addDays(o.to,-1)):'Seluruh periode s.d. '+fd(addDays(o.to,-1))}
 function asOfLabel(o){return'Per '+fd(addDays(o.to,-1))}
 function R(kind,title,subtitle){return{kind:kind,title:title,subtitle:subtitle,sections:[],notes:[]}}
@@ -1817,7 +1821,7 @@ function rAnggaran(D,o){
 }
 function rAset(D,o){
   var rep=R('aset','Daftar Aset Tetap dan Penyusutan',asOfLabel({to:addDays(o.today,1)})),rows=[],t=[0,0,0,0];
-  D.aset.forEach(function(a){
+  D.aset.filter(function(a){return asLive(a,o.today)}).forEach(function(a){
     var ak=asetAkum(a,o.today);t[0]+=a.harga;t[1]+=perBulan(a);t[2]+=ak;t[3]+=a.harga-ak;
     rows.push({c:[a.kode,a.nama,fd(a.tgl),fmtN(a.harga),a.umur+' bln',fmtN(perBulan(a)),fmtN(ak),fmtN(a.harga-ak)]});
   });
@@ -1868,7 +1872,7 @@ function buildReport(kind,D,o){
     case'rekap':return rRekap(D,o);case'brand':return rBrand(D,o);case'jualbrand':return rJualBrand(D,o);case'iklan':return rIklan(D,o);case'pencairan':return rCair(D,o);case'pengiriman':return rPengiriman(D,o);case'kirimplg':return rKirimPlg(D,o);case'paket':return rPaket(D,o);case'kurir':return rKurir(D,o);
     case'saldobank':return rKasBank(D,o,'ringkas');case'kasbank':return rKasBank(D,o,'harian');case'labarugi':return rLaba(D,o);case'neraca':return rNeraca(D,o);case'aruskas':return rKas(D,o);case'saldo':return rSaldo(D,o);
     case'bukubesar':return rBuku(D,o);case'piutang':return rAging('piutang',D,o);case'hutang':return rAging('hutang',D,o);
-    case'anggaran':return rAnggaran(D,o);case'aset':return rAset(D,o);case'ppn':return rPpn(D,o);case'pajak':return rPajak(D,o);case'spt':return rSpt(D,o);case'gudanglap':return rGudangLap(D,o);case'retur':return rRetur(D,o);case'jualpic':return rJualPic(D,o);case'petty':return rPetty(D,o);case'claim':return rClaim(D,o);case'stokgudang':return rStokGudang(D,o);case'mutasi':return rMutasi(D,o);case'kartustok':return rKartu(D,o);case'reorder':return rReorder(D,o);case'po':return rPO(D,o);case'pemasok':return rPemasok(D,o);
+    case'anggaran':return rAnggaran(D,o);case'aset':return rAset(D,o);case'asetdata':return rAsetData(D,o);case'asetfiskal':return rAsetFiskal(D,o);case'ppn':return rPpn(D,o);case'pajak':return rPajak(D,o);case'spt':return rSpt(D,o);case'gudanglap':return rGudangLap(D,o);case'retur':return rRetur(D,o);case'jualpic':return rJualPic(D,o);case'petty':return rPetty(D,o);case'claim':return rClaim(D,o);case'stokgudang':return rStokGudang(D,o);case'mutasi':return rMutasi(D,o);case'kartustok':return rKartu(D,o);case'reorder':return rReorder(D,o);case'po':return rPO(D,o);case'pemasok':return rPemasok(D,o);
   }
   return R(kind,'Laporan','');
 }
@@ -1964,7 +1968,7 @@ function makePdf(){
       return bytes;
     }};
 }
-var KIND_DIV={jualpic:'Umum',retur:'Monitoring Paket',gudanglap:'Warehouse',petty:'Accounting',claim:'Monitoring Paket',spt:'Tax',saldobank:'Finance',kasbank:'Finance',kirimplg:'Monitoring Paket',jualbrand:'Umum',pengiriman:'Monitoring Paket',pencairan:'Monitoring Paket',brand:'Marketing',iklan:'Marketing',rekap:'Umum',paket:'Monitoring Paket',kurir:'Monitoring Paket',labarugi:'Accounting',neraca:'Accounting',aruskas:'Accounting',saldo:'Accounting',bukubesar:'Accounting',aset:'Accounting',piutang:'Finance',hutang:'Finance',anggaran:'Finance',ppn:'Tax',pajak:'Tax',stokgudang:'Warehouse',mutasi:'Warehouse',kartustok:'Warehouse',reorder:'Warehouse',po:'Purchasing',pemasok:'Purchasing'};
+var KIND_DIV={asetdata:'Accounting',asetfiskal:'Tax',jualpic:'Umum',retur:'Monitoring Paket',gudanglap:'Warehouse',petty:'Accounting',claim:'Monitoring Paket',spt:'Tax',saldobank:'Finance',kasbank:'Finance',kirimplg:'Monitoring Paket',jualbrand:'Umum',pengiriman:'Monitoring Paket',pencairan:'Monitoring Paket',brand:'Marketing',iklan:'Marketing',rekap:'Umum',paket:'Monitoring Paket',kurir:'Monitoring Paket',labarugi:'Accounting',neraca:'Accounting',aruskas:'Accounting',saldo:'Accounting',bukubesar:'Accounting',aset:'Accounting',piutang:'Finance',hutang:'Finance',anggaran:'Finance',ppn:'Tax',pajak:'Tax',stokgudang:'Warehouse',mutasi:'Warehouse',kartustok:'Warehouse',reorder:'Warehouse',po:'Purchasing',pemasok:'Purchasing'};
 
 var PA_DIV=['Finance','Accounting','Tax','Warehouse','Purchasing','Monitoring Paket','Marketing','Penjualan','Operasional'];
 var PA_ST=['Menunggu Accounting','Menunggu Manager','Menunggu GM','Disetujui','Ditolak'];
@@ -2867,7 +2871,7 @@ var GROUPS=[
  {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['hutang','Hutang'],['anggaran','Anggaran'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir']]},
- {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['aset','Aset Tetap'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku']]},
+ {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku']]},
  {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan'],['gudanglap','Laporan Warehouse']]},
  {id:'fulfillment',l:'Fulfillment',tabs:[['fpdaftar','Daftar Pesanan'],['fpproses','Proses Paket'],['fpcetak','Cetak Manifes']]},
  {id:'purchasing',l:'Purchasing',tabs:[['beli','Ringkasan'],['po','Purchase Order'],['terimapo','Penerimaan dan Faktur'],['pemasok','Pemasok'],['rekom','Rekomendasi Pesan']]},
@@ -2875,13 +2879,13 @@ var GROUPS=[
  {id:'marketing',l:'Marketing',tabs:[['mkdash','Ringkasan'],['mktarget','Target Brand'],['mkiklan','Spending Iklan'],['mkkinerja','Kinerja dan ROAS'],['mkbrand','Brand']]},
  {id:'pengajuan',l:'Pengajuan Anggaran',tabs:[['pjbuat','Buat Pengajuan'],['pjdaftar','Daftar dan Persetujuan'],['pjcair','Pencairan']]},
  {id:'persetujuan',l:'Persetujuan',tabs:[['antrean','Antrean'],['riwayat','Riwayat']]},
- {id:'pajak',l:'Pajak',tabs:[['ppn','PPN'],['pph','PPh'],['faktur','Faktur Pajak'],['spt','SPT Tahunan Badan'],['kalender','Kalender Pajak']]},
+ {id:'pajak',l:'Pajak',tabs:[['ppn','PPN'],['pph','PPh'],['faktur','Faktur Pajak'],['spt','SPT Tahunan Badan'],['asetfiskal','Penyusutan Fiskal'],['kalender','Kalender Pajak']]},
  {id:'pengguna',l:'Pengguna',tabs:[['pengguna','Pengguna dan Akses']]},
  {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak'],['settoko','Akun Toko'],['alur','Alur dan Integrasi'],['setlog','Log Aktivitas'],['setbackup','Backup dan Reset']]},
  {id:'laporan',l:'Laporan',tabs:[['laporan','Laporan Keuangan'],['rekap','Rekap Periodik']]}
 ];
 var TABS=[];GROUPS.forEach(function(g){g.tabs.forEach(function(t){TABS.push(t[0])})});
-var TF={agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
+var TF={asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
 function groupOf(tab){for(var i=0;i<GROUPS.length;i++)for(var j=0;j<GROUPS[i].tabs.length;j++)if(GROUPS[i].tabs[j][0]===tab)return GROUPS[i];return GROUPS[0]}
 
 function loadTax(){
@@ -3825,7 +3829,7 @@ function lastPostInfo(){
   return{y:y,m:m,ket:ket,posted:posted,amt:amt};
 }
 function viewAset(){
-  var rows=S.data.aset.filter(function(a){return qmatch(a.kode,a.nama)}),T=[0,0,0];
+  var rows=S.data.aset.filter(function(a){return asLive(a)&&qmatch(a.kode,a.nama)}),T=[0,0,0];
   rows.forEach(function(a){T[0]+=a.harga;T[1]+=asetAkum(a,TODAY);T[2]+=a.harga-asetAkum(a,TODAY)});
   var cols=[
     {k:'kode',l:'Kode',v:function(a){return a.kode},nw:1},{k:'nama',l:'Nama Aset',v:function(a){return a.nama}},
@@ -3838,12 +3842,7 @@ function viewAset(){
     {k:'pct',l:'Tersusut',v:function(a){return a.harga?asetAkum(a,TODAY)/(a.harga-a.residu||1):0},f:function(a){var p=Math.min(100,a.harga?asetAkum(a,TODAY)/((a.harga-a.residu)||1)*100:0);return'<div class="bar"><div class="tr"><i style="width:'+p.toFixed(1)+'%;background:var(--c2)"></i></div><span>'+dec(p)+'%</span></div>'}}
   ];
   var lp=lastPostInfo(),post=S.data.jurnal.length&&S.data.aset.length&&lp.amt>0?(lp.posted?'<p class="hint">Penyusutan '+MONTHS[lp.m]+' '+lp.y+' sudah diposting ke jurnal.</p>':'<div class="actions"><button type="button" class="btn primary" data-act="post-depr">Posting penyusutan '+MONTHS[lp.m]+' '+lp.y+' ('+rp(lp.amt)+')</button></div>'):'';
-  var form=formCard('asetForm','Tambah aset tetap',
-    inp('asKode','Kode','required autocomplete="off" value="'+esc(nextNo(S.data.aset,'kode','AST-',3))+'"')+inp('asNama','Nama aset','required autocomplete="off"','wide')+
-    inp('asTgl','Tanggal perolehan','type="date" required value="'+iso(TODAY)+'"')+inp('asHarga','Harga perolehan (Rp)','type="number" min="1" step="1" required')+
-    inp('asUmur','Umur (bulan)','type="number" min="1" step="1" value="48" required')+inp('asResidu','Nilai residu (Rp)','type="number" min="0" step="1" value="0" required'),
-    'Simpan','Hanya mencatat daftar aset. Jurnal pembelian aset dicatat lewat menu Jurnal.','s12');
-  return'<div class="grid"><section class="card s12"><div class="cardhead ctl"><div class="sumline" style="margin:0"><span><b>'+rows.length+'</b> aset</span><span>Harga perolehan <b>'+rp(T[0])+'</b></span><span>Akumulasi <b>'+rp(T[1])+'</b></span><span>Nilai buku <b>'+rp(T[2])+'</b></span></div>'+dlBtns('aset')+'</div><div style="margin-top:12px">'+table('aset',cols.concat([editCol('Aset')]),rows)+'</div>'+post+'<p class="hint" style="margin-top:8px">Metode garis lurus. Penyusutan diposting tanggal 28 tiap bulan, mulai dari bulan perolehan.</p></section>'+form+'</div>';
+  return'<div class="grid"><section class="card s12"><div class="cardhead ctl"><div class="sumline" style="margin:0"><span><b>'+rows.length+'</b> aset</span><span>Harga perolehan <b>'+rp(T[0])+'</b></span><span>Akumulasi <b>'+rp(T[1])+'</b></span><span>Nilai buku <b>'+rp(T[2])+'</b></span></div>'+dlBtns('aset')+'</div><div style="margin-top:12px">'+table('aset',cols.concat([editCol('Aset')]),rows)+'</div>'+post+'<p class="msg'+(S.msg.asetPost&&S.msg.asetPost.err?' err':'')+'" data-for="asetPost" style="margin-top:6px">'+esc(S.msg.asetPost?S.msg.asetPost.t:'')+'</p><p class="hint" style="margin-top:8px">Metode garis lurus. Penyusutan buku diposting tanggal 28 tiap bulan, mulai dari bulan perolehan. Tambah, ubah, atau lepas aset lewat menu Pendataan Aset.</p></section></div>';
 }
 function viewAkun(){
   var b=balAll(),am=acctMap(S.data.akun);
@@ -4033,7 +4032,7 @@ async function downloadReport(kind,fmt){
 }
 
 /* ---------- render ---------- */
-var VIEWS={spt:viewSpt,mpsemua:viewMpSemua,settoko:viewSetToko,mpshopee:viewMpShopee,mptiktok:viewMpTiktok,mplazada:viewMpLazada,mpcair:viewMpCair,mpmutasi:viewMpMutasi,exec:viewExec,fpdaftar:viewFpDaftar,fpproses:viewFpProses,fpcetak:viewFpCetak,setlog:viewLog,tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkclaim:viewPkClaim,pkretur:viewPkRetur,jualpic:viewJualPic,agenda:viewAgenda,petty:viewPetty,gudanglap:viewGudangLap,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
+var VIEWS={asetdata:viewAsetData,asetfiskal:viewAsetFiskal,spt:viewSpt,mpsemua:viewMpSemua,settoko:viewSetToko,mpshopee:viewMpShopee,mptiktok:viewMpTiktok,mplazada:viewMpLazada,mpcair:viewMpCair,mpmutasi:viewMpMutasi,exec:viewExec,fpdaftar:viewFpDaftar,fpproses:viewFpProses,fpcetak:viewFpCetak,setlog:viewLog,tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkclaim:viewPkClaim,pkretur:viewPkRetur,jualpic:viewJualPic,agenda:viewAgenda,petty:viewPetty,gudanglap:viewGudangLap,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
 function renderView(){
   if(S._rv){S._rvAgain=1;return}
   S._rv=1;
@@ -5196,6 +5195,280 @@ function agAct(z){
   if(k==='del')return commit('agForm',{deletes:[{sheet:'Agenda',objs:[o]}],ok:'Agenda '+o.no+' dihapus.'});
   commit('agForm',{updates:[{sheet:'Agenda',obj:o,field:'status',value:k==='done'?'Selesai':'Terjadwal'}],ok:'Agenda '+o.no+(k==='done'?' selesai.':' dibuka kembali.')});
 }
+/* ---------- Pendataan Aset ---------- */
+var AS_KEL={K1:{l:'Kelompok 1',th:4,gl:25,sm:50},K2:{l:'Kelompok 2',th:8,gl:12.5,sm:25},K3:{l:'Kelompok 3',th:16,gl:6.25,sm:12.5},K4:{l:'Kelompok 4',th:20,gl:5,sm:10},BP:{l:'Bangunan permanen',th:20,gl:5,sm:0},BT:{l:'Bangunan tidak permanen',th:10,gl:10,sm:0},TNH:{l:'Tanah (tidak disusutkan)',th:0,gl:0,sm:0}};
+var AS_KAT0=[['MBN','Mebel dan Perlengkapan Kayu','K1',48],['KMP','Komputer dan Peralatan Kantor','K1',48],['ELK','Elektronik dan Perlengkapan Lain','K1',48],['MTR','Sepeda Motor','K1',48],['MLG','Mebel dan Peralatan Logam','K2',96],['ACP','AC dan Pendingin','K2',96],['KND','Mobil, Truk, dan Kendaraan Berat','K2',96],['RAK','Rak dan Perlengkapan Gudang','K2',96],['MSN','Mesin dan Peralatan Produksi','K3',192],['BGP','Bangunan Permanen','BP',240],['BGT','Bangunan Tidak Permanen','BT',120],['TNH','Tanah','TNH',0],['LNN','Lainnya','K3',96]];
+var AS_DIV=['Managerial','Finance','Accounting','Pajak','Warehouse','Fulfillment','Purchasing','Marketing','Sales','Customer Service','Monitoring Paket','Umum'];
+var AS_KON=['Baik','Rusak Ringan','Rusak Berat','Hilang'];
+function asS(){return S.as||(S.as={kat:'',ent:'',kon:'',st:'Aktif',sel:{}})}
+function asInitials(n){var w=String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(function(x){return x&&x!=='CV'&&x!=='PT'&&x!=='UD'});var s=w.map(function(x){return x.charAt(0)}).join('');return(s||'AST').slice(0,4)}
+function asKats(){var s=getSet('aset.kat','');if(s){try{var a=JSON.parse(s);if(Array.isArray(a)&&a.length)return a}catch(e){}}return AS_KAT0.map(function(k){return{k:k[0],n:k[1],kel:k[2],umur:k[3]}})}
+function asEnts(){var s=getSet('aset.ent','');if(s){try{var a=JSON.parse(s);if(Array.isArray(a)&&a.length)return a}catch(e){}}return[{k:asInitials(S.company),n:S.company||'Perusahaan'}]}
+function asEntName(k){var e=asEnts().find(function(x){return x.k===k});return e?e.n:(k||'')}
+function asKatOf(k){return asKats().find(function(x){return x.k===k})}
+function asKel(a){
+  if(a.kel&&AS_KEL[a.kel])return a.kel;
+  var k=asKatOf(a.kat);if(k&&AS_KEL[k.kel])return k.kel;
+  if(!(a.umur>0))return'TNH';
+  return a.umur<=48?'K1':a.umur<=96?'K2':a.umur<=192?'K3':'K4';
+}
+function asMetode(a){var kl=AS_KEL[asKel(a)];return a.metode==='SM'&&kl.sm?'SM':'GL'}
+function asLive(a,d){return!(a.status==='Dilepas'&&a.tglLepas&&(d||TODAY)>=a.tglLepas)}
+function asNb(a){return a.harga-asetAkum(a,TODAY)}
+function asNextSeq(){var m=0;S.data.aset.forEach(function(a){if(a.urut>m)m=a.urut});return m+1}
+function asCode(ent,kat,yr,seq){return ent+'/'+kat+'/'+yr+'/'+String(seq).padStart(3,'0')}
+function asMissingCols(){var ix=S.idx&&S.idx.Aset;if(S.demo||!ix)return false;return SCHEMA.Aset.cols.some(function(c){return ix[c[1]]===undefined})}
+async function asAddCols(){
+  if(S.busy||S.demo)return;S.busy=true;renderView();
+  try{
+    var m=await getMcp();if(!m)throw{code:'capability_disabled'};
+    var r=rowsOf(await call(m,'get_values',{spreadsheetId:S.sheetId,range:sheetRef('Aset')+'!A1:AZ1'})),hd=r[0]||[],last=-1;
+    for(var i=0;i<hd.length;i++)if(String(hd[i]==null?'':hd[i]).trim()!=='')last=i;
+    var names=SCHEMA.Aset.cols.filter(function(c){return S.idx.Aset[c[1]]===undefined}).map(function(c){return c[0]});
+    if(names.length)await call(m,'update_values',{spreadsheetId:S.sheetId,range:sheetRef('Aset')+'!'+colLetter(last+1)+'1',values:[names]});
+    toast('Kolom ditambahkan di sheet Aset: '+names.join(', ')+'.');
+  }catch(e){toast(errMsg(e),true)}
+  finally{S.busy=false}
+  await loadAll(true);renderAll();
+}
+/* penyusutan fiskal per aset: {tahun: jumlah} */
+function asFiskal(a){
+  var kl=AS_KEL[asKel(a)],out={};
+  if(!kl.th||!(a.harga>0)||!a.tgl)return out;
+  var met=asMetode(a),life=kl.th*12,rate=(met==='SM'?kl.sm:kl.gl)/100,y0=a.tgl.getFullYear(),m0=a.tgl.getMonth(),endIdx=Infinity;
+  if(a.status==='Dilepas'&&a.tglLepas)endIdx=a.tglLepas.getFullYear()*12+a.tglLepas.getMonth()-1;
+  var rem=life,nbv=a.harga,y=y0;
+  while(rem>0&&nbv>0.5&&y<y0+60){
+    var from=y===y0?m0:0,i0=y*12+from;
+    if(i0>endIdx)break;
+    var avail=Math.min(y*12+11,endIdx)-i0+1,take=Math.min(avail,rem),dep;
+    rem-=take;
+    if(met==='GL')dep=Math.min(nbv,a.harga*rate*take/12);
+    else dep=rem<=0?nbv:nbv*rate*take/12;
+    out[y]=dep;nbv-=dep;y++;
+  }
+  return out;
+}
+function asFisAkum(a,yr){var f=asFiskal(a),s=0;Object.keys(f).forEach(function(k){if(+k<=yr)s+=f[k]});return s}
+function asYear(){return S.asYr||TODAY.getFullYear()}
+function asFiskalRows(D,yr){
+  return D.aset.filter(function(a){return a.tgl&&a.tgl.getFullYear()<=yr&&!(a.status==='Dilepas'&&a.tglLepas&&a.tglLepas.getFullYear()<yr)}).map(function(a){
+    var fy=asFiskal(a),dep=fy[yr]||0,ak=asFisAkum(a,yr),kom=(deprM(a,yr*12+11)-deprM(a,yr*12-1))*perBulan(a);
+    return{a:a,kel:asKel(a),met:asMetode(a),dep:dep,ak:ak,nsb:a.harga-ak,kom:kom,sel:kom-dep};
+  });
+}
+/* koreksi fiskal otomatis untuk SPT Badan */
+function asKoreksi(D,yr,books){
+  var rows=asFiskalRows(D,yr),fis=sum(rows,function(x){return x.dep}),out={fis:fis,books:books,susut:books-fis,lepas:0,nLepas:0};
+  D.aset.forEach(function(a){
+    if(a.status==='Dilepas'&&a.tglLepas&&a.tglLepas.getFullYear()===yr){
+      var kom=(a.hargaLepas||0)-(a.harga-(a.akumLepas||0)),fisG=(a.hargaLepas||0)-(a.harga-asFisAkum(a,9999));
+      out.lepas+=fisG-kom;out.nLepas++;
+    }
+  });
+  return out;
+}
+function asRows(){
+  var f=asS();
+  return S.data.aset.filter(function(a){
+    if(f.st==='Aktif'&&a.status==='Dilepas')return false;
+    if(f.st==='Dilepas'&&a.status!=='Dilepas')return false;
+    if(f.kat&&a.kat!==f.kat)return false;if(f.ent&&a.ent!==f.ent)return false;
+    if(f.kon&&(a.kondisi||'Baik')!==f.kon)return false;
+    return qmatch(a.kode,a.nama,a.lokasi,a.pic,a.divisi,a.ent,a.kat);
+  });
+}
+function asKonChip(a){
+  if(a.status==='Dilepas')return chip('DILEPAS','');
+  var k=a.kondisi||'Baik';return chip(k,k==='Baik'?'ok':k==='Rusak Ringan'?'warn':'crit');
+}
+function asDatalist(id,arr){var u=[];arr.forEach(function(x){if(x&&u.indexOf(x)<0)u.push(x)});return'<datalist id="'+id+'">'+u.map(function(x){return'<option value="'+esc(x)+'">'}).join('')+'</datalist>'}
+function asMini(id,inner,btn){return'<form class="form-grid" id="'+id+'" data-form="'+id+'" style="margin-top:10px">'+inner+'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+esc(btn)+'</button></form><p class="msg'+(S.msg[id]&&S.msg[id].err?' err':'')+'" data-for="'+id+'" style="margin-top:6px">'+esc(S.msg[id]?S.msg[id].t:'')+'</p>'}
+function asMasterHtml(){
+  var E=asEnts(),K=asKats();
+  var eT=E.map(function(e){return'<tr><td><b class="mono">'+esc(e.k)+'</b></td><td>'+esc(e.n)+'</td><td class="r"><button type="button" class="btn sm" data-act="as-ent-del" data-k="'+esc(e.k)+'">Hapus</button></td></tr>'}).join('');
+  var kT=K.map(function(k){var kl=AS_KEL[k.kel]||AS_KEL.K3;return'<tr><td><b class="mono">'+esc(k.k)+'</b></td><td>'+esc(k.n)+'</td><td>'+esc(kl.l)+'</td><td class="r n">'+(k.umur||0)+' bln</td><td class="r"><button type="button" class="btn sm" data-act="as-kat-del" data-k="'+esc(k.k)+'">Hapus</button></td></tr>'}).join('');
+  var klOpt=Object.keys(AS_KEL).map(function(k){var kl=AS_KEL[k];return'<option value="'+k+'">'+esc(kl.l+(kl.th?' ('+kl.th+' thn, GL '+kl.gl+'%'+(kl.sm?', SM '+kl.sm+'%':'')+')':''))+'</option>'}).join('');
+  return'<details class="card s12" id="asMaster"'+(S.asMasterOpen?' open':'')+'><summary style="cursor:pointer;font-weight:700">Master entitas dan kategori aset</summary>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:12px"><div><h3 style="font-size:14px;margin:0 0 6px">Entitas perusahaan</h3><div class="tbl"><table><thead><tr><th>Kode</th><th>Nama</th><th></th></tr></thead><tbody>'+eT+'</tbody></table></div>'+
+    asMini('asEntForm',inp('aeK','Kode entitas (3-4 huruf)','required maxlength="5" autocomplete="off" placeholder="HMK"')+inp('aeN','Nama entitas','required autocomplete="off"','wide'),'Simpan entitas')+'</div>'+
+    '<div><h3 style="font-size:14px;margin:0 0 6px">Kategori aset dan kelompok pajak</h3><div class="tbl"><table><thead><tr><th>Kode</th><th>Kategori</th><th>Kelompok pajak</th><th class="r">Umur buku</th><th></th></tr></thead><tbody>'+kT+'</tbody></table></div>'+
+    asMini('asKatForm',inp('akK','Kode kategori (2-5 huruf)','required maxlength="5" autocomplete="off"')+inp('akN','Nama kategori','required autocomplete="off"','wide')+sel('akKel','Kelompok pajak',klOpt,'wide')+inp('akU','Umur ekonomis buku (bulan)','type="number" min="0" step="1" value="48"'),'Simpan kategori')+
+    '<div class="actions" style="margin-top:6px"><button type="button" class="btn sm" data-act="as-kat-reset">Kembalikan kategori bawaan</button></div></div></div>'+
+    '<p class="hint" style="margin-top:10px">Kelompok pajak mengikuti Pasal 11 UU PPh dan PMK 96/PMK.03/2009 yang diubah PMK 72 Tahun 2023. Kategori tanah tidak disusutkan. Harta yang tidak tercantum di salah satu kelompok masuk Kelompok 3.</p></details>';
+}
+function viewAsetData(){
+  var f=asS(),rows=asRows(),live=S.data.aset.filter(function(a){return asLive(a)}),tH=sum(live,function(a){return a.harga}),tNb=sum(live,function(a){return asNb(a)}),seq=asNextSeq();
+  var K=asKats(),E=asEnts(),lp=lastPostInfo();
+  var banner=asMissingCols()?'<section class="card s12"><h2>Kolom baru diperlukan</h2><p class="hint">Sheet Aset belum punya kolom untuk kategori, entitas, divisi, lokasi, PIC, kondisi, kelompok pajak, dan status pelepasan.</p><div class="actions"><button type="button" class="btn primary" data-act="as-cols"'+(S.busy?' disabled':'')+'>Tambah kolom otomatis</button></div></section>':'';
+  var kp=kpi('Total item aset',nf.format(live.length),'<span>Aset aktif terdaftar</span>')+kpi('Total harga perolehan',rpShort(tH),'<span>Akumulasi aset</span>')+kpi('Nilai buku',rpShort(tNb),'<span>Setelah penyusutan</span>')+kpi('Urutan berikutnya','#'+seq,'<span>Auto sequence</span>');
+  var k0=K[0]||{k:'LNN',kel:'K3',umur:96},e0=E[0]||{k:'AST'},kl0=AS_KEL[k0.kel]||AS_KEL.K3;
+  var divs=AS_DIV.concat(S.data.aset.map(function(a){return a.divisi})),loks=S.data.aset.map(function(a){return a.lokasi}),pics=S.data.aset.map(function(a){return a.pic}).concat((S.data.pengguna||[]).map(function(u){return u.nama}));
+  var form=formCard('asForm','Formulir registrasi aset',
+    inp('asUrut','No. urut (mulai)','readonly value="#'+seq+'"')+inp('asKode','Kode khusus aset','readonly value="'+esc(asCode(e0.k,k0.k,TODAY.getFullYear(),seq))+'"')+
+    inp('asQty','Jumlah item (pcs)','type="number" min="1" max="500" step="1" value="1" required')+
+    sel('asEnt','Entitas perusahaan',E.map(function(e){return'<option value="'+esc(e.k)+'">'+esc(e.k+' - '+e.n)+'</option>'}).join(''))+
+    '<label for="asDiv">Unit / divisi<input id="asDiv" list="dlAsDiv" required autocomplete="off" value="Umum"></label>'+asDatalist('dlAsDiv',divs)+
+    sel('asKat','Kategori aset',K.map(function(k){return'<option value="'+esc(k.k)+'">'+esc(k.k+' - '+k.n)+'</option>'}).join(''))+
+    inp('asTgl','Tanggal perolehan','type="date" required value="'+iso(TODAY)+'"')+inp('asNama','Rincian barang','required autocomplete="off" placeholder="Contoh: Meja partikel MT130 coklat gelap 120x60x75cm"','wide')+
+    inp('asHarga','Harga perolehan per unit (Rp)','type="number" min="1" step="1" required')+inp('asUmur','Umur ekonomis buku (bulan)','type="number" min="0" step="1" value="'+(k0.umur||0)+'" required')+
+    inp('asResidu','Nilai residu per unit (Rp)','type="number" min="0" step="1" value="0"')+sel('asMet','Metode penyusutan pajak','<option value="GL">Garis lurus</option><option value="SM">Saldo menurun</option>')+
+    '<label for="asLok">Lokasi<input id="asLok" list="dlAsLok" autocomplete="off" placeholder="Contoh: Lantai 2 - Ruang Management"></label>'+asDatalist('dlAsLok',loks)+
+    '<label for="asPic">PIC<input id="asPic" list="dlAsPic" autocomplete="off"></label>'+asDatalist('dlAsPic',pics)+
+    sel('asKon','Kondisi audit',AS_KON.map(function(x){return'<option>'+x+'</option>'}).join(''))+
+    sel('asJur','Pencatatan akuntansi','<option value="none">Tanpa jurnal (sudah tercatat)</option><option value="kas">Dibayar kas atau bank sekarang</option><option value="awal">Saldo awal (lawan Laba Ditahan)</option>')+
+    '<label for="asAkun" id="asAkunL" hidden>Dibayar dari<select id="asAkun">'+cashOptions()+'</select></label>',
+    'Simpan aset','Kode otomatis: entitas / kategori / tahun / urutan. Jurnal perolehan: Dr Aset Tetap (1700). Penyusutan buku diposting bulanan ke 6500 dan 1790. Penyusutan pajak dihitung dari kelompok kategori dan masuk ke SPT Badan.','s4');
+  var cols=[
+    {k:'c',l:'',ns:1,v:function(){return''},f:function(a){return'<input type="checkbox" data-act="as-ck" data-k="'+esc(a.kode)+'"'+(f.sel[a.kode]?' checked':'')+' aria-label="Pilih '+esc(a.kode)+'">'}},
+    {k:'kode',l:'Kode khusus / No.',v:function(a){return a.kode},f:function(a){return'<b class="mono">'+esc(a.kode)+'</b>'+(a.urut?'<br><small class="dim mono">No: #'+String(a.urut).padStart(3,'0')+'</small>':'')},nw:1},
+    {k:'nama',l:'Rincian barang',v:function(a){return a.nama},f:function(a){var k=asKatOf(a.kat);return'<b>'+esc(a.nama)+'</b>'+(a.kat?'<br><span class="fptag mpch" title="'+esc(k?k.n:'')+'">'+esc(a.kat)+'</span>':'')+'<br><small class="dim">Perolehan '+esc(fd(a.tgl))+'</small>'}},
+    {k:'kon',l:'Kondisi',v:function(a){return a.status==='Dilepas'?'Dilepas':(a.kondisi||'Baik')},f:asKonChip},
+    {k:'ent',l:'Perusahaan & divisi',v:function(a){return a.ent},f:function(a){return esc(a.ent?asEntName(a.ent):'-')+'<br><small class="dim">'+esc(a.divisi||'-')+'</small>'}},
+    {k:'lok',l:'Lokasi & PIC',v:function(a){return a.lokasi},f:function(a){return esc(a.lokasi||'-')+'<br><small class="dim">'+esc(a.pic||'-')+'</small>'}},
+    {k:'harga',l:'Harga (Rp)',al:'r',n:1,v:function(a){return a.harga},f:function(a){return'<b>'+rp(a.harga)+'</b>'+(a.status==='Dilepas'?'<br><small class="dim">Lepas '+esc(fd(a.tglLepas))+'</small>':'<br><small class="dim">NB '+rp(asNb(a))+'</small>')}},
+    editCol('Aset')
+  ];
+  var sel2=function(id,lbl,all,opts,cur){return'<select id="'+id+'" aria-label="'+lbl+'"><option value="">'+all+'</option>'+opts.map(function(o){return'<option value="'+esc(o[0])+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'};
+  var allOn=rows.length&&rows.every(function(a){return f.sel[a.kode]}),nSel=rows.filter(function(a){return f.sel[a.kode]}).length;
+  var list='<section class="card s8"><div class="cardhead ctl"><h2>Daftar inventaris aset <span class="chip">'+rows.length+' item</span></h2><div class="actions"><button type="button" class="btn primary" data-act="as-label">Cetak stiker'+(nSel?' ('+nSel+')':'')+'</button>'+dlBtns('asetdata').replace('<div class="actions">','').replace(/<\/div>$/,'')+'</div></div>'+
+    '<div class="fptool" style="margin-top:12px">'+sel2('asfSt','Status','Semua status',[['Aktif','Aktif'],['Dilepas','Dilepas']],f.st)+sel2('asfKat','Kategori','Semua kategori',K.map(function(k){return[k.k,k.k+' - '+k.n]}),f.kat)+sel2('asfEnt','Entitas','Semua entitas',E.map(function(e){return[e.k,e.k]}),f.ent)+sel2('asfKon','Kondisi','Semua kondisi',AS_KON.map(function(x){return[x,x]}),f.kon)+'</div>'+
+    '<div class="sumline" style="margin:10px 0 6px"><label class="chk"><input type="checkbox" data-act="as-all"'+(allOn?' checked':'')+'> Pilih semua ('+rows.length+')</label><span><b>'+nSel+'</b> dipilih</span></div>'+
+    table('asetdata',cols,rows,{empty:'Belum ada aset pada filter ini. Isi formulir registrasi di samping.'})+'</section>';
+  var lepasOpts=live.filter(function(a){return a.status!=='Dilepas'}).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.kode+' - '+a.nama)+'</option>'}).join('')||'<option value="">Belum ada aset aktif</option>';
+  var lepas=formCard('lepasForm','Pelepasan atau penghapusan aset',
+    sel('asLAset','Aset',lepasOpts,'wide')+inp('asLTgl','Tanggal pelepasan','type="date" required value="'+iso(TODAY)+'"')+sel('asLJenis','Jenis','<option>Dijual</option><option>Dihapuskan (rusak, hilang, dibuang)</option>')+
+    inp('asLHarga','Harga jual / nilai yang diterima (Rp)','type="number" min="0" step="1" value="0"')+sel('asLAkun','Diterima di',cashOptions()),
+    'Catat pelepasan','Jurnal: Dr Kas atau Bank, Dr Akumulasi Penyusutan (1790), Cr Aset Tetap (1700), selisihnya ke Rugi (Laba) Pelepasan Aset (6950). Penyusutan berhenti pada bulan pelepasan. Selisih laba atau rugi fiskal masuk koreksi SPT Badan.','s12');
+  var post=S.data.jurnal.length&&S.data.aset.length&&lp.amt>0&&!lp.posted?'<button type="button" class="btn" data-act="post-depr"'+(S.busy?' disabled':'')+'>Posting penyusutan '+MONTHS[lp.m]+' '+lp.y+' ('+rp(lp.amt)+')</button>':'';
+  var pm=S.msg.asetPost;
+  return'<div class="grid">'+banner+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+
+    (post||pm?'<section class="card s12"><div class="actions">'+post+'</div><p class="msg'+(pm&&pm.err?' err':'')+'" data-for="asetPost" style="margin-top:6px">'+esc(pm?pm.t:'')+'</p></section>':'')+
+    form+list+lepas+asMasterHtml()+'</div>';
+}
+function asFormSync(id){
+  var kt=asKatOf(v('asKat')),kl=kt?AS_KEL[kt.kel]:AS_KEL.K3;
+  if(id==='asKat'&&kt&&$('asUmur'))$('asUmur').value=kt.umur||0;
+  var m=$('asMet');if(m){m.disabled=!kl.sm;if(!kl.sm)m.value='GL'}
+  var u=$('asUmur');if(u){u.readOnly=!kl.th&&kt&&kt.kel==='TNH';if(kt&&kt.kel==='TNH')u.value=0}
+  if(id==='asJur'){var L=$('asAkunL');if(L)L.hidden=v('asJur')!=='kas'}
+  var q=Math.max(1,Math.floor(+v('asQty'))||1),seq=asNextSeq(),d=pdate(v('asTgl')),yr=d?d.getFullYear():TODAY.getFullYear(),a=asCode(v('asEnt'),v('asKat'),yr,seq);
+  if($('asKode'))$('asKode').value=q>1?a+' s/d '+asCode(v('asEnt'),v('asKat'),yr,seq+q-1):a;
+}
+function onAsetReg(){
+  if(asMissingCols())return fail('asForm','Kolom baru belum ada di sheet Aset. Tekan "Tambah kolom otomatis" di atas.');
+  var q=Math.floor(+v('asQty')||0),ent=v('asEnt'),kat=v('asKat'),kt=asKatOf(kat),kel=kt?kt.kel:'K3',tgl=pdate(v('asTgl')),nama=v('asNama').trim(),harga=Math.round(num(v('asHarga'))),umur=Math.floor(+v('asUmur')||0),res=Math.round(num(v('asResidu')));
+  if(!(q>=1&&q<=500))return fail('asForm','Jumlah item 1 sampai 500.');
+  if(!nama||!tgl)return fail('asForm','Isi rincian barang dan tanggal perolehan.');
+  if(!(harga>0))return fail('asForm','Isi harga perolehan per unit.');
+  if(kel==='TNH')umur=0;else if(!(umur>0))return fail('asForm','Isi umur ekonomis buku (bulan).');
+  if(res<0||res>=harga)return fail('asForm','Nilai residu harus lebih kecil dari harga perolehan.');
+  var seq=asNextSeq(),yr=tgl.getFullYear(),rows=[],i;
+  for(i=0;i<q;i++){
+    var kode=asCode(ent,kat,yr,seq+i);
+    if(S.data.aset.some(function(a){return a.kode===kode}))return fail('asForm','Kode '+kode+' sudah dipakai.');
+    rows.push({kode:kode,nama:nama,tgl:tgl,harga:harga,umur:umur,residu:kel==='TNH'?0:res,urut:seq+i,kat:kat,ent:ent,divisi:v('asDiv').trim(),lokasi:v('asLok').trim(),pic:v('asPic').trim(),kondisi:v('asKon'),kel:kel,metode:AS_KEL[kel].sm?v('asMet'):'GL',status:'Aktif',ket:''});
+  }
+  var total=harga*q,ap=[['Aset',rows]],jur=v('asJur'),ket='Perolehan aset '+rows[0].kode+(q>1?' s/d '+rows[q-1].kode:'')+' - '+nama;
+  if(jur==='kas'){var ak=v('asAkun')||'1200';ap.push(['Jurnal',jLines(tgl,ket,[['1700',total,0],[ak,0,total]])]);ap.push(['Kas',[{tgl:tgl,ket:ket,jenis:'Keluar',akun:accName(ak),jumlah:total}]])}
+  else if(jur==='awal')ap.push(['Jurnal',jLines(tgl,'Saldo awal '+ket.charAt(0).toLowerCase()+ket.slice(1),[['1700',total,0],['3200',0,total]])]);
+  commit('asForm',{appends:ap,ok:q+' aset ('+rows[0].kode+(q>1?' s/d '+rows[q-1].kode:'')+') tersimpan'+(jur==='none'?'.':' dan dijurnal '+rp(total)+'.')});
+}
+function onAsetLepas(){
+  if(asMissingCols())return fail('lepasForm','Kolom baru belum ada di sheet Aset. Tekan "Tambah kolom otomatis" di atas.');
+  var a=S.data.aset.find(function(x){return x.kode===v('asLAset')}),tgl=pdate(v('asLTgl')),harga=Math.max(0,Math.round(num(v('asLHarga')))),ak=v('asLAkun')||'1200';
+  if(!a||!tgl)return fail('lepasForm','Pilih aset dan isi tanggal pelepasan.');
+  if(tgl<a.tgl)return fail('lepasForm','Tanggal pelepasan sebelum tanggal perolehan.');
+  var akum=Math.round(deprM(a,lastPostIdx(TODAY))*perBulan(a)),nb=a.harga-akum,gl=harga-nb,lines=[];
+  if(harga>0)lines.push([ak,harga,0]);if(akum>0)lines.push(['1790',akum,0]);lines.push(['1700',0,a.harga]);
+  if(gl<0)lines.push(['6950',-gl,0]);else if(gl>0)lines.push(['6950',0,gl]);
+  var ket='Pelepasan aset '+a.kode+' - '+a.nama,ap=[['Jurnal',jLines(tgl,ket,lines)]];
+  if(harga>0)ap.push(['Kas',[{tgl:tgl,ket:ket,jenis:'Masuk',akun:accName(ak),jumlah:harga}]]);
+  var ups=[['status','Dilepas'],['tglLepas',tgl],['hargaLepas',harga],['akumLepas',akum]].map(function(z){return{sheet:'Aset',obj:a,field:z[0],value:z[1]}});
+  commit('lepasForm',{appends:ap,updates:ups,ok:'Aset '+a.kode+' dilepas. '+(gl<0?'Rugi ':gl>0?'Laba ':'Tanpa laba rugi ')+(gl?rp(Math.abs(gl)):'')+' dijurnal ke 6950.'});
+}
+function onAsEnt(){
+  var k=v('aeK').trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=v('aeN').trim();
+  if(!k||!n)return fail('asEntForm','Isi kode dan nama entitas.');
+  var E=asEnts().filter(function(x){return x.k!==k});E.push({k:k,n:n});
+  saveSettings('asEntForm',{'aset.ent':JSON.stringify(E)},'Entitas '+k+' disimpan.');
+}
+function onAsKat(){
+  var k=v('akK').trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=v('akN').trim(),kel=v('akKel'),u=Math.max(0,Math.floor(+v('akU')||0));
+  if(!k||!n)return fail('asKatForm','Isi kode dan nama kategori.');
+  if(kel==='TNH')u=0;else if(!u)return fail('asKatForm','Isi umur ekonomis buku (bulan).');
+  var K=asKats().filter(function(x){return x.k!==k});K.push({k:k,n:n,kel:kel,umur:u});
+  saveSettings('asKatForm',{'aset.kat':JSON.stringify(K)},'Kategori '+k+' disimpan.');
+}
+async function asLabels(){
+  var f=asS(),L=asRows().filter(function(a){return f.sel[a.kode]});if(!L.length)L=asRows();
+  if(!L.length)return toast('Tidak ada aset untuk dicetak.',true);
+  var dl=await getDl();
+  if(!dl){toast('Unduhan hanya tersedia saat halaman ini dibuka di Claude.',true);return}
+  var data;
+  try{
+    var pdf=makePdf(),W=pdf.W,H=pdf.H,M=24,cn=3,rn=9,cw=(W-2*M)/cn,ch=(H-2*M)/rn,per=cn*rn,INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],TEAL=[0,0.45,0.42],BRD=[0.6,0.66,0.7];
+    var cut=function(t,w,s,b){var l=wrapText(t,w,s,b);return l.length?l[0]:''};
+    L.forEach(function(a,i){
+      if(i%per===0)pdf.addPage();
+      var k=i%per,cx=M+(k%cn)*cw,cy=M+Math.floor(k/cn)*ch,x0=cx+3,y0=cy+3,w=cw-6,h=ch-6;
+      pdf.line(x0,y0,x0+w,y0,.7,BRD);pdf.line(x0,y0+h,x0+w,y0+h,.7,BRD);pdf.line(x0,y0,x0,y0+h,.7,BRD);pdf.line(x0+w,y0,x0+w,y0+h,.7,BRD);
+      pdf.text(x0+8,y0+13,cut(a.ent?asEntName(a.ent):(S.company||''),w-16,6.5,true),{size:6.5,bold:true,color:TEAL});
+      pdf.text(x0+8,y0+31,a.kode,{size:11,bold:true,color:INK});
+      var nm=wrapText(a.nama,w-16,7.5,false);nm.slice(0,2).forEach(function(t,j){pdf.text(x0+8,y0+43+j*9,t,{size:7.5,color:INK})});
+      pdf.text(x0+8,y0+h-17,cut([a.lokasi,a.pic].filter(Boolean).join(' | ')||(a.divisi||''),w-16,6.5,false),{size:6.5,color:GRAY});
+      pdf.text(x0+8,y0+h-8,'Perolehan '+fd(a.tgl)+(a.divisi?' | '+a.divisi:''),{size:6.5,color:GRAY});
+    });
+    data=pdf.finish();
+  }catch(e){toast('Stiker gagal disusun: '+shortMsg(e&&e.message),true);return}
+  var name='Stiker_Aset_'+iso(TODAY)+'.pdf';
+  try{await dl.save({filename:name,data:data});toast('File siap: '+name+' ('+L.length+' stiker)');logAdd('Cetak stiker aset',L.length+' aset')}
+  catch(e){var c=e&&e.code;toast(c==='declined'?'Unduhan dibatalkan.':'Unduhan tidak bisa dilakukan di tampilan ini ('+(c||'galat')+').',c!=='declined')}
+}
+/* ---------- Penyusutan fiskal (menu Pajak) ---------- */
+function viewAsetFiskal(){
+  var yr=asYear(),R2=asFiskalRows(S.data,yr),yrs=[];
+  for(var y=TODAY.getFullYear()+1;y>=TODAY.getFullYear()-6;y--)yrs.push(y);
+  var T={h:sum(R2,function(x){return x.a.harga}),kom:sum(R2,function(x){return x.kom}),dep:sum(R2,function(x){return x.dep}),nsb:sum(R2,function(x){return x.nsb})};
+  var am=acctMap(S.data.akun),b=glBal(S.data.jurnal,new Date(yr,0,1),new Date(yr+1,0,1)),bk=b['6500']?nat(acct(am,'6500'),b['6500']):0,K=asKoreksi(S.data,yr,bk);
+  var kp=kpi('Penyusutan buku (jurnal)',rpShort(bk),'<span>Akun 6500 tahun '+yr+'</span>')+kpi('Penyusutan fiskal',rpShort(T.dep),'<span>Menurut kelompok pajak</span>')+kpi('Koreksi fiskal',(K.susut>=0?'+':'-')+rpShort(Math.abs(K.susut)),'<span>'+(K.susut>=0?'Positif (menambah laba kena pajak)':'Negatif (mengurangi laba kena pajak)')+'</span>',false)+kpi('Nilai sisa buku fiskal',rpShort(T.nsb),'<span>Akhir tahun '+yr+'</span>');
+  var cols=[{k:'k',l:'Kode',v:function(x){return x.a.kode},nw:1,f:function(x){return'<b class="mono">'+esc(x.a.kode)+'</b>'}},{k:'n',l:'Nama aset',v:function(x){return x.a.nama}},
+    {k:'t',l:'Perolehan',v:function(x){return x.a.tgl},f:function(x){return esc(fd(x.a.tgl))},nw:1},{k:'h',l:'Harga',al:'r',n:1,v:function(x){return x.a.harga},f:function(x){return rp(x.a.harga)}},
+    {k:'g',l:'Kelompok',v:function(x){return x.kel},f:function(x){var kl=AS_KEL[x.kel];return esc(kl.l)+'<br><small class="dim">'+(kl.th?(x.met==='SM'?'Saldo menurun '+kl.sm:'Garis lurus '+kl.gl)+'%':'Tidak disusutkan')+'</small>'}},
+    {k:'b',l:'Susut buku',al:'r',n:1,v:function(x){return x.kom},f:function(x){return rp(x.kom)}},{k:'d',l:'Susut fiskal',al:'r',n:1,v:function(x){return x.dep},f:function(x){return'<b>'+rp(x.dep)+'</b>'}},
+    {k:'s',l:'Selisih',al:'r',n:1,v:function(x){return x.sel},f:function(x){return Math.round(x.sel)?rp(x.sel):'<span class="dim">-</span>'}},{k:'a',l:'Akum. fiskal',al:'r',n:1,v:function(x){return x.ak},f:function(x){return rp(x.ak)}},{k:'v',l:'Sisa buku fiskal',al:'r',n:1,v:function(x){return x.nsb},f:function(x){return rp(x.nsb)}}];
+  var lp=S.data.aset.filter(function(a){return a.status==='Dilepas'&&a.tglLepas&&a.tglLepas.getFullYear()===yr});
+  var lpHtml=lp.length?'<section class="card s12"><h2>Pelepasan aset tahun '+yr+'</h2><div class="tbl"><table><thead><tr><th>Kode</th><th>Aset</th><th class="r">Harga jual</th><th class="r">Laba (rugi) buku</th><th class="r">Laba (rugi) fiskal</th><th class="r">Koreksi</th></tr></thead><tbody>'+lp.map(function(a){var kom=(a.hargaLepas||0)-(a.harga-(a.akumLepas||0)),fis=(a.hargaLepas||0)-(a.harga-asFisAkum(a,9999));return'<tr><td class="mono">'+esc(a.kode)+'</td><td>'+esc(a.nama)+'</td><td class="r n">'+rp(a.hargaLepas||0)+'</td><td class="r n">'+rp(kom)+'</td><td class="r n">'+rp(fis)+'</td><td class="r n"><b>'+rp(fis-kom)+'</b></td></tr>'}).join('')+'</tbody></table></div></section>':'';
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div><section class="card s12"><div class="cardhead ctl"><h2>Penyusutan fiskal aset tetap tahun '+yr+'</h2><label class="ctl-in" for="asYr">Tahun pajak <select id="asYr">'+yrs.map(function(y){return'<option'+(y===yr?' selected':'')+'>'+y+'</option>'}).join('')+'</select></label>'+dlBtns('asetfiskal')+'</div>'+
+    '<div style="margin-top:12px">'+table('asetfiskal',cols,R2.slice().sort(function(a,b){return a.a.kode<b.a.kode?-1:1}),{nosort:true,empty:'Belum ada aset terdaftar. Isi lewat Accounting > Pendataan Aset.'})+'</div>'+
+    '<div class="sumline" style="margin-top:10px"><span>Harga perolehan <b>'+rp(T.h)+'</b></span><span>Susut buku (register) <b>'+rp(T.kom)+'</b></span><span>Susut fiskal <b>'+rp(T.dep)+'</b></span></div>'+
+    '<p class="hint" style="margin-top:8px">Penyusutan fiskal dimulai pada bulan perolehan. Garis lurus: harga dibagi masa manfaat kelompok. Saldo menurun hanya untuk bukan bangunan, dan nilai sisa dibebankan sekaligus pada tahun terakhir masa manfaat. Tanah tidak disusutkan. Koreksi fiskal = penyusutan buku di jurnal (akun 6500) dikurangi penyusutan fiskal, dan masuk otomatis ke SPT Tahunan Badan. Ini alat bantu hitung, bukan pengganti penghitungan konsultan pajak.</p></section>'+lpHtml+'</div>';
+}
+function rAsetData(D,o){
+  var rep=R('asetdata','Daftar Inventaris Aset',asOfLabel({to:addDays(o.today,1)})),L=D.aset.filter(function(a){return asLive(a,o.today)}).sort(function(a,b){return a.kode<b.kode?-1:1}),t=[0,0,0],rows=[],kt={};rep.divisi='Accounting';
+  L.forEach(function(a,i){
+    var ak=asetAkum(a,o.today);t[0]+=a.harga;t[1]+=ak;t[2]+=a.harga-ak;
+    var g=kt[a.kat||'-']||(kt[a.kat||'-']={n:0,h:0,a:0});g.n++;g.h+=a.harga;g.a+=ak;
+    rows.push({c:[String(i+1),a.kode,a.nama,a.kat||'-',a.status==='Dilepas'?'Dilepas':(a.kondisi||'Baik'),a.divisi||'-',[a.lokasi,a.pic].filter(Boolean).join(' / ')||'-',fmtN(a.harga),fmtN(a.harga-ak)]});
+  });
+  rows.push({c:['','Total '+L.length+' item','','','','','',fmtN(t[0]),fmtN(t[2])],b:1,rule:1,fill:1});
+  rep.sections.push(SEC('1. Daftar aset',['No','Kode','Rincian Barang','Kat.','Kondisi','Divisi','Lokasi / PIC','Harga (Rp)','Nilai Buku (Rp)'],['l','l','l','l','l','l','l','r','r'],[.6,2.2,3,.9,1.3,1.5,2.4,1.7,1.7],rows));
+  var kr=Object.keys(kt).sort().map(function(k){var g=kt[k],kk=asKatOf(k);return{c:[k+(kk?' - '+kk.n:''),String(g.n),fmtN(g.h),fmtN(g.a),fmtN(g.h-g.a)]}});
+  kr.push({c:['Total',String(L.length),fmtN(t[0]),fmtN(t[1]),fmtN(t[2])],b:1,rule:1,fill:1});
+  rep.sections.push(SEC('2. Rekapitulasi per kategori',['Kategori','Item','Harga Perolehan (Rp)','Akumulasi (Rp)','Nilai Buku (Rp)'],['l','r','r','r','r'],[4,1,2.2,2.2,2.2],kr));
+  rep.notes.push('Hanya aset aktif. Aset yang sudah dilepas tidak ikut dihitung.');
+  return rep;
+}
+function rAsetFiskal(D,o){
+  var yr=asYear(),R2=asFiskalRows(D,yr).sort(function(a,b){return a.a.kode<b.a.kode?-1:1}),rep=R('asetfiskal','Daftar Penyusutan Fiskal Aset Tetap','Tahun pajak '+yr),t=[0,0,0,0,0];rep.divisi='Tax';
+  var rows=R2.map(function(x){var kl=AS_KEL[x.kel];t[0]+=x.a.harga;t[1]+=x.kom;t[2]+=x.dep;t[3]+=x.ak;t[4]+=x.nsb;return{c:[x.a.kode,x.a.nama,fd(x.a.tgl),fmtN(x.a.harga),kl.l.replace('Kelompok ','K')+(kl.th?' '+(x.met==='SM'?'SM':'GL'):''),fmtN(x.kom),fmtN(x.dep),fmtN(x.ak),fmtN(x.nsb)]}});
+  rows.push({c:['','Total','',fmtN(t[0]),'',fmtN(t[1]),fmtN(t[2]),fmtN(t[3]),fmtN(t[4])],b:1,rule:1,fill:1});
+  rep.sections.push(SEC('',['Kode','Nama Aset','Perolehan','Harga (Rp)','Kel./Metode','Susut Buku (Rp)','Susut Fiskal (Rp)','Akum. Fiskal (Rp)','Sisa Buku Fiskal (Rp)'],['l','l','l','r','l','r','r','r','r'],[2.2,2.8,1.5,1.7,1.2,1.7,1.7,1.7,1.8],rows));
+  var am=acctMap(D.akun),b=glBal(D.jurnal,new Date(yr,0,1),new Date(yr+1,0,1)),bk=b['6500']?nat(acct(am,'6500'),b['6500']):0,K=asKoreksi(D,yr,bk);
+  rep.sections.push(SEC('Rekonsiliasi penyusutan',['Uraian','Jumlah (Rp)'],['l','r'],[6,2.4],[{c:['Beban penyusutan menurut jurnal (6500)',fmtN(bk)]},{c:['Penyusutan fiskal menurut register aset',fmtN(K.fis)]},{c:[K.susut>=0?'Koreksi fiskal positif':'Koreksi fiskal negatif',fmtN(Math.abs(K.susut))],b:1,rule:1,fill:1},{c:['Koreksi laba (rugi) pelepasan aset ('+K.nLepas+' aset)',fmtN(K.lepas)]}]));
+  rep.notes.push('Kelompok mengikuti Pasal 11 UU PPh dan PMK 96/PMK.03/2009 (diubah PMK 72 Tahun 2023). GL = garis lurus, SM = saldo menurun. Penyusutan dimulai pada bulan perolehan.');
+  return rep;
+}
 /* ---------- Analisis Retur ---------- */
 function rtCalc(D,o){
   var inR=function(d){return d&&(!o.from||d>=o.from)&&d<o.to},pj={};
@@ -5267,6 +5540,12 @@ function sptCalc(D,P,yr,st){
   var kom=pend-hpp-beb,pos=0,neg=0,posRows=[],negRows=[];
   bebList.forEach(function(x){var pc=Math.min(100,Math.max(0,+st.nd[x.kode]||0));if(pc){var j=Math.round(x.v*pc/100);pos+=j;posRows.push({ket:x.kode+' '+x.nama+' ('+pc+'% tidak dapat dikurangkan)',jml:j})}});
   st.man.forEach(function(m){var j=+m.jml||0;if(!j||!m.ket&&!j)return;if(m.jenis==='neg'){neg+=j;negRows.push({ket:m.ket||'Koreksi negatif',jml:j})}else{pos+=j;posRows.push({ket:m.ket||'Koreksi positif',jml:j})}});
+  var auto=null;
+  if(st.autoSusut!==false&&D.aset&&D.aset.length){
+    var bk=b['6500']?nat(acct(am,'6500'),b['6500']):0,s1,s2;auto=asKoreksi(D,yr,bk);s1=Math.round(auto.susut);s2=Math.round(auto.lepas);
+    if(s1>0){pos+=s1;posRows.push({ket:'Koreksi penyusutan aset (buku '+fmtN(bk)+', fiskal '+fmtN(auto.fis)+')',jml:s1})}else if(s1<0){neg+=-s1;negRows.push({ket:'Koreksi penyusutan aset (buku '+fmtN(bk)+', fiskal '+fmtN(auto.fis)+')',jml:-s1})}
+    if(s2>0){pos+=s2;posRows.push({ket:'Koreksi laba pelepasan aset (fiskal vs buku)',jml:s2})}else if(s2<0){neg+=-s2;negRows.push({ket:'Koreksi rugi pelepasan aset (fiskal vs buku)',jml:-s2})}
+  }
   var neto=kom+pos-neg,komp=neto>0?Math.min(Math.max(0,+st.rugi||0),neto):0,dasar=Math.max(0,neto-komp),pkp=Math.floor(dasar/1000)*1000,rugiBaru=neto<0?-neto:0;
   var tf=P.pphBadan/100,mode=st.tarif||'auto',pph=0,cara='';
   if(mode==='final'){pph=Math.round(pend*P.umkm/100);cara='PPh final UMKM '+P.umkm+'% x peredaran bruto (PP 55/2022). Tidak ada PKP dan tidak ada kredit pajak.';pkp=0}
@@ -5277,7 +5556,7 @@ function sptCalc(D,P,yr,st){
   var reg=sum(D.pajak.filter(function(x){return x.jenis==='PPh 25'&&x.masaT===yr}),function(x){return x.jumlah}),b25=b['1600']?b['1600'].d-b['1600'].k:0;
   var k25=st.k25===''||st.k25==null?(reg||Math.max(0,b25)):+st.k25||0,k25src=st.k25===''||st.k25==null?(reg?'register PPh 25':b25>0?'saldo akun 1600':'belum ada'):'input manual';
   var kred=mode==='final'?0:(+st.k22||0)+(+st.k23||0)+(+st.k24||0)+k25,selisih=pph-kred;
-  return{yr:yr,mode:mode,pend:pend,hpp:hpp,beb:beb,bebList:bebList,kotor:pend-hpp,kom:kom,pos:pos,neg:neg,posRows:posRows,negRows:negRows,neto:neto,komp:komp,pkp:pkp,rugiBaru:rugiBaru,pph:pph,cara:cara,
+  return{auto:auto,yr:yr,mode:mode,pend:pend,hpp:hpp,beb:beb,bebList:bebList,kotor:pend-hpp,kom:kom,pos:pos,neg:neg,posRows:posRows,negRows:negRows,neto:neto,komp:komp,pkp:pkp,rugiBaru:rugiBaru,pph:pph,cara:cara,
     k22:+st.k22||0,k23:+st.k23||0,k24:+st.k24||0,k25:k25,k25src:k25src,kred:kred,selisih:selisih,ang25:mode==='final'?0:Math.max(0,Math.round(((pph-(+st.k22||0)-(+st.k23||0)-(+st.k24||0))/12))),
     memenuhiUmkm:pend<=TAX_BATAS_UMKM};
 }
@@ -5315,6 +5594,7 @@ function viewSpt(){
     '<h3 style="margin:14px 0 6px;font-size:14px">Koreksi fiskal lain (manual)</h3><div class="sptmans">'+manHtml+'</div><p class="hint" style="margin-top:6px">Contoh positif: selisih penyusutan komersial dan fiskal, cadangan piutang. Contoh negatif: penghasilan yang sudah kena PPh final (bunga deposito, sewa tanah dan bangunan), penghasilan bukan objek pajak.</p>'+
     '<div class="form-grid" style="margin-top:12px">'+
     sel('sptTarif','Skema tarif',[['auto','Otomatis (Pasal 31E bila memenuhi syarat)'],['umum','Tarif umum '+S.tax.pphBadan+'% tanpa fasilitas'],['publik','Perusahaan terbuka (tarif turun 3 poin)'],['final','PPh final UMKM '+S.tax.umkm+'% dari peredaran']].map(function(o){return'<option value="'+o[0]+'"'+(st.tarif===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join(''))+
+    '<label class="chk wide" for="sptAuto"><input type="checkbox" id="sptAuto"'+(st.autoSusut!==false?' checked':'')+'> Hitung otomatis koreksi penyusutan dan pelepasan aset dari Pendataan Aset</label>'+
     inp('sptRugi','Kerugian fiskal tahun sebelumnya yang dikompensasikan (Rp)','type="number" min="0" step="1" value="'+(+st.rugi||0)+'"')+
     inp('sptK22','Kredit pajak PPh Pasal 22 (Rp)','type="number" min="0" step="1" value="'+(+st.k22||0)+'"')+inp('sptK23','Kredit pajak PPh Pasal 23 (Rp)','type="number" min="0" step="1" value="'+(+st.k23||0)+'"')+inp('sptK24','Kredit pajak PPh Pasal 24 (Rp)','type="number" min="0" step="1" value="'+(+st.k24||0)+'"')+
     inp('sptK25','Angsuran PPh Pasal 25 (Rp), kosongkan agar otomatis','type="number" min="0" step="1" placeholder="Otomatis: '+rp(c.k25)+'" value="'+(st.k25===''||st.k25==null?'':+st.k25)+'"')+'</div>'+
@@ -5327,7 +5607,7 @@ function viewSpt(){
     '<p class="hint">Batas waktu: setor PPh 29 sebelum SPT disampaikan, lapor paling lambat akhir bulan keempat setelah tahun pajak (30 April untuk tahun kalender). Perhitungan ini bantuan dari data jurnal dan isian Anda, bukan pengganti penghitungan konsultan pajak.</p></section>'+form+'</div>';
 }
 async function sptSave(){
-  var yr=sptYear(),st={nd:{},man:[],rugi:+v('sptRugi')||0,tarif:v('sptTarif'),k22:+v('sptK22')||0,k23:+v('sptK23')||0,k24:+v('sptK24')||0,k25:v('sptK25')===''?'':+v('sptK25')||0};
+  var yr=sptYear(),st={nd:{},man:[],rugi:+v('sptRugi')||0,tarif:v('sptTarif'),autoSusut:$('sptAuto')?$('sptAuto').checked:true,k22:+v('sptK22')||0,k23:+v('sptK23')||0,k24:+v('sptK24')||0,k25:v('sptK25')===''?'':+v('sptK25')||0};
   S.data.akun&&document.querySelectorAll('[id^=sptNd_]').forEach(function(e){var n=+e.value||0;if(n)st.nd[e.id.slice(6)]=Math.min(100,Math.max(0,n))});
   for(var i=0;i<12;i++){var k=$('sptMk'+i);if(!k)break;var j=+$('sptMn'+i).value||0;if(j||k.value.trim())st.man.push({ket:k.value.trim(),jenis:$('sptMj'+i).value,jml:j})}
   var mp={};mp['spt'+yr]=JSON.stringify(st);await saveSettings('sptForm',mp,'Isian SPT tahun '+yr+' disimpan.');
@@ -5490,7 +5770,7 @@ function onAkun(){
 function postDepr(){
   var lp=lastPostInfo();
   if(lp.posted||!(lp.amt>0))return;
-  commit('asetForm',{appends:[['Jurnal',jLines(new Date(lp.y,lp.m,28),lp.ket,[['6500',lp.amt,0],['1790',0,lp.amt]])]],ok:'Jurnal '+lp.ket+' ('+rp(lp.amt)+') diposting.'});
+  commit('asetPost',{appends:[['Jurnal',jLines(new Date(lp.y,lp.m,28),lp.ket,[['6500',lp.amt,0],['1790',0,lp.amt]])]],ok:'Jurnal '+lp.ket+' ('+rp(lp.amt)+') diposting.'});
 }
 
 /* ---------- Ubah dan hapus data ---------- */
@@ -5503,7 +5783,7 @@ var EC={
   Pembelian:{t:'Pembelian',f:[['tgl','Tanggal','date'],['faktur','No Faktur'],['pemasok','Pemasok'],['ket','Keterangan'],['dpp','DPP (Rp)','num'],['ppn','PPN (Rp)','num'],['jatuhTempo','Jatuh tempo','date'],['dibayar','Dibayar (Rp)','num'],['fp','No Faktur Pajak']]},
   Akun:{t:'Akun',f:[['kode','Kode'],['nama','Nama akun'],['tipe','Tipe','sel',['Aset','Liabilitas','Ekuitas','Pendapatan','HPP','Beban']],['normal','Saldo normal','sel',['Debit','Kredit']]]},
   Jurnal:{t:'Baris jurnal',f:[['tgl','Tanggal','date'],['no','No Jurnal'],['ket','Keterangan'],['akun','Akun','sel',AKUN_OPT],['debit','Debit (Rp)','num'],['kredit','Kredit (Rp)','num']]},
-  Aset:{t:'Aset tetap',f:[['kode','Kode'],['nama','Nama aset'],['tgl','Tanggal perolehan','date'],['harga','Harga perolehan (Rp)','num'],['umur','Umur (bulan)','num'],['residu','Nilai residu (Rp)','num']]},
+  Aset:{t:'Aset tetap',f:[['kode','Kode'],['nama','Nama aset'],['tgl','Tanggal perolehan','date'],['harga','Harga perolehan (Rp)','num'],['umur','Umur (bulan)','num'],['residu','Nilai residu (Rp)','num'],['kat','Kategori','sel',function(){return[['','(belum diisi)']].concat(asKats().map(function(k){return[k.k,k.k+' - '+k.n]}))}],['ent','Entitas','sel',function(){return[['','(belum diisi)']].concat(asEnts().map(function(e){return[e.k,e.k+' - '+e.n]}))}],['divisi','Divisi'],['lokasi','Lokasi'],['pic','PIC'],['kondisi','Kondisi','sel',function(){return AS_KON}],['kel','Kelompok pajak','sel',function(){return[['','(otomatis dari kategori)']].concat(Object.keys(AS_KEL).map(function(k){return[k,AS_KEL[k].l]}))}],['metode','Metode pajak','sel',function(){return[['GL','Garis lurus'],['SM','Saldo menurun (bukan bangunan)']]}],['ket','Keterangan']]},
   Anggaran:{t:'Anggaran',f:[['akun','Akun','sel',AKUN_OPT],['jumlah','Anggaran bulanan (Rp)','num']]},
   Pajak:{t:'Catatan pajak',f:[['tgl','Tanggal','date'],['jenis','Jenis pajak','sel',['PPh 21','PPh 23','PPh 4(2)','PPh 25']],['masaB','Masa (bulan 1-12)','num'],['masaT','Masa (tahun)','num'],['dasar','Dasar pengenaan (Rp)','num'],['tarif','Tarif (%)','num'],['jumlah','Jumlah (Rp)','num'],['status','Status','sel',['Belum Disetor','Sudah Disetor','Sudah Dilapor']],['ket','Keterangan']]},
   PO:{t:'Purchase order',f:[['tgl','Tanggal','date'],['no','No PO'],['pemasok','Pemasok','sel',function(){return supNames()}],['kode','Kode barang','sel',function(){return S.data.stok.map(function(s){return[s.kode,s.kode+' '+s.nama]})}],['qty','Qty','num'],['harga','Harga satuan (Rp)','num'],['diterima','Diterima','num'],['status','Status','sel',PO_ST],['tglKirim','Tgl kirim','date'],['faktur','No faktur pembelian'],['ket','Keterangan']]},
@@ -7813,7 +8093,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -7842,11 +8122,15 @@ document.addEventListener('submit',function(e){
   FORMS[id]();
 });
 document.addEventListener('click',function(e){if(S.notifOpen&&!e.target.closest('#notifWrap')){S.notifOpen=false;renderNotif()}});
+document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='asMaster')S.asMasterOpen=e.target.open},true);
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.dataset&&t.dataset.fresi!==undefined){S.fpResi=S.fpResi||{};S.fpResi[t.dataset.fresi]=t.value;return}
   if(t.id==='mpQ'){mpS().q=t.value;renderView();var q0=$('mpQ');if(q0){q0.focus();q0.setSelectionRange(q0.value.length,q0.value.length)}return}
   if(t.id==='mpFrom'||t.id==='mpTo'){mpS()[t.id==='mpFrom'?'from':'to']=t.value;renderView();return}
+  if(t.closest&&t.closest('#asForm')){asFormSync(t.id);return}
+  if(t.id==='asfSt'||t.id==='asfKat'||t.id==='asfEnt'||t.id==='asfKon'){asS()[{asfSt:'st',asfKat:'kat',asfEnt:'ent',asfKon:'kon'}[t.id]]=t.value;renderView();return}
+  if(t.id==='asYr'){S.asYr=+t.value;renderView();return}
   if(t.id==='sptYr'){S.sptYr=+t.value;S.msg.sptForm=null;renderView();return}
   if(t.id==='mpaCh'){mpSA().ch=t.value;renderView();return}
   if(t.id==='mpaPay'){mpSA().pay=t.value;renderView();return}
@@ -7997,6 +8281,13 @@ document.addEventListener('click',function(e){
   else if(a==='mpa-add'){var sd=mpSA();sd.add=!sd.add;S.msg.mpaForm=null;renderView()}
   else if(a==='mpa-bulk'){mpaBulk(t.dataset.w)}
   else if(a==='mp-addcols'){mpAddCols()}
+  else if(a==='as-ck'){var asq=asS();if(t.checked)asq.sel[t.dataset.k]=1;else delete asq.sel[t.dataset.k];renderView()}
+  else if(a==='as-all'){var asw=asS(),asr=asRows(),asv=asr.length&&asr.every(function(x){return asw.sel[x.kode]});asr.forEach(function(x){if(asv)delete asw.sel[x.kode];else asw.sel[x.kode]=1});renderView()}
+  else if(a==='as-label'){asLabels()}
+  else if(a==='as-cols'){asAddCols()}
+  else if(a==='as-ent-del'){var aek=t.dataset.k,aee=asEnts();if(S.data.aset.some(function(x){return x.ent===aek}))return toast('Entitas '+aek+' masih dipakai aset.',true);if(aee.length<=1)return toast('Minimal satu entitas.',true);saveSettings('asEntForm',{'aset.ent':JSON.stringify(aee.filter(function(x){return x.k!==aek}))},'Entitas '+aek+' dihapus.')}
+  else if(a==='as-kat-del'){var akk=t.dataset.k,akl=asKats();if(S.data.aset.some(function(x){return x.kat===akk}))return toast('Kategori '+akk+' masih dipakai aset.',true);if(akl.length<=1)return toast('Minimal satu kategori.',true);saveSettings('asKatForm',{'aset.kat':JSON.stringify(akl.filter(function(x){return x.k!==akk}))},'Kategori '+akk+' dihapus.')}
+  else if(a==='as-kat-reset'){saveSettings('asKatForm',{'aset.kat':''},'Kategori dikembalikan ke bawaan.')}
   else if(a==='toko-add'){S.tokoEd=-1;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-edit'){S.tokoEd=+t.dataset.i;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-del'){var ti=+t.dataset.i;if(S.tokoDel!==ti){S.tokoDel=ti;renderView();return}S.tokoDel=null;var to=S.data.toko[ti];if(to)commit('tokoForm',{deletes:[{sheet:'Toko',objs:[to]}],ok:'Toko '+to.alias+' dihapus.'})}
