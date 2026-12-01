@@ -4709,7 +4709,7 @@ function viewMpShopee(){return mpOrdersView('shopee',['Shopee'],'Pesanan Shopee'
 function viewMpTiktok(){return mpOrdersView('tiktok',['TikTok','Tokopedia'],'Pesanan TikTok & Tokopedia','Kelola dan sinkronisasi pesanan dari channel TikTok Shop / Tokopedia.',MP_ICO.tt,'mp-tt','CSV Pesanan','pesanan TikTok / Tokopedia')}
 function viewMpLazada(){return mpOrdersView('lazada',['Lazada'],'Pesanan Lazada','Kelola dan sinkronisasi pesanan khusus channel Lazada.',MP_ICO.lz,'mp-lz','Excel Lazada','pesanan Lazada')}
 function mpChTabs(act,cur){
-  var T=[['Shopee','Shopee'],['TikTok','TikTok x Tokopedia'],['Lazada','Lazada'],['WhatsApp','WhatsApp',1]];
+  var T=[['Shopee','Shopee'],['TikTok','TikTok x Tokopedia'],['Lazada','Lazada']];
   return'<div class="mptabs" role="tablist">'+T.map(function(t){return'<button type="button" role="tab" class="mptab'+(t[0]===cur?' on':'')+'" aria-selected="'+(t[0]===cur)+'"'+(t[2]?' disabled':'')+' data-act="'+act+'" data-v="'+t[0]+'">'+esc(t[1])+(t[2]?' <i>SEGERA</i>':'')+'</button>'}).join('')+'</div>';
 }
 function mpChOk(sel,ch){return sel==='TikTok'?(ch==='TikTok'||ch==='Tokopedia'):ch===sel}
