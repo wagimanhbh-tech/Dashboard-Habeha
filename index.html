@@ -5344,7 +5344,7 @@ function viewAsetData(){
   var pm=S.msg.asetPost;
   return'<div class="grid">'+banner+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+
     (post||pm?'<section class="card s12"><div class="actions">'+post+'</div><p class="msg'+(pm&&pm.err?' err':'')+'" data-for="asetPost" style="margin-top:6px">'+esc(pm?pm.t:'')+'</p></section>':'')+
-    form+list+lepas+asMasterHtml()+'</div>';
+    form+list+lepas+asImpHtml()+asMasterHtml()+'</div>';
 }
 function asFormSync(id){
   var kt=asKatOf(v('asKat')),kl=kt?AS_KEL[kt.kel]:AS_KEL.K3;
@@ -5468,6 +5468,60 @@ function rAsetFiskal(D,o){
   rep.sections.push(SEC('Rekonsiliasi penyusutan',['Uraian','Jumlah (Rp)'],['l','r'],[6,2.4],[{c:['Beban penyusutan menurut jurnal (6500)',fmtN(bk)]},{c:['Penyusutan fiskal menurut register aset',fmtN(K.fis)]},{c:[K.susut>=0?'Koreksi fiskal positif':'Koreksi fiskal negatif',fmtN(Math.abs(K.susut))],b:1,rule:1,fill:1},{c:['Koreksi laba (rugi) pelepasan aset ('+K.nLepas+' aset)',fmtN(K.lepas)]}]));
   rep.notes.push('Kelompok mengikuti Pasal 11 UU PPh dan PMK 96/PMK.03/2009 (diubah PMK 72 Tahun 2023). GL = garis lurus, SM = saldo menurun. Penyusutan dimulai pada bulan perolehan.');
   return rep;
+}
+
+/* impor aset dari CSV */
+var AS_KATNAME={ELC:'Elektronik dan Perlengkapan Lain',ACC:'Aksesoris dan Perlengkapan Lain'};
+function asImpHtml(){
+  var n=S.asImpTxt?Math.max(0,parseCsv(S.asImpTxt).length-1):0;
+  return'<details class="card s12" id="asImp"'+(S.asImpOpen||n?' open':'')+'><summary style="cursor:pointer;font-weight:700">Impor aset dari CSV</summary>'+
+    '<form data-form="asImpForm" class="form-grid" style="margin-top:12px"><label for="asImpFile" class="wide">Berkas CSV daftar aset'+
+    '<input id="asImpFile" type="file" accept=".csv,text/csv"></label>'+
+    '<p class="hint wide">Kolom: No Urut, Kode Aset, Entitas, Unit/Divisi, Kode Kategori, Bulan/Tahun Perolehan (2025-08), Nama Barang, Lokasi, PIC, Harga Perolehan, Kondisi, Keterangan. Entitas dan kategori yang belum ada dibuat otomatis. Kode yang sudah terdaftar dilewati. Impor tidak membuat jurnal.</p>'+
+    (n?'<p class="wide"><b>'+esc(S.asImpName||'berkas')+'</b>: '+n+' baris siap diimpor.</p>':'')+
+    '<div class="wide"><button type="submit" class="btn primary"'+(n?'':' disabled')+'>Impor '+(n||'')+' aset</button></div></form>'+
+    '<p class="msg'+(S.msg.asImpForm&&S.msg.asImpForm.err?' err':'')+'" data-for="asImpForm">'+esc(S.msg.asImpForm?S.msg.asImpForm.t:'')+'</p></details>';
+}
+function asImpFile(f){
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){S.asImpTxt=String(r.result||'');S.asImpName=f.name;S.asImpOpen=true;setMsg('asImpForm','',false);renderView()};
+  r.readAsText(f,'utf-8');
+}
+function onAsImport(){
+  if(asMissingCols())return fail('asImpForm','Kolom baru belum ada di sheet Aset. Tekan "Tambah kolom otomatis" di atas.');
+  var t=parseCsv(S.asImpTxt||'');if(t.length<2)return fail('asImpForm','Pilih berkas CSV dulu.');
+  var norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')},H={};
+  t[0].forEach(function(h,i){H[norm(h)]=i});
+  var col=function(){for(var i=0;i<arguments.length;i++)if(H[arguments[i]]!==undefined)return H[arguments[i]];return-1};
+  var c={urut:col('nourut','urut'),kode:col('kodeaset','kode'),ent:col('entitas','namaperusahaan','perusahaan'),div:col('unitdivisi','divisi','unit'),kat:col('kodekategori','kategori'),tgl:col('bulantahunperolehan','tanggalperolehan','tanggal','tgl'),nama:col('namabarang','nama','rincianbarang'),lok:col('lokasi','lokasipenempatan'),pic:col('pic'),harga:col('hargaperolehan','harga'),kon:col('kondisi'),ket:col('keterangan')};
+  if(c.kode<0||c.nama<0||c.harga<0||c.tgl<0||c.kat<0)return fail('asImpForm','Judul kolom wajib tidak ditemukan: Kode Aset, Kode Kategori, Bulan/Tahun Perolehan, Nama Barang, Harga Perolehan.');
+  var E=asEnts(),K=asKats(),newE=false,newK=false,have={},rows=[],skip=0,bad=0,seq=asNextSeq();
+  if(!getSet('aset.ent','')&&!S.data.aset.length){E=[];newE=true}
+  S.data.aset.forEach(function(a){have[a.kode]=1});
+  var g=function(r,i){return i<0?'':String(r[i]==null?'':r[i]).trim()};
+  t.slice(1).forEach(function(r){
+    var kode=g(r,c.kode),nama=g(r,c.nama),harga=Math.round(num(g(r,c.harga))),ts=g(r,c.tgl),tgl,m;
+    if(!kode&&!nama)return;
+    m=ts.match(/^(\d{4})-(\d{1,2})$/);tgl=m?new Date(+m[1],+m[2]-1,1):pdate(ts);
+    if(!kode||!nama||!(harga>0)||!tgl){bad++;return}
+    if(have[kode]){skip++;return}
+    have[kode]=1;
+    var kc=g(r,c.kat).toUpperCase(),kt=K.find(function(x){return x.k===kc});
+    if(!kt){kt={k:kc,n:AS_KATNAME[kc]||kc,kel:'K1',umur:48};K.push(kt);newK=true}
+    var et=g(r,c.ent),ek=(kode.split('/')[0]||'').toUpperCase(),en=E.find(function(x){return x.k===et.toUpperCase()||x.n.toUpperCase()===et.toUpperCase()||(ek&&x.k===ek)});
+    if(!en){en={k:ek||asInitials(et),n:et||ek};E.push(en);newE=true}
+    var u=+g(r,c.urut);if(!(u>0))u=seq;if(u>=seq)seq=u+1;
+    var kon=g(r,c.kon);if(AS_KON.indexOf(kon)<0)kon='Baik';
+    rows.push({kode:kode,nama:nama,tgl:tgl,harga:harga,umur:kt.kel==='TNH'?0:kt.umur,residu:0,urut:u,kat:kt.k,ent:en.k,divisi:g(r,c.div),lokasi:g(r,c.lok),pic:g(r,c.pic),kondisi:kon,kel:kt.kel,metode:'GL',status:'Aktif',ket:g(r,c.ket)});
+  });
+  if(!rows.length)return fail('asImpForm',(skip?skip+' baris sudah terdaftar. ':'')+(bad?bad+' baris tidak valid. ':'')+'Tidak ada aset baru untuk diimpor.');
+  var tot=rows.reduce(function(a,x){return a+x.harga},0);
+  commit('asImpForm',{appends:[['Aset',rows]],ok:rows.length+' aset diimpor (total perolehan '+rp(tot)+')'+(skip?', '+skip+' dilewati karena kode sudah ada':'')+(bad?', '+bad+' baris tidak valid':'')+'.',after:function(){
+    S.asImpTxt='';S.asImpName='';
+    var mp={};if(newE)mp['aset.ent']=JSON.stringify(E);if(newK)mp['aset.kat']=JSON.stringify(K);
+    if(Object.keys(mp).length)saveSettings('asImpForm',mp,'Entitas dan kategori baru disimpan.');
+  }});
 }
 /* ---------- Analisis Retur ---------- */
 function rtCalc(D,o){
@@ -8093,7 +8147,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -8177,6 +8231,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='impFiles'){onImpFiles(t.files);return}
   if(t.id==='mpFile'){var fl=t.files;mpReadFiles(fl,t.dataset.kind);return}
+  if(t.id==='asImpFile'){asImpFile(t.files&&t.files[0]);return}
   if(t.id==='sLogo'){onLogoFile(t.files&&t.files[0]);t.value='';return}
   if(t.id==='impPost'){impOpt().post=t.checked;renderView();return}
   if(t.id==='impAkun'){impOpt().akun=t.value;renderView();return}
