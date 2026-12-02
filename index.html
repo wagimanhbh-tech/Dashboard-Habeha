@@ -811,7 +811,7 @@ function salePpn(x,eff){return x.kenaPpn==='Tidak'?0:Math.round(x.total*eff)}
 var SCHEMA={
   Penjualan:{rows:20000,key:'penjualan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Kategori','kategori','str'],['Produk','produk','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Total','total','num'],['Status','status','str'],['Kena PPN','kenaPpn','str','opt'],['Sales','sales','str','opt'],['Divisi','divisi','str','opt'],['No HP','hp','str','opt'],['Provinsi','prov','str','opt'],['Kota','kota','str','opt'],['Kecamatan','kec','str','opt'],['Alamat','alamat','str','opt'],['Metode Bayar','metode','str','opt'],['Ekspedisi','ekspedisi','str','opt'],['Ongkir','ongkir','num','opt'],['Diskon','diskon','num','opt']]},
   Piutang:{rows:20000,key:'piutang',need:'jatuhTempo',cols:[['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Tanggal Faktur','tglFaktur','date'],['Jatuh Tempo','jatuhTempo','date'],['Jumlah','jumlah','num'],['Dibayar','dibayar','num']]},
-  Stok:{key:'stok',need:null,cols:[['Kode','kode','str'],['Nama Barang','nama','str'],['Kategori','kategori','str'],['Stok','stok','num'],['Stok Minimum','min','num'],['Harga Pokok','hpp','num'],['Harga Jual','hjual','num']]},
+  Stok:{key:'stok',need:null,cols:[['Kode','kode','str'],['Nama Barang','nama','str'],['Kategori','kategori','str'],['Stok','stok','num'],['Stok Minimum','min','num'],['Harga Pokok','hpp','num'],['Harga Jual','hjual','num'],['Barcode','barcode','str','opt']]},
   Kas:{rows:20000,key:'kas',need:'tgl',cols:[['Tanggal','tgl','date'],['Keterangan','ket','str'],['Jenis','jenis','str'],['Akun','akun','str'],['Jumlah','jumlah','num']]},
   Pembelian:{key:'pembelian',need:'tgl',cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Pemasok','pemasok','str'],['Keterangan','ket','str'],['DPP','dpp','num'],['PPN','ppn','num'],['Jatuh Tempo','jatuhTempo','date'],['Dibayar','dibayar','num'],['No Faktur Pajak','fp','str']]},
   Akun:{key:'akun',need:null,cols:[['Kode','kode','str'],['Nama Akun','nama','str'],['Tipe','tipe','str'],['Saldo Normal','normal','str']]},
@@ -834,6 +834,8 @@ var SCHEMA={
   ClaimPaket:{key:'claim',need:'no',rows:20000,cols:[['Tanggal','tgl','date'],['No Claim','no','str'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Kurir','kurir','str'],['Jenis','jenis','str'],['Nilai Claim','nilai','num'],['Status','status','str'],['Tgl Cair','tglCair','date'],['Nilai Cair','cair','num'],['Diterima di','akun','str'],['Keterangan','ket','str'],['Dibuat Oleh','oleh','str']]},
   PettyCash:{key:'petty',need:'no',rows:20000,cols:[['Tanggal','tgl','date'],['No','no','str'],['Jenis','jenis','str'],['Akun','akun','str'],['Uraian','ket','str'],['Penerima','pihak','str'],['Jumlah','jumlah','num'],['No Bukti','bukti','str'],['Dicatat Oleh','oleh','str']]},
   TargetPIC:{key:'targetpic',need:'pic',rows:5000,cols:[['Periode','tgl','date'],['PIC','pic','str'],['Target Omzet','target','num'],['Dibuat Oleh','oleh','str']]},
+  Penagihan:{key:'penagihan',need:'faktur',rows:20000,cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Catatan','catatan','str'],['Janji Bayar','janji','date'],['Oleh','pic','str']]},
+  ReturBeli:{key:'returbeli',need:'no',rows:20000,cols:[['No','no','str'],['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Pemasok','pemasok','str'],['Kode Barang','kode','str'],['Gudang','gudang','str'],['Qty','qty','num'],['Harga','harga','num'],['PPN','ppn','num'],['Alasan','ket','str']]},
   Audit:{key:'audit',need:'no',rows:20000,cols:[['No','no','str'],['Tanggal','tgl','date'],['Area','area','str'],['Risiko','risiko','str'],['Temuan','temuan','str'],['Rekomendasi','rekom','str'],['PIC','pic','str'],['Tenggat','tenggat','date'],['Status','status','str'],['Tindak Lanjut','tl','str'],['Tgl Selesai','tglSelesai','date'],['Dibuat Oleh','dibuat','str']]},
   Agenda:{key:'agenda',need:'no',rows:20000,cols:[['Tanggal','tgl','date'],['Jam','jam','str'],['Judul','judul','str'],['Jenis','jenis','str'],['Keterangan','ket','str'],['Pemilik','pemilik','str'],['Pengingat (hari sebelum)','ingat','num'],['Prioritas','prio','str'],['Status','status','str'],['No','no','str']]},
   Lacak:{key:'lacak',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['No Resi','resi','str'],['Status','status','str'],['Lokasi','lokasi','str'],['Keterangan','ket','str']]},
@@ -849,7 +851,7 @@ var SCHEMA={
   Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt'],['Akses Edit','aksesEdit','str','opt']]},
   Pajak:{key:'pajak',need:'tgl',cols:[['Tanggal','tgl','date'],['Jenis Pajak','jenis','str'],['Masa Bulan','masaB','num'],['Masa Tahun','masaT','num'],['Dasar Pengenaan','dasar','num'],['Tarif Persen','tarif','num'],['Jumlah','jumlah','num'],['Status','status','str'],['Keterangan','ket','str']]}
 };
-var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Toko','ClaimPaket','PettyCash','TargetPIC','Agenda','Audit'];
+var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Toko','ClaimPaket','PettyCash','TargetPIC','Agenda','Audit','Penagihan','ReturBeli'];
 function emptyData(){var o={};SHEETS.forEach(function(n){o[SCHEMA[n].key]=[]});return o}
 function toObjects(name,values){
   var sc=SCHEMA[name];
@@ -2867,16 +2869,16 @@ function parseFrac(s){s=String(s).trim().replace(',','.');var m=s.match(/^(\d+(?
 
 var GROUPS=[
  {id:'executive',l:'Ringkasan Executive',tabs:[['exec','Ikhtisar Eksekutif'],['ringkasan','Ringkasan Penjualan']]},
- {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya']]},
+ {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya'],['pengingat','Pusat Pengingat']]},
  {id:'audit',l:'Audit Internal',tabs:[['audit','Ringkasan Audit'],['audtemuan','Temuan dan Tindak Lanjut'],['auditlog','Jejak Aktivitas']]},
  {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['invoice','Invoice'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman']]},
  {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
- {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['hutang','Hutang'],['anggaran','Anggaran'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir']]},
- {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku']]},
- {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['terimaretur','Penerimaan Retur'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan'],['gudanglap','Laporan Warehouse']]},
+ {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['penagihan','Penagihan Piutang'],['rekoncod','Rekonsiliasi COD'],['hutang','Hutang'],['anggaran','Anggaran'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir']]},
+ {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['rekonbank','Rekonsiliasi Bank'],['margin','Margin SKU dan Platform'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku']]},
+ {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['terimaretur','Penerimaan Retur'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['opnjadwal','Jadwal Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan'],['gudanglap','Laporan Warehouse']]},
  {id:'fulfillment',l:'Fulfillment',tabs:[['fpdaftar','Daftar Pesanan'],['fpproses','Proses Paket'],['fpcetak','Cetak Manifes']]},
- {id:'purchasing',l:'Purchasing',tabs:[['beli','Ringkasan'],['po','Purchase Order'],['terimapo','Penerimaan dan Faktur'],['pemasok','Pemasok'],['rekom','Rekomendasi Pesan']]},
+ {id:'purchasing',l:'Purchasing',tabs:[['beli','Ringkasan'],['po','Purchase Order'],['terimapo','Penerimaan dan Faktur'],['pemasok','Pemasok'],['returbeli','Retur ke Pemasok'],['rekom','Rekomendasi Pesan']]},
  {id:'paket',l:'Monitoring Paket',tabs:[['pkdash','Ringkasan'],['pkdaftar','Daftar Paket'],['pkclaim','Input Claim Paket'],['pkretur','Analisis Retur'],['pklacak','Pelacakan'],['pkkurir','Kinerja Kurir'],['pkplg','Per Pelanggan']]},
  {id:'marketing',l:'Marketing',tabs:[['mkdash','Ringkasan'],['mktarget','Target Brand'],['mkiklan','Spending Iklan'],['mkkinerja','Kinerja dan ROAS'],['mkbrand','Brand']]},
  {id:'pengajuan',l:'Pengajuan Anggaran',tabs:[['pjbuat','Buat Pengajuan'],['pjdaftar','Daftar dan Persetujuan'],['pjcair','Pencairan']]},
@@ -2887,7 +2889,7 @@ var GROUPS=[
  {id:'laporan',l:'Laporan',tabs:[['laporan','Laporan Keuangan'],['rekap','Rekap Periodik']]}
 ];
 var TABS=[];GROUPS.forEach(function(g){g.tabs.forEach(function(t){TABS.push(t[0])})});
-var TF={audit:'',audtemuan:'',auditlog:'q',invoice:'pq',terimaretur:'',asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
+var TF={penagihan:'',rekoncod:'',rekonbank:'',margin:'p',opnjadwal:'q',returbeli:'',pengingat:'',audit:'',audtemuan:'',auditlog:'q',invoice:'pq',terimaretur:'',asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
 function groupOf(tab){for(var i=0;i<GROUPS.length;i++)for(var j=0;j<GROUPS[i].tabs.length;j++)if(GROUPS[i].tabs[j][0]===tab)return GROUPS[i];return GROUPS[0]}
 
 function loadTax(){
@@ -3584,7 +3586,7 @@ function saleFormHtml(){
   var warn=miss.length?'<div class="banner warn" style="margin-bottom:12px"><span>Sheet Penjualan belum punya kolom: <b>'+esc(miss.join(', '))+'</b>. Tanpa kolom itu nama Sales dan data pengiriman tidak tersimpan.</span><button type="button" class="btn sm" data-act="pj-cols">Tambah kolom otomatis</button></div>':'';
   var prodOpts=S.data.stok.map(function(s){var out=!(s.stok>0);return'<option value="'+esc(s.kode)+'"'+(out?' disabled':'')+'>'+esc(s.kode+' - '+s.nama)+(out?' (STOK HABIS)':' ('+nf.format(s.stok)+')')+'</option>'}).join('');
   var left='<section class="card pcard"><h2>1. Pilih Produk <small>(bisa lebih dari 1 barang, harga bisa diedit)</small></h2>'+
-    (S.data.stok.some(function(s){return!(s.stok>0)})?'<p class="hint" style="margin-bottom:8px">Barang berstok 0 ditandai STOK HABIS dan tidak bisa dipilih.</p>':'')+'<div class="pos3"><label for="fProd" class="pf">Nama Produk<select id="fProd">'+(prodOpts||'<option value="">Belum ada barang di sheet Stok</option>')+'</select></label>'+
+    (S.data.stok.some(function(s){return!(s.stok>0)})?'<p class="hint" style="margin-bottom:8px">Barang berstok 0 ditandai STOK HABIS dan tidak bisa dipilih.</p>':'')+scanInputHtml()+'<div class="pos3"><label for="fProd" class="pf">Nama Produk<select id="fProd">'+(prodOpts||'<option value="">Belum ada barang di sheet Stok</option>')+'</select></label>'+
     '<label for="fQty" class="pf">Qty<input id="fQty" type="number" min="1" step="1" value="1"></label>'+
     '<label for="fHarga" class="pf">Harga Jual (bisa edit)<input id="fHarga" type="number" min="0" step="1" value="'+(c0?c0.hjual:'')+'"></label></div>'+
     '<p class="msg err" id="fStokWarn" style="margin-top:8px" hidden></p><button type="button" class="btn primary" data-act="sale-add" style="margin-top:12px">+ Tambah ke Daftar Belanja</button></section>'+
@@ -4034,7 +4036,7 @@ async function downloadReport(kind,fmt){
 }
 
 /* ---------- render ---------- */
-var VIEWS={audit:viewAudit,audtemuan:viewAudTemuan,auditlog:viewLog,invoice:viewInvoice,terimaretur:viewRetur,asetdata:viewAsetData,asetfiskal:viewAsetFiskal,spt:viewSpt,mpsemua:viewMpSemua,settoko:viewSetToko,mpshopee:viewMpShopee,mptiktok:viewMpTiktok,mplazada:viewMpLazada,mpcair:viewMpCair,mpmutasi:viewMpMutasi,exec:viewExec,fpdaftar:viewFpDaftar,fpproses:viewFpProses,fpcetak:viewFpCetak,setlog:viewLog,tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkclaim:viewPkClaim,pkretur:viewPkRetur,jualpic:viewJualPic,agenda:viewAgenda,petty:viewPetty,gudanglap:viewGudangLap,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
+var VIEWS={penagihan:viewPenagihan,rekoncod:viewRekonCod,rekonbank:viewRekonBank,margin:viewMargin,opnjadwal:viewOpnJadwal,returbeli:viewReturBeli,pengingat:viewPengingat,audit:viewAudit,audtemuan:viewAudTemuan,auditlog:viewLog,invoice:viewInvoice,terimaretur:viewRetur,asetdata:viewAsetData,asetfiskal:viewAsetFiskal,spt:viewSpt,mpsemua:viewMpSemua,settoko:viewSetToko,mpshopee:viewMpShopee,mptiktok:viewMpTiktok,mplazada:viewMpLazada,mpcair:viewMpCair,mpmutasi:viewMpMutasi,exec:viewExec,fpdaftar:viewFpDaftar,fpproses:viewFpProses,fpcetak:viewFpCetak,setlog:viewLog,tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkclaim:viewPkClaim,pkretur:viewPkRetur,jualpic:viewJualPic,agenda:viewAgenda,petty:viewPetty,gudanglap:viewGudangLap,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
 function renderView(){
   if(S._rv){S._rvAgain=1;return}
   S._rv=1;
@@ -5402,7 +5404,7 @@ function viewAsetData(){
   var pm=S.msg.asetPost;
   return'<div class="grid">'+banner+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+
     (post||pm?'<section class="card s12"><div class="actions">'+post+'</div><p class="msg'+(pm&&pm.err?' err':'')+'" data-for="asetPost" style="margin-top:6px">'+esc(pm?pm.t:'')+'</p></section>':'')+
-    form+list+lepas+asImpHtml()+asMasterHtml()+'</div>';
+    form+list+lepas+saldoAwalHtml()+asImpHtml()+asMasterHtml()+'</div>';
 }
 function asFormSync(id){
   var kt=asKatOf(v('asKat')),kl=kt?AS_KEL[kt.kel]:AS_KEL.K3;
@@ -5890,7 +5892,7 @@ var AKUN_OPT=function(){return akunList().map(function(a){return[a.kode,a.kode+'
 var EC={
   Penjualan:{t:'Penjualan',f:[['tgl','Tanggal','date'],['faktur','No Faktur'],['pelanggan','Pelanggan'],['kategori','Kategori'],['produk','Produk'],['qty','Qty','num'],['harga','Harga satuan (Rp)','num'],['total','Total DPP (Rp)','num'],['status','Status','sel',['Lunas','Belum Lunas','Retur']],['kenaPpn','Kena PPN (kosong atau Ya = kena PPN)','sel',['','Ya','Tidak']],['sales','Sales'],['divisi','Divisi'],['hp','No HP'],['prov','Provinsi'],['kota','Kota'],['kec','Kecamatan'],['alamat','Alamat'],['metode','Metode bayar','sel',['','COD','Non COD']],['ekspedisi','Ekspedisi'],['ongkir','Ongkir (Rp)','num'],['diskon','Diskon (Rp)','num']]},
   Piutang:{t:'Piutang',f:[['faktur','No Faktur'],['pelanggan','Pelanggan'],['tglFaktur','Tanggal faktur','date'],['jatuhTempo','Jatuh tempo','date'],['jumlah','Jumlah (Rp)','num'],['dibayar','Dibayar (Rp)','num']]},
-  Stok:{t:'Barang',f:[['kode','Kode'],['nama','Nama barang'],['kategori','Kategori'],['stok','Stok','num'],['min','Stok minimum','num'],['hpp','Harga pokok (Rp)','num'],['hjual','Harga jual (Rp)','num']]},
+  Stok:{t:'Barang',f:[['kode','Kode'],['nama','Nama barang'],['kategori','Kategori'],['stok','Stok','num'],['min','Stok minimum','num'],['hpp','Harga pokok (Rp)','num'],['hjual','Harga jual (Rp)','num'],['barcode','Barcode']]},
   Kas:{t:'Transaksi kas',f:[['tgl','Tanggal','date'],['ket','Keterangan'],['jenis','Jenis','sel',['Masuk','Keluar']],['akun','Akun'],['jumlah','Jumlah (Rp)','num']]},
   Pembelian:{t:'Pembelian',f:[['tgl','Tanggal','date'],['faktur','No Faktur'],['pemasok','Pemasok'],['ket','Keterangan'],['dpp','DPP (Rp)','num'],['ppn','PPN (Rp)','num'],['jatuhTempo','Jatuh tempo','date'],['dibayar','Dibayar (Rp)','num'],['fp','No Faktur Pajak']]},
   Akun:{t:'Akun',f:[['kode','Kode'],['nama','Nama akun'],['tipe','Tipe','sel',['Aset','Liabilitas','Ekuitas','Pendapatan','HPP','Beban']],['normal','Saldo normal','sel',['Debit','Kredit']]]},
@@ -6028,7 +6030,7 @@ function viewStokGudang(){
   var form=formCard('brgForm','Tambah barang baru',
     inp('bKode','Kode','required autocomplete="off" value="'+esc(nextNo(S.data.stok,'kode','BRG-',3))+'"')+inp('bNama','Nama barang','required autocomplete="off"','wide')+
     inp('bKat','Kategori','required autocomplete="off" list="dlKat"')+'<datalist id="dlKat">'+categories().map(function(c){return'<option value="'+esc(c)+'">'}).join('')+'</datalist>'+
-    inp('bMin','Stok minimum','type="number" min="0" step="1" value="0" required')+inp('bHpp','Harga pokok (Rp)','type="number" min="0" step="1" required')+inp('bJual','Harga jual (Rp)','type="number" min="0" step="1" required'),
+    inp('bMin','Stok minimum','type="number" min="0" step="1" value="0" required')+inp('bHpp','Harga pokok (Rp)','type="number" min="0" step="1" required')+inp('bJual','Harga jual (Rp)','type="number" min="0" step="1" required')+inp('bBarcode','Barcode (opsional)','autocomplete="off"'),
     'Simpan','Stok awal 0. Isi stok lewat menu Penerimaan.','s12');
   return'<div class="grid"><section class="card s12"><div class="cardhead ctl"><div class="sumline" style="margin:0"><span><b>'+rows.length+'</b> barang</span><span>'+G.length+' gudang</span><span>Nilai <b>'+rp(sum(rows,function(s){return s.stok*s.hpp}))+'</b></span></div>'+dlBtns('stokgudang')+'</div><div style="margin-top:12px">'+table('stokgudang',cols,rows)+'</div>'+
     '<p class="hint" style="margin-top:10px">Saldo sebelum ada catatan mutasi dianggap berada di '+esc(GUDANG0)+'. Jumlah semua gudang selalu sama dengan kolom Stok di sheet Stok.</p></section>'+form+'</div>';
@@ -6036,7 +6038,7 @@ function viewStokGudang(){
 function viewTerima(){
   var f=formCard('terimaForm','Catat penerimaan barang',
     inp('wTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+gudInput('wGud','Gudang tujuan',GUDANG0)+
-    sel('wBrg','Barang',barangOpts(),'wide')+inp('wQty','Jumlah','type="number" min="1" step="1" required')+
+    inp('wScan','Scan barcode atau kode','autocomplete="off" placeholder="Scan lalu Enter, barang terpilih otomatis"','wide')+sel('wBrg','Barang',barangOpts(),'wide')+inp('wQty','Jumlah','type="number" min="1" step="1" required')+
     inp('wRef','Pemasok atau no PO','autocomplete="off"')+sel('wSumber','Jurnal persediaan','<option value="none">Tanpa jurnal, nilai dicatat lewat faktur pembelian</option><option value="grir">Jurnal ke Barang Diterima Belum Ditagih (2150)</option>','wide')+inp('wKet','Keterangan','autocomplete="off"','wide'),
     'Simpan','Menambah stok di gudang tujuan dan di sheet Stok. Untuk barang dari PO pakai menu Penerimaan dan Faktur, yang otomatis menjurnal. Pilih jurnal 2150 hanya bila nanti faktur pembelian memakai akun debit 2150.','s12');
   return'<div class="grid">'+f+mutCard('mTerima',['Penerimaan'],'Belum ada penerimaan pada periode ini.')+'</div>';
@@ -6131,7 +6133,7 @@ function onBrg(){
   var kode=v('bKode').trim(),nama=v('bNama').trim(),kat=v('bKat').trim();
   if(!kode||!nama||!kat)return fail('brgForm','Isi kode, nama, dan kategori.');
   if(S.data.stok.some(function(s){return s.kode===kode}))return fail('brgForm','Kode '+kode+' sudah dipakai.');
-  commit('brgForm',{appends:[['Stok',[{kode:kode,nama:nama,kategori:kat,stok:0,min:Math.floor(+v('bMin'))||0,hpp:Math.round(num(v('bHpp'))),hjual:Math.round(num(v('bJual')))}]]],ok:'Barang '+kode+' ditambahkan.'});
+  commit('brgForm',{appends:[['Stok',[{kode:kode,nama:nama,kategori:kat,stok:0,min:Math.floor(+v('bMin'))||0,hpp:Math.round(num(v('bHpp'))),hjual:Math.round(num(v('bJual'))),barcode:v('bBarcode').trim()}]]],ok:'Barang '+kode+' ditambahkan.'});
 }
 function onAng(){
   var ak=v('anAkun'),jml=Math.round(num(v('anJml')));
@@ -7463,7 +7465,7 @@ function audTests(){
   add('Penjualan','Nomor faktur loncat (urutan tidak berurutan)',gap,'Sedang','penjualan','Nomor yang hilang bisa berarti faktur dihapus atau dibatalkan tanpa catatan.');
   var tg=D.piutang.filter(function(x){return x.jumlah-x.dibayar>0.5&&x.jatuhTempo&&diffDays(TODAY,x.jatuhTempo)>30}).map(function(x){return x.faktur+' '+x.pelanggan+' ('+diffDays(TODAY,x.jatuhTempo)+' hari)'});
   add('Piutang','Piutang lewat jatuh tempo lebih dari 30 hari',tg,'Tinggi','piutang','Perlu penagihan atau penyisihan piutang.');
-  var big=D.mutasi.filter(function(m){var s=stokOf(m.kode);return m.jenis==='Pengeluaran'&&!/^(Penjualan|Bonus)/.test(m.ket||'')&&s&&-m.qty*s.hpp>=1000000}).map(function(m){return m.no+' '+m.kode+' '+m.ket});
+  var big=D.mutasi.filter(function(m){var s=stokOf(m.kode);return m.jenis==='Pengeluaran'&&!/^(Penjualan|Bonus|Retur ke pemasok)/.test(m.ket||'')&&s&&-m.qty*s.hpp>=1000000}).map(function(m){return m.no+' '+m.kode+' '+m.ket});
   add('Persediaan','Pengeluaran stok non-penjualan bernilai besar (Rp 1 juta atau lebih)',big,'Tinggi','keluar','Pengeluaran barang di luar penjualan harus punya dasar dan persetujuan.');
   var adj=D.mutasi.filter(function(m){return m.jenis==='Penyesuaian'}).map(function(m){return m.no+' '+m.kode+' '+m.qty});
   add('Persediaan','Penyesuaian stok manual',adj,'Sedang','opname','Setiap penyesuaian perlu ditinjau: selisih opname atau koreksi.');
@@ -7526,6 +7528,456 @@ function onAuditUpd(){
   if(fin&&!tl)return fail('audUpd','Isi catatan tindak lanjut sebelum menutup temuan.');
   var ups=[{sheet:'Audit',obj:o,field:'status',value:st},{sheet:'Audit',obj:o,field:'tglSelesai',value:fin?TODAY:null}];if(tl)ups.push({sheet:'Audit',obj:o,field:'tl',value:tl});
   commit('audUpd',{updates:ups,ok:'Temuan '+o.no+' diperbarui ke '+st+'.'});
+}
+/* ---------- Modul lanjutan: rekonsiliasi, opname, pengingat, penagihan, retur pemasok, margin, barcode ---------- */
+function nxS(){return S.nx||(S.nx={})}
+function nxDate(s){
+  s=String(s||'').trim();var m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){var y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])}
+  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  return null;
+}
+function nxCsv(txt){
+  var t=parseCsv(txt||'');if(t.length<2)return null;var H={};
+  t[0].forEach(function(h,i){H[String(h==null?'':h).toLowerCase().replace(/[^a-z0-9]/g,'')]=i});
+  return{H:H,rows:t.slice(1).filter(function(r){return r.some(function(c){return String(c).trim()})}),col:function(){for(var i=0;i<arguments.length;i++)if(H[arguments[i]]!==undefined)return H[arguments[i]];return-1}};
+}
+function nxG(r,i){return i<0?'':String(r[i]==null?'':r[i]).trim()}
+function nxFile(slot,f){
+  if(!f)return;var r=new FileReader();
+  r.onload=function(){var o=nxS();o[slot]={txt:String(r.result||''),name:f.name};o[slot+'Sel']={};renderView()};
+  r.readAsText(f,'utf-8');
+}
+function nxPhone(h){var d=String(h||'').replace(/[^0-9]/g,'');if(!d)return'';if(d.indexOf('0')===0)d='62'+d.slice(1);else if(d.indexOf('8')===0)d='62'+d;return d}
+function nxWa(hp,txt){var p=nxPhone(hp);return'https://wa.me/'+(p?p:'')+'?text='+encodeURIComponent(txt)}
+function nxLink(href,label){return'<a class="btn sm" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>'}
+function nxHpOf(pel){var x=S.data.penjualan.find(function(r){return r.pelanggan===pel&&r.hp});return x?x.hp:''}
+function nxSeq(no,i){var m=/^(.*?)(\d+)$/.exec(String(no));return m?m[1]+String(+m[2]+i).padStart(m[2].length,'0'):no}
+function jBatch(list){
+  var out=[],base=S.data.jurnal;
+  try{list.forEach(function(e){var r=jLines(e[0],e[1],e[2]);out=out.concat(r);S.data.jurnal=S.data.jurnal.concat(r)})}finally{S.data.jurnal=base}
+  return out;
+}
+function nxMissing(names){return!S.demo&&names.some(function(n){return!S.idx[n]})}
+function nxBanner(names,label){
+  return nxMissing(names)?'<section class="card s12"><h2>Sheet '+esc(label)+' belum ada</h2><p class="hint">Data fitur ini disimpan di sheet <b>'+esc(names.join(', '))+'</b>. Sheet lain tidak diubah.</p><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="'+esc(names.join(','))+'"'+(S.busy?' disabled':'')+'>Buat sheet '+esc(label)+'</button></div></section>':'';
+}
+function nxColMissing(sheet){var ix=S.idx&&S.idx[sheet];if(S.demo||!ix)return false;return SCHEMA[sheet].cols.some(function(c){return ix[c[1]]===undefined})}
+async function nxAddCols(sheet){
+  if(S.busy||S.demo)return;S.busy=true;renderView();
+  try{
+    var m=await getMcp();if(!m)throw{code:'capability_disabled'};
+    var r=rowsOf(await call(m,'get_values',{spreadsheetId:S.sheetId,range:sheetRef(sheet)+'!A1:AZ1'})),hd=r[0]||[],last=-1;
+    for(var i=0;i<hd.length;i++)if(String(hd[i]==null?'':hd[i]).trim()!=='')last=i;
+    var names=SCHEMA[sheet].cols.filter(function(c){return S.idx[sheet][c[1]]===undefined}).map(function(c){return c[0]});
+    if(names.length)await call(m,'update_values',{spreadsheetId:S.sheetId,range:sheetRef(sheet)+'!'+colLetter(last+1)+'1',values:[names]});
+    toast('Kolom ditambahkan di sheet '+sheet+': '+names.join(', ')+'.');
+  }catch(e){toast(errMsg(e),true)}
+  finally{S.busy=false}
+  await loadAll(true);renderAll();
+}
+function nxColBanner(sheet,why){
+  return nxColMissing(sheet)?'<section class="card s12"><h2>Kolom baru diperlukan di sheet '+esc(sheet)+'</h2><p class="hint">'+esc(why)+'</p><div class="actions"><button type="button" class="btn primary" data-act="nx-addcols" data-n="'+esc(sheet)+'"'+(S.busy?' disabled':'')+'>Tambah kolom otomatis</button></div></section>':'';
+}
+async function nxSave(name,data,log){
+  var dl=await getDl();
+  if(!dl){toast('Unduhan hanya tersedia saat halaman ini dibuka di Claude.',true);return}
+  try{await dl.save({filename:name,data:data});toast('File siap: '+name);logAdd(log,name)}
+  catch(e){var c=e&&e.code;toast(c==='declined'?'Unduhan dibatalkan.':'Unduhan tidak bisa dilakukan di tampilan ini ('+(c||'galat')+').',c!=='declined')}
+}
+function nxFileCard(slot,id,title,hint,extra,btnClear){
+  var o=nxS()[slot];
+  return'<section class="card s12"><h2>'+esc(title)+'</h2><div class="form-grid"><label for="'+id+'" class="wide">Berkas CSV<input id="'+id+'" type="file" accept=".csv,text/csv"></label>'+(extra||'')+'</div><p class="hint">'+hint+'</p>'+
+    (o?'<p><b>'+esc(o.name)+'</b> dimuat. <button type="button" class="btn sm" data-act="nx-clear" data-n="'+slot+'">Hapus berkas</button></p>':'')+'</section>';
+}
+
+/* ----- #1 Rekonsiliasi COD kurir ----- */
+function rcRows(){
+  var o=nxS().rc,c=nxCsv(o&&o.txt);if(!c)return[];
+  var ci={resi:c.col('noresi','resi','awb','nomorresi'),jml:c.col('jumlahdicairkan','dicairkan','jumlahcair','cair','transfer','jumlah','nilaicod'),fee:c.col('biayacod','feecod','fee','biaya','potongan'),tgl:c.col('tglcair','tanggalcair','tanggal','tgl'),ong:c.col('ongkir')};
+  if(ci.resi<0||ci.jml<0)return null;
+  var rem={},seen={};
+  return c.rows.map(function(r,i){
+    var resi=nxG(r,ci.resi).toUpperCase(),jml=Math.round(num(nxG(r,ci.jml))),fee=Math.round(num(nxG(r,ci.fee))),tgl=nxDate(nxG(r,ci.tgl))||TODAY,ong=Math.round(num(nxG(r,ci.ong)));
+    var pk=S.data.paket.find(function(p){return String(p.resi).toUpperCase()===resi}),pi=pk&&pk.faktur?S.data.piutang.find(function(p){return p.faktur===pk.faktur}):null;
+    var gross=jml+fee,st,note='',apply=0,sisa=0;
+    var done=S.data.jurnal.some(function(l){return String(l.ket).indexOf('Pelunasan COD ')===0&&String(l.ket).indexOf('resi '+resi)>=0})||seen[resi];
+    seen[resi]=1;
+    if(pi){if(rem[pi.faktur]===undefined)rem[pi.faktur]=sisaPiut(pi);sisa=rem[pi.faktur]}
+    if(!resi||!(jml>0))st='Tidak valid';
+    else if(done){st='Sudah dicairkan';note='Resi ini sudah dicatat atau muncul dua kali'}
+    else if(!pk){st='Tidak ditemukan';note='Resi tidak ada di data Paket'}
+    else if(!pi){st='Tidak ditemukan';note='Faktur '+(pk.faktur||'-')+' tidak punya piutang'}
+    else if(sisa<=0.5){st='Sudah lunas';note='Piutang '+pi.faktur+' sudah lunas'}
+    else{var d=gross-sisa;if(Math.abs(d)<=1){st='Cocok';apply=gross}else if(d>1){st='Lebih bayar';note='Kurir mencairkan '+rp(d)+' lebih besar dari sisa piutang'}else{st='Kurang bayar';apply=gross;note='Kurang '+rp(-d)+' dari sisa piutang'}}
+    if(apply>0)rem[pi.faktur]-=apply;
+    if(pk&&ong>0&&pk.ongkir>0&&Math.abs(ong-pk.ongkir)>1)note+=(note?'. ':'')+'Ongkir kurir '+rp(ong)+' beda dari catatan '+rp(pk.ongkir);
+    return{i:i,resi:resi,jml:jml,fee:fee,gross:gross,tgl:tgl,pk:pk,pi:pi,st:st,note:note,apply:apply,faktur:pk?pk.faktur:''};
+  });
+}
+function viewRekonCod(){
+  var R=rcRows(),o=nxS();
+  var up=nxFileCard('rc','rcFile','Impor laporan pencairan kurir','Kolom: No Resi, Jumlah Dicairkan (yang masuk ke rekening), Biaya COD (potongan kurir), Tgl Cair, dan opsional Ongkir. Resi dicocokkan ke data Paket, lalu ke Piutang. Jumlah dicairkan ditambah biaya COD harus sama dengan sisa piutang.');
+  if(!o.rc)return'<div class="grid">'+up+'</div>';
+  if(R===null)return'<div class="grid">'+up+'<section class="card s12"><p class="msg err">Judul kolom wajib tidak ditemukan: No Resi dan Jumlah Dicairkan.</p></section></div>';
+  var cnt=function(s){return R.filter(function(x){return x.st===s}).length},ap=R.filter(function(x){return x.apply>0}),cocok=R.filter(function(x){return x.st==='Cocok'});
+  var kp=kpi('Baris laporan',nf.format(R.length),'<span>Dari berkas kurir</span>')+kpi('Cocok',nf.format(cnt('Cocok')),'<span>Siap dilunasi</span>')+kpi('Selisih',nf.format(cnt('Kurang bayar')+cnt('Lebih bayar')),'<span>Perlu ditinjau</span>',cnt('Kurang bayar')+cnt('Lebih bayar')>0)+kpi('Tidak ditemukan',nf.format(cnt('Tidak ditemukan')),'<span>Resi atau piutang tidak ada</span>',cnt('Tidak ditemukan')>0)+kpi('Total biaya COD',rpShort(sum(R,function(x){return x.fee})),'<span>Dibebankan ke 6400</span>');
+  var cols=[{k:'resi',l:'No Resi',v:function(x){return x.resi},nw:1},{k:'fak',l:'Faktur',v:function(x){return x.faktur},f:function(x){return x.faktur?esc(x.faktur)+(x.pk?'<br><span class="dim">'+esc(x.pk.pelanggan)+'</span>':''):'<span class="dim">-</span>'}},
+    {k:'tgl',l:'Tgl Cair',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'jml',l:'Dicairkan',al:'r',n:1,v:function(x){return x.jml},f:function(x){return rp(x.jml)}},{k:'fee',l:'Biaya COD',al:'r',n:1,v:function(x){return x.fee},f:function(x){return rp(x.fee)}},
+    {k:'sisa',l:'Sisa piutang',al:'r',n:1,v:function(x){return x.pi?sisaPiut(x.pi):0},f:function(x){return x.pi?rp(sisaPiut(x.pi)):'<span class="dim">-</span>'}},
+    {k:'st',l:'Status',v:function(x){return x.st},f:function(x){return chip(x.st,x.st==='Cocok'?'ok':x.st==='Kurang bayar'||x.st==='Lebih bayar'||x.st==='Sudah dicairkan'?'warn':x.st==='Sudah lunas'?'':'crit')},nw:1},{k:'note',l:'Catatan',v:function(x){return x.note},f:function(x){return x.note?'<span class="dim">'+esc(x.note)+'</span>':''}}];
+  var form=formCard('rcForm','Terapkan pelunasan',sel('rcAkun','Dicairkan ke',cashOptions())+'<label class="chk wide" for="rcKurang"><input type="checkbox" id="rcKurang"> Ikut terapkan yang kurang bayar (piutang tetap terbuka sebesar sisanya)</label>',
+    'Lunasi '+cocok.length+' baris','Tiap baris mencatat kas masuk (jumlah dicairkan), jurnal Dr Kas atau Bank dan Dr Beban Transportasi (6400, biaya COD), Cr Piutang (1300). Baris lebih bayar, tidak ditemukan, dan sudah dicairkan tidak diproses.','s12');
+  return'<div class="grid">'+up+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s12"><h2>Hasil pencocokan</h2>'+table('rctbl',cols,R,{nosort:true})+'</section></div>';
+}
+function onRekonCod(){
+  var R=rcRows();if(!R||!R.length)return fail('rcForm','Pilih berkas laporan kurir dulu.');
+  var ak=v('rcAkun'),kur=$('rcKurang')&&$('rcKurang').checked,use=R.filter(function(x){return x.apply>0&&(x.st==='Cocok'||(kur&&x.st==='Kurang bayar'))});
+  if(!use.length)return fail('rcForm','Tidak ada baris yang bisa dilunasi.');
+  var kas=[],jr=[],paid={},ups=[];
+  use.forEach(function(x){
+    var ket='Pelunasan COD '+x.faktur+' resi '+x.resi+' - '+x.pk.pelanggan;
+    kas.push({tgl:x.tgl,ket:ket,jenis:'Masuk',akun:accName(ak),jumlah:x.jml});
+    jr.push([x.tgl,ket,[[ak,x.jml,0],['6400',x.fee,0],['1300',0,x.gross]]]);
+    paid[x.faktur]=(paid[x.faktur]||0)+x.gross;
+  });
+  Object.keys(paid).forEach(function(f){
+    var p=S.data.piutang.find(function(y){return y.faktur===f}),nb=p.dibayar+paid[f];
+    ups.push({sheet:'Piutang',obj:p,field:'dibayar',value:nb});
+    if(nb>=p.jumlah-0.5)S.data.penjualan.filter(function(y){return y.faktur===f&&y.status!=='Lunas'&&y.status!=='Retur'}).forEach(function(y){ups.push({sheet:'Penjualan',obj:y,field:'status',value:'Lunas'})});
+  });
+  commit('rcForm',{appends:[['Kas',kas],['Jurnal',jBatch(jr)]],updates:ups,ok:use.length+' pencairan kurir dilunasi ke piutang (total '+rp(sum(use,function(x){return x.gross}))+', biaya COD '+rp(sum(use,function(x){return x.fee}))+').'});
+}
+
+/* ----- #2 Rekonsiliasi bank ----- */
+function rbCompute(){
+  var o=nxS(),c=nxCsv(o.rb&&o.rb.txt);if(!c)return null;
+  var ak=o.rbAkun||'1200';
+  var ci={tgl:c.col('tanggal','tgl','date','tanggaltransaksi'),ket:c.col('keterangan','uraian','deskripsi','description','berita','remark'),deb:c.col('debit','debet','keluar','db'),kre:c.col('kredit','masuk','cr'),amt:c.col('mutasi','jumlah','amount','nominal')};
+  if(ci.tgl<0||(ci.deb<0&&ci.kre<0&&ci.amt<0))return{err:'Judul kolom wajib tidak ditemukan: Tanggal, Keterangan, dan Debit atau Kredit (atau Mutasi bertanda plus minus).'};
+  var bank=[],lo=null,hi=null;
+  c.rows.forEach(function(r,i){
+    var t=nxDate(nxG(r,ci.tgl));if(!t)return;
+    var a=ci.amt>=0&&ci.deb<0&&ci.kre<0?Math.round(num(nxG(r,ci.amt))):Math.round(num(nxG(r,ci.kre)))-Math.round(Math.abs(num(nxG(r,ci.deb))));
+    if(!a)return;
+    if(!lo||t<lo)lo=t;if(!hi||t>hi)hi=t;
+    bank.push({i:i,tgl:t,ket:nxG(r,ci.ket),amt:a,m:null});
+  });
+  if(!bank.length)return{err:'Tidak ada baris bertanggal dan bernilai di berkas.'};
+  var led=S.data.jurnal.filter(function(l){return l.akun===ak&&l.tgl&&diffDays(l.tgl,addDays(lo,-3))>=0&&diffDays(addDays(hi,3),l.tgl)>=0}).map(function(l){return{l:l,amt:Math.round(l.debit-l.kredit),used:false}});
+  bank.forEach(function(b){
+    var best=null,bd=99;
+    led.forEach(function(x){if(x.used||Math.abs(x.amt-b.amt)>=1)return;var d=Math.abs(diffDays(b.tgl,x.l.tgl));if(d<=3&&d<bd){best=x;bd=d}});
+    if(best){best.used=true;b.m=best.l}
+  });
+  return{ak:ak,bank:bank,led:led.filter(function(x){return!x.used}),sb:sum(bank,function(b){return b.amt}),sl:sum(led,function(x){return x.amt})};
+}
+function viewRekonBank(){
+  var o=nxS(),R=rbCompute(),ak=o.rbAkun||'1200';
+  var akOpt=cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'"'+(a.kode===ak?' selected':'')+'>'+esc(a.kode+' - '+a.nama)+'</option>'}).join('');
+  var up=nxFileCard('rb','rbFile','Impor mutasi rekening','Kolom: Tanggal, Keterangan, Debit (uang keluar), Kredit (uang masuk). Boleh juga satu kolom Mutasi dengan tanda minus untuk uang keluar. Setiap baris bank dicocokkan dengan satu baris jurnal pada akun terpilih yang jumlahnya sama dan tanggalnya selisih paling banyak 3 hari.',sel('rbAkun','Akun di buku besar',akOpt));
+  if(!R)return'<div class="grid">'+up+'</div>';
+  if(R.err)return'<div class="grid">'+up+'<section class="card s12"><p class="msg err">'+esc(R.err)+'</p></section></div>';
+  var un=R.bank.filter(function(b){return!b.m}),sel0=o.rbSel||{};
+  var kp=kpi('Baris bank',nf.format(R.bank.length),'<span>Mutasi bersih '+rp(R.sb)+'</span>')+kpi('Cocok',nf.format(R.bank.length-un.length),'<span>Sudah ada di jurnal</span>')+kpi('Belum ada di buku',nf.format(un.length),'<span>'+rp(sum(un,function(b){return b.amt}))+'</span>',un.length>0)+kpi('Belum ada di bank',nf.format(R.led.length),'<span>'+rp(sum(R.led,function(x){return x.amt}))+' di jurnal</span>',R.led.length>0);
+  var bc=[{k:'ck',l:'',v:function(b){return b.m?1:0},f:function(b){return b.m?'':'<input type="checkbox" data-act="rb-ck" data-i="'+b.i+'"'+(sel0[b.i]?' checked':'')+'>'},nw:1},
+    {k:'tgl',l:'Tanggal',v:function(b){return b.tgl},f:function(b){return esc(fd(b.tgl))},nw:1},{k:'ket',l:'Keterangan bank',v:function(b){return b.ket}},
+    {k:'amt',l:'Jumlah',al:'r',n:1,v:function(b){return b.amt},f:function(b){return(b.amt>0?'+':'')+rp(b.amt)}},
+    {k:'st',l:'Status',v:function(b){return b.m?1:0},f:function(b){return b.m?chip('Cocok','ok')+' <span class="dim">'+esc(b.m.no)+'</span>':chip('Belum ada di jurnal','crit')}}];
+  var lc=[{k:'tgl',l:'Tanggal',v:function(x){return x.l.tgl},f:function(x){return esc(fd(x.l.tgl))},nw:1},{k:'no',l:'No Jurnal',v:function(x){return x.l.no},nw:1},{k:'ket',l:'Keterangan jurnal',v:function(x){return x.l.ket}},{k:'amt',l:'Jumlah',al:'r',n:1,v:function(x){return x.amt},f:function(x){return(x.amt>0?'+':'')+rp(x.amt)}}];
+  var form=un.length?formCard('rbForm','Buat jurnal dari baris bank terpilih',
+    sel('rbLawan','Akun lawan',acctOptions('',function(a){return a.kode!=='1300'&&a.kode!=='2100'&&!isCashCode(a.kode)}))+'<div class="actions wide"><button type="button" class="btn sm" data-act="rb-all">Pilih semua yang belum cocok</button></div>',
+    'Buat jurnal','Uang masuk: Dr akun bank, Cr akun lawan. Uang keluar: Dr akun lawan, Cr akun bank. Untuk pelunasan piutang atau hutang, pakai menu Piutang atau Hutang agar sub-ledger ikut berubah, lalu impor ulang berkas ini.','s12'):'';
+  return'<div class="grid">'+up+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+
+    '<section class="card s12"><h2>Mutasi bank</h2>'+table('rbbank',bc,R.bank,{nosort:true})+'</section>'+
+    '<section class="card s12"><h2>Jurnal yang belum ada di mutasi bank</h2>'+table('rbled',lc,R.led,{nosort:true,empty:'Semua baris jurnal pada rentang ini sudah ada di mutasi bank.'})+'</section></div>';
+}
+function onRekonBank(){
+  var R=rbCompute();if(!R||R.err)return fail('rbForm','Pilih berkas mutasi bank dulu.');
+  var o=nxS(),use=R.bank.filter(function(b){return!b.m&&(o.rbSel||{})[b.i]}),lw=v('rbLawan');
+  if(!use.length)return fail('rbForm','Centang minimal satu baris yang belum cocok.');
+  if(!lw)return fail('rbForm','Pilih akun lawan.');
+  var kas=[],jr=[];
+  use.forEach(function(b){
+    var ket='Rekon bank - '+(b.ket||'mutasi '+fd(b.tgl)),a=Math.abs(b.amt);
+    kas.push({tgl:b.tgl,ket:ket,jenis:b.amt>0?'Masuk':'Keluar',akun:accName(R.ak),jumlah:a});
+    jr.push([b.tgl,ket,b.amt>0?[[R.ak,a,0],[lw,0,a]]:[[lw,a,0],[R.ak,0,a]]]);
+  });
+  commit('rbForm',{appends:[['Kas',kas],['Jurnal',jBatch(jr)]],ok:use.length+' baris bank dijurnal ke akun '+lw+'.',after:function(){nxS().rbSel={}}});
+}
+
+/* ----- #3 Opname terjadwal ----- */
+function opnJson(k){try{var x=JSON.parse(getSet(k,'{}'));return x&&typeof x==='object'?x:{}}catch(e){return{}}}
+function opnLastOf(g){
+  var l=opnJson('opn.last')[g],d=l?pdate(l):null;
+  S.data.mutasi.forEach(function(m){if(m.jenis==='Penyesuaian'&&m.gudang===g&&/^Stok opname/.test(m.ket||'')&&m.tgl&&(!d||m.tgl>d))d=m.tgl});
+  return d;
+}
+function opnStatus(g,hari){
+  var last=opnLastOf(g),nxt=last?addDays(last,hari):TODAY,late=diffDays(TODAY,nxt);
+  return{last:last,nxt:nxt,late:late,due:late>=0};
+}
+function viewOpnJadwal(){
+  var cfg=opnJson('opn.jadwal'),G=gudangList(S.data),o=nxS(),g0=o.opG&&G.indexOf(o.opG)>=0?o.opG:G[0],batas=+getSet('opn.batas','500000')||500000;
+  var rows=Object.keys(cfg).filter(function(g){return cfg[g]>0}).map(function(g){var s=opnStatus(g,cfg[g]);return{g:g,hari:cfg[g],s:s}});
+  var due=rows.filter(function(r){return r.s.due});
+  var kp=kpi('Gudang terjadwal',nf.format(rows.length),'<span>Dari '+G.length+' gudang</span>')+kpi('Jatuh tempo',nf.format(due.length),'<span>Perlu dihitung sekarang</span>',due.length>0)+kpi('Batas temuan audit',rpShort(batas),'<span>Total selisih per opname</span>');
+  var cols=[{k:'g',l:'Gudang',v:function(r){return r.g}},{k:'h',l:'Interval',al:'r',n:1,v:function(r){return r.hari},f:function(r){return r.hari+' hari'}},
+    {k:'l',l:'Terakhir',v:function(r){return r.s.last||0},f:function(r){return r.s.last?esc(fd(r.s.last)):'<span class="dim">Belum pernah</span>'},nw:1},
+    {k:'n',l:'Berikutnya',v:function(r){return r.s.nxt},f:function(r){return esc(fd(r.s.nxt))},nw:1},
+    {k:'s',l:'Status',v:function(r){return r.s.late},f:function(r){return r.s.due?chip(r.s.late>0?'Terlambat '+r.s.late+' hari':'Jatuh tempo hari ini','crit'):chip('Dalam '+(-r.s.late)+' hari','ok')},nw:1}];
+  var jf=formCard('opnJadwalForm','Atur jadwal',gudInput('opjGud','Gudang',g0||GUDANG0)+inp('opjHari','Interval (hari, 0 = hapus jadwal)','type="number" min="0" step="1" required value="30"')+inp('opjBatas','Batas selisih untuk temuan audit (Rp)','type="number" min="0" step="1" value="'+batas+'"'),
+    'Simpan','Jadwal dan batas disimpan di sheet Pengaturan. Bila total nilai selisih satu kali opname mencapai batas, temuan otomatis dibuat di Audit Internal.','s4');
+  var items=S.data.stok.slice().sort(function(a,b){return a.kode<b.kode?-1:1}).filter(function(s){return qmatch(s.kode,s.nama)});
+  var trs=items.map(function(s){var sys=stokDi(s.kode,g0);return'<tr><td><b>'+esc(s.kode)+'</b> '+esc(s.nama)+'</td><td class="r n">'+nf.format(sys)+'</td><td><input class="opfis" type="number" min="0" step="1" data-opk="'+esc(s.kode)+'" data-sys="'+sys+'" style="width:110px"></td><td class="r n opd"></td></tr>'}).join('');
+  var cnt='<section class="card s12"><div class="cardhead"><h2>Lembar hitung fisik</h2></div><form data-form="opnBatchForm"><div class="form-grid">'+sel('opnGud','Gudang',gudOpts(g0))+inp('opnTgl','Tanggal hitung','type="date" required value="'+iso(TODAY)+'"')+'</div>'+
+    '<p class="hint">Isi hasil hitung fisik hanya untuk barang yang dihitung. Kolom kosong dilewati. Selisih otomatis menjadi mutasi Penyesuaian, menyesuaikan stok, dan dijurnal ke Beban Selisih Persediaan (6700).</p>'+
+    '<div style="max-height:420px;overflow:auto"><table class="tbl"><thead><tr><th>Barang</th><th class="r">Stok sistem</th><th>Hitung fisik</th><th class="r">Selisih</th></tr></thead><tbody>'+(trs||'<tr><td colspan="4" class="empty">Belum ada barang.</td></tr>')+'</tbody></table></div>'+
+    '<div class="actions" style="margin-top:12px"><button type="submit" class="btn primary"'+(S.busy?' disabled':'')+'>Simpan hasil opname</button></div></form><p class="msg'+(S.msg.opnBatchForm&&S.msg.opnBatchForm.err?' err':'')+'" data-for="opnBatchForm">'+esc(S.msg.opnBatchForm?S.msg.opnBatchForm.t:'')+'</p></section>';
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+jf+'<section class="card s8"><h2>Jadwal per gudang</h2>'+table('opnjd',cols,rows,{nosort:true,empty:'Belum ada jadwal. Atur di sebelah.'})+'</section>'+cnt+'</div>';
+}
+function onOpnJadwal(){
+  var g=v('opjGud').trim(),h=Math.max(0,Math.floor(+v('opjHari')||0)),b=Math.max(0,Math.round(num(v('opjBatas'))));
+  if(!g)return fail('opnJadwalForm','Isi gudang.');
+  var cfg=opnJson('opn.jadwal');if(h>0)cfg[g]=h;else delete cfg[g];
+  saveSettings('opnJadwalForm',{'opn.jadwal':JSON.stringify(cfg),'opn.batas':String(b)},h>0?'Jadwal opname '+g+' setiap '+h+' hari disimpan.':'Jadwal '+g+' dihapus.');
+}
+function onOpnBatch(){
+  var g=v('opnGud'),tgl=pdate(v('opnTgl'));if(!g||!tgl)return fail('opnBatchForm','Pilih gudang dan tanggal.');
+  var inputs=Array.prototype.slice.call(document.querySelectorAll('.opfis')).filter(function(e){return e.value!==''});
+  if(!inputs.length)return fail('opnBatchForm','Isi hasil hitung minimal satu barang.');
+  var no0=docNo('OP'),n=0,mut=[],jr=[],ups=[],tot=0,lines=[];
+  inputs.forEach(function(e){
+    var s=S.data.stok.find(function(x){return x.kode===e.dataset.opk}),fis=Math.floor(+e.value);if(!s||!(fis>=0))return;
+    var d=fis-stokDi(s.kode,g);if(d===0)return;
+    var no=nxSeq(no0,n++),val=Math.round(Math.abs(d)*s.hpp);
+    mut.push(mutObj(no,'Penyesuaian',s.kode,g,d,'Stok opname terjadwal',tgl));
+    jr.push([tgl,'Opname '+no+' - '+s.nama,d<0?[['6700',val,0],['1400',0,val]]:[['1400',val,0],['6700',0,val]]]);
+    ups.push({sheet:'Stok',obj:s,field:'stok',value:s.stok+d});
+    tot+=val;lines.push(s.nama+' '+(d>0?'+':'')+d);
+  });
+  var batas=+getSet('opn.batas','500000')||500000,last=opnJson('opn.last');last[g]=iso(tgl);
+  var done=function(msg){saveSettings('opnBatchForm',{'opn.last':JSON.stringify(last)},msg)};
+  if(!mut.length)return done('Hasil hitung '+g+' sama dengan stok sistem. Tidak ada selisih.');
+  var apps=[['Mutasi',mut],['Jurnal',jBatch(jr)]],temuan='';
+  if((S.demo||S.idx.Audit)&&tot>=batas){
+    var an=nextNo(S.data.audit,'no','AUD-',4);temuan=' Temuan audit '+an+' dibuat.';
+    apps.push(['Audit',[{no:an,tgl:TODAY,area:'Persediaan',risiko:tot>=batas*4?'Tinggi':'Sedang',temuan:'Selisih opname '+g+' '+fd(tgl)+': '+mut.length+' barang, nilai '+rp(tot)+' ('+lines.slice(0,4).join(', ')+(lines.length>4?', dst':'')+')',rekom:'Telusuri penyebab selisih: salah catat, pencurian, atau kerusakan.',pic:'',tenggat:addDays(TODAY,14),status:'Terbuka',tl:'',tglSelesai:null,dibuat:agMe()}]]);
+  }
+  commit('opnBatchForm',{appends:apps,updates:ups,ok:mut.length+' penyesuaian opname dicatat (nilai selisih '+rp(tot)+').'+temuan,after:function(){saveSettings('opnBatchForm',{'opn.last':JSON.stringify(last)},mut.length+' penyesuaian opname dicatat (nilai selisih '+rp(tot)+').'+temuan)}});
+}
+
+/* ----- #4 Jurnal saldo awal aset ----- */
+function saInfo(){
+  var i=lastPostIdx(TODAY),y=Math.floor(i/12),m=i%12,tgl=new Date(y,m,1);
+  var L=S.data.aset.filter(function(a){return asLive(a)&&a.umur>=0&&(a.tgl.getFullYear()*12+a.tgl.getMonth())<i});
+  var harga=sum(L,function(a){return a.harga}),akum=Math.round(sum(L,function(a){return deprM(a,i-1)*perBulan(a)}));
+  var bal=function(k){return sum(S.data.jurnal.filter(function(l){return l.akun===k}),function(l){return l.debit-l.kredit})};
+  return{tgl:tgl,n:L.length,harga:harga,akum:akum,ekuitas:harga-akum,s1700:bal('1700'),s1790:bal('1790'),done:getSet('aset.saldoawal','')};
+}
+function saldoAwalHtml(){
+  var s=saInfo();if(!s.n&&!s.done)return'';
+  var warn=(Math.abs(s.s1700)>1||Math.abs(s.s1790)>1)&&!s.done?'<p class="msg err">Akun 1700 sudah bersaldo '+rp(s.s1700)+' dan 1790 '+rp(-s.s1790)+'. Pastikan saldo ini belum dicatat supaya tidak dobel.</p>':'';
+  if(s.done)return'<section class="card s12"><h2>Jurnal saldo awal aset tetap</h2><p class="hint">Sudah diposting pada '+esc(fd(pdate(s.done)))+'.</p></section>';
+  return formCard('saForm','Jurnal saldo awal aset tetap',
+    '<div class="wide"><p><b>'+s.n+'</b> aset terdaftar sebelum '+MONTHS[s.tgl.getMonth()]+' '+s.tgl.getFullYear()+'.</p><div class="calc">Dr Aset Tetap (1700) '+rp(s.harga)+' · Cr Akumulasi Penyusutan (1790) '+rp(s.akum)+' · Cr Laba Ditahan (3200) '+rp(s.ekuitas)+'</div>'+warn+'</div>',
+    'Posting saldo awal','Dilakukan sekali. Tanggal jurnal '+fd(s.tgl)+'. Penyusutan bulan berjalan tetap diposting dengan tombol Posting penyusutan. Selisih harga dan akumulasi dicatat sebagai modal awal di Laba Ditahan.','s12');
+}
+function onSaldoAwal(){
+  var s=saInfo();if(s.done)return fail('saForm','Saldo awal sudah pernah diposting.');
+  if(!s.n||!(s.harga>0))return fail('saForm','Tidak ada aset yang perlu dijurnal.');
+  var ket='Saldo awal aset tetap per '+fd(s.tgl);
+  commit('saForm',{appends:[['Jurnal',jLines(s.tgl,ket,[['1700',s.harga,0],['1790',0,s.akum],['3200',0,s.ekuitas]])]],ok:'Jurnal saldo awal aset ('+rp(s.harga)+') diposting.',after:function(){saveSettings('saForm',{'aset.saldoawal':iso(TODAY)},'Jurnal saldo awal aset ('+rp(s.harga)+') diposting.')}});
+}
+
+/* ----- #5 Pusat pengingat ----- */
+function viewPengingat(){
+  var co=S.company||'kami';
+  var P=S.data.piutang.filter(function(p){return sisaPiut(p)>0&&late(p)>=-3}).sort(function(a,b){return late(b)-late(a)});
+  var RT=rtPending(),LOW=reorderList(S.data),PT=S.data.po.filter(function(p){return poOpen(p)&&p.tglKirim&&diffDays(TODAY,p.tglKirim)>0});
+  var kp=kpi('Piutang jatuh tempo',nf.format(P.length),'<span>'+rp(sum(P,sisaPiut))+'</span>',P.length>0)+kpi('Retur menunggu gudang',nf.format(RT.length),'<span>Belum diterima</span>',RT.length>0)+kpi('Stok di bawah minimum',nf.format(LOW.length),'<span>Perlu dipesan</span>',LOW.length>0)+kpi('PO terlambat',nf.format(PT.length),'<span>Lewat perkiraan kirim</span>',PT.length>0);
+  var pc=[{k:'f',l:'Faktur',v:function(p){return p.faktur},nw:1},{k:'p',l:'Pelanggan',v:function(p){return p.pelanggan}},{k:'s',l:'Sisa',al:'r',n:1,v:sisaPiut,f:function(p){return rp(sisaPiut(p))}},
+    {k:'l',l:'Status',v:late,f:function(p){var l=late(p);return l>0?chip('Terlambat '+l+' hari','crit'):chip(l===0?'Jatuh tempo hari ini':'Jatuh tempo '+(-l)+' hari lagi','warn')},nw:1},
+    {k:'a',l:'Kirim pengingat',v:function(){return 0},f:function(p){
+      var t='Yth. '+p.pelanggan+', mengingatkan tagihan '+p.faktur+' sebesar '+rp(sisaPiut(p))+' jatuh tempo '+fd(p.jatuhTempo)+'. Mohon konfirmasi jadwal pembayaran. Terima kasih. - '+co;
+      return nxLink(nxWa(nxHpOf(p.pelanggan),t),'WhatsApp')},nw:1}];
+  var rc=[{k:'r',l:'Resi',v:function(p){return p.resi},nw:1},{k:'f',l:'Faktur',v:function(p){return p.faktur},nw:1},{k:'p',l:'Pelanggan',v:function(p){return p.pelanggan}},{k:'t',l:'Tgl kirim',v:function(p){return p.tgl},f:function(p){return esc(fd(p.tgl))},nw:1}];
+  var lc=[{k:'k',l:'Kode',v:function(e){return e.s.kode},nw:1},{k:'n',l:'Barang',v:function(e){return e.s.nama}},{k:'s',l:'Stok',al:'r',n:1,v:function(e){return e.s.stok},f:function(e){return nf.format(e.s.stok)}},{k:'m',l:'Minimum',al:'r',n:1,v:function(e){return e.s.min},f:function(e){return nf.format(e.s.min)}},{k:'q',l:'Saran pesan',al:'r',n:1,v:function(e){return e.qty},f:function(e){return nf.format(e.qty)}}];
+  var tc=[{k:'n',l:'No PO',v:function(p){return p.no},nw:1},{k:'s',l:'Pemasok',v:function(p){return p.pemasok}},{k:'b',l:'Barang',v:function(p){return p.kode},f:function(p){return esc(brgName(p.kode)||p.kode)}},{k:'t',l:'Perkiraan kirim',v:function(p){return p.tglKirim},f:function(p){return esc(fd(p.tglKirim))+' '+chip(diffDays(TODAY,p.tglKirim)+' hari telat','crit')},nw:1},
+    {k:'a',l:'Hubungi',v:function(){return 0},f:function(p){var sp=S.data.pemasok.find(function(x){return x.nama===p.pemasok}),t='Yth. '+p.pemasok+', PO '+p.no+' (perkiraan kirim '+fd(p.tglKirim)+') belum kami terima. Mohon info jadwal pengiriman. Terima kasih. - '+co;
+      return nxLink(nxWa(sp&&sp.telp,t),'WhatsApp')+(sp&&sp.email?' '+nxLink('mailto:'+sp.email+'?subject='+encodeURIComponent('Konfirmasi PO '+p.no)+'&body='+encodeURIComponent(t),'Email'):'')},nw:1}];
+  var msgRt=RT.length?'Retur menunggu penerimaan gudang ('+RT.length+'): '+RT.slice(0,15).map(function(p){return p.resi+' ('+p.faktur+')'}).join(', ')+'. Mohon segera diproses.':'';
+  var msgLow=LOW.length?'Stok di bawah minimum ('+LOW.length+'): '+LOW.slice(0,15).map(function(e){return e.s.nama+' sisa '+e.s.stok+' (min '+e.s.min+')'}).join(', ')+'. Mohon buat PO.':'';
+  function sec(t,body,btn){return'<section class="card s12"><div class="cardhead ctl"><h2>'+t+'</h2>'+(btn||'')+'</div>'+body+'</section>'}
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+
+    '<p class="hint s12">Tombol WhatsApp dan Email membuka pesan siap kirim di aplikasi Anda. Dasbor tidak mengirim otomatis. Nomor diambil dari kolom No HP di sheet Penjualan.</p>'+
+    sec('Piutang jatuh tempo (3 hari ke depan dan yang terlambat)',table('pgpiut',pc,P,{nosort:true,empty:'Tidak ada piutang yang jatuh tempo.'}))+
+    sec('Retur menunggu gudang',table('pgret',rc,RT,{nosort:true,empty:'Semua retur sudah diterima.'}),msgRt?nxLink(nxWa('',msgRt),'Kirim ke tim gudang'):'')+
+    sec('Stok di bawah minimum',table('pglow',lc,LOW,{nosort:true,empty:'Semua stok di atas minimum.'}),msgLow?nxLink(nxWa('',msgLow),'Kirim ke Purchasing'):'')+
+    sec('PO terlambat dikirim pemasok',table('pgpo',tc,PT,{nosort:true,empty:'Tidak ada PO yang terlambat.'}))+'</div>';
+}
+
+/* ----- #6 Retur ke pemasok dan nota kredit ----- */
+var RB_SHEETS=['ReturBeli'];
+function viewReturBeli(){
+  var bl=S.data.pembelian.filter(function(b){return sisaHut(b)>0}).sort(function(a,b){return a.tgl>b.tgl?-1:1});
+  var fo=bl.map(function(b){return'<option value="'+esc(b.faktur)+'">'+esc(b.faktur+' - '+b.pemasok+' (sisa hutang '+rp(sisaHut(b))+')')+'</option>'}).join('');
+  var form=formCard('rbtForm','Buat nota kredit retur ke pemasok',
+    sel('rtbFak','Faktur pembelian',fo||'<option value="">Tidak ada hutang terbuka</option>','wide')+inp('rtbTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+gudInput('rtbGud','Dari gudang',GUDANG0)+
+    sel('rtbBrg','Barang',barangOpts(),'wide')+inp('rtbQty','Jumlah','type="number" min="1" step="1" required')+inp('rtbHarga','Harga satuan (Rp)','type="number" min="0" step="1" placeholder="Kosong = harga pokok"')+
+    sel('rtbPpn','PPN masukan',(bl[0]&&bl[0].ppn>0?'<option value="Ya">Ikut dikreditkan (PPN '+Math.round(ppnEff(S.tax)*100)+'%)</option><option value="Tidak">Tanpa PPN</option>':'<option value="Tidak">Tanpa PPN</option><option value="Ya">Ikut dikreditkan</option>'))+inp('rtbKet','Alasan retur','autocomplete="off"','wide'),
+    'Simpan nota kredit','Mengurangi stok gudang, mengurangi hutang faktur (Dr Hutang Usaha 2100, Cr Persediaan 1400, Cr PPN Masukan 1500 bila ada). Nilai tidak boleh melebihi sisa hutang faktur.','s12');
+  var rows=S.data.returbeli.slice().sort(function(a,b){return a.tgl>b.tgl?-1:1});
+  var cols=[{k:'no',l:'No Nota Kredit',v:function(x){return x.no},nw:1},{k:'tgl',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'fak',l:'Faktur',v:function(x){return x.faktur},nw:1},{k:'sp',l:'Pemasok',v:function(x){return x.pemasok}},
+    {k:'b',l:'Barang',v:function(x){return x.kode},f:function(x){return esc(brgName(x.kode)||x.kode)}},{k:'q',l:'Qty',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},{k:'n',l:'Nilai',al:'r',n:1,v:function(x){return x.qty*x.harga+x.ppn},f:function(x){return rp(x.qty*x.harga+x.ppn)}},
+    {k:'p',l:'',v:function(){return 0},f:function(x){return'<button type="button" class="btn sm" data-act="nk-pdf" data-k="'+esc(x.no)+'">PDF</button>'},nw:1}];
+  return'<div class="grid">'+nxBanner(RB_SHEETS,'Retur Pembelian')+form+'<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> nota kredit</span><span>Nilai <b>'+rp(sum(rows,function(x){return x.qty*x.harga+x.ppn}))+'</b></span></div>'+table('rbtbl',cols,rows,{empty:'Belum ada retur ke pemasok.'})+'</section></div>';
+}
+function onReturBeli(){
+  if(nxMissing(RB_SHEETS))return fail('rbtForm','Sheet ReturBeli belum ada. Tekan "Buat sheet Retur Pembelian" di atas.');
+  var b=S.data.pembelian.find(function(x){return x.faktur===v('rtbFak')}),tgl=pdate(v('rtbTgl')),g=v('rtbGud').trim(),s=S.data.stok.find(function(x){return x.kode===v('rtbBrg')}),q=Math.floor(+v('rtbQty'));
+  if(!b||!tgl||!g||!s)return fail('rbtForm','Lengkapi faktur, tanggal, gudang, dan barang.');
+  if(!(q>0))return fail('rbtForm','Jumlah harus lebih dari 0.');
+  var have=stokDi(s.kode,g);if(q>have)return fail('rbtForm','Stok '+s.nama+' di '+g+' hanya '+nf.format(have)+'.');
+  var hg=v('rtbHarga').trim()===''?s.hpp:Math.round(num(v('rtbHarga'))),val=q*hg,ppn=v('rtbPpn')==='Ya'?Math.round(val*ppnEff(S.tax)):0,kr=val+ppn;
+  if(!(val>0))return fail('rbtForm','Nilai retur harus lebih dari 0.');
+  if(kr>sisaHut(b)+0.5)return fail('rbtForm','Nilai nota kredit '+rp(kr)+' melebihi sisa hutang '+rp(sisaHut(b))+'. Retur atas faktur yang sudah dibayar dicatat sebagai pengembalian dana lewat menu Kas.');
+  var no=nextNo(S.data.returbeli,'no','NK-'+TODAY.getFullYear()+'-',4),mno=docNo('RTS'),ket='Retur ke pemasok '+no+' - '+b.pemasok+(v('rtbKet').trim()?' ('+v('rtbKet').trim()+')':'');
+  commit('rbtForm',{appends:[['ReturBeli',[{no:no,tgl:tgl,faktur:b.faktur,pemasok:b.pemasok,kode:s.kode,gudang:g,qty:q,harga:hg,ppn:ppn,ket:v('rtbKet').trim()}]],['Mutasi',[mutObj(mno,'Pengeluaran',s.kode,g,-q,ket,tgl)]],
+    ['Jurnal',jLines(tgl,'Nota kredit '+no+' atas '+b.faktur+' - '+b.pemasok,[['2100',kr,0],['1400',0,val],['1500',0,ppn]])]],
+    updates:[{sheet:'Stok',obj:s,field:'stok',value:s.stok-q},{sheet:'Pembelian',obj:b,field:'dibayar',value:b.dibayar+kr}],ok:'Nota kredit '+no+' ('+rp(kr)+') tercatat dan hutang '+b.faktur+' berkurang.'});
+}
+function nkPdf(no){
+  var x=S.data.returbeli.find(function(r){return r.no===no});if(!x)throw new Error('Nota kredit tidak ditemukan');
+  var pdf=makePdf(),M=40,CW=pdf.W-2*M,NAVY=[0.08,0.12,0.25],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],WHITE=[1,1,1],FILL=[0.95,0.97,0.98],y=34;
+  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,wrapText(S.company||'',300,12,false)[0]||'',{size:12,bold:true,color:WHITE});
+  pdf.text(M+CW-10,y+20,'NOTA KREDIT PEMBELIAN',{size:13,bold:true,color:WHITE,align:'r'});pdf.text(M+CW-10,y+34,'No. '+x.no,{size:8.5,color:[0.85,0.9,0.95],align:'r'});
+  y+=62;pdf.rect(M,y,CW,50,FILL);
+  pdf.text(M+8,y+13,'Kepada (Pemasok)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pemasok,{size:10,bold:true,color:INK});
+  pdf.text(M+CW*.6,y+13,'Tanggal',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+13,fd(x.tgl),{size:8.5,color:INK});
+  pdf.text(M+CW*.6,y+27,'Atas faktur',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+27,x.faktur,{size:8.5,color:INK});
+  pdf.text(M+CW*.6,y+41,'Gudang',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+41,x.gudang||'-',{size:8.5,color:INK});
+  y+=62;pdf.rect(M,y,CW,18,NAVY);
+  var xs=[M+6,M+70,M+CW*.55,M+CW*.7,M+CW-6];['Kode','Nama Barang','Qty','Harga','Nilai'].forEach(function(t,i){pdf.text(xs[i],y+12,t,{size:8,bold:true,color:WHITE,align:i>=3?'r':'l'})});
+  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,(wrapText(brgName(x.kode)||'',CW*.4,8.5,false)[0])||'',{size:8.5,color:INK});
+  pdf.text(xs[2],y+13,nf.format(x.qty),{size:8.5,color:INK});pdf.text(M+CW*.7+50,y+13,rp(x.harga),{size:8.5,color:INK,align:'r'});pdf.text(xs[4],y+13,rp(x.qty*x.harga),{size:8.5,color:INK,align:'r'});
+  y+=22;pdf.line(M,y,M+CW,y,.5,GRAY);y+=14;
+  pdf.text(M+CW-120,y,'Subtotal',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(x.qty*x.harga),{size:8.5,color:INK,align:'r'});y+=13;
+  pdf.text(M+CW-120,y,'PPN masukan',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(x.ppn),{size:8.5,color:INK,align:'r'});y+=16;
+  pdf.rect(M+CW-200,y-11,200,20,NAVY);pdf.text(M+CW-192,y+3,'TOTAL KREDIT',{size:9,bold:true,color:WHITE});pdf.text(xs[4]-4,y+3,rp(x.qty*x.harga+x.ppn),{size:10,bold:true,color:WHITE,align:'r'});
+  y+=30;wrapText('Terbilang: '+terbilang(x.qty*x.harga+x.ppn),CW,8,false).slice(0,2).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
+  y+=26;if(x.ket)pdf.text(M,y,'Alasan retur: '+x.ket,{size:8,color:INK});
+  y+=14;pdf.text(M,y,'Nota ini mengurangi hutang usaha kepada pemasok atas faktur di atas.',{size:7.5,color:GRAY});
+  return pdf.finish();
+}
+async function printNk(no){var d;try{d=nkPdf(no)}catch(e){toast('Nota kredit gagal disusun: '+shortMsg(e&&e.message),true);return}await nxSave('NotaKredit_'+String(no).replace(/[^A-Za-z0-9_-]/g,'')+'.pdf',d,'Cetak nota kredit')}
+
+/* ----- #7 Penagihan piutang ----- */
+var PN_SHEETS=['Penagihan'];
+function pnGroups(){
+  var g={};
+  S.data.piutang.filter(function(p){return sisaPiut(p)>0}).forEach(function(p){
+    var e=g[p.pelanggan]||(g[p.pelanggan]={pel:p.pelanggan,list:[],b:[0,0,0,0]});
+    var l=late(p),k=l<=0?0:l<=30?1:l<=60?2:3;e.b[k]+=sisaPiut(p);e.list.push(p);
+  });
+  return Object.keys(g).map(function(k){var e=g[k];e.tot=e.b[0]+e.b[1]+e.b[2]+e.b[3];e.max=Math.max.apply(null,e.list.map(late));
+    var fk={};e.list.forEach(function(p){fk[p.faktur]=1});
+    e.janji=S.data.penagihan.filter(function(x){return fk[x.faktur]&&x.janji}).sort(function(a,b){return a.tgl>b.tgl?-1:1})[0]||null;return e}).sort(function(a,b){return b.max-a.max});
+}
+function pnMsg(e){
+  var od=e.list.filter(function(p){return late(p)>0}).sort(function(a,b){return late(b)-late(a)}),L=od.length?od:e.list;
+  return'Yth. Bapak/Ibu '+e.pel+', kami dari '+(S.company||'kami')+' mengingatkan tagihan berikut belum kami terima:\n'+L.map(function(p){return'- '+p.faktur+', jatuh tempo '+fd(p.jatuhTempo)+(late(p)>0?' ('+late(p)+' hari terlewat)':'')+', sisa '+rp(sisaPiut(p))}).join('\n')+'\nTotal '+rp(sum(L,sisaPiut))+'. Mohon konfirmasi jadwal pembayaran. Terima kasih.';
+}
+function viewPenagihan(){
+  var G=pnGroups(),all=sum(G,function(e){return e.tot}),B=[0,0,0,0];G.forEach(function(e){for(var i=0;i<4;i++)B[i]+=e.b[i]});
+  var kp=kpi('Total piutang',rpShort(all),'<span>'+G.length+' pelanggan</span>')+kpi('Belum jatuh tempo',rpShort(B[0]),'<span>Aman</span>')+kpi('1 sampai 30 hari',rpShort(B[1]),'<span>Terlambat ringan</span>',B[1]>0)+kpi('31 sampai 60 hari',rpShort(B[2]),'<span>Perlu ditagih</span>',B[2]>0)+kpi('Lebih dari 60 hari',rpShort(B[3]),'<span>Risiko macet</span>',B[3]>0);
+  var cols=[{k:'p',l:'Pelanggan',v:function(e){return e.pel}},{k:'t',l:'Total',al:'r',n:1,v:function(e){return e.tot},f:function(e){return rp(e.tot)}},
+    {k:'b0',l:'Belum JT',al:'r',n:1,v:function(e){return e.b[0]},f:function(e){return e.b[0]?rp(e.b[0]):'-'}},{k:'b1',l:'1-30',al:'r',n:1,v:function(e){return e.b[1]},f:function(e){return e.b[1]?rp(e.b[1]):'-'}},
+    {k:'b2',l:'31-60',al:'r',n:1,v:function(e){return e.b[2]},f:function(e){return e.b[2]?rp(e.b[2]):'-'}},{k:'b3',l:'>60',al:'r',n:1,v:function(e){return e.b[3]},f:function(e){return e.b[3]?'<b>'+rp(e.b[3])+'</b>':'-'}},
+    {k:'j',l:'Janji bayar',v:function(e){return e.janji?e.janji.janji:0},f:function(e){return e.janji&&e.janji.janji?esc(fd(e.janji.janji))+(e.janji.janji<TODAY?' '+chip('Lewat','crit'):''):'<span class="dim">-</span>'},nw:1},
+    {k:'a',l:'Tagih',v:function(){return 0},f:function(e){return nxLink(nxWa(nxHpOf(e.pel),pnMsg(e)),'WhatsApp')+' <button type="button" class="btn sm" data-act="dun-pdf" data-k="'+esc(e.pel)+'">Surat PDF</button>'},nw:1}];
+  var fo=S.data.piutang.filter(function(p){return sisaPiut(p)>0}).sort(function(a,b){return late(b)-late(a)}).map(function(p){return'<option value="'+esc(p.faktur)+'">'+esc(p.faktur+' - '+p.pelanggan+' (sisa '+rp(sisaPiut(p))+')')+'</option>'}).join('');
+  var form=formCard('dunForm','Catat penagihan dan janji bayar',sel('dnFak','Faktur',fo||'<option value="">Tidak ada piutang terbuka</option>','wide')+inp('dnJanji','Janji bayar','type="date"')+inp('dnKet','Catatan penagihan','autocomplete="off" placeholder="Sudah dihubungi lewat WhatsApp, janji transfer Jumat" required','wide'),'Simpan','Riwayat disimpan di sheet Penagihan. Janji bayar terakhir muncul di tabel dan ditandai Lewat bila tanggalnya terlampaui.','s4');
+  var lg=S.data.penagihan.slice().sort(function(a,b){return a.tgl>b.tgl?-1:1}).slice(0,50);
+  var lc=[{k:'t',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'f',l:'Faktur',v:function(x){return x.faktur},nw:1},{k:'c',l:'Catatan',v:function(x){return x.catatan}},{k:'j',l:'Janji bayar',v:function(x){return x.janji||0},f:function(x){return x.janji?esc(fd(x.janji)):'-'},nw:1},{k:'o',l:'Oleh',v:function(x){return x.pic}}];
+  return'<div class="grid">'+nxBanner(PN_SHEETS,'Penagihan')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+
+    '<section class="card s8"><h2>Aging per pelanggan</h2>'+table('pntbl',cols,G,{nosort:true,empty:'Tidak ada piutang terbuka.'})+'</section>'+form+
+    '<section class="card s12"><h2>Riwayat penagihan</h2>'+table('pnlog',lc,lg,{nosort:true,empty:'Belum ada catatan penagihan.'})+'</section></div>';
+}
+function onDun(){
+  if(nxMissing(PN_SHEETS))return fail('dunForm','Sheet Penagihan belum ada. Tekan "Buat sheet Penagihan" di atas.');
+  var p=S.data.piutang.find(function(x){return x.faktur===v('dnFak')}),ket=v('dnKet').trim();
+  if(!p||!ket)return fail('dunForm','Pilih faktur dan isi catatan.');
+  commit('dunForm',{appends:[['Penagihan',[{tgl:TODAY,faktur:p.faktur,catatan:ket,janji:pdate(v('dnJanji')),pic:agMe()}]]],ok:'Catatan penagihan '+p.faktur+' tersimpan.'});
+}
+function dunPdf(pel){
+  var e=pnGroups().find(function(x){return x.pel===pel});if(!e)throw new Error('Tidak ada piutang terbuka untuk '+pel);
+  var pdf=makePdf(),M=44,CW=pdf.W-2*M,NAVY=[0.08,0.12,0.25],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],WHITE=[1,1,1],FILL=[0.95,0.97,0.98],y=40;
+  pdf.addPage();pdf.rect(M,y-8,CW,34,NAVY);pdf.text(M+12,y+13,wrapText(S.company||'',360,12,false)[0]||'',{size:12,bold:true,color:WHITE});pdf.text(M+CW-10,y+13,'SURAT PENGINGAT PEMBAYARAN',{size:10,bold:true,color:WHITE,align:'r'});
+  y+=50;pdf.text(M,y,'Tanggal: '+fd(TODAY),{size:9,color:INK});y+=18;pdf.text(M,y,'Kepada Yth.',{size:9,color:GRAY});y+=13;pdf.text(M,y,pel,{size:11,bold:true,color:INK});y+=26;
+  wrapText('Dengan hormat, berdasarkan catatan kami, tagihan berikut belum kami terima pembayarannya. Mohon dapat segera dilakukan pembayaran atau menghubungi kami bila ada hal yang perlu dikonfirmasi.',CW,9.5,false).forEach(function(l){pdf.text(M,y,l,{size:9.5,color:INK});y+=13});
+  y+=8;pdf.rect(M,y,CW,18,NAVY);var xs=[M+6,M+110,M+210,M+CW-6];['No Faktur','Tgl Faktur','Jatuh Tempo','Sisa Tagihan'].forEach(function(t,i){pdf.text(xs[i],y+12,t,{size:8,bold:true,color:WHITE,align:i===3?'r':'l'})});
+  y+=18;e.list.slice().sort(function(a,b){return late(b)-late(a)}).slice(0,28).forEach(function(p,i){
+    if(i%2)pdf.rect(M,y,CW,16,FILL);pdf.text(xs[0],y+11,p.faktur,{size:8.5,color:INK});pdf.text(xs[1],y+11,fd(p.tglFaktur),{size:8.5,color:INK});
+    pdf.text(xs[2],y+11,fd(p.jatuhTempo)+(late(p)>0?' ('+late(p)+' hari)':''),{size:8.5,color:INK});pdf.text(xs[3],y+11,rp(sisaPiut(p)),{size:8.5,color:INK,align:'r'});y+=16});
+  pdf.line(M,y,M+CW,y,.5,GRAY);y+=16;pdf.text(M+CW-6,y,'Total: '+rp(e.tot),{size:11,bold:true,color:INK,align:'r'});y+=14;
+  wrapText('Terbilang: '+terbilang(e.tot),CW,8,false).slice(0,2).forEach(function(l){pdf.text(M,y,l,{size:8,color:GRAY});y+=10});
+  var rk=getSet('inv.rek','');if(rk){y+=10;pdf.text(M,y,'Pembayaran ke:',{size:8.5,bold:true,color:INK});y+=12;wrapText(rk,CW,8.5,false).slice(0,4).forEach(function(l){pdf.text(M,y,l,{size:8.5,color:INK});y+=11})}
+  y+=24;pdf.text(M,y,'Hormat kami,',{size:9,color:INK});y+=52;pdf.text(M,y,S.company||'',{size:9,bold:true,color:INK});
+  return pdf.finish();
+}
+async function printDun(pel){var d;try{d=dunPdf(pel)}catch(e){toast('Surat gagal disusun: '+shortMsg(e&&e.message),true);return}await nxSave('SuratPengingat_'+String(pel).replace(/[^A-Za-z0-9_-]/g,'')+'.pdf',d,'Cetak surat pengingat')}
+
+/* ----- #8 Margin per SKU dan per platform ----- */
+function viewMargin(){
+  var r=range(),sales=salesIn(r,true,true),h=hppMap(),by={};
+  sales.forEach(function(x){
+    var e=by[x.produk]||(by[x.produk]={p:x.produk,q:0,om:0,cost:0,rq:0,rv:0});
+    if(x.status==='Retur'){e.rq+=x.qty;e.rv+=x.total;return}
+    e.q+=x.qty;e.om+=x.total;if(h[x.produk]!=null)e.cost+=x.qty*h[x.produk];
+  });
+  var L=Object.keys(by).map(function(k){var e=by[k];e.mg=e.om-e.cost;e.pct=e.om>0?e.mg/e.om:0;return e});
+  var tom=sum(L,function(e){return e.om}),tmg=sum(L,function(e){return e.mg});
+  var kp=kpi('Omzet (DPP)',rpShort(tom),'<span>'+periodName()+'</span>')+kpi('Margin kotor',rpShort(tmg),'<span>'+(tom>0?dec(tmg/tom*100)+'% dari omzet':'-')+'</span>')+kpi('Retur',rpShort(sum(L,function(e){return e.rv})),'<span>'+nf.format(sum(L,function(e){return e.rq}))+' unit, tidak dihitung omzet</span>',sum(L,function(e){return e.rv})>0);
+  var cols=[{k:'p',l:'Produk',v:function(e){return e.p}},{k:'q',l:'Qty',al:'r',n:1,v:function(e){return e.q},f:function(e){return nf.format(e.q)}},{k:'om',l:'Omzet',al:'r',n:1,v:function(e){return e.om},f:function(e){return rp(e.om)}},
+    {k:'c',l:'HPP',al:'r',n:1,v:function(e){return e.cost},f:function(e){return rp(e.cost)}},{k:'m',l:'Margin',al:'r',n:1,v:function(e){return e.mg},f:function(e){return rp(e.mg)}},
+    {k:'pc',l:'Margin %',al:'r',n:1,v:function(e){return e.pct},f:function(e){return chip(dec(e.pct*100)+'%',e.pct<0?'crit':e.pct<0.1?'warn':'ok')}},{k:'r',l:'Retur',al:'r',n:1,v:function(e){return e.rv},f:function(e){return e.rv?rp(e.rv)+' ('+e.rq+')':'-'}}];
+  var pl={};
+  function P(n){n=String(n||'(tanpa platform)').trim()||'(tanpa platform)';return pl[n]||(pl[n]={n:n,o:0,om:0,ong:0,batal:0,sp:0,io:0})}
+  S.data.mpp.forEach(function(x){var e=P(x.ch),bt=/batal|cancel/i.test(x.status||'');e.o++;if(bt)e.batal++;else{e.om+=x.total;e.ong+=x.ongkir||0}});
+  S.data.iklan.filter(function(x){return inR(x.tgl,r)}).forEach(function(x){var e=P(x.platform);e.sp+=x.spend;e.io+=x.omz||0});
+  var PL=Object.keys(pl).map(function(k){return pl[k]}).sort(function(a,b){return b.om-a.om}),fee=sum(S.data.mpc,function(x){return(x.admin||0)+(x.lain||0)});
+  var pc=[{k:'n',l:'Platform',v:function(e){return e.n}},{k:'o',l:'Pesanan',al:'r',n:1,v:function(e){return e.o},f:function(e){return nf.format(e.o)}},{k:'b',l:'Batal',al:'r',n:1,v:function(e){return e.batal},f:function(e){return nf.format(e.batal)}},
+    {k:'om',l:'Omzet',al:'r',n:1,v:function(e){return e.om},f:function(e){return rp(e.om)}},{k:'ong',l:'Ongkir',al:'r',n:1,v:function(e){return e.ong},f:function(e){return rp(e.ong)}},
+    {k:'sp',l:'Spending iklan',al:'r',n:1,v:function(e){return e.sp},f:function(e){return rp(e.sp)}},{k:'ro',l:'ROAS',al:'r',n:1,v:function(e){return e.sp>0?e.io/e.sp:0},f:function(e){return e.sp>0?dec(e.io/e.sp)+'x':'-'}},
+    {k:'nt',l:'Omzet setelah iklan',al:'r',n:1,v:function(e){return e.om-e.sp},f:function(e){return rp(e.om-e.sp)}}];
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+
+    '<section class="card s12"><h2>Margin per SKU</h2>'+table('mgsku',cols,L,{empty:'Belum ada penjualan pada periode ini.'})+'<p class="hint" style="margin-top:8px">HPP memakai harga pokok terkini di sheet Stok. Faktur berstatus Retur dikeluarkan dari omzet dan ditampilkan terpisah.</p></section>'+
+    '<section class="card s12"><h2>Per platform</h2>'+table('mgpl',pc,PL,{nosort:true,empty:'Belum ada data marketplace atau iklan.'})+'<p class="hint" style="margin-top:8px">Pesanan dan omzet marketplace dari sheet MpPesanan (semua periode yang diimpor), spending iklan sesuai periode terpilih. Total biaya admin dan biaya lain marketplace dari sheet MpCair: <b>'+rp(fee)+'</b>. Penjualan manual tidak punya kolom platform, jadi margin per platform memakai omzet setelah iklan.</p></section></div>';
+}
+
+/* ----- #9 Barcode produk ----- */
+function bcFind(raw){
+  var q=String(raw||'').trim().toLowerCase();if(!q)return null;
+  return S.data.stok.find(function(s){return s.barcode&&String(s.barcode).toLowerCase()===q})||S.data.stok.find(function(s){return String(s.kode).toLowerCase()===q})||null;
+}
+function posScanDo(raw){
+  var p=bcFind(raw);if(!String(raw||'').trim())return;
+  if(!p)return fail('saleForm','Barcode atau kode "'+String(raw).trim()+'" tidak ditemukan.');
+  var sk=cartStokCek(p,1);if(sk)return fail('saleForm',sk);
+  setMsg('saleForm','',false);S.cart=S.cart||[];
+  var ex=S.cart.find(function(x){return!x.bonus&&x.kode===p.kode&&x.harga===p.hjual});
+  if(ex)ex.qty+=1;else S.cart.push({kode:p.kode,nama:p.nama,kategori:p.kategori,qty:1,harga:p.hjual});
+  calcSale();toast(p.nama+' ditambahkan ('+nf.format((S.cart.find(function(x){return!x.bonus&&x.kode===p.kode&&x.harga===p.hjual})||{}).qty)+').');
+}
+function terimaScanDo(raw){
+  var p=bcFind(raw),m=$('wScan');
+  if(!p){toast('Barcode atau kode tidak ditemukan.',true);return}
+  if($('wBrg'))$('wBrg').value=p.kode;if($('wQty')){$('wQty').focus();$('wQty').select()}
+  if(m)m.value='';toast(p.nama+' dipilih. Isi jumlah.');
+}
+function scanInputHtml(){
+  return'<div class="form-grid" style="margin-bottom:8px"><label for="fScan" class="wide">Scan barcode atau kode barang<input id="fScan" autocomplete="off" placeholder="Scan lalu Enter, otomatis tambah 1 ke daftar"></label></div>';
 }
 /* ---------- Form tanda tangan per transaksi ---------- */
 var SHEET_DIV={Brand:'Marketing',Target:'Marketing',Iklan:'Marketing',Paket:'Monitoring Paket',Penjualan:'Finance',Piutang:'Finance',Kas:'Finance',Anggaran:'Finance',Pembelian:'Purchasing',PO:'Purchasing',Pemasok:'Purchasing',Stok:'Warehouse',Mutasi:'Warehouse',Jurnal:'Accounting',Akun:'Accounting',Aset:'Accounting',Pajak:'Tax'};
@@ -8388,6 +8840,8 @@ function balanceKpis(){
 }
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target&&e.target.id==='rtScan'){e.preventDefault();rtPick(e.target.value);return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='fScan'){e.preventDefault();var fsv=e.target.value;e.target.value='';posScanDo(fsv);e.target.focus();return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='wScan'){e.preventDefault();terimaScanDo(e.target.value);return}
   if(e.key==='Enter'&&e.target&&e.target.id==='fpScan'){e.preventDefault();var sv=e.target.value;e.target.value='';fpScanDo(sv);return}
   if(e.key==='Enter'&&document.body.classList.contains('locked')){var g=$('gateGo');if(g&&e.target.tagName!=='BUTTON'){e.preventDefault();g.click()}}
 });
@@ -8594,7 +9048,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={rcForm:onRekonCod,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -8633,6 +9087,9 @@ document.addEventListener('input',function(e){
   if(t.id==='rtScan'){var rv=String(t.value||'').trim().toUpperCase();if(rtPending().some(function(x){return String(x.resi).toUpperCase()===rv}))rtPick(rv);return}
   if(t.id==='asfSt'||t.id==='asfKat'||t.id==='asfEnt'||t.id==='asfKon'){asS()[{asfSt:'st',asfKat:'kat',asfEnt:'ent',asfKon:'kon'}[t.id]]=t.value;renderView();return}
   if(t.id==='asYr'){S.asYr=+t.value;renderView();return}
+  if(t.id==='rbAkun'){nxS().rbAkun=t.value;renderView();return}
+  if(t.id==='opnGud'){nxS().opG=t.value;renderView();return}
+  if(t.dataset&&t.dataset.opk!==undefined){var opr=t.closest('tr'),opc=opr&&opr.querySelector('.opd');if(opc){var opd=t.value===''?null:Math.floor(+t.value)-(+t.dataset.sys);opc.textContent=opd==null?'':(opd>0?'+':'')+nf.format(opd);opc.style.color=opd?'var(--crit,#c0392b)':''}return}
   if(t.id==='sptYr'){S.sptYr=+t.value;S.msg.sptForm=null;renderView();return}
   if(t.id==='mpaCh'){mpSA().ch=t.value;renderView();return}
   if(t.id==='mpaPay'){mpSA().pay=t.value;renderView();return}
@@ -8680,6 +9137,8 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='impFiles'){onImpFiles(t.files);return}
   if(t.id==='mpFile'){var fl=t.files;mpReadFiles(fl,t.dataset.kind);return}
+  if(t.id==='rcFile'){nxFile('rc',t.files&&t.files[0]);return}
+  if(t.id==='rbFile'){nxFile('rb',t.files&&t.files[0]);return}
   if(t.id==='asImpFile'){asImpFile(t.files&&t.files[0]);return}
   if(t.id==='sLogo'){onLogoFile(t.files&&t.files[0]);t.value='';return}
   if(t.id==='impPost'){impOpt().post=t.checked;renderView();return}
@@ -8793,6 +9252,12 @@ document.addEventListener('click',function(e){
   else if(a==='as-ent-del'){var aek=t.dataset.k,aee=asEnts();if(S.data.aset.some(function(x){return x.ent===aek}))return toast('Entitas '+aek+' masih dipakai aset.',true);if(aee.length<=1)return toast('Minimal satu entitas.',true);saveSettings('asEntForm',{'aset.ent':JSON.stringify(aee.filter(function(x){return x.k!==aek}))},'Entitas '+aek+' dihapus.')}
   else if(a==='as-kat-del'){var akk=t.dataset.k,akl=asKats();if(S.data.aset.some(function(x){return x.kat===akk}))return toast('Kategori '+akk+' masih dipakai aset.',true);if(akl.length<=1)return toast('Minimal satu kategori.',true);saveSettings('asKatForm',{'aset.kat':JSON.stringify(akl.filter(function(x){return x.k!==akk}))},'Kategori '+akk+' dihapus.')}
   else if(a==='as-kat-reset'){saveSettings('asKatForm',{'aset.kat':''},'Kategori dikembalikan ke bawaan.')}
+  else if(a==='rb-ck'){var rbo=nxS();rbo.rbSel=rbo.rbSel||{};if(t.checked)rbo.rbSel[t.dataset.i]=1;else delete rbo.rbSel[t.dataset.i]}
+  else if(a==='rb-all'){var rbq=nxS(),rbr=rbCompute();rbq.rbSel={};if(rbr&&!rbr.err)rbr.bank.forEach(function(b){if(!b.m)rbq.rbSel[b.i]=1});renderView()}
+  else if(a==='nx-clear'){nxS()[t.dataset.n]=null;nxS().rbSel={};renderView()}
+  else if(a==='nx-addcols'){nxAddCols(t.dataset.n)}
+  else if(a==='dun-pdf'){printDun(t.dataset.k)}
+  else if(a==='nk-pdf'){printNk(t.dataset.k)}
   else if(a==='toko-add'){S.tokoEd=-1;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-edit'){S.tokoEd=+t.dataset.i;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-del'){var ti=+t.dataset.i;if(S.tokoDel!==ti){S.tokoDel=ti;renderView();return}S.tokoDel=null;var to=S.data.toko[ti];if(to)commit('tokoForm',{deletes:[{sheet:'Toko',objs:[to]}],ok:'Toko '+to.alias+' dihapus.'})}
