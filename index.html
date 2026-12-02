@@ -846,7 +846,7 @@ var SCHEMA={
   SaldoKurir:{key:'saldok',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['Keterangan','ket','str'],['Ref','ref','str'],['Kategori','kat','str'],['Nominal','nom','num'],['Status','st','str']]},
   Iklan:{key:'iklan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Iklan','no','str'],['Brand','brand','str'],['Platform','platform','str'],['Spending','spend','num'],['Omzet Iklan','omz','num'],['Keterangan','ket','str']]},
   Pengaturan:{key:'pengaturan',need:'kunci',cols:[['Kunci','kunci','str'],['Nilai','nilai','str']]},
-  Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt']]},
+  Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt'],['Akses Edit','aksesEdit','str','opt']]},
   Pajak:{key:'pajak',need:'tgl',cols:[['Tanggal','tgl','date'],['Jenis Pajak','jenis','str'],['Masa Bulan','masaB','num'],['Masa Tahun','masaT','num'],['Dasar Pengenaan','dasar','num'],['Tarif Persen','tarif','num'],['Jumlah','jumlah','num'],['Status','status','str'],['Keterangan','ket','str']]}
 };
 var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Toko','ClaimPaket','PettyCash','TargetPIC','Agenda','Audit'];
@@ -4149,7 +4149,7 @@ function viewLog(){
 }
 async function makeSheets(names){
   if(S.busy)return;
-  if(!isAdm()&&!(S.who&&S.who.u&&access().mode==='ok'&&!access().ro)){toast('Minta Admin atau pengguna dengan akses Edit untuk membuat sheet ini.',true);return}
+  if(!isAdm()&&!(S.who&&S.who.u&&access().mode==='ok'&&!roHere())){toast('Minta Admin atau pengguna dengan akses Edit untuk membuat sheet ini.',true);return}
   S.busy=true;renderSource();renderView();
   try{
     var m=await getMcp();if(!m)throw{code:'capability_disabled'};
@@ -4301,7 +4301,7 @@ function ordT(p){
   return{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,gross:dpp+ppn+ong};
 }
 function alamatText(p){return[p.alamat,p.kec,p.kota,p.prov].filter(Boolean).join(', ')}
-function roBlock(){var A=access();if(A.mode==='ok'&&A.ro){toast('Mode lihat saja: tidak bisa mengubah data.',true);return true}return false}
+function roBlock(){var A=access();if(A.mode==='ok'&&roHere()){toast('Mode lihat saja: tidak bisa mengubah data.',true);return true}return false}
 function fpMsg(t,err){S.msg.fpForm={t:t,err:!!err}}
 function fpMsgHtml(){var m=S.msg.fpForm;return'<p class="msg'+(m&&m.err?' err':'')+'" data-for="fpForm" style="margin-top:8px;white-space:pre-line">'+esc(m?m.t:'')+'</p>'}
 function fpSetupCard(){
@@ -5170,7 +5170,7 @@ function viewJualPic(){
     {k:'pc',l:'% COD',al:'r',n:1,v:function(x){return x.pCod},f:function(x){return pctS(x.pCod)+'<br><span class="dim">'+nf.format(x.nCod)+' faktur</span>'}},
     {k:'pn',l:'% Non COD',al:'r',n:1,v:function(x){return x.pNon},f:function(x){return pctS(x.pNon)+'<br><span class="dim">'+nf.format(x.nNon)+' faktur</span>'}}];
   var form='';
-  if(!only&&!A.ro){
+  if(!only&&!roHere()){
     var pics=[];(S.data.pengguna||[]).forEach(function(u){if(PIC_ROLES.indexOf(u.peran)>=0&&u.nama&&pics.indexOf(u.nama)<0)pics.push(u.nama)});
     form=formCard('tpForm','Atur target omzet PIC',
       inp('tpBln','Bulan target','type="month" required value="'+iso(TODAY).slice(0,7)+'"')+sel('tpPic','PIC Sales',pics.map(function(n){return'<option>'+esc(n)+'</option>'}).join('')||'<option value="">Belum ada pengguna CS Deal Maker, CRM, atau CS DL</option>')+inp('tpNom','Target omzet (Rp)','type="number" min="0" step="1" required'),
@@ -5906,7 +5906,7 @@ var EC={
   Agregator:{t:'Agregator',f:[['kode','Kode'],['nama','Nama agregator'],['jenis','Jenis','sel',['Agregator','Ekspedisi','Marketplace','Manual']],['aktif','Aktif','sel',['Ya','Tidak']],['ket','Keterangan']]},
   Pemasok:{t:'Pemasok',f:[['kode','Kode'],['nama','Nama pemasok'],['kontak','Kontak'],['telp','Telepon'],['email','Email'],['alamat','Alamat'],['termin','Termin bayar (hari)','num']]},
   Persetujuan:{t:'Pengajuan persetujuan',f:[['tgl','Tanggal','date'],['no','No Pengajuan'],['dok','Dokumen'],['ref','No Dokumen'],['divisi','Divisi'],['ring','Ringkasan'],['oleh','Diajukan oleh'],['status','Status','sel',AP_ST],['mgr','Manager Operasional'],['tglMgr','Tgl Manager','date'],['gm','General Manager'],['tglGm','Tgl GM','date'],['cat','Catatan']]},
-  Pengguna:{t:'Pengguna',f:[['nama','Nama'],['email','Email'],['userId','User ID'],['peran','Jabatan','sel',PERAN],['akses','Menu dan sub menu yang boleh dibuka','menu'],['mode','Mode','sel',['Edit','Lihat']],['aktif','Aktif','sel',['Ya','Tidak']]]},
+  Pengguna:{t:'Pengguna',f:[['nama','Nama'],['email','Email'],['userId','User ID'],['peran','Jabatan','sel',PERAN],['akses','Menu dan sub menu yang boleh dibuka','menu'],['mode','Mode','sel',['Edit','Lihat']],['aksesEdit','Menu yang boleh diedit (untuk mode Lihat)','menu'],['aktif','Aktif','sel',['Ya','Tidak']]]},
   Mutasi:{t:'Mutasi barang',f:[['tgl','Tanggal','date'],['no','No Dokumen'],['jenis','Jenis','sel',JENIS_MUT],['kode','Kode barang','sel',function(){return S.data.stok.map(function(s){return[s.kode,s.kode+' '+s.nama]})}],['gudang','Gudang'],['qty','Qty (minus = keluar)','num'],['ket','Keterangan']]}
 };
 var EHINT={Akun:'Kode akun bawaan dan akun yang sudah dipakai di jurnal dikunci agar laporan tetap konsisten, tetapi nama, tipe, dan saldo normalnya tetap bisa diubah. Akun berkode 1100 sampai 1249 dibaca sebagai rekening kas dan bank.',
@@ -5941,7 +5941,7 @@ function renderEditor(){
   var c=EC[S.ed.sheet],o=S.ed.obj,m=S.msg.edForm;
   var fields=edFields(S.ed.sheet).map(function(f,n){
     var id='ed_'+f[0],val=o[f[0]],t=f[2]||'str',cls=(t==='str'&&f[0]==='ket')?'wide':'';
-    if(t==='menu')return'<fieldset class="wide chks aks" id="ed_akses"><legend>'+esc(f[1])+'</legend>'+aksTree('e',val)+'</fieldset>';
+    if(t==='menu')return'<fieldset class="wide chks aks" id="ed_'+f[0]+'"><legend>'+esc(f[1])+'</legend>'+aksTree('e'+f[0],val)+'</fieldset>';
     if(t==='date')return inp(id,f[1],'type="date" value="'+(val?iso(val):'')+'"',cls);
     if(t==='num')return inp(id,f[1],'type="number" step="any" value="'+esc(val==null?'':val)+'"',cls);
     if(t==='sel'){
@@ -5967,8 +5967,8 @@ function renderEditor(){
 function onEdSave(){
   var c=EC[S.ed.sheet],o=S.ed.obj,ups=[],ef=edFields(S.ed.sheet);
   for(var n=0;n<ef.length;n++){
-    var f=ef[n],t=f[2]||'str',raw=t==='menu'?aksRead($('ed_akses')).join(','):v('ed_'+f[0]),nv;
-    if(t==='menu'&&!raw)return fail('edForm','Pilih minimal satu menu atau sub menu.');
+    var f=ef[n],t=f[2]||'str',raw=t==='menu'?aksRead($('ed_'+f[0])).join(','):v('ed_'+f[0]),nv;
+    if(t==='menu'&&f[0]==='akses'&&!raw)return fail('edForm','Pilih minimal satu menu atau sub menu.');
     if(S.ed.sheet==='Akun'){if(f[0]==='kode'&&akunLocked(o))continue;if((f[0]==='kode'||f[0]==='nama')&&!raw.trim())return fail('edForm',f[1]+' tidak boleh kosong.');if(f[0]==='kode'&&raw.trim()!==o.kode&&S.data.akun.some(function(x){return x!==o&&x.kode===raw.trim()}))return fail('edForm','Kode '+raw.trim()+' sudah dipakai akun lain.')}
     if(t==='date'){nv=pdate(raw);if(!nv&&!((f[0]==='tglKirim'||f[0]==='tglMgr'||f[0]==='tglGm')&&raw===''))return fail('edForm',f[1]+' belum diisi dengan benar.');if(!nv&&!o[f[0]])continue;if(!o[f[0]]||+nv!==+o[f[0]])ups.push({sheet:S.ed.sheet,obj:o,field:f[0],value:nv});continue}
     if(t==='num'){nv=raw.trim()===''?0:num(raw);if(!isFinite(nv))return fail('edForm',f[1]+' harus berupa angka.')}
@@ -6638,7 +6638,7 @@ async function makeTbSheet(){
   finally{S.busy=false}
   await loadAll(true);renderAll();
 }
-function tbCanClose(){var A=access();return!!(isAdm()||(A.mode==='ok'&&!A.ro&&canGroup('accounting')))}
+function tbCanClose(){var A=access();return!!(isAdm()||(A.mode==='ok'&&!roHere()&&canGroup('accounting')))}
 function viewTutupBuku(){
   var D=S.data,cm=closedMap(D),yrs={},now=TODAY.getFullYear();
   yrs[now]=1;D.jurnal.forEach(function(l){if(l.tgl instanceof Date)yrs[l.tgl.getFullYear()]=1});(D.tutupbuku||[]).forEach(function(x){var y=+String(x.periode).slice(0,4);if(y)yrs[y]=1});
@@ -8203,7 +8203,7 @@ function accessOf(rec,why){
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');
   var fullA=admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional';
-  return{mode:'ok',rec:rec,groups:g,tabs:admin?{}:part,admin:admin,ro:String(rec.mode).toLowerCase()==='lihat',peran:rec.peran,nama:rec.nama,full:fullA,why:why||''};
+  return{mode:'ok',rec:rec,groups:g,tabs:admin?{}:part,admin:admin,ro:String(rec.mode).toLowerCase()==='lihat',edits:splitAkses(rec.aksesEdit),peran:rec.peran,nama:rec.nama,full:fullA,why:why||''};
 }
 function openAccess(note){return{mode:'open',groups:GROUP_IDS.concat(['pengguna','pengaturan']),admin:true,ro:false,peran:'Admin',full:true,note:note||''}}
 var LOGIN={mode:'login',groups:[],admin:false,ro:true,full:false};
@@ -8218,6 +8218,8 @@ function access(){
   var rec=findUser(S.who.u);
   return rec?accessOf(rec):LOGIN;
 }
+function canEditTab(t){var A=access();if(!(A.mode==='ok'&&A.ro))return true;var g=groupOf(t).id,E=A.edits||[];return E.indexOf(g)>=0||E.indexOf(g+'/'+t)>=0}
+function roHere(){var A=access();return!!(A.ro&&!canEditTab(S.tab))}
 function canGroup(id){var A=access();return A.groups.indexOf(id)>=0}
 function canTab(t){var A=access(),gid=groupOf(t).id;if(A.groups.indexOf(gid)<0)return false;var r=A.tabs&&A.tabs[gid];return!r||r.indexOf(t)>=0}
 function visibleGroups(){return GROUPS.filter(function(g){return canGroup(g.id)})}
@@ -8234,7 +8236,7 @@ function allowedReport(kind){
 function reportsAllowed(){return REPORTS.filter(function(r){return allowedReport(r[0])})}
 function blockedHtml(A){return'<section class="card"><p class="hint">Memeriksa akses Anda…</p></section>'}
 function applyReadOnly(){
-  var A=access();if(!(A.mode==='ok'&&A.ro))return;
+  var A=access();if(!(A.mode==='ok'&&roHere()))return;
   Array.prototype.forEach.call($('view').querySelectorAll('form[data-form]'),function(f){
     if(f.id==='apForm'||f.id==='paCatForm')return;
     var c=f.closest('.card');if(c)c.remove();else f.remove();
@@ -8267,7 +8269,7 @@ function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}
 function ssSet(k,v){memSS[k]=v;try{sessionStorage.setItem(k,v)}catch(_){}}
 function initials(n){var p=String(n||'').replace(/@.*/,'').split(/[\s._-]+/).filter(Boolean);return((p[0]||'?').charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase()}
 function whoName(A){return A.mode==='open'?'Pemilik halaman':(A.mode==='ok'&&A.nama)||'Pengguna'}
-function roleLabel(A){return A.mode==='ok'?(A.peran||'Staf')+(A.ro?' · Lihat saja':''):(A.mode==='open'?'Admin · pemilik halaman':'')}
+function roleLabel(A){return A.mode==='ok'?(A.peran||'Staf')+(A.ro?(A.edits&&A.edits.length?' · Lihat + edit terbatas':' · Lihat saja'):''):(A.mode==='open'?'Admin · pemilik halaman':'')}
 function renderUserChip(){
   var A=access(),el=$('userChip');if(!el)return;
   if(A.mode==='wait'||A.mode==='login'){el.innerHTML='';return}
@@ -8393,7 +8395,7 @@ function accessNote(){
   var A=access();
   if(S.asUser)return'<div class="banner warn"><span>Pratinjau sebagai <b>'+esc(S.asUser.nama)+'</b> ('+esc(S.asUser.peran)+'). Tampilan ini hanya contoh, bukan perubahan data.</span><button type="button" class="btn sm" data-act="as-exit">Keluar dari pratinjau</button></div>';
   if(A.mode==='open'&&S.conn.state==='ok'&&S.idx.Pengguna&&(S.idx.Pengguna.userId===undefined||S.idx.Pengguna.sandi===undefined))return'<div class="banner warn"><span>Sheet Pengguna belum punya kolom <b>User ID</b> dan <b>Sandi</b>. Tambahkan judulnya di baris 1 agar akun bisa dibuat.</span></div>';
-  if(A.mode==='ok'&&A.ro)return'<div class="banner"><span>Mode lihat saja: Anda masuk sebagai <b>'+esc(A.nama)+'</b> ('+esc(A.peran)+').</span></div>';
+  if(A.mode==='ok'&&A.ro)return'<div class="banner"><span>Mode lihat saja: Anda masuk sebagai <b>'+esc(A.nama)+'</b> ('+esc(A.peran)+').'+(A.edits&&A.edits.length?(canEditTab(S.tab)?' <b>Menu ini boleh Anda edit.</b>':' Hanya menu tertentu yang boleh Anda edit.'):'')+'</span></div>';
   return'';
 }
 function userCols(){
@@ -8534,7 +8536,8 @@ function viewPengguna(){
     inp('uPass','Sandi awal (minimal 6 karakter)','type="password" autocomplete="new-password" required')+inp('uPass2','Ulangi sandi','type="password" autocomplete="new-password" required')+
     sel('uPeran','Jabatan',PERAN.map(function(p){return'<option>'+esc(p)+'</option>'}).join(''))+sel('uMode','Mode','<option>Edit</option><option>Lihat</option>')+
     inp('uEmail','Email (opsional)','type="email" autocomplete="off"','wide')+
-    '<fieldset class="wide chks aks" id="uTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+boxes+'</fieldset>',
+    '<fieldset class="wide chks aks" id="uTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+boxes+'</fieldset>'+
+    '<fieldset class="wide chks aks" id="ueTree" hidden><legend>Mode Lihat: menu dan sub menu yang tetap boleh diedit</legend>'+aksTree('ue','')+'</fieldset>',
     'Buat akun','Pilih jabatan untuk mengisi menu standarnya; menu masih bisa disesuaikan per orang. Sandi disimpan sebagai hash (PBKDF2) di sheet Pengguna, bukan teks biasa. Sampaikan User ID dan sandi awal kepada karyawan secara langsung.','s6');
   var opts=S.data.pengguna.map(function(u,i){return'<option value="'+i+'">'+esc(u.nama+(u.userId?' ('+u.userId+')':''))+'</option>'}).join('');
   var pw=formCard('pwForm','Atur atau reset sandi',
@@ -8548,7 +8551,9 @@ function presetFill(){
   var pr=PRESET[v('uPeran')];if(!pr)return;
   aksApply($('uTree'),pr.akses.join(','));
   var m=$('uMode');if(m)m.value=pr.mode;
+  uEditToggle();
 }
+function uEditToggle(){var f=$('ueTree'),m=$('uMode');if(f&&m)f.hidden=m.value!=='Lihat'}
 function userColsOk(fid){
   if(S.demo)return true;
   var ix=S.idx.Pengguna;
@@ -8564,12 +8569,14 @@ async function onUser(){
   if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid}))return fail('userForm','User ID itu sudah dipakai.');
   if(!pwOk(p1))return fail('userForm','Sandi minimal 6 karakter.');
   if(p1!==p2)return fail('userForm','Pengulangan sandi tidak sama.');
+  var ake=v('uMode')==='Lihat'?aksRead($('ueTree')):[];
+  if(ake.length&&!S.demo&&S.idx.Pengguna&&S.idx.Pengguna.aksesEdit===undefined)return fail('userForm','Tambahkan kolom "Akses Edit" di sheet Pengguna (baris 1, di kanan kolom Sandi) lebih dulu agar izin edit per menu bisa disimpan.');
   var ak=aksRead($('uTree'));
   if(peran==='Admin')ak.push('pengguna');
   if(!ak.length)return fail('userForm','Pilih minimal satu menu.');
   setMsg('userForm','Menyimpan…',false);
   var hs;try{hs=S.demo?p1:await pwHash(p1)}catch(e){return fail('userForm',shortMsg(e.message))}
-  commit('userForm',{appends:[['Pengguna',[{nama:nama,email:v('uEmail').trim(),uid:'',peran:peran,akses:ak.join(','),mode:v('uMode'),aktif:'Ya',userId:uid,sandi:hs}]]],ok:'Akun '+uid+' dibuat.'});
+  commit('userForm',{appends:[['Pengguna',[{nama:nama,email:v('uEmail').trim(),uid:'',peran:peran,akses:ak.join(','),mode:v('uMode'),aktif:'Ya',userId:uid,sandi:hs,aksesEdit:ake.join(',')}]]],ok:'Akun '+uid+' dibuat.'});
 }
 async function onPw(){
   var u=S.data.pengguna[+v('pUser')],p1=$('pPass').value,p2=$('pPass2').value;
@@ -8696,6 +8703,7 @@ document.addEventListener('change',function(e){
   if(t.id==='bFak'){var op=t.options[t.selectedIndex],pe=$('bPel');if(pe&&op&&op.dataset.pel)pe.value=op.dataset.pel;return}
   if(t.id==='rptAkun'){S.rptAkun=t.value;renderView();return}
   if(t.id==='uPeran'){presetFill();return}
+  if(t.id==='uMode'){uEditToggle();return}
   if(t.id==='apRole'){S.role=t.value;lsSet('dasbor.role',t.value);renderView();return}
   if(t.id==='kKode'){S.kartuKode=t.value;renderView();return}
   if(t.id==='kGud'){S.kartuGud=t.value;renderView();return}
