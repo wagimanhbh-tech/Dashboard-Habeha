@@ -156,6 +156,24 @@ details.card>summary::-webkit-details-marker{display:none}
 .pkp-rk .bar{display:flex;align-items:center;gap:8px}.pkp-rk .bar b{font-family:var(--mono);font-size:12px;min-width:36px;text-align:right}
 .pkp-h{margin:0 0 8px;font-size:13px;color:var(--fg-2)}
 @media (prefers-reduced-motion:reduce){.pkp-t polygon{transition:none}}
+
+.xhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,var(--accent-soft),var(--surface) 70%)}
+.xhead .xt{font-size:20px;font-weight:700;letter-spacing:-.01em}.xhead .xs{color:var(--fg-2);font-size:13px;margin-top:2px}
+.xscore{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.xring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-content:center;text-align:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0);position:relative;flex:none}
+.xring.ok{background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--surface-2) 0)}.xring.warn{background:conic-gradient(var(--warn) calc(var(--p)*1%),var(--surface-2) 0)}.xring.crit{background:conic-gradient(var(--crit) calc(var(--p)*1%),var(--surface-2) 0)}
+.xring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--surface)}
+.xring b,.xring span{position:relative}.xring b{font-size:26px;font-family:var(--mono);line-height:1}.xring span{font-size:10px;color:var(--fg-2);margin-top:2px}
+.xparts{flex:1;min-width:150px}.xparts .xl{font-size:13px;margin-bottom:6px}
+.xp{display:grid;grid-template-columns:92px 1fr 26px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.xp .tr{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}.xp i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.xp i.ok{background:var(--ok)}.xp i.warn{background:var(--warn)}.xp i.crit{background:var(--crit)}.xp em{font-style:normal;font-family:var(--mono);text-align:right;color:var(--fg-2)}
+.xin{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
+.xin li{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--fg-2);border-radius:8px;background:var(--surface);min-width:0}
+.xin li.ok{border-left-color:var(--ok)}.xin li.warn{border-left-color:var(--warn)}.xin li.crit{border-left-color:var(--crit)}.xin li.info{border-left-color:var(--accent)}
+.xin li b{display:block;font-size:14px}.xin li b a{color:inherit;text-decoration:none}.xin li b a:hover{text-decoration:underline}.xin li span:not(.xdot){display:block;font-size:12.5px;color:var(--fg-2);margin-top:2px}
+.xdot{display:none}
+@media(max-width:820px){.xin{grid-template-columns:1fr}}
 .readout{grid-column:1/-1;margin-top:10px;font-size:12px;color:var(--fg-2);min-height:18px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--fg-2);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
@@ -3662,49 +3680,151 @@ function agingBars(items){
   items.forEach(function(x){var l=x.l;ag[l<=0?0:l<=30?1:l<=60?2:3]+=x.s});
   return hbars([{l:'Belum jatuh tempo',c:'var(--ok)'},{l:'Terlambat 1-30 hari',c:'var(--warn)'},{l:'Terlambat 31-60 hari',c:'var(--crit)'},{l:'Terlambat > 60 hari',c:'var(--crit)'}].map(function(x,i){x.v=ag[i];x.t=rpShort(ag[i]);return x}));
 }
-function viewExec(){
+/* ---------- Ringkasan Executive: skor kesehatan, insight otomatis, ringkasan per divisi ---------- */
+function exCtx(){
   var D=S.data,r=range(),pr=prevRange();
   function tot(a){return sum(a,function(x){return x.total})}
-  var sl=D.penjualan.filter(function(x){return x.status!=='Retur'&&inR(x.tgl,r)}),cur=tot(sl),prev=pr?tot(D.penjualan.filter(function(x){return x.status!=='Retur'&&inR(x.tgl,pr)})):null;
-  var fk={};sl.forEach(function(x){fk[x.faktur]=1});var nFak=Object.keys(fk).length;
-  var plabel={bulan:'vs bulan lalu',bulanlalu:'vs bulan sebelumnya',"3bulan":'vs 3 bulan sebelumnya',tahun:'vs tahun lalu',kustom:'vs periode sebelumnya',semua:''}[S.period];
-  var pl=D.jurnal.length?plBetween(r[0],r[1]):null,mg=margin(sl);
+  var sl=D.penjualan.filter(function(x){return x.status!=='Retur'&&inR(x.tgl,r)}),cur=tot(sl);
+  var slP=pr?D.penjualan.filter(function(x){return x.status!=='Retur'&&inR(x.tgl,pr)}):null,prev=slP?tot(slP):null;
+  var fk={};sl.forEach(function(x){fk[x.faktur]=1});
+  var hasGL=D.jurnal.length>0,pl=hasGL?plBetween(r[0],r[1]):null,plP=(hasGL&&pr)?plBetween(pr[0],pr[1]):null;
   var bl=balAll(),kas=sum(cashAccts(D.akun),function(a){return balOf(bl,a.kode)});
-  var out=D.piutang.filter(function(p){return sisaPiut(p)>0}),pTot=sum(out,sisaPiut),pOd=out.filter(function(p){return late(p)>0});
+  var out=D.piutang.filter(function(p){return sisaPiut(p)>0}),pTot=sum(out,sisaPiut),pOd=out.filter(function(p){return late(p)>0}),pOdT=sum(pOd,sisaPiut);
   var hut=D.pembelian.filter(function(b){return sisaHut(b)>0}),hTot=sum(hut,sisaHut),hOd=hut.filter(function(b){return late(b)>0});
-  var inv=sum(D.stok,function(s){return s.stok*s.hpp});
+  var h30=sum(hut.filter(function(b){return b.jatuhTempo&&diffDays(b.jatuhTempo,TODAY)<=30}),sisaHut);
+  var inv=sum(D.stok,function(s){return s.stok*s.hpp}),low=D.stok.filter(function(s){return s.min>0&&s.stok<=s.min});
   var kasP=D.kas.filter(function(x){return inR(x.tgl,r)}),kIn=sum(kasP.filter(function(x){return x.jenis==='Masuk'}),function(x){return x.jumlah}),kOut=sum(kasP.filter(function(x){return x.jenis==='Keluar'}),function(x){return x.jumlah});
+  var k90=sum(D.kas.filter(function(x){return x.jenis==='Keluar'&&x.tgl>addDays(TODAY,-90)&&x.tgl<=TODAY}),function(x){return x.jumlah}),burn=k90/3;
+  var rtX=glCalc(D,{from:r[0],to:r[1]}),rate=rtX.tS?rtX.tR/rtX.tS:0;
+  var byK={},byC={},byS={};sl.forEach(function(x){byK[x.kategori]=(byK[x.kategori]||0)+x.total;byC[x.pelanggan]=(byC[x.pelanggan]||0)+x.total;var k=x.sales||'Tanpa nama sales';byS[k]=(byS[k]||0)+x.total});
+  function top(m){var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]})[0];return k?{n:k,v:m[k],p:cur?m[k]/cur:0}:null}
+  var ik=D.iklan.filter(function(x){return inR(x.tgl,r)}),ikS=sum(ik,function(x){return x.spend}),ikO=sum(ik,function(x){return x.omz});
+  var saldoIk=sum(PLATFORM,function(p){var o=saPlat(p);return o.dep>0?o.saldo:0});
+  var mg=margin(sl),mgP=slP?margin(slP):null;
+  return{D:D,r:r,pr:pr,sl:sl,cur:cur,prev:prev,nFak:Object.keys(fk).length,pl:pl,plP:plP,kas:kas,out:out,pTot:pTot,pOd:pOd,pOdT:pOdT,hut:hut,hTot:hTot,hOd:hOd,h30:h30,inv:inv,low:low,kIn:kIn,kOut:kOut,burn:burn,rtX:rtX,rate:rate,tK:top(byK),tC:top(byC),tS:top(byS),byS:byS,ikS:ikS,ikO:ikO,saldoIk:saldoIk,mg:mg,mgP:mgP,hasGL:hasGL};
+}
+function exScore(c){
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  var parts=[];
+  if(c.pl&&c.pl.pend>0)parts.push({n:'Profitabilitas',w:25,s:cl((c.pl.laba/c.pl.pend)/0.12)});
+  if(c.hTot>0||c.kas!==0)parts.push({n:'Likuiditas',w:25,s:c.hTot>0?cl(c.kas/c.hTot):(c.kas>0?1:0)});
+  if(c.pTot>0)parts.push({n:'Penagihan',w:20,s:cl(1-(c.pOdT/c.pTot)*2)});
+  if(c.D.stok.length)parts.push({n:'Persediaan',w:15,s:cl(1-(c.low.length/c.D.stok.length)*2.5)});
+  if(c.rtX.tS>0)parts.push({n:'Pengiriman',w:15,s:cl(1-c.rate/0.1)});
+  var w=sum(parts,function(p){return p.w}),sc=w?Math.round(sum(parts,function(p){return p.s*p.w})/w*100):null;
+  return{score:sc,parts:parts};
+}
+function exInsights(c){
+  var L=[];function add(lv,t,x,tab){L.push({lv:lv,t:t,x:x,tab:tab})}
+  var pn=periodName();
+  if(c.prev!=null&&c.prev>0){
+    var d=(c.cur-c.prev)/c.prev;
+    if(d<=-0.1)add('crit','Penjualan turun '+dec(Math.abs(d)*100)+'%','Total '+rpShort(c.cur)+' dibanding '+rpShort(c.prev)+' pada periode pembanding. Tinjau kategori dan sales yang melemah.','jualbrand');
+    else if(d>=0.1)add('ok','Penjualan naik '+dec(d*100)+'%','Total '+rpShort(c.cur)+' dibanding '+rpShort(c.prev)+' pada periode pembanding.','penjualan');
+    else add('info','Penjualan stabil ('+(d>=0?'+':'−')+dec(Math.abs(d)*100)+'%)','Total '+rpShort(c.cur)+' dari '+c.nFak+' faktur.','penjualan');
+  }else if(c.cur>0)add('info','Penjualan '+rpShort(c.cur),c.nFak+' faktur pada '+pn+'. Belum ada periode pembanding.','penjualan');
+  if(S.period==='bulan'&&c.cur>0){
+    var dm=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate(),el=TODAY.getDate();
+    if(el<dm&&el>=3){var pj=c.cur/el*dm;add('info','Proyeksi akhir bulan '+rpShort(pj),'Berdasarkan rata-rata '+rpShort(c.cur/el)+' per hari selama '+el+' hari berjalan'+(c.prev>0?', '+(pj>=c.prev?'di atas':'di bawah')+' bulan lalu ('+rpShort(c.prev)+').':'.'),'penjualan')}
+  }
+  if(c.mg!=null&&c.mgP!=null){
+    var dm2=(c.mg-c.mgP)*100;
+    if(dm2<=-2)add('warn','Margin kotor turun '+dec(Math.abs(dm2))+' poin','Sekarang '+dec(c.mg*100)+'% dari '+dec(c.mgP*100)+'%. Cek harga pokok atau diskon besar.','margin');
+    else if(dm2>=2)add('ok','Margin kotor membaik '+dec(dm2)+' poin','Sekarang '+dec(c.mg*100)+'% dari '+dec(c.mgP*100)+'%.','margin');
+  }
+  if(c.pl&&c.pl.pend>0){
+    var lm=c.pl.laba/c.pl.pend;
+    if(c.pl.laba<0)add('crit','Usaha merugi pada periode ini','Rugi '+rpShort(-c.pl.laba)+' (beban dan HPP melebihi pendapatan). Periksa beban terbesar di Laba Rugi.','labarugi');
+    else if(lm<0.05)add('warn','Laba tipis ('+dec(lm*100)+'% dari pendapatan)','Laba sebelum pajak '+rpShort(c.pl.laba)+'. Ruang untuk guncangan biaya sangat kecil.','labarugi');
+    else add('ok','Laba sehat ('+dec(lm*100)+'% dari pendapatan)','Laba sebelum pajak '+rpShort(c.pl.laba)+'.','labarugi');
+  }
+  if(c.tK&&c.tK.p>=0.5&&c.cur>0)add('warn','Penjualan terkonsentrasi di satu kategori','Kategori '+c.tK.n+' menyumbang '+dec(c.tK.p*100)+'% penjualan. Pertimbangkan diversifikasi.','jualbrand');
+  if(c.tC&&c.tC.p>=0.3&&c.cur>0)add('warn','Ketergantungan pada satu pelanggan','Pelanggan '+c.tC.n+' menyumbang '+dec(c.tC.p*100)+'% penjualan.','pelanggan');
+  if(c.pTot>0){
+    var sh=c.pOdT/c.pTot;
+    if(sh>=0.25)add('crit','Piutang terlambat '+dec(sh*100)+'% dari total','Terlambat '+rpShort(c.pOdT)+' dari '+rpShort(c.pTot)+' ('+c.pOd.length+' faktur). Jalankan penagihan di menu Penagihan.','penagihan');
+    else if(c.pOd.length)add('warn','Ada '+c.pOd.length+' piutang terlambat','Nilai '+rpShort(c.pOdT)+'. Kirim pengingat sebelum menumpuk.','penagihan');
+    else add('ok','Tidak ada piutang terlambat','Piutang beredar '+rpShort(c.pTot)+' masih dalam jatuh tempo.','piutang');
+  }
+  if(c.h30>0){
+    if(c.kas<c.h30)add('crit','Kas tidak cukup untuk hutang 30 hari ke depan','Kas '+rpShort(c.kas)+' sedangkan hutang jatuh tempo '+rpShort(c.h30)+'. Percepat penagihan atau jadwalkan ulang pembayaran.','hutang');
+    else add('info','Hutang jatuh tempo 30 hari: '+rpShort(c.h30),'Kas '+rpShort(c.kas)+' cukup menutupnya, menyisakan '+rpShort(c.kas-c.h30)+'.','hutang');
+  }
+  if(c.burn>0&&c.kas>0){
+    var bln=c.kas/c.burn;
+    if(bln<2)add('warn','Kas hanya cukup sekitar '+dec(bln)+' bulan','Pengeluaran kas rata-rata '+rpShort(c.burn)+' per bulan (3 bulan terakhir).','kasbank');
+  }
+  if(c.D.stok.length&&c.low.length)add(c.low.length/c.D.stok.length>=0.3?'crit':'warn',c.low.length+' barang di bawah stok minimum','Buka Prakiraan Stok atau Perlu Dipesan untuk saran jumlah pesan.','prakiraan');
+  if(c.rtX.tS>0){
+    if(c.rate>0.05)add('crit','Retur paket '+dec(c.rate*100)+'%','Di atas batas wajar 5%. Lihat penyebab dan kurir di Analisis Retur dan Peta Area.','pkretur');
+    else if(c.rtX.tR>0)add('info','Retur paket '+dec(c.rate*100)+'%','Masih di bawah 5% dari '+nf.format(c.rtX.tS)+' kiriman.','pkretur');
+  }
+  if(c.ikS>0){
+    var roas=c.ikO/c.ikS;
+    add(roas<2?'warn':'ok','ROAS iklan '+dec(roas)+'x','Spending '+rpShort(c.ikS)+' menghasilkan omzet iklan '+rpShort(c.ikO)+'.','mkkinerja');
+  }
+  if(c.saldoIk>0&&c.ikS>0){
+    var hr=c.saldoIk/(c.ikS/Math.max(1,diffDays(c.r[1]||TODAY,c.r[0]||addDays(TODAY,-29))+1));
+    if(hr<7)add('warn','Saldo iklan tinggal sekitar '+Math.max(0,Math.floor(hr))+' hari','Sisa saldo '+rpShort(c.saldoIk)+'. Top up agar iklan tidak berhenti.','saldoiklan');
+  }
+  try{var bad=integritas(c.D,TODAY).filter(function(t){return!t.ok&&t.level==='crit'});if(bad.length)add('crit',bad.length+' tes integritas data gagal','Contoh: '+bad[0].judul+'. Periksa sebelum menutup buku.','audit')}catch(e){}
+  var ord={crit:0,warn:1,info:2,ok:3};L.sort(function(a,b){return ord[a.lv]-ord[b.lv]});
+  return L;
+}
+function exSummaryText(c,sc,ins){
+  var t=['RINGKASAN EKSEKUTIF - '+periodName(),''];
+  t.push('Penjualan: '+rp(c.cur)+(c.prev>0?' ('+(c.cur>=c.prev?'+':'-')+dec(Math.abs((c.cur-c.prev)/c.prev)*100)+'% vs pembanding)':''));
+  if(c.pl)t.push('Laba sebelum pajak: '+rp(c.pl.laba));
+  t.push('Kas dan bank: '+rp(c.kas),'Piutang beredar: '+rp(c.pTot)+(c.pOdT?' (terlambat '+rp(c.pOdT)+')':''),'Hutang usaha: '+rp(c.hTot),'Persediaan: '+rp(c.inv));
+  if(sc.score!=null)t.push('Skor kesehatan usaha: '+sc.score+'/100');
+  t.push('','Catatan utama:');
+  ins.slice(0,8).forEach(function(i){t.push('- '+i.t+'. '+i.x)});
+  return t.join('\n');
+}
+function viewExec(){
+  var c=exCtx(),D=c.D,sc=exScore(c),ins=exInsights(c);
+  S.execText=exSummaryText(c,sc,ins);
   var ps=function(s){return D.pesanan.filter(function(p){return p.status===s}).length};
   var inflow=ps('Perlu Dikemas')+ps('Validasi Pesanan')+ps('Siap Dikirim');
-  var pk=D.paket.filter(function(p){return inR(p.tgl,r)}),pkBad=D.paket.filter(function(p){return p.status==='Bermasalah'}).length,pkJalan=D.paket.filter(function(p){return p.status==='Dikirim'||p.status==='Transit'}).length;
-  var poN=D.po.filter(poOpen).length,rtX=glCalc(D,{from:r[0],to:r[1]});
+  var pk=D.paket.filter(function(p){return inR(p.tgl,c.r)}),pkBad=D.paket.filter(function(p){return p.status==='Bermasalah'}).length,pkJalan=D.paket.filter(function(p){return p.status==='Dikirim'||p.status==='Transit'}).length;
+  var poN=D.po.filter(poOpen).length,plabel={bulan:'vs bulan lalu',bulanlalu:'vs bulan sebelumnya',"3bulan":'vs 3 bulan sebelumnya',tahun:'vs tahun lalu',kustom:'vs periode sebelumnya',semua:''}[S.period];
   function row(l,v,tab){return'<li><div class="a">'+(tab&&canTab(tab)?'<a href="#'+tab+'"><b>'+esc(l)+'</b></a>':'<b>'+esc(l)+'</b>')+'</div><span class="mono">'+v+'</span></li>'}
   function box(t,cls,rows){return'<section class="card '+cls+'"><h2>'+esc(t)+'</h2><ul class="lst">'+rows.join('')+'</ul></section>'}
-  var kp='<div class="kpis">'+
-    kpi('Penjualan',rpShort(cur),deltaChip(cur,prev,plabel)+(mg!=null?'<span>Margin kotor '+dec(mg*100)+'%</span>':''))+
-    (pl?kpi('Laba sebelum pajak',rpShort(pl.laba),'<span>'+(pl.pend?dec(pl.laba/pl.pend*100)+'% dari pendapatan':'belum ada pendapatan')+'</span>',pl.laba<0):'')+
-    kpi('Kas dan bank',rpShort(kas),'<span>Masuk '+rpShort(kIn)+' · keluar '+rpShort(kOut)+'</span>',kas<0)+
-    kpi('Piutang beredar',rpShort(pTot),pOd.length?'<span class="chip crit">'+rpShort(sum(pOd,sisaPiut))+' terlambat</span>':'<span class="chip ok">Tidak ada yang terlambat</span>')+
-    kpi('Hutang usaha',rpShort(hTot),hOd.length?'<span class="chip crit">'+rpShort(sum(hOd,sisaHut))+' terlambat</span>':'<span class="chip ok">Tidak ada yang terlambat</span>')+
-    kpi('Persediaan',rpShort(inv),'<span>'+D.stok.filter(function(s){return s.stok<=s.min}).length+' barang di bawah minimum</span>')+
-    kpi('Pesanan diproses',nf.format(inflow),'<span>'+ps('Draft')+' draft · '+ps('Dikirim')+' sudah dikirim</span>')+
-    kpi('Paket retur',nf.format(rtX.tR),rtX.tS?'<span class="chip '+(rtX.tR/rtX.tS>0.05?'crit':rtX.tR?'warn':'ok')+'">'+dec(rtX.tR/rtX.tS*100)+'% retur</span><span>dari '+nf.format(rtX.tS)+' kiriman</span>':'<span>Belum ada kiriman pada periode ini</span>',rtX.tS>0&&rtX.tR/rtX.tS>0.05)+
-  '</div>';
-  var tb=trendBuckets(sl,r),every=tb.length>20?5:tb.length>12?2:1,unit=tb.length&&r[0]&&(r[1]-r[0])/864e5<=32?'hari':'bulan';
-  var trend=sl.length?vchart(tb,{every:every,readout:'Total '+rp(cur)+' · '+nFak+' faktur'}):'<p class="empty">Belum ada penjualan pada periode ini.</p>';
-  var bySales={};sl.forEach(function(x){var k=x.sales||'Tanpa nama sales';bySales[k]=(bySales[k]||0)+x.total});
-  var sItems=Object.keys(bySales).map(function(k){return{l:k,v:bySales[k],t:rpShort(bySales[k]),c:'var(--c2)'}}).sort(function(a,b){return b.v-a.v}).slice(0,6);
+  var lv=sc.score==null?'':sc.score>=75?'ok':sc.score>=50?'warn':'crit',lbl=sc.score==null?'Belum cukup data':sc.score>=75?'Sehat':sc.score>=50?'Perlu perhatian':'Perlu tindakan';
+  var scoreBox='<div class="xscore"><div class="xring '+lv+'" style="--p:'+(sc.score||0)+'"><b>'+(sc.score==null?'-':sc.score)+'</b><span>dari 100</span></div><div class="xparts"><div class="xl">Kesehatan usaha: <b>'+lbl+'</b></div>'+
+    sc.parts.map(function(p){var q=Math.round(p.s*100);return'<div class="xp"><span>'+esc(p.n)+'</span><div class="tr"><i class="'+(q>=75?'ok':q>=50?'warn':'crit')+'" style="width:'+Math.max(3,q)+'%"></i></div><em>'+q+'</em></div>'}).join('')+'</div></div>';
+  var hero='<div class="kpis" style="--cols:4">'+
+    kpi('Penjualan',rpShort(c.cur),deltaChip(c.cur,c.prev,plabel)+(c.mg!=null?'<span>Margin kotor '+dec(c.mg*100)+'%</span>':''))+
+    (c.pl?kpi('Laba sebelum pajak',rpShort(c.pl.laba),(c.plP&&c.plP.laba>0?deltaChip(c.pl.laba,c.plP.laba,plabel):'<span>'+(c.pl.pend?dec(c.pl.laba/c.pl.pend*100)+'% dari pendapatan':'belum ada pendapatan')+'</span>'),c.pl.laba<0):kpi('Laba sebelum pajak','-','<span>Belum ada jurnal</span>'))+
+    kpi('Kas dan bank',rpShort(c.kas),'<span>Masuk '+rpShort(c.kIn)+' · keluar '+rpShort(c.kOut)+'</span>',c.kas<0)+
+    kpi('Faktur / rata-rata',nf.format(c.nFak),'<span>Rata-rata '+rpShort(c.nFak?c.cur/c.nFak:0)+' per faktur</span>')+'</div>';
+  var kp2='<div class="kpis" style="--cols:4;margin-top:12px">'+
+    kpi('Piutang beredar',rpShort(c.pTot),c.pOd.length?'<span class="chip crit">'+rpShort(c.pOdT)+' terlambat</span>':'<span class="chip ok">Tidak ada yang terlambat</span>')+
+    kpi('Hutang usaha',rpShort(c.hTot),c.hOd.length?'<span class="chip crit">'+rpShort(sum(c.hOd,sisaHut))+' terlambat</span>':'<span class="chip ok">Tidak ada yang terlambat</span>')+
+    kpi('Persediaan',rpShort(c.inv),'<span>'+c.low.length+' barang di bawah minimum</span>')+
+    kpi('Paket retur',nf.format(c.rtX.tR),c.rtX.tS?'<span class="chip '+(c.rate>0.05?'crit':c.rtX.tR?'warn':'ok')+'">'+dec(c.rate*100)+'% retur</span><span>dari '+nf.format(c.rtX.tS)+' kiriman</span>':'<span>Belum ada kiriman</span>',c.rate>0.05)+'</div>';
+  var tb=trendBuckets(c.sl,c.r),every=tb.length>20?5:tb.length>12?2:1,unit=tb.length&&c.r[0]&&(c.r[1]-c.r[0])/864e5<=32?'hari':'bulan';
+  var trend=c.sl.length?vchart(tb,{every:every,readout:'Total '+rp(c.cur)+' · '+c.nFak+' faktur'}):'<p class="empty">Belum ada penjualan pada periode ini.</p>';
+  function items(m,col){return Object.keys(m).map(function(k){return{l:k,v:m[k],t:rpShort(m[k]),c:col}}).sort(function(a,b){return b.v-a.v}).slice(0,6)}
+  var byK={};c.sl.forEach(function(x){byK[x.kategori]=(byK[x.kategori]||0)+x.total});
+  var sItems=items(c.byS,'var(--c2)'),kItems=Object.keys(byK).map(function(k){return{l:k,v:byK[k],t:rpShort(byK[k])+' ('+dec(c.cur?byK[k]/c.cur*100:0)+'%)',c:catColor(k)}}).sort(function(a,b){return b.v-a.v}).slice(0,6);
+  var insHtml=ins.length?'<ul class="xin">'+ins.map(function(i){return'<li class="'+i.lv+'"><span class="xdot"></span><div><b>'+(i.tab&&canTab(i.tab)?'<a href="#'+i.tab+'">'+esc(i.t)+'</a>':esc(i.t))+'</b><span>'+esc(i.x)+'</span></div></li>'}).join('')+'</ul>':'<p class="empty">Belum ada cukup data untuk membuat insight.</p>';
   var nl=notifList();
   var attn=nl.length?'<ul class="lst">'+nl.map(function(x){return'<li><div class="a"><a href="#'+x.tab+'"><b>'+esc(x.txt)+'</b></a></div>'+chip(x.lv==='crit'?'Segera':x.lv==='warn'?'Perhatian':'Info',x.lv==='crit'?'crit':x.lv==='warn'?'warn':'')+'</li>'}).join('')+'</ul>':'<p class="empty">Tidak ada hal yang perlu perhatian.</p>';
-  return'<div class="grid"><section class="card s12">'+kp+'</section>'+
+  var upd=S.conn&&S.conn.at?'Data per '+pad(S.conn.at.getHours())+':'+pad(S.conn.at.getMinutes())+(S.conn.state==='ok'?' · tersinkron':''):(S.demo?'Data contoh (demo)':'');
+  return'<div class="grid">'+
+    '<section class="card s12 xhead"><div><div class="xt">'+esc(S.company||'Dasbor Usaha')+'</div><div class="xs">Kondisi usaha · '+esc(periodName())+(upd?' · '+esc(upd):'')+'</div></div><div class="actions"><button type="button" class="btn sm" data-act="exec-copy">Salin ringkasan</button></div></section>'+
+    '<section class="card s12">'+hero+kp2+'</section>'+
+    '<section class="card s4"><h2>Skor kesehatan usaha</h2>'+scoreBox+'<p class="hint" style="margin-top:8px">Gabungan profitabilitas, likuiditas, penagihan, persediaan, dan pengiriman.</p></section>'+
+    '<section class="card s8"><div class="cardhead"><h2>Insight otomatis</h2><span class="note">Aturan tetap atas data Anda, bukan model AI generatif</span></div>'+insHtml+'</section>'+
     '<section class="card s8"><div class="cardhead"><h2>Tren penjualan per '+unit+'</h2><span class="note">'+periodName()+'</span></div>'+trend+'</section>'+
+    '<section class="card s4"><h2>Arus kas 6 bulan terakhir</h2>'+cashChart()+'</section>'+
+    '<section class="card s4"><h2>Penjualan per kategori</h2>'+(kItems.length?hbars(kItems):'<p class="empty">Belum ada data.</p>')+'</section>'+
     '<section class="card s4"><h2>Penjualan per sales</h2>'+(sItems.length?hbars(sItems):'<p class="empty">Belum ada data sales.</p>')+'</section>'+
-    box('Sales dan Marketing','s4',[row('Faktur pada periode',nf.format(nFak),'penjualan'),row('Rata-rata per faktur',rpShort(nFak?cur/nFak:0)),row('Pesanan draft',nf.format(ps('Draft')),'fpdaftar')])+
-    box('Fulfillment','s4',[row('Perlu Dikemas',nf.format(ps('Perlu Dikemas')),'fpproses'),row('Validasi Pesanan',nf.format(ps('Validasi Pesanan')),'fpproses'),row('Siap Dikirim',nf.format(ps('Siap Dikirim')),'fpproses'),row('Dikirim',nf.format(ps('Dikirim')),'fpcetak')])+
-    box('Monitoring Paket','s4',[row('Paket pada periode',nf.format(pk.length),'pkdaftar'),row('Sedang dalam perjalanan',nf.format(pkJalan),'pkdaftar'),row('Bermasalah',nf.format(pkBad),'pkdaftar'),row('Retur pada periode',nf.format(rtX.tR)+' ('+(rtX.tS?dec(rtX.tR/rtX.tS*100):'0')+'%)','pkretur')])+
-    box('Finance','s4',[row('Saldo kas dan bank',rpShort(kas),'kas'),row('Piutang beredar',rpShort(pTot),'piutang'),row('Hutang usaha',rpShort(hTot),'hutang')])+
-    box('Purchasing dan Gudang','s4',[row('PO terbuka',nf.format(poN),'po'),row('Nilai persediaan',rpShort(inv),'stok'),row('Barang di bawah minimum',nf.format(D.stok.filter(function(s){return s.stok<=s.min}).length),'reorder')])+
-    box('Accounting dan Persetujuan','s4',[row('Jurnal pada periode',nf.format(new Set(D.jurnal.filter(function(l){return inR(l.tgl,r)}).map(function(l){return l.no})).size),'jurnal'),row('Dokumen menunggu persetujuan',nf.format(D.persetujuan.filter(apAktif).length),'antrean'),row('Pengajuan anggaran berjalan',nf.format(D.pengajuan.filter(function(h){return!!paNextStep(h.status)}).length),'pjdaftar')])+
+    '<section class="card s4"><div class="cardhead"><h2>Umur piutang</h2><span class="note">Total '+rpShort(c.pTot)+'</span></div>'+agingBars(c.out.map(function(p){return{s:sisaPiut(p),l:late(p)}}))+'</section>'+
+    box('Sales dan Marketing','s4',[row('Faktur pada periode',nf.format(c.nFak),'penjualan'),row('Pesanan draft',nf.format(ps('Draft')),'fpdaftar'),row('Spending iklan',rpShort(c.ikS),'mkiklan'),row('ROAS iklan',c.ikS?dec(c.ikO/c.ikS)+'x':'-','mkkinerja'),row('Saldo iklan',rpShort(c.saldoIk),'saldoiklan')])+
+    box('Fulfillment dan Paket','s4',[row('Perlu dikemas',nf.format(ps('Perlu Dikemas')),'fpproses'),row('Siap dikirim',nf.format(ps('Siap Dikirim')),'fpproses'),row('Paket dalam perjalanan',nf.format(pkJalan),'pkdaftar'),row('Paket bermasalah',nf.format(pkBad),'pkdaftar'),row('Retur pada periode',nf.format(c.rtX.tR)+' ('+(c.rtX.tS?dec(c.rate*100):'0')+'%)','pkretur')])+
+    box('Finance dan Gudang','s4',[row('Saldo kas dan bank',rpShort(c.kas),'kas'),row('Piutang beredar',rpShort(c.pTot),'piutang'),row('Hutang usaha',rpShort(c.hTot),'hutang'),row('PO terbuka',nf.format(poN),'po'),row('Nilai persediaan',rpShort(c.inv),'stok')])+
     '<section class="card s12"><h2>Perlu perhatian</h2>'+attn+'</section></div>';
 }
 function viewRingkasan(){
@@ -9873,6 +9993,7 @@ document.addEventListener('click',function(e){
   else if(a==='pkp-sel'){nxS().pkpSel=t.dataset.k;renderView()}
   else if(a==='pkp-mode'){nxS().pkpMode=t.dataset.m;renderView()}
   else if(a==='inv-adj'){onInvAdj()}
+  else if(a==='exec-copy'){try{navigator.clipboard.writeText(S.execText||'').then(function(){toast('Ringkasan disalin.')},function(){toast('Tidak bisa menyalin di tampilan ini.',true)})}catch(e){toast('Tidak bisa menyalin di tampilan ini.',true)}}
   else if(a==='toko-add'){S.tokoEd=-1;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-edit'){S.tokoEd=+t.dataset.i;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-del'){var ti=+t.dataset.i;if(S.tokoDel!==ti){S.tokoDel=ti;renderView();return}S.tokoDel=null;var to=S.data.toko[ti];if(to)commit('tokoForm',{deletes:[{sheet:'Toko',objs:[to]}],ok:'Toko '+to.alias+' dihapus.'})}
