@@ -886,6 +886,8 @@ var SCHEMA={
 };
 var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Toko','ClaimPaket','PettyCash','TargetPIC','Agenda','Audit','Penagihan','ReturBeli','JurnalBerulang','DepositIklan'];
 function emptyData(){var o={};SHEETS.forEach(function(n){o[SCHEMA[n].key]=[]});return o}
+var TBLCOL=new Intl.Collator('id');
+var ROWCAP=500000;/* batas baca per sheet; sheet Google maksimal 10 juta sel, jadi ini jauh di atas kebutuhan */
 function toObjects(name,values){
   var sc=SCHEMA[name];
   if(!values||!values.length)return{objs:[],idx:null,missing:[],empty:true,skipped:0};
@@ -2953,7 +2955,7 @@ var mcpP=null,dlP=null;
 function appsShim(url,key){
   var o={};
   o.many=async function(ranges){var r=await o.callTool('x','get_many',{ranges:ranges});return payloadOf(r)||{}};
-  o.version=async function(){var r=payloadOf(await o.callTool('x','get_version',{}));return r&&r.ver};
+  o.version=async function(){return payloadOf(await o.callTool('x','get_version',{}))||{}};
   o.batch=async function(ops,reads){return payloadOf(await o.callTool('x','batch',{ops:ops,reads:reads||[]}))||{}};
   o.callTool=async function(sv,tool,input){
     var r,j;
@@ -3032,9 +3034,9 @@ async function loadAll(silent,only,pre){
   try{
     var m=await getMcp();
     if(!m)throw{code:'capability_disabled'};
-    var title,titleMap,missing,have,results,v0=null;
-    if(!part&&m.version&&!S.noVer){try{v0=await m.version()}catch(_){v0=null;if(S.apps&&/tidak dikenal/i.test(String(_&&_.message||'')))S.noVer=true}}
-    var rangeOf=function(n){return(titleMap?titleMap[n]:n)+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+(SCHEMA[n].rows||5000)};
+    var title,titleMap,missing,have,results,v0=null,v0p=null;
+    if(!part&&m.version&&!S.noVer){try{v0p=await m.version();v0=v0p&&v0p.ver||null}catch(_){v0=null;if(S.apps&&/tidak dikenal/i.test(String(_&&_.message||'')))S.noVer=true}}
+    var rangeOf=function(n){return(titleMap?titleMap[n]:n)+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+ROWCAP};
     var mapTitles=function(titles){
       titleMap={};missing=[];
       SHEETS.forEach(function(n){var t=titles.find(function(x){return norm(x)===norm(n)});if(t)titleMap[n]=t;else missing.push(n)});
@@ -3065,7 +3067,7 @@ async function loadAll(silent,only,pre){
     }
     var sig=part?'':JSON.stringify(results.map(function(r){return r.v}));
     if(!part)S.lastFull=Date.now();
-    if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true;if(v0)S.ver=verMap(v0)}
+    if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true;if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}}
     else{
       var next=part?S.data:emptyData(),idx=part?S.idx:{},problems=part?S.problems:[];
       results.forEach(function(r){
@@ -3077,8 +3079,9 @@ async function loadAll(silent,only,pre){
       });
       S.data=next;S.idx=idx;S.titleMap=titleMap;S.missing=missing;S.problems=problems;S.sig=part?'':sig;
       S.demo=false;S.title=title;S.conn={state:'ok',at:new Date()};S.connMsg='';
-      if(v0)S.ver=verMap(v0);
-      if(part&&pre&&pre.ver){var vm=verMap(pre.ver);S.ver=S.ver||{};have.forEach(function(n){if(vm[n]!==undefined)S.ver[n]=vm[n]})}
+      if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}
+      S.rowEnd=part?(S.rowEnd||{}):{};results.forEach(function(r){S.rowEnd[r.n]=r.v.length});
+      if(part&&pre&&pre.ver){var vm=verMap(pre.ver);S.ver=S.ver||{};have.forEach(function(n){if(vm[n]!==undefined)S.ver[n]=vm[n]});if(pre.upd){var um=verMap(pre.upd);S.upd=S.upd||{};have.forEach(function(n){if(um[n]!==undefined)S.upd[n]=um[n]})}}
       if(!silent)$('srcDetails').open=!!(missing.length||problems.length);
     }
   }catch(e){
@@ -3097,21 +3100,45 @@ function userBusy(){
   var ae=document.activeElement;
   return !!(S.ed||(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))||Date.now()-(S.typeAt||0)<8000);
 }
+/* Ambil hanya baris baru di bawah sheet (tanpa membaca ulang puluhan ribu baris lama). */
+async function syncTail(m,tail){
+  var rg=tail.map(function(n){return S.titleMap[n]+'!A'+(S.rowEnd[n]+1)+':'+colLetter(SCHEMA[n].cols.length+6)+ROWCAP});
+  var got=await m.many(rg),changed=false;
+  tail.forEach(function(n,i){
+    var vals=(got.values||[])[i]||[],start=S.rowEnd[n]+1;
+    if(!vals.length)return;
+    var sc=SCHEMA[n],head=[];sc.cols.forEach(function(c){if(S.idx[n][c[1]]!==undefined)head[S.idx[n][c[1]]]=c[0]});
+    for(var k=0;k<head.length;k++)if(head[k]===undefined)head[k]='';
+    var o=toObjects(n,[head].concat(vals));
+    o.objs.forEach(function(x){x._row=start+(x._row-2);S.data[sc.key].push(x)});
+    S.rowEnd[n]=start-1+vals.length;changed=true;
+  });
+  return changed;
+}
 async function syncTick(){
   if(S.demo||!S.apps||S.noVer||S.busy||S.syncing||document.hidden||S.conn.state!=='ok')return;
   S.syncing=true;
   try{
     var m=await getMcp();if(!m||!m.version)return;
-    var v=verMap(await m.version());
+    var pl=await m.version(),v=verMap(pl.ver),u=verMap(pl.upd||{});
     if(!S.ver){S.syncing=false;await loadAll(true);return}
     var ch=Object.keys(v).filter(function(n){return S.ver[n]!==v[n]});
     if(!ch.length)return;
     if(userBusy())return;
     if(S.busy)return;
     var known=ch.every(function(n){return S.titleMap&&S.titleMap[n]&&S.idx[n]});
-    var snapshot=S.ver;S.ver=Object.assign({},snapshot,v);
+    var tail=[],full=[];
+    ch.forEach(function(n){
+      if(known&&S.upd&&u[n]!==undefined&&S.upd[n]===u[n]&&S.rowEnd&&S.rowEnd[n]!==undefined)tail.push(n);else full.push(n);
+    });
+    S.ver=Object.assign({},S.ver,v);S.upd=Object.assign({},S.upd||{},u);
     S.syncing=false;
-    await loadAll(true,known?ch:null);
+    if(tail.length&&known){
+      var tc=false;
+      try{tc=await syncTail(m,tail)}catch(te){tail.forEach(function(n){full.push(n)})}
+      if(tc&&!full.length)renderAll();
+    }
+    if(full.length)await loadAll(true,known?full:null);
     if(S.conn.state==='ok')toast('Data diperbarui dari pengguna lain.');
   }catch(e){if(/tidak dikenal/i.test(String(e&&e.message)))S.noVer=true}
   finally{S.syncing=false}
@@ -3138,7 +3165,7 @@ function disconnect(){
   lsDel('dasbor.sheetId');$('sheetUrl').value='';$('srcDetails').open=true;renderAll();
 }
 async function writeChunks(m,title,rows){
-  var CH=400;
+  var CH=2000;
   for(var i=0;i<rows.length;i+=CH)await call(m,'update_values',{spreadsheetId:S.sheetId,range:title+'!A'+(i+1),values:rows.slice(i,i+CH)});
 }
 function isAdm(){var A=access();return!!(A.admin||(S.auth&&S.auth.isOwner))}
@@ -3204,7 +3231,7 @@ async function appendObjs(m,name,objs){
   var sc=SCHEMA[name],idx=S.idx[name];
   if(!idx)throw{code:'tool_error',message:'Sheet '+name+' belum siap. Pilih "Siapkan sheet kosong" atau buat sheet dengan judul kolom yang sesuai.'};
   var rows=appendRows(name,objs);
-  for(var q=0;q<rows.length;q+=400)await call(m,'append_values',{spreadsheetId:S.sheetId,range:sheetRef(name)+'!A1',values:rows.slice(q,q+400)});
+  for(var q=0;q<rows.length;q+=2000)await call(m,'append_values',{spreadsheetId:S.sheetId,range:sheetRef(name)+'!A1',values:rows.slice(q,q+2000)});
 }
 function appendRows(name,objs){
   var sc=SCHEMA[name],idx=S.idx[name];
@@ -3222,7 +3249,7 @@ async function commitBatch(m,spec,done){
   function t(n){if(touched.indexOf(n)<0)touched.push(n)}
   spec.appends.forEach(function(a){
     var rows=appendRows(a[0],a[1]);
-    for(var q=0;q<rows.length;q+=400)ops.push({tool:'append_values',input:{spreadsheetId:S.sheetId,range:sheetRef(a[0])+'!A1',values:rows.slice(q,q+400)}});
+    for(var q=0;q<rows.length;q+=2000)ops.push({tool:'append_values',input:{spreadsheetId:S.sheetId,range:sheetRef(a[0])+'!A1',values:rows.slice(q,q+2000)},_n:Math.min(2000,rows.length-q)});
     t(a[0]);
   });
   spec.updates.forEach(function(u){
@@ -3244,8 +3271,18 @@ async function commitBatch(m,spec,done){
     t(dd.sheet);
   });
   var rd=touched.filter(function(n){return S.titleMap&&S.titleMap[n]});
-  var reads=rd.map(function(n){return S.titleMap[n]+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+(SCHEMA[n].rows||5000)});
-  var r=await m.batch(ops,reads),pre={values:{},ver:r&&r.ver};
+  var reads=rd.map(function(n){return S.titleMap[n]+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+ROWCAP});
+  /* Penulisan besar dipecah per ~8000 baris per panggilan agar tidak melewati batas waktu 6 menit Apps Script dan ukuran kiriman. */
+  var groups=[],cur=[],cnt=0;
+  ops.forEach(function(o){var w=o._n||1;if(cur.length&&cnt+w>8000){groups.push(cur);cur=[];cnt=0}cur.push({tool:o.tool,input:o.input});cnt+=w});
+  if(cur.length)groups.push(cur);
+  var r=null,doneOps=0;
+  for(var gi=0;gi<groups.length;gi++){
+    try{r=await m.batch(groups[gi],gi===groups.length-1?reads:[])}
+    catch(ge){if(gi>0)ge.message=String(ge&&ge.message||'')+' ('+doneOps+' dari '+ops.length+' langkah sudah tersimpan sebelum galat ini)';throw ge}
+    doneOps+=groups[gi].length;
+  }
+  var pre={values:{},ver:r&&r.ver,upd:r&&r.upd};
   rd.forEach(function(n,i){pre.values[n]=((r&&r.read&&r.read.values)||[])[i]||[]});
   touched.forEach(function(n){done.push(n)});
   return pre;
@@ -3407,11 +3444,10 @@ function hbars(items,o){
 function table(tbl,cols,rows,opt){
   opt=opt||{};
   var st=S.sort[tbl]||(S.sort[tbl]={k:cols[0].k,d:1}),col=cols.find(function(c){return c.k===st.k})||cols[0];
-  var sorted=opt.nosort?rows:rows.slice().sort(function(x,y){
-    var a=col.v(x),b=col.v(y);
-    var c=(a instanceof Date||typeof a==='number')?(+a)-(+b):String(a).localeCompare(String(b),'id');
+  var sorted=opt.nosort?rows:rows.map(function(r){var k=col.v(r);return{r:r,k:(k instanceof Date||typeof k==='number')?+k:String(k)}}).sort(function(x,y){
+    var c=(typeof x.k==='number'&&typeof y.k==='number')?x.k-y.k:TBLCOL.compare(String(x.k),String(y.k));
     return c*st.d;
-  });
+  }).map(function(z){return z.r});
   var lim=S.limit[tbl]||50,shown=sorted.slice(0,lim);
   var head=cols.map(function(c){
     if(opt.nosort||c.ns)return'<th scope="col" class="ns '+(c.al||'')+'">'+esc(c.l)+'</th>';
@@ -6917,6 +6953,17 @@ function bkState(){
   if(!S.bk)S.bk={withUser:true,file:null,items:null,word:'',rs:{trx:true,gdg:false,kirim:false,mkt:false,setuju:false,master:false,tutup:false,set:false,akun:false},auto:true,restoreAuto:true};
   return S.bk;
 }
+/* Perkiraan pemakaian sel Google Sheets (batas 10 juta sel per berkas) */
+function kapasitasCard(){
+  var LIM=10000000,rows=SHEETS.map(function(n){var c=SCHEMA[n].cols.length,r=(S.data[SCHEMA[n].key]||[]).length;return{n:n,r:r,c:r*c}}).filter(function(x){return x.r>0}).sort(function(a,b){return b.c-a.c});
+  var cells=rows.reduce(function(t,x){return t+x.c},0),pct=cells/LIM*100,big=rows.slice(0,5);
+  var st=pct>=80?chip('Hampir penuh','crit'):pct>=50?chip('Perlu dipantau','warn'):chip('Lega','ok');
+  return'<section class="card s12"><div class="cardhead ctl"><h2>Kapasitas penyimpanan</h2>'+st+'</div>'+
+    '<div class="sumline"><span>Terpakai sekitar <b>'+nf.format(cells)+'</b> dari '+nf.format(LIM)+' sel ('+pct.toFixed(1)+'%)</span><span>Total <b>'+nf.format(rows.reduce(function(t,x){return t+x.r},0))+'</b> baris</span></div>'+
+    '<div class="bar" style="margin:8px 0"><div class="tr"><i style="width:'+Math.min(100,Math.max(1,pct))+'%;background:'+(pct>=80?'var(--crit)':pct>=50?'var(--warn)':'var(--ok)')+'"></i></div></div>'+
+    (big.length?'<p class="hint">Sheet terbesar: '+big.map(function(x){return esc(x.n)+' ('+nf.format(x.r)+' baris)'}).join(', ')+'.</p>':'')+
+    '<p class="hint">Dasbor membaca data tanpa batas jumlah baris dan hanya mengambil baris baru saat sinkron, jadi puluhan ribu baris tetap lancar. Saat mendekati batas Google Sheets, unduh backup lalu kosongkan data tahun lama lewat Reset, atau Tutup Buku dan simpan berkasnya sebagai arsip.</p></section>';
+}
 function viewBackup(){
   if(!isAdm())return'<div class="grid"><section class="card s12"><h2>Backup dan Reset</h2><p class="hint">Menu ini hanya untuk Admin.</p></section></div>';
   var b=bkState(),D=S.data,tot=0;SHEETS.forEach(function(n){tot+=(D[SCHEMA[n].key]||[]).length});
@@ -6950,7 +6997,7 @@ function viewBackup(){
     '<div class="form-grid" style="margin-top:10px">'+inp('rsWord','Ketik RESET untuk melanjutkan','autocomplete="off" value="'+esc(b.word||'')+'"','wide')+'</div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn danger" data-bk="reset"'+(S.busy?' disabled':'')+'>Reset data terpilih</button></div>'+
     '<p class="msg'+(xm&&xm.err?' err':'')+'" data-for="bkReset" style="margin-top:8px">'+esc(xm?xm.t:'')+'</p></section>';
-  return'<div class="grid">'+backup+restore+reset+'</div>';
+  return'<div class="grid">'+kapasitasCard()+backup+restore+reset+'</div>';
 }
 function stamp(){var d=new Date();return iso(d)+'-'+pad(d.getHours())+pad(d.getMinutes())}
 async function doBackup(withUser,fid){

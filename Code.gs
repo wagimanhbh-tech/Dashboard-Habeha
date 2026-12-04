@@ -16,17 +16,34 @@ function ver_() {
   var p = PropertiesService.getScriptProperties().getProperty('VER');
   try { return p ? JSON.parse(p) : {}; } catch (x) { return {}; }
 }
-function bump_(names) {
+function updMap_() {
+  var p = PropertiesService.getScriptProperties().getProperty('UPD');
+  try { return p ? JSON.parse(p) : {}; } catch (x) { return {}; }
+}
+/* names = sheet yang berubah; upd = sheet yang barisnya DIUBAH atau DIHAPUS (bukan sekadar ditambah di bawah).
+   Dasbor memakai pembedaan ini: kalau hanya ada baris baru, ia cukup mengambil baris baru itu (cepat walau data puluhan ribu baris). */
+function bump_(names, upd) {
   if (!names || !names.length) return;
-  var v = ver_();
+  var props = PropertiesService.getScriptProperties(), v = ver_();
   names.forEach(function (n) { v[n] = (v[n] || 0) + 1; });
-  PropertiesService.getScriptProperties().setProperty('VER', JSON.stringify(v));
+  var o = { VER: JSON.stringify(v) };
+  if (upd && upd.length) {
+    var u = updMap_();
+    upd.forEach(function (n) { u[n] = (u[n] || 0) + 1; });
+    o.UPD = JSON.stringify(u);
+  }
+  props.setProperties(o);
+}
+function rows_(ss) {
+  var o = {};
+  ss.getSheets().forEach(function (s) { o[s.getName()] = s.getLastRow(); });
+  return o;
 }
 /* Edit manual langsung di Google Sheets juga ikut menaikkan versi. */
 function onEdit(e) {
   try {
     var l = LockService.getScriptLock();
-    if (l.tryLock(3000)) { try { bump_([e.range.getSheet().getName()]); } finally { l.releaseLock(); } }
+    if (l.tryLock(3000)) { try { var nm = e.range.getSheet().getName(); bump_([nm], [nm]); } finally { l.releaseLock(); } }
   } catch (x) {}
 }
 
@@ -43,19 +60,19 @@ function many_(ss, ranges) {
 /* Menjalankan satu perintah tulis, mengembalikan daftar nama sheet yang berubah. */
 function exec_(ss, tool, inp) {
   switch (tool) {
-    case 'update_values': setValues_(ss, inp.range, inp.values, false); return [split_(inp.range).name];
-    case 'append_values': setValues_(ss, inp.range, inp.values, true); return [split_(inp.range).name];
+    case 'update_values': setValues_(ss, inp.range, inp.values, false); return { n: [split_(inp.range).name], u: true };
+    case 'append_values': setValues_(ss, inp.range, inp.values, true); return { n: [split_(inp.range).name], u: false };
     case 'update_spreadsheet': {
       var t = [];
       (inp.requests || []).forEach(function (r) {
         if (r.addSheet && !ss.getSheetByName(r.addSheet.properties.title)) { ss.insertSheet(r.addSheet.properties.title); t.push(r.addSheet.properties.title); }
       });
-      return t;
+      return { n: t, u: false };
     }
     case 'batch_clear_values': {
       var n = [];
       (inp.ranges || []).forEach(function (a1) { var r = range_(ss, a1); if (r) { r.clearContent(); n.push(split_(a1).name); } });
-      return n;
+      return { n: n, u: true };
     }
     default: throw new Error('Perintah tidak dikenal: ' + tool);
   }
@@ -69,9 +86,9 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var inp = req.input || {};
     /* Membaca tidak memakai kunci, jadi cepat dan tidak saling menunggu. Hanya penulisan yang antre. */
-    if (!BACA_[req.tool]) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
+    if (!BACA_[req.tool]) { lock = LockService.getScriptLock(); lock.waitLock(30000); }
     switch (req.tool) {
-      case 'get_version': return out_({ ok: true, payload: { ver: ver_() } });
+      case 'get_version': return out_({ ok: true, payload: { ver: ver_(), upd: updMap_(), rows: rows_(ss) } });
       case 'get_spreadsheet':
         return out_({ ok: true, payload: { properties: { title: ss.getName() },
           sheets: ss.getSheets().map(function (s) { return { properties: { title: s.getName() } }; }) } });
@@ -79,23 +96,24 @@ function doPost(e) {
       case 'get_many': return out_({ ok: true, payload: many_(ss, inp.ranges) });
       case 'batch': {
         /* Beberapa penulisan sekaligus dalam satu panggilan, lalu baca ulang sheet yang berubah. Satu antrean, satu perjalanan jaringan. */
-        var touched = {}, done = 0;
+        var touched = {}, updd = {}, done = 0;
         try {
           (inp.ops || []).forEach(function (op) {
-            (exec_(ss, op.tool, op.input || {}) || []).forEach(function (t) { touched[t] = 1; });
+            var r = exec_(ss, op.tool, op.input || {});
+            (r.n || []).forEach(function (t) { touched[t] = 1; if (r.u) updd[t] = 1; });
             done++;
           });
         } catch (err) {
-          bump_(Object.keys(touched));
+          bump_(Object.keys(touched), Object.keys(updd));
           return out_({ ok: false, message: String(err && err.message || err) + ' (' + done + ' dari ' + (inp.ops || []).length + ' langkah sudah tersimpan)' });
         }
         SpreadsheetApp.flush();
-        bump_(Object.keys(touched));
-        return out_({ ok: true, payload: { ver: ver_(), read: (inp.reads && inp.reads.length) ? many_(ss, inp.reads) : null } });
+        bump_(Object.keys(touched), Object.keys(updd));
+        return out_({ ok: true, payload: { ver: ver_(), upd: updMap_(), read: (inp.reads && inp.reads.length) ? many_(ss, inp.reads) : null } });
       }
       default: {
-        var names = exec_(ss, req.tool, inp);
-        bump_(names);
+        var r1 = exec_(ss, req.tool, inp);
+        bump_(r1.n, r1.u ? r1.n : []);
         return out_({ ok: true, payload: {} });
       }
     }
