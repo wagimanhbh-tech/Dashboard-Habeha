@@ -5170,6 +5170,13 @@ function mpLink(x,text,sz){return'<button type="button" class="mplink mono'+(sz=
 function mpFind(ch,no){return S.data.mpp.find(function(x){return x.ch===ch&&x.no===no})||S.data.mpp.find(function(x){return x.no===no})}
 function mpDetailClose(){S.mpd=null;var el=$('mpDetail');if(el){el.hidden=true;el.innerHTML=''}}
 function mpDetailOpen(ch,no){S.mpd={ch:ch,no:no};mpDetailRender()}
+function mpDetailDelete(){
+  if(!canDelete())return delDenied();
+  var x=S.mpd&&mpFind(S.mpd.ch,S.mpd.no);if(!x||S.busy)return;
+  var cr=S.data.mpc.filter(function(c){return c.no===x.no&&(!c.ch||c.ch===x.ch)}),dels=[{sheet:'MpPesanan',objs:[x]}];
+  if(cr.length)dels.push({sheet:'MpCair',objs:cr});
+  commit('mpdDel',{deletes:dels,ok:'Pesanan '+x.no+' dihapus.',after:function(){mpDetailClose();toast('Pesanan '+x.no+' dihapus.')}});
+}
 function mpDetailRender(){
   var el=$('mpDetail');if(!el)return;
   if(!S.mpd){mpDetailClose();return}
@@ -5201,7 +5208,7 @@ function mpDetailRender(){
     '<section class="mpd-s"><h3>Rincian pesanan</h3><dl class="mpd-g">'+kv('Waktu',esc(x.waktu||''))+kv('Pelanggan',esc(x.pelanggan||''))+kv('Kota / kab.',esc(x.kota||''))+kv('Kurir',esc(x.kurir||''))+kv('No resi',x.resi?'<span class="mono">'+esc(x.resi)+'</span>':'')+kv('Metode bayar',esc(x.metode||''))+'</dl>'+itemsH+
       '<div class="mpd-box">'+money('Ongkir',x.ongkir||0)+money('Total pesanan',x.total,'tot')+'</div></section>'+
     '<section class="mpd-s"><h3>Pencairan marketplace dan potongan</h3>'+pencairH+'</section>'+codH+pgH+
-    '<div class="actions" style="margin-top:14px"><button type="button" class="btn" data-act="mpd-close">Tutup</button></div></section>';
+    '<div class="actions" style="margin-top:14px">'+(S.mpd.conf?'<span class="warnline">Yakin menghapus pesanan ini'+(cr.length?' beserta '+cr.length+' data pencairannya':'')+'? Tidak bisa dibatalkan'+(S.demo?'':' dan mengosongkan baris di Google Sheets')+'.</span><button type="button" class="btn danger" data-act="mpd-del-yes"'+(S.busy?' disabled':'')+'>Ya, hapus</button><button type="button" class="btn" data-act="mpd-del-no">Batal</button>':'<button type="button" class="btn" data-act="mpd-close">Tutup</button>'+(canDelete()?'<button type="button" class="btn danger ml" data-act="mpd-del">Hapus pesanan</button>':''))+'<p class="msg" data-for="mpdDel" style="margin:0"></p></div></section>';
   el.hidden=false;
 }
 function mpPay(x,cairNo){return x.bayar||(cairNo[x.no]?'Cair':'Ditahan')}
@@ -5268,7 +5275,7 @@ function viewMpSemua(){
   var bar=selN?'<div class="mpbulk" role="toolbar" aria-label="Aksi massal"><b class="mpbn">'+selN+'</b> Terpilih'+
     '<span class="mpsep"></span><select id="mpaBP" aria-label="Pembayaran">'+['Ditahan','Cair'].map(function(c){return'<option'+(a.bulkPay===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select><button type="button" class="btn sm" data-act="mpa-bulk" data-w="bayar"'+(S.busy?' disabled':'')+'>Pembayaran</button>'+
     '<select id="mpaBS" aria-label="Logistik">'+['Perlu Dikemas','Dikirim','Selesai','Dibatalkan','Pengembalian'].map(function(c){return'<option'+(a.bulkSt===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select><button type="button" class="btn sm" data-act="mpa-bulk" data-w="status"'+(S.busy?' disabled':'')+'>Logistik</button>'+
-    '<button type="button" class="btn sm mpdel" data-act="mpa-bulk" data-w="del"'+(S.busy?' disabled':'')+'>'+(a.del?'Yakin hapus '+selN+'?':'Hapus')+'</button><button type="button" class="btn sm" data-act="mpa-clear" aria-label="Batal pilih">&times;</button></div>':'';
+    (canDelete()?'<button type="button" class="btn sm mpdel" data-act="mpa-bulk" data-w="del"'+(S.busy?' disabled':'')+'>'+(a.del?'Yakin hapus '+selN+'?':'Hapus')+'</button>':'')+'<button type="button" class="btn sm" data-act="mpa-clear" aria-label="Batal pilih">&times;</button></div>':'';
   var mg=S.msg.mpSa;
   return'<div class="grid">'+mpBanner()+cd+head+mpImportCard('uni',['Shopee'],'laporan (pesanan, pencairan, atau saldo; jenis dikenali otomatis)')+addF+
     '<section class="card s12"><div class="sumline" style="margin:0 0 8px"><label class="chk"><input type="checkbox" data-act="mpa-all"'+(allOn?' checked':'')+'> Pilih semua ('+rows.length+')</label><span><b>'+selN+'</b> dipilih</span></div>'+(mg?'<p class="msg'+(mg.err?' err':'')+'" style="margin-bottom:8px">'+esc(mg.t)+'</p>':'')+
@@ -5286,6 +5293,7 @@ async function mpaBulk(w){
   var a=mpSA(),R=mpSemuaRows(),sel=R.rows.filter(function(x){return a.sel[mpKey(x)]});if(!sel.length||S.busy)return;
   S.msg.mpSa=null;
   var done=function(){a.sel={};a.del=false};
+  if(w==='del'&&!canDelete()){a.del=false;renderView();return delDenied()}
   if(w==='del'){if(!a.del){a.del=true;renderView();return}return commit('mpSa',{deletes:[{sheet:'MpPesanan',objs:sel}],ok:sel.length+' pesanan dihapus.',after:done})}
   var f=w==='status'?'status':'bayar',val=w==='status'?a.bulkSt:a.bulkPay;
   if(!S.demo&&S.idx.MpPesanan&&S.idx.MpPesanan[f]===undefined){S.msg.mpSa={t:'Kolom belum ada di sheet MpPesanan. Klik "Tambah kolom otomatis" dulu.',err:true};renderView();return}
@@ -6377,7 +6385,7 @@ function renderEditor(){
   var casc=(S.ed.sheet==='Penjualan'||S.ed.sheet==='Pembelian'||S.ed.sheet==='Paket'||S.ed.sheet==='Iklan');
   var acts=S.ed.confirm
     ?'<span class="warnline">'+(S.ed.confirm==='all'?'Ikut dihapus: '+esc(relatedText(S.ed.sheet,o))+'. ':'')+'Yakin menghapus? Tindakan ini tidak bisa dibatalkan'+(S.demo?'':' dan mengosongkan baris di Google Sheets')+'.</span><button type="button" class="btn danger" data-act="ed-del-yes"'+(S.busy?' disabled':'')+'>Ya, hapus</button><button type="button" class="btn" data-act="ed-del-no">Batal</button>'
-    :'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Simpan perubahan</button><button type="button" class="btn" data-act="ed-print">Cetak form</button>'+(S.ed.sheet==='Persetujuan'?'':'<button type="button" class="btn" data-act="ed-ajukan">Ajukan persetujuan</button>')+'<button type="button" class="btn" data-act="ed-close">Tutup</button><button type="button" class="btn danger ml" data-act="ed-del"'+(S.busy?' disabled':'')+'>'+delTxt+'</button>'+(casc?'<button type="button" class="btn danger" data-act="ed-del-all"'+(S.busy?' disabled':'')+'>Hapus beserta data terkait</button>':'');
+    :'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Simpan perubahan</button><button type="button" class="btn" data-act="ed-print">Cetak form</button>'+(S.ed.sheet==='Persetujuan'?'':'<button type="button" class="btn" data-act="ed-ajukan">Ajukan persetujuan</button>')+'<button type="button" class="btn" data-act="ed-close">Tutup</button>'+(canDelete()?'<button type="button" class="btn danger ml" data-act="ed-del"'+(S.busy?' disabled':'')+'>'+delTxt+'</button>'+(casc?'<button type="button" class="btn danger" data-act="ed-del-all"'+(S.busy?' disabled':'')+'>Hapus beserta data terkait</button>':''):'');
   el.innerHTML='<div class="modal-back" data-act="ed-close"></div><section class="modal-card'+(DS?' wide':'')+'" role="dialog" aria-modal="true" aria-labelledby="edT"><h2 id="edT">Ubah '+esc(DS?DS.t+' '+(o[DS.g]||''):c.t.toLowerCase())+'</h2>'+
     (S.ed.sheet==='Persetujuan'?'':'<p class="hint" style="margin:-8px 0 12px">Status persetujuan: '+apChip(apLast(S.ed.sheet,docRef(S.ed.sheet,o,S.ed.i)))+'</p>')+'<form data-form="edForm" id="edForm"><div class="form-grid">'+fields+'</div>'+edLinesHtml()+'<div class="actions" style="margin-top:14px;flex-wrap:wrap">'+acts+'</div></form>'+
     (EHINT[S.ed.sheet]?'<p class="hint" style="margin-top:10px">'+esc(EHINT[S.ed.sheet])+'</p>':'')+
@@ -6447,6 +6455,7 @@ function onEdSave(){
   commit('edForm',{updates:ups,ok:'Perubahan disimpan.',after:function(){closeEditor();toast('Perubahan disimpan.')}});
 }
 function onEdDelete(){
+  if(!canDelete()){S.ed.confirm=false;renderEditor();return delDenied('edForm')}
   if(S.ed.sheet==='Akun'&&akunLocked(S.ed.obj)){S.ed.confirm=false;renderEditor();return fail('edForm','Akun '+S.ed.obj.kode+' tidak bisa dihapus karena akun bawaan atau sudah dipakai di jurnal. Ubah namanya saja bila perlu.')}
   var sh=S.ed.sheet,o=S.ed.obj,objs=DOCS[sh]?docRows(sh,o):[o];
   commit('edForm',{deletes:[{sheet:sh,objs:objs}],ok:'Data dihapus.',after:function(){closeEditor();toast('Data dihapus.')}});
@@ -7106,6 +7115,7 @@ function relatedText(sheet,o){
   return t;
 }
 function onEdDeleteAll(){
+  if(!canDelete()){S.ed.confirm=false;renderEditor();return delDenied('edForm')}
   var sh=S.ed.sheet,o=S.ed.obj,r=relatedOf(sh,o),dl=DOCS[sh]?docRows(sh,o):[o],dels=[{sheet:sh,objs:dl}],ups=[];
   if(r.jurnal.length)dels.push({sheet:'Jurnal',objs:r.jurnal});
   if(r.kas.length)dels.push({sheet:'Kas',objs:r.kas});
@@ -9633,6 +9643,9 @@ function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}
 function ssSet(k,v){memSS[k]=v;try{sessionStorage.setItem(k,v)}catch(_){}}
 function initials(n){var p=String(n||'').replace(/@.*/,'').split(/[\s._-]+/).filter(Boolean);return((p[0]||'?').charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase()}
 function whoName(A){return A.mode==='open'?'Pemilik halaman':(A.mode==='ok'&&A.nama)||'Pengguna'}
+var DEL_ROLES=['Supervisor Sales & Marketing','Manager Operasional','General Manager'];
+function canDelete(){var A=access();if(A.mode==='open')return true;if(A.mode!=='ok')return false;return !!A.admin||DEL_ROLES.indexOf(A.peran)>=0}
+function delDenied(fid){var m='Hapus data hanya untuk peran Supervisor, Manager, dan Admin. Hubungi atasan Anda bila data ini perlu dihapus.';if(fid)fail(fid,m);else toast(m,true);return false}
 function roleLabel(A){return A.mode==='ok'?(A.peran||'Staf')+(A.ro?(A.edits&&A.edits.length?' · Lihat + edit terbatas':' · Lihat saja'):''):(A.mode==='open'?'Admin · pemilik halaman':'')}
 function renderUserChip(){
   var A=access(),el=$('userChip');if(!el)return;
@@ -10119,10 +10132,13 @@ document.addEventListener('click',function(e){
   var a=ds.act;
   if(a==='mp-detail'){mpDetailOpen(t.dataset.ch,t.dataset.no)}
   else if(a==='mpd-close'){mpDetailClose()}
+  else if(a==='mpd-del'){if(!canDelete())return delDenied();S.mpd.conf=true;mpDetailRender()}
+  else if(a==='mpd-del-no'){S.mpd.conf=false;mpDetailRender()}
+  else if(a==='mpd-del-yes'){mpDetailDelete()}
   else if(a==='ed-close'){closeEditor()}
   else if(a==='edl-add'){edlSync();S.ed.L.push({o:null,v:{akun:'',debit:'',kredit:''}});renderEditor();var ne=$('edl'+(S.ed.L.length-1)+'_akun');if(ne)ne.focus()}
   else if(a==='edl-del'){edlSync();var li=+t.dataset.i,ll=S.ed.L[li];if(ll){if(ll.o)ll.del=true;else S.ed.L.splice(li,1);renderEditor()}}
-  else if(a==='ed-del'){S.ed.confirm=true;renderEditor()}
+  else if(a==='ed-del'){if(!canDelete())return delDenied('edForm');S.ed.confirm=true;renderEditor()}
   else if(a==='ed-del-no'){S.ed.confirm=false;renderEditor()}
   else if(a==='ed-print'){printForm(S.ed.sheet,S.ed.i)}
   else if(a==='ed-ajukan'){onAjukan()}
@@ -10131,7 +10147,7 @@ document.addEventListener('click',function(e){
   else if(a==='mk-cair'){makeCairSheets()}
   else if(a==='as-exit'){S.asUser=null;afterAccess()}
   else if(a==='as-user'){var u0=S.data.pengguna[+ds.i];if(u0){S.asUser=u0;afterAccess()}}
-  else if(a==='ed-del-all'){S.ed.confirm='all';renderEditor()}
+  else if(a==='ed-del-all'){if(!canDelete())return delDenied('edForm');S.ed.confirm='all';renderEditor()}
   else if(a==='ed-del-yes'){if(!S.busy)(S.ed.confirm==='all'?onEdDeleteAll:onEdDelete)()}
   else if(a==='pk-track'){S.pkResi=ds.r;location.hash='#pklacak'}
   else if(a==='akun-seed'){if(!S.data.akun.length)commit('akunForm',{appends:[['Akun',defaultAkun()]],ok:'Bagan akun disimpan. Setiap akun sekarang bisa diubah.'})}
