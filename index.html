@@ -2953,6 +2953,8 @@ var mcpP=null,dlP=null;
 function appsShim(url,key){
   var o={};
   o.many=async function(ranges){var r=await o.callTool('x','get_many',{ranges:ranges});return payloadOf(r)||{}};
+  o.version=async function(){var r=payloadOf(await o.callTool('x','get_version',{}));return r&&r.ver};
+  o.batch=async function(ops,reads){return payloadOf(await o.callTool('x','batch',{ops:ops,reads:reads||[]}))||{}};
   o.callTool=async function(sv,tool,input){
     var r,j;
     try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',tool:tool,input:input})})}
@@ -3021,7 +3023,7 @@ function call(m,tool,input){return m.callTool(SERVER,tool,input,{cache:false})}
 function parseId(s){s=String(s||'').trim();var m=s.match(/\/d\/([a-zA-Z0-9_-]+)/);if(m)return m[1];return/^[a-zA-Z0-9_-]{20,}$/.test(s)?s:''}
 function sheetRef(n){return S.titleMap[n]||n}
 
-async function loadAll(silent,only){
+async function loadAll(silent,only,pre){
   if(S.busy)return;
   S.busy=true;
   var part=!!(only&&only.length&&S.conn.state==='ok'&&S.titleMap&&S.idx);
@@ -3030,7 +3032,8 @@ async function loadAll(silent,only){
   try{
     var m=await getMcp();
     if(!m)throw{code:'capability_disabled'};
-    var title,titleMap,missing,have,results;
+    var title,titleMap,missing,have,results,v0=null;
+    if(!part&&m.version&&!S.noVer){try{v0=await m.version()}catch(_){v0=null;if(S.apps&&/tidak dikenal/i.test(String(_&&_.message||'')))S.noVer=true}}
     var rangeOf=function(n){return(titleMap?titleMap[n]:n)+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+(SCHEMA[n].rows||5000)};
     var mapTitles=function(titles){
       titleMap={};missing=[];
@@ -3051,7 +3054,9 @@ async function loadAll(silent,only){
         title=(meta&&meta.properties&&meta.properties.title)||'Google Sheets';
         mapTitles(((meta&&meta.sheets)||[]).map(function(s){return s.properties&&s.properties.title}).filter(Boolean));
       }
-      if(m.many){
+      if(part&&pre&&pre.values){
+        results=have.map(function(n){return{n:n,v:pre.values[n]||[]}});
+      }else if(m.many){
         var got=await m.many(have.map(rangeOf));
         results=have.map(function(n,i){return{n:n,v:(got.values||[])[i]||[]}});
       }else results=await Promise.all(have.map(function(n){
@@ -3059,7 +3064,8 @@ async function loadAll(silent,only){
       }));
     }
     var sig=part?'':JSON.stringify(results.map(function(r){return r.v}));
-    if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true}
+    if(!part)S.lastFull=Date.now();
+    if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true;if(v0)S.ver=verMap(v0)}
     else{
       var next=part?S.data:emptyData(),idx=part?S.idx:{},problems=part?S.problems:[];
       results.forEach(function(r){
@@ -3071,6 +3077,8 @@ async function loadAll(silent,only){
       });
       S.data=next;S.idx=idx;S.titleMap=titleMap;S.missing=missing;S.problems=problems;S.sig=part?'':sig;
       S.demo=false;S.title=title;S.conn={state:'ok',at:new Date()};S.connMsg='';
+      if(v0)S.ver=verMap(v0);
+      if(part&&pre&&pre.ver){var vm=verMap(pre.ver);S.ver=S.ver||{};have.forEach(function(n){if(vm[n]!==undefined)S.ver[n]=vm[n]})}
       if(!silent)$('srcDetails').open=!!(missing.length||problems.length);
     }
   }catch(e){
@@ -3079,6 +3087,45 @@ async function loadAll(silent,only){
   }finally{S.busy=false}
   if(!skip)renderAll();
 }
+/* ---------- sinkron otomatis antar pengguna ---------- */
+function verMap(raw){
+  var low={},o={};Object.keys(raw||{}).forEach(function(k){low[norm(k)]=raw[k]});
+  SHEETS.forEach(function(n){var t=(S.titleMap&&S.titleMap[n])||n,x=low[norm(t)];if(x!==undefined)o[n]=x});
+  return o;
+}
+function userBusy(){
+  var ae=document.activeElement;
+  return !!(S.ed||(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))||Date.now()-(S.typeAt||0)<8000);
+}
+async function syncTick(){
+  if(S.demo||!S.apps||S.noVer||S.busy||S.syncing||document.hidden||S.conn.state!=='ok')return;
+  S.syncing=true;
+  try{
+    var m=await getMcp();if(!m||!m.version)return;
+    var v=verMap(await m.version());
+    if(!S.ver){S.syncing=false;await loadAll(true);return}
+    var ch=Object.keys(v).filter(function(n){return S.ver[n]!==v[n]});
+    if(!ch.length)return;
+    if(userBusy())return;
+    if(S.busy)return;
+    var known=ch.every(function(n){return S.titleMap&&S.titleMap[n]&&S.idx[n]});
+    var snapshot=S.ver;S.ver=Object.assign({},snapshot,v);
+    S.syncing=false;
+    await loadAll(true,known?ch:null);
+    if(S.conn.state==='ok')toast('Data diperbarui dari pengguna lain.');
+  }catch(e){if(/tidak dikenal/i.test(String(e&&e.message)))S.noVer=true}
+  finally{S.syncing=false}
+}
+(function(){
+  function act(){S.actAt=Date.now()}
+  ['pointerdown','keydown','scroll'].forEach(function(ev){document.addEventListener(ev,act,{passive:true,capture:true})});
+  document.addEventListener('input',function(){S.typeAt=Date.now()},true);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncTick()});
+  (function loop(){
+    var idle=Date.now()-(S.actAt||Date.now())>120000;
+    setTimeout(function(){syncTick().then(loop,loop)},idle?20000:5000);
+  })();
+})();
 function connect(raw){
   var ap=parseApps(raw);
   if(ap){S.apps=ap;S.sheetId='apps';S.confirmSeed=false;lsSet('dasbor.apps',JSON.stringify(ap));loadAll(false);return}
@@ -3156,13 +3203,52 @@ function toast(t,err){
 async function appendObjs(m,name,objs){
   var sc=SCHEMA[name],idx=S.idx[name];
   if(!idx)throw{code:'tool_error',message:'Sheet '+name+' belum siap. Pilih "Siapkan sheet kosong" atau buat sheet dengan judul kolom yang sesuai.'};
-  var rows=objs.map(function(o){
+  var rows=appendRows(name,objs);
+  for(var q=0;q<rows.length;q+=400)await call(m,'append_values',{spreadsheetId:S.sheetId,range:sheetRef(name)+'!A1',values:rows.slice(q,q+400)});
+}
+function appendRows(name,objs){
+  var sc=SCHEMA[name],idx=S.idx[name];
+  if(!idx)throw{code:'tool_error',message:'Sheet '+name+' belum siap. Pilih "Siapkan sheet kosong" atau buat sheet dengan judul kolom yang sesuai.'};
+  return objs.map(function(o){
     var row=[];
     sc.cols.forEach(function(c){if(idx[c[1]]!==undefined)row[idx[c[1]]]=cellOut(c[2],o[c[1]])});
     for(var i=0;i<row.length;i++)if(row[i]===undefined)row[i]='';
     return row;
   });
-  for(var q=0;q<rows.length;q+=400)await call(m,'append_values',{spreadsheetId:S.sheetId,range:sheetRef(name)+'!A1',values:rows.slice(q,q+400)});
+}
+/* Semua penulisan satu transaksi dikirim dalam SATU panggilan (batch), hasil baca ulang ikut dalam jawaban yang sama. */
+async function commitBatch(m,spec,done){
+  var ops=[],touched=[];
+  function t(n){if(touched.indexOf(n)<0)touched.push(n)}
+  spec.appends.forEach(function(a){
+    var rows=appendRows(a[0],a[1]);
+    for(var q=0;q<rows.length;q+=400)ops.push({tool:'append_values',input:{spreadsheetId:S.sheetId,range:sheetRef(a[0])+'!A1',values:rows.slice(q,q+400)}});
+    t(a[0]);
+  });
+  spec.updates.forEach(function(u){
+    var ix=S.idx[u.sheet];
+    if(!ix||!u.obj._row)throw{code:'tool_error',message:'Baris di sheet '+u.sheet+' tidak ditemukan'};
+    if(ix[u.field]===undefined)throw{code:'tool_error',message:'Kolom untuk '+u.field+' belum ada di sheet '+u.sheet+'. Tambahkan judul kolomnya di baris 1.'};
+    ops.push({tool:'update_values',input:{spreadsheetId:S.sheetId,range:sheetRef(u.sheet)+'!'+colLetter(ix[u.field])+u.obj._row,values:[[cellOut(SCHEMA[u.sheet].cols.filter(function(c){return c[1]===u.field})[0][2],u.value)]]}});
+    t(u.sheet);
+  });
+  spec.deletes.forEach(function(dd){
+    var ix2=S.idx[dd.sheet];
+    if(!ix2)throw{code:'tool_error',message:'Sheet '+dd.sheet+' belum siap.'};
+    var cs=Object.keys(ix2).map(function(f){return ix2[f]}),lo=Math.min.apply(null,cs),hi=Math.max.apply(null,cs);
+    dd.objs.forEach(function(o){
+      if(!o._row)throw{code:'tool_error',message:'Baris di sheet '+dd.sheet+' tidak ditemukan'};
+      var blank=[];for(var z=lo;z<=hi;z++)blank.push('');
+      ops.push({tool:'update_values',input:{spreadsheetId:S.sheetId,range:sheetRef(dd.sheet)+'!'+colLetter(lo)+o._row+':'+colLetter(hi)+o._row,values:[blank]}});
+    });
+    t(dd.sheet);
+  });
+  var rd=touched.filter(function(n){return S.titleMap&&S.titleMap[n]});
+  var reads=rd.map(function(n){return S.titleMap[n]+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+(SCHEMA[n].rows||5000)});
+  var r=await m.batch(ops,reads),pre={values:{},ver:r&&r.ver};
+  rd.forEach(function(n,i){pre.values[n]=((r&&r.read&&r.read.values)||[])[i]||[]});
+  touched.forEach(function(n){done.push(n)});
+  return pre;
 }
 async function commit(fid,spec){
   if(S.busy)return;
@@ -3195,6 +3281,12 @@ async function commit(fid,spec){
   try{
     var m=await getMcp();
     if(!m)throw{code:'capability_disabled'};
+    var pre=null;
+    if(m.batch&&!S.noBatch){
+      try{pre=await commitBatch(m,spec,done)}
+      catch(be){if(/tidak dikenal/i.test(String(be&&be.message))){S.noBatch=true;pre=null;done.length=0}else throw be}
+    }
+    if(!pre){
     for(var i=0;i<spec.appends.length;i++){await appendObjs(m,spec.appends[i][0],spec.appends[i][1]);done.push(spec.appends[i][0])}
     for(var j=0;j<spec.updates.length;j++){
       var u=spec.updates[j],ix=S.idx[u.sheet];
@@ -3214,6 +3306,7 @@ async function commit(fid,spec){
       }
       if(done.indexOf(dd.sheet)<0)done.push(dd.sheet);
     }
+    }
     setMsg(fid,spec.ok+' Tersimpan di sheet '+done.join(', ')+'.',false);
     logCommit(spec);
     if(spec.after)spec.after();
@@ -3222,7 +3315,7 @@ async function commit(fid,spec){
   }finally{S.busy=false}
   var keep=S.msg[fid];
   var touched=[];spec.appends.forEach(function(a){touched.push(a[0])});spec.updates.forEach(function(u){touched.push(u.sheet)});spec.deletes.forEach(function(d){touched.push(d.sheet)});
-  await loadAll(true,touched.filter(function(n,i){return touched.indexOf(n)===i}));
+  await loadAll(true,touched.filter(function(n,i){return touched.indexOf(n)===i}),pre);
   S.msg[fid]=keep;renderAll();
 }
 function nextNo(list,field,defPrefix,w){
@@ -9813,6 +9906,7 @@ setInterval(function(){
   var ae=document.activeElement;
   if(S.ed)return;
   if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;
+  if(S.apps&&!S.noVer&&Date.now()-(S.lastFull||0)<170000)return;
   if(S.conn.state==='ok'&&!S.busy&&!document.hidden)loadAll(true);
 },60000);
 

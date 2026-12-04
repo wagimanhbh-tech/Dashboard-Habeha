@@ -9,7 +9,57 @@ var KUNCI = '';
 
 function doGet() { return out_({ ok: true, payload: { status: 'Dasbor Usaha siap' } }); }
 
-var BACA_ = { get_spreadsheet: 1, get_values: 1, get_many: 1 };
+var BACA_ = { get_spreadsheet: 1, get_values: 1, get_many: 1, get_version: 1 };
+
+/* Penanda versi per sheet: naik setiap ada penulisan (dari dasbor atau edit manual), dipakai dasbor untuk sinkron cepat. */
+function ver_() {
+  var p = PropertiesService.getScriptProperties().getProperty('VER');
+  try { return p ? JSON.parse(p) : {}; } catch (x) { return {}; }
+}
+function bump_(names) {
+  if (!names || !names.length) return;
+  var v = ver_();
+  names.forEach(function (n) { v[n] = (v[n] || 0) + 1; });
+  PropertiesService.getScriptProperties().setProperty('VER', JSON.stringify(v));
+}
+/* Edit manual langsung di Google Sheets juga ikut menaikkan versi. */
+function onEdit(e) {
+  try {
+    var l = LockService.getScriptLock();
+    if (l.tryLock(3000)) { try { bump_([e.range.getSheet().getName()]); } finally { l.releaseLock(); } }
+  } catch (x) {}
+}
+
+function many_(ss, ranges) {
+  var byName = {};
+  var titles = ss.getSheets().map(function (s) { byName[String(s.getName()).trim().toLowerCase()] = s.getName(); return s.getName(); });
+  var vals = (ranges || []).map(function (a1) {
+    var i = a1.lastIndexOf('!'), nm = byName[a1.slice(0, i).replace(/^'(.*)'$/, '$1').trim().toLowerCase()];
+    return nm ? getValues_(ss, "'" + nm.replace(/'/g, "''") + "'!" + a1.slice(i + 1)) : null;
+  });
+  return { title: ss.getName(), titles: titles, values: vals };
+}
+
+/* Menjalankan satu perintah tulis, mengembalikan daftar nama sheet yang berubah. */
+function exec_(ss, tool, inp) {
+  switch (tool) {
+    case 'update_values': setValues_(ss, inp.range, inp.values, false); return [split_(inp.range).name];
+    case 'append_values': setValues_(ss, inp.range, inp.values, true); return [split_(inp.range).name];
+    case 'update_spreadsheet': {
+      var t = [];
+      (inp.requests || []).forEach(function (r) {
+        if (r.addSheet && !ss.getSheetByName(r.addSheet.properties.title)) { ss.insertSheet(r.addSheet.properties.title); t.push(r.addSheet.properties.title); }
+      });
+      return t;
+    }
+    case 'batch_clear_values': {
+      var n = [];
+      (inp.ranges || []).forEach(function (a1) { var r = range_(ss, a1); if (r) { r.clearContent(); n.push(split_(a1).name); } });
+      return n;
+    }
+    default: throw new Error('Perintah tidak dikenal: ' + tool);
+  }
+}
 
 function doPost(e) {
   var lock = null;
@@ -21,31 +71,33 @@ function doPost(e) {
     /* Membaca tidak memakai kunci, jadi cepat dan tidak saling menunggu. Hanya penulisan yang antre. */
     if (!BACA_[req.tool]) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
     switch (req.tool) {
+      case 'get_version': return out_({ ok: true, payload: { ver: ver_() } });
       case 'get_spreadsheet':
         return out_({ ok: true, payload: { properties: { title: ss.getName() },
           sheets: ss.getSheets().map(function (s) { return { properties: { title: s.getName() } }; }) } });
       case 'get_values': return out_({ ok: true, payload: { values: getValues_(ss, inp.range) } });
-      case 'get_many': {
-        /* Satu panggilan untuk semua sheet: judul + isi, cocok dengan nama tanpa peduli huruf besar/kecil */
-        var byName = {};
-        var titles = ss.getSheets().map(function (s) { byName[String(s.getName()).trim().toLowerCase()] = s.getName(); return s.getName(); });
-        var vals = (inp.ranges || []).map(function (a1) {
-          var i = a1.lastIndexOf('!'), nm = byName[a1.slice(0, i).replace(/^'(.*)'$/, '$1').trim().toLowerCase()];
-          return nm ? getValues_(ss, "'" + nm.replace(/'/g, "''") + "'!" + a1.slice(i + 1)) : null;
-        });
-        return out_({ ok: true, payload: { title: ss.getName(), titles: titles, values: vals } });
+      case 'get_many': return out_({ ok: true, payload: many_(ss, inp.ranges) });
+      case 'batch': {
+        /* Beberapa penulisan sekaligus dalam satu panggilan, lalu baca ulang sheet yang berubah. Satu antrean, satu perjalanan jaringan. */
+        var touched = {}, done = 0;
+        try {
+          (inp.ops || []).forEach(function (op) {
+            (exec_(ss, op.tool, op.input || {}) || []).forEach(function (t) { touched[t] = 1; });
+            done++;
+          });
+        } catch (err) {
+          bump_(Object.keys(touched));
+          return out_({ ok: false, message: String(err && err.message || err) + ' (' + done + ' dari ' + (inp.ops || []).length + ' langkah sudah tersimpan)' });
+        }
+        SpreadsheetApp.flush();
+        bump_(Object.keys(touched));
+        return out_({ ok: true, payload: { ver: ver_(), read: (inp.reads && inp.reads.length) ? many_(ss, inp.reads) : null } });
       }
-      case 'update_values': setValues_(ss, inp.range, inp.values, false); return out_({ ok: true, payload: {} });
-      case 'append_values': setValues_(ss, inp.range, inp.values, true); return out_({ ok: true, payload: {} });
-      case 'update_spreadsheet':
-        (inp.requests || []).forEach(function (r) {
-          if (r.addSheet && !ss.getSheetByName(r.addSheet.properties.title)) ss.insertSheet(r.addSheet.properties.title);
-        });
+      default: {
+        var names = exec_(ss, req.tool, inp);
+        bump_(names);
         return out_({ ok: true, payload: {} });
-      case 'batch_clear_values':
-        (inp.ranges || []).forEach(function (a1) { var r = range_(ss, a1); if (r) r.clearContent(); });
-        return out_({ ok: true, payload: {} });
-      default: return out_({ ok: false, message: 'Perintah tidak dikenal: ' + req.tool });
+      }
     }
   } catch (err) {
     return out_({ ok: false, message: String(err && err.message || err) });
