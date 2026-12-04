@@ -6745,18 +6745,26 @@ function invGap(){
   var inv=sumArr(S.data.stok,function(s){return s.stok*s.hpp}),bal=glBal(S.data.jurnal)['1400'],gl=bal?bal.d-bal.k:0;
   return{inv:Math.round(inv),gl:Math.round(gl),gap:Math.round(inv-gl)};
 }
+function invHasGL(){return S.data.jurnal.some(function(l){return l.akun==='1400'})}
 function invCard(){
-  var g=invGap(),ok=Math.abs(g.gap)<=Math.max(1000,Math.abs(g.inv)*0.001);
+  var g=invGap(),ok=Math.abs(g.gap)<=Math.max(1000,Math.abs(g.inv)*0.001),awal=!ok&&g.gap>0&&!invHasGL();
+  var act='';
+  if(!ok){
+    act='<div class="form-grid" style="margin-top:10px">'+inp('invTgl','Tanggal jurnal','type="date" value="'+iso(TODAY)+'"')+'</div><div class="actions" style="margin-top:8px">'+
+      (awal?'<button type="button" class="btn primary" data-act="inv-adj" data-m="awal"'+(S.busy?' disabled':'')+'>Jurnalkan saldo awal persediaan (Dr 1400, Cr Modal Disetor 3100)</button>'
+           :'<button type="button" class="btn primary" data-act="inv-adj" data-m="sel"'+(S.busy?' disabled':'')+'>Jurnalkan selisih ke Selisih Persediaan (6700)</button>')+'</div>'+
+      '<p class="hint">'+(awal?'Akun 1400 belum punya jurnal sama sekali, artinya stok awal diisi tanpa jurnal. Tombol ini mencatat nilai stok yang ada sebagai saldo awal persediaan dengan lawan Modal Disetor. Jika lawan yang benar bukan modal, ubah jurnalnya di menu Jurnal.':'Selisih dicatat sebagai beban/pendapatan Selisih Persediaan (6700) supaya akun 1400 sama dengan nilai stok.')+'</p>';
+  }
   return'<section class="card s12"><div class="cardhead ctl"><h2>Integrasi Persediaan (akun 1400)</h2>'+chip(ok?'Sinkron':'Selisih '+rp(g.gap),ok?'ok':'crit')+'</div>'+
     '<div class="sumline"><span>Nilai stok gudang <b>'+rp(g.inv)+'</b></span><span>Saldo akun 1400 <b>'+rp(g.gl)+'</b></span><span>Selisih <b>'+rp(g.gap)+'</b></span></div>'+
-    '<p class="hint">Penjualan (HPP), pembelian, penerimaan, retur, pengeluaran, dan opname sudah memposting ke akun 1400 otomatis. Selisih biasanya muncul dari ubah stok atau harga pokok langsung di sheet.</p>'+
-    (ok?'':'<div class="actions"><button type="button" class="btn primary" data-act="inv-adj"'+(S.busy?' disabled':'')+'>Jurnalkan selisih ke Selisih Persediaan (6700)</button></div>')+'<p class="msg" data-for="invMsg"></p></section>';
+    '<p class="hint">Penjualan (HPP), pembelian, penerimaan, retur, pengeluaran, dan opname sudah memposting ke akun 1400 otomatis. Selisih biasanya muncul dari stok awal atau ubah stok dan harga pokok langsung di sheet.</p>'+act+'<p class="msg" data-for="invMsg"></p></section>';
 }
-function onInvAdj(){
+function onInvAdj(mode){
   var g=invGap();if(!g.gap)return toast('Persediaan sudah sinkron.');
-  var tgl=TODAY,d=Math.abs(g.gap),ket='Penyesuaian persediaan ke nilai stok gudang';
-  var ln=g.gap>0?[['1400',d,0],['6700',0,d]]:[['6700',d,0],['1400',0,d]];
-  commit('invMsg',{appends:[['Jurnal',jLines(tgl,ket,ln)]],ok:'Persediaan disesuaikan '+rp(g.gap)+' sehingga akun 1400 sama dengan nilai stok.'});
+  var tgl=pdate(v('invTgl'))||TODAY,d=Math.abs(g.gap),awal=mode==='awal';
+  var ket=awal?'Saldo awal persediaan':'Penyesuaian persediaan ke nilai stok gudang';
+  var ln=awal?[['1400',d,0],['3100',0,d]]:(g.gap>0?[['1400',d,0],['6700',0,d]]:[['6700',d,0],['1400',0,d]]);
+  commit('invMsg',{appends:[['Jurnal',jLines(tgl,ket,ln)]],ok:(awal?'Saldo awal persediaan ':'Persediaan disesuaikan ')+rp(g.gap)+' dijurnal sehingga akun 1400 sama dengan nilai stok.'});
 }
 function poKey(p){return p.no+'|'+p.kode}
 function poCount(list){var s={};list.forEach(function(p){s[p.no]=1});return Object.keys(s).length}
@@ -7858,7 +7866,7 @@ function viewAudit(){
   var skor=Math.round((okI+ok2)/(I.length+T.length)*100);
   var kp=kpi('Skor kontrol',skor+'%','<span>'+(okI+ok2)+' dari '+(I.length+T.length)+' uji lulus</span>',skor<80)+kpi('Temuan terbuka',nf.format(open.length),'<span>'+hi+' berisiko tinggi</span>',hi>0)+kpi('Lewat tenggat',nf.format(late),'<span>Tindak lanjut terlambat</span>',late>0)+kpi('Temuan selesai',nf.format(R.filter(function(x){return x.status==='Selesai'}).length),'<span>Dari '+nf.format(R.length)+' tercatat</span>');
   var cols=[{k:'r',l:'Risiko',v:function(x){return AUD_RISK.indexOf(x.risk)},f:function(x){return chip(x.risk,x.risk==='Tinggi'?'crit':x.risk==='Sedang'?'warn':'')},nw:1},{k:'a',l:'Area',v:function(x){return x.area},nw:1},{k:'j',l:'Pengecualian',v:function(x){return x.judul},f:function(x){return'<b>'+esc(x.judul)+'</b><br><span class="dim">'+esc(x.ex.join('; '))+(x.n>x.ex.length?'; +'+(x.n-x.ex.length)+' lagi':'')+'</span>'}},{k:'n',l:'Jumlah',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},{k:'t',l:'',ns:1,v:function(){return 0},f:function(x){return'<button type="button" class="btn sm" data-act="aud-from" data-j="'+esc(x.judul)+'">Catat temuan</button>'}}];
-  var ic=[{k:'s',l:'Status',v:function(x){return x.ok?1:0},f:function(x){return chip(x.ok?'Lulus':x.level==='warn'?'Perhatian':'Gagal',x.ok?'ok':x.level==='warn'?'warn':'crit')},nw:1},{k:'j',l:'Uji rekonsiliasi',v:function(x){return x.judul}},{k:'d',l:'Hasil',v:function(x){return x.detail}}];
+  var ic=[{k:'s',l:'Status',v:function(x){return x.ok?1:0},f:function(x){return chip(x.ok?'Lulus':x.level==='warn'?'Perhatian':'Gagal',x.ok?'ok':x.level==='warn'?'warn':'crit')},nw:1},{k:'j',l:'Uji rekonsiliasi',v:function(x){return x.judul}},{k:'d',l:'Hasil',v:function(x){return x.detail}},{k:'a',l:'Tindakan',ns:1,v:function(x){return''},f:function(x){return!x.ok&&x.tab&&canTab(x.tab)?'<a class="btn sm" href="#'+x.tab+'">Perbaiki</a>':''}}];
   return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+
     '<section class="card s12"><h2>Pengecualian yang perlu ditinjau</h2>'+table('audexc',cols,exc.sort(function(a,b){return AUD_RISK.indexOf(a.risk)-AUD_RISK.indexOf(b.risk)}),{nosort:true,empty:'Semua uji pengecualian lulus. Tidak ada transaksi yang perlu ditinjau.'})+'</section>'+
     '<section class="card s12"><h2>Rekonsiliasi buku besar dengan sub-ledger</h2>'+table('audint',ic,I,{nosort:true})+'</section></div>';
@@ -9992,7 +10000,7 @@ document.addEventListener('click',function(e){
   else if(a==='jb-toggle'){jbToggle(t.dataset.k)}
   else if(a==='pkp-sel'){nxS().pkpSel=t.dataset.k;renderView()}
   else if(a==='pkp-mode'){nxS().pkpMode=t.dataset.m;renderView()}
-  else if(a==='inv-adj'){onInvAdj()}
+  else if(a==='inv-adj'){onInvAdj(t.dataset.m)}
   else if(a==='exec-copy'){try{navigator.clipboard.writeText(S.execText||'').then(function(){toast('Ringkasan disalin.')},function(){toast('Tidak bisa menyalin di tampilan ini.',true)})}catch(e){toast('Tidak bisa menyalin di tampilan ini.',true)}}
   else if(a==='toko-add'){S.tokoEd=-1;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
   else if(a==='toko-edit'){S.tokoEd=+t.dataset.i;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
