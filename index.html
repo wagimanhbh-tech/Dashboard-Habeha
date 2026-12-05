@@ -6996,15 +6996,22 @@ function viewPo(){
   var rows=poIn();
   return'<div class="grid">'+form+'<section class="card s12"><div class="sumline"><span><b>'+poCount(rows)+'</b> PO ('+rows.length+' baris barang)</span><span>Nilai <b>'+rp(sum(rows.filter(function(p){return p.status!=='Dibatalkan'}),function(p){return p.qty*p.harga}))+'</b></span><span>'+periodName()+'</span></div>'+table('po',poCols().concat([{k:'cetak',l:'',ns:1,v:function(){return 0},f:function(x){return'<button type="button" class="btn sm" data-act="po-print" data-no="'+esc(x.no)+'">Cetak PO</button>'}}]),rows.slice().sort(function(a,b){return a.no<b.no?1:a.no>b.no?-1:0}),{empty:'Belum ada PO pada periode ini.',nosort:true})+'</section></div>';
 }
+function poRecvLines(no){
+  var L=S.data.po.filter(function(p){return p.no===no&&poOpen(p)});
+  if(!L.length)return'<p class="hint">Tidak ada PO terbuka.</p>';
+  return'<div style="overflow-x:auto"><table class="mpd-t"><thead><tr><th>Barang</th><th class="r">Dipesan</th><th class="r">Sudah diterima</th><th class="r">Sisa</th><th class="r">Harga</th><th class="r" style="width:130px">Diterima sekarang</th></tr></thead><tbody>'+L.map(function(p,i){
+    return'<tr><td><b>'+esc(brgName(p.kode)||p.kode)+'</b><br><small class="dim">'+esc(p.kode)+'</small></td><td class="r">'+nf.format(p.qty)+'</td><td class="r">'+nf.format(p.diterima)+'</td><td class="r"><b>'+nf.format(poSisa(p))+'</b></td><td class="r">'+rp(p.harga)+'</td><td class="r"><input id="rq'+i+'" type="number" min="0" max="'+poSisa(p)+'" step="1" placeholder="'+poSisa(p)+'" aria-label="Jumlah diterima '+esc(brgName(p.kode)||p.kode)+'" style="width:110px;text-align:right"></td></tr>'}).join('')+'</tbody></table></div>';
+}
 function viewTerimaPo(){
   var open=S.data.po.filter(poOpen),inv=S.data.po.filter(function(p){return p.diterima>0&&!p.faktur&&p.status!=='Dibatalkan'});
-  var oo=open.map(function(p){return'<option value="'+esc(poKey(p))+'">'+esc(p.no+' - '+p.pemasok+' - '+brgName(p.kode)+' (sisa '+nf.format(poSisa(p))+')')+'</option>'}).join('');
+  var og={},oo0=[];open.forEach(function(p){if(!og[p.no]){og[p.no]=[];oo0.push(p.no)}og[p.no].push(p)});
+  var oo=oo0.map(function(n,i){var L=og[n];return'<option value="'+esc(n)+'"'+(i===0?' selected':'')+'>'+esc(n+' - '+L[0].pemasok+' - '+L.length+' barang, sisa '+nf.format(sum(L,poSisa))+' unit')+'</option>'}).join('');
   var ig={},io0=[];inv.forEach(function(p){if(!ig[p.no]){ig[p.no]=[];io0.push(p.no)}ig[p.no].push(p)});
   var io=io0.map(function(n){var L=ig[n],part=L.some(function(p){return p.status==='Diterima Sebagian'});return'<option value="'+esc(n)+'">'+esc(n+' - '+L[0].pemasok+' - '+L.length+' barang, '+rp(sum(L,function(p){return Math.round(p.diterima*p.harga)}))+(part?', ada yang sebagian, sisa ditutup':''))+'</option>'}).join('');
   var f1=formCard('poRecvForm','Terima barang dari PO',
     sel('rPo','PO',oo||'<option value="">Tidak ada PO terbuka</option>','wide')+inp('rTgl','Tanggal terima','type="date" required value="'+iso(TODAY)+'"')+gudInput('rGud','Gudang',GUDANG0)+
-    inp('rQty','Jumlah diterima','type="number" min="1" step="1" placeholder="Kosongkan untuk menerima seluruh sisa"'),
-    'Simpan','Mencatat mutasi Penerimaan, menambah stok, memperbarui harga pokok rata-rata dan status PO, serta menjurnal Persediaan terhadap Barang Diterima Belum Ditagih (2150).','s6');
+    '<div class="wide" id="rLines">'+poRecvLines(oo0[0])+'</div>',
+    'Simpan','Satu nomor PO satu pilihan: semua barangnya tampil di rincian, isi jumlah yang datang per barang (kosong = terima seluruh sisa, 0 = belum datang). Mencatat mutasi Penerimaan, menambah stok, memperbarui harga pokok rata-rata dan status PO, serta menjurnal Persediaan terhadap Barang Diterima Belum Ditagih (2150).','s12');
   var f2=formCard('poInvForm','Buat faktur pembelian dari PO',
     sel('iPo','PO yang sudah diterima',io||'<option value="">Tidak ada PO yang belum difakturkan</option>','wide')+inp('iFp','No faktur pajak','autocomplete="off" placeholder="Opsional"','wide'),
     'Simpan','Satu faktur untuk semua barang PO yang sudah diterima dan belum difakturkan. Nilai faktur sebesar jumlah diterima dikali harga PO, ditambah PPN. Mencatat pembelian, hutang usaha, jurnal (menutup akun 2150), dan menandai PO sudah difakturkan. PO yang baru diterima sebagian ditutup: sisa pesanan dibatalkan. Jatuh tempo mengikuti termin pemasok.','s6');
@@ -7058,15 +7065,28 @@ function onPo(){
   commit('poForm',{appends:[['PO',rows]],ok:'PO '+no+' ('+L.length+' barang, '+rp(sum(L,function(x){return x.q*x.h}))+') dibuat.',after:function(){S.poPre=null}});
 }
 function onPoRecv(){
-  var p=S.data.po.find(function(x){return poKey(x)===v('rPo')}),tgl=pdate(v('rTgl')),g=v('rGud').trim();
-  if(!p||!tgl||!g)return fail('poRecvForm','Pilih PO, tanggal, dan gudang.');
-  var sisa=poSisa(p),q=v('rQty').trim()?Math.floor(+v('rQty')):sisa;
-  if(!(q>0)||q>sisa)return fail('poRecvForm','Jumlah harus lebih dari 0 dan tidak melebihi sisa '+nf.format(sisa)+'.');
-  var s=S.data.stok.find(function(x){return x.kode===p.kode});
-  if(!s)return fail('poRecvForm','Barang '+p.kode+' tidak ada di sheet Stok.');
-  var no=docNo('GR'),nd=p.diterima+q,ups=[{sheet:'PO',obj:p,field:'diterima',value:nd},{sheet:'PO',obj:p,field:'status',value:nd>=p.qty?'Diterima':'Diterima Sebagian'},{sheet:'Stok',obj:s,field:'stok',value:s.stok+q}],val=Math.round(q*p.harga);
-  var avg=Math.round((s.stok*s.hpp+q*p.harga)/(s.stok+q)*100)/100;if(Math.abs(avg-s.hpp)>0.004)ups.push({sheet:'Stok',obj:s,field:'hpp',value:avg});
-  commit('poRecvForm',{appends:[['Mutasi',[mutObj(no,'Penerimaan',p.kode,g,q,'PO '+p.no+' - '+p.pemasok,tgl)]],['Jurnal',jLines(tgl,'Penerimaan '+no+' dari '+p.no+' - '+p.pemasok,[['1400',val,0],['2150',0,val]])]],updates:ups,ok:'Penerimaan '+no+' dari '+p.no+' ('+nf.format(q)+' '+s.nama+') tercatat.'});
+  var no0=v('rPo'),L=S.data.po.filter(function(x){return x.no===no0&&poOpen(x)}),tgl=pdate(v('rTgl')),g=v('rGud').trim();
+  if(!L.length||!tgl||!g)return fail('poRecvForm','Pilih PO, tanggal, dan gudang.');
+  var gr=[],i,p,raw,q,sisa,s0;
+  for(i=0;i<L.length;i++){
+    p=L[i];sisa=poSisa(p);raw=v('rq'+i).trim();q=raw===''?sisa:Math.floor(+raw);
+    if(!(q>=0)||q>sisa)return fail('poRecvForm',(brgName(p.kode)||p.kode)+': jumlah tidak boleh melebihi sisa '+nf.format(sisa)+'.');
+    if(q===0)continue;
+    if(!S.data.stok.find(function(x){return x.kode===p.kode}))return fail('poRecvForm','Barang '+p.kode+' tidak ada di sheet Stok.');
+    gr.push({p:p,q:q});
+  }
+  if(!gr.length)return fail('poRecvForm','Isi jumlah diterima minimal satu barang.');
+  var no=docNo('GR'),ups=[],mut=[],tot=0,stk={};
+  gr.forEach(function(x){
+    p=x.p;q=x.q;s0=S.data.stok.find(function(z){return z.kode===p.kode});
+    var cur=stk[p.kode]||(stk[p.kode]={stok:s0.stok,hpp:s0.hpp}),nd=p.diterima+q;
+    ups.push({sheet:'PO',obj:p,field:'diterima',value:nd},{sheet:'PO',obj:p,field:'status',value:nd>=p.qty?'Diterima':'Diterima Sebagian'});
+    cur.hpp=Math.round((cur.stok*cur.hpp+q*p.harga)/(cur.stok+q)*100)/100;cur.stok+=q;
+    mut.push(mutObj(no,'Penerimaan',p.kode,g,q,'PO '+p.no+' - '+p.pemasok,tgl));tot+=Math.round(q*p.harga);
+  });
+  Object.keys(stk).forEach(function(k){var s1=S.data.stok.find(function(z){return z.kode===k});ups.push({sheet:'Stok',obj:s1,field:'stok',value:stk[k].stok});if(Math.abs(stk[k].hpp-s1.hpp)>0.004)ups.push({sheet:'Stok',obj:s1,field:'hpp',value:stk[k].hpp})});
+  var pm=L[0].pemasok;
+  commit('poRecvForm',{appends:[['Mutasi',mut],['Jurnal',jLines(tgl,'Penerimaan '+no+' dari '+no0+' - '+pm,[['1400',tot,0],['2150',0,tot]])]],updates:ups,ok:'Penerimaan '+no+' dari '+no0+' ('+gr.length+' barang, '+rp(tot)+') tercatat.'});
 }
 function onPoInv(){
   var L=S.data.po.filter(function(x){return x.no===v('iPo')&&x.diterima>0&&!x.faktur&&x.status!=='Dibatalkan'});
@@ -10023,6 +10043,7 @@ document.addEventListener('input',function(e){
   if(t.id==='asYr'){S.asYr=+t.value;renderView();return}
   if(t.id==='plSeg'){nxS().plSeg=t.value;renderView();return}
   if(/^edl\d+_/.test(t.id)){edlTot();return}
+  if(t.id==='rPo'){var rl=$('rLines');if(rl)rl.innerHTML=poRecvLines(t.value);return}
   if(t.id==='rbAkun'){nxS().rbAkun=t.value;renderView();return}
   if(t.id==='opnGud'){nxS().opG=t.value;renderView();return}
   if(t.dataset&&t.dataset.opk!==undefined){var opr=t.closest('tr'),opc=opr&&opr.querySelector('.opd');if(opc){var opd=t.value===''?null:Math.floor(+t.value)-(+t.dataset.sys);opc.textContent=opd==null?'':(opd>0?'+':'')+nf.format(opd);opc.style.color=opd?'var(--crit,#c0392b)':''}return}
