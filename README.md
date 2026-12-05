@@ -10,3 +10,7 @@ Dasbor penjualan, finance, accounting, warehouse, purchasing, dan pajak. Satu be
 4. Buka dasbor, tempel `URL/exec?key=KUNCI` di layar masuk, buat Admin pertama.
 
 Catatan keamanan: login hanya pembatas tampilan. Siapa pun yang tahu URL + kunci dapat membaca data lewat Web App.
+
+## Atribusi data peta
+
+Peta Area (Monitoring Paket) memakai batas 38 provinsi dari [Indonesia GeoJSON & TopoJSON Maps (38 Provinces)](https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data disederhanakan (garis dan pulau kecil dikurangi) dan diproyeksikan ke koordinat SVG.
