@@ -14,3 +14,8 @@ Catatan keamanan: login hanya pembatas tampilan. Siapa pun yang tahu URL + kunci
 ## Atribusi data peta
 
 Peta Area (Monitoring Paket) memakai batas 38 provinsi dari [Indonesia GeoJSON & TopoJSON Maps (38 Provinces)](https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data disederhanakan (garis dan pulau kecil dikurangi) dan diproyeksikan ke koordinat SVG.
+
+
+## Management Target
+
+Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman anggaran per rasio) dan **Form Target Bulanan**. Pada form target, pilih bulan target dan bulan basis (bulan lalu), lalu naikkan atau turunkan persentase per metrik (penjualan, jumlah faktur, HPP, gaji, marketing, operasional). Target dan laba bersih dihitung otomatis dan dibandingkan dengan realisasi. Tombol *Pakai di Kalkulator* memindahkan target penjualan dan rasio biaya ke Kalkulator Bisnis. Target disimpan di sheet Pengaturan (kunci `mgt.target`). Akses: Admin, General Manager, Manager Operasional, Staf Finance, Head Finance, dan Supervisor Sales & Marketing.
