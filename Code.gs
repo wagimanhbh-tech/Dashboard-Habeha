@@ -175,3 +175,77 @@ function setValues_(ss, a1, values, append) {
   rg.setValues(data);
 }
 function colNum_(s) { var n = 0; for (var i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n; }
+
+/* ===== Laporan bulanan terjadwal lewat email =====
+ * Cara pakai: di dasbor buka Pengaturan > Laporan Terjadwal, isi email dan tanggal kirim, lalu simpan.
+ * Di editor Apps Script jalankan fungsi pasangJadwalLaporan SEKALI dan setujui izin email.
+ * Setiap hari pukul 07.00 skrip memeriksa tanggal. Pada tanggal kirim, ringkasan bulan lalu dikirim ke email tujuan.
+ * Untuk mencoba langsung, jalankan kirimLaporanUji. */
+function pasangJadwalLaporan() {
+  hapusJadwalLaporan();
+  ScriptApp.newTrigger('kirimLaporanBulanan').timeBased().everyDays(1).atHour(7).create();
+}
+function hapusJadwalLaporan() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'kirimLaporanBulanan') ScriptApp.deleteTrigger(t); });
+}
+function kirimLaporanUji() { kirimLaporanBulanan(true); }
+
+function tabel_(ss, nama) {
+  var sh = ss.getSheetByName(nama);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim(); });
+  return v.slice(1).map(function (r) { var o = {}; h.forEach(function (k, i) { o[k] = r[i]; }); return o; });
+}
+function tgl_(x) {
+  if (Object.prototype.toString.call(x) === '[object Date]') return x;
+  var s = String(x || ''), m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(s);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function rp_(n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+function kirimLaporanBulanan(paksa) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = ss.getSpreadsheetTimeZone();
+  var set = {};
+  tabel_(ss, 'Pengaturan').forEach(function (r) { set[String(r['Kunci'])] = r['Nilai']; });
+  var cfg = {};
+  try { cfg = JSON.parse(set['lap.jadwal'] || '{}'); } catch (e) {}
+  if (paksa !== true) {
+    if (!cfg.aktif) return;
+    var hariIni = new Date();
+    if (hariIni.getDate() !== (+cfg.hari || 1)) return;
+  }
+  var to = String(cfg.email || '').replace(/[;\s]+/g, ',').replace(/^,|,$/g, '');
+  if (!to) { if (paksa === true) throw new Error('Email tujuan belum diisi di Pengaturan > Laporan Terjadwal'); return; }
+  var now = new Date(), a = new Date(now.getFullYear(), now.getMonth() - 1, 1), b = new Date(now.getFullYear(), now.getMonth(), 1);
+  var inM = function (d) { return d && d >= a && d < b; };
+  var jual = 0, fk = {};
+  tabel_(ss, 'Penjualan').forEach(function (r) {
+    if (String(r['Status']) === 'Retur') return;
+    if (inM(tgl_(r['Tanggal']))) { jual += +r['Total'] || 0; fk[r['No Faktur']] = 1; }
+  });
+  var tipe = {};
+  tabel_(ss, 'Akun').forEach(function (r) { tipe[String(r['Kode'])] = String(r['Tipe']); });
+  var pend = 0, hpp = 0, beban = 0;
+  tabel_(ss, 'Jurnal').forEach(function (r) {
+    if (!inM(tgl_(r['Tanggal']))) return;
+    var t = tipe[String(r['Kode Akun'])], d = +r['Debit'] || 0, k = +r['Kredit'] || 0;
+    if (t === 'Pendapatan') pend += k - d; else if (t === 'HPP') hpp += d - k; else if (t === 'Beban') beban += d - k;
+  });
+  var piut = 0, telat = 0;
+  tabel_(ss, 'Piutang').forEach(function (r) {
+    var s = (+r['Jumlah'] || 0) - (+r['Dibayar'] || 0);
+    if (s <= 0) return;
+    piut += s;
+    var jt = tgl_(r['Jatuh Tempo']);
+    if (jt && jt < now) telat += s;
+  });
+  var bln = Utilities.formatDate(a, tz, 'MMMM yyyy'), nama = ss.getName();
+  var row = function (l, v) { return '<tr><td style="padding:6px 14px 6px 0;color:#555">' + l + '</td><td style="padding:6px 0;text-align:right"><b>' + v + '</b></td></tr>'; };
+  var html = '<div style="font-family:Arial,sans-serif;max-width:520px"><h2 style="margin:0 0 4px">Ringkasan ' + bln + '</h2><p style="margin:0 0 14px;color:#666">' + nama + '</p><table style="border-collapse:collapse;width:100%">' +
+    row('Penjualan (faktur)', rp_(jual)) + row('Jumlah faktur', Object.keys(fk).length) + row('Pendapatan menurut jurnal', rp_(pend)) + row('HPP', rp_(hpp)) + row('Beban', rp_(beban)) +
+    row('Laba bersih menurut jurnal', rp_(pend - hpp - beban)) + row('Piutang beredar saat ini', rp_(piut)) + row('Piutang lewat jatuh tempo', rp_(telat)) +
+    '</table><p style="color:#888;font-size:12px;margin-top:16px">Dikirim otomatis dari Dasbor Usaha. Buka dasbor untuk laporan lengkap dan PDF.</p></div>';
+  MailApp.sendEmail({ to: to, subject: 'Ringkasan bulanan ' + bln + ' - ' + nama, htmlBody: html });
+}

@@ -19,3 +19,16 @@ Peta Area (Monitoring Paket) memakai batas 38 provinsi dari [Indonesia GeoJSON &
 ## Management Target
 
 Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman anggaran per rasio) dan **Form Target Bulanan**. Pada form target, pilih bulan target dan bulan basis (bulan lalu), lalu naikkan atau turunkan persentase per metrik (penjualan, jumlah faktur, HPP, gaji, marketing, operasional). Target dan laba bersih dihitung otomatis dan dibandingkan dengan realisasi. Tombol *Pakai di Kalkulator* memindahkan target penjualan dan rasio biaya ke Kalkulator Bisnis. Target disimpan di sheet Pengaturan (kunci `mgt.target`). Akses: Admin, General Manager, Manager Operasional, Staf Finance, Head Finance, dan Supervisor Sales & Marketing.
+
+## Fitur analitik dan otomasi tambahan
+
+- **Rekonsiliasi Pencairan** (Penjualan Marketplace, Keuangan): mencocokkan pesanan dengan dana cair, menandai pesanan belum cair, potongan janggal, selisih omzet, dan pencairan tanpa pesanan.
+- **Target per PIC dan Marketplace** (Management Target) dengan papan peringkat di Ringkasan Executive.
+- **Aturan Peringatan** (Agenda dan Pengingat): batas piutang, stok, biaya, retur, pencairan, dan laju target. Peringatan muncul di lonceng dan bisa dikirim lewat WhatsApp atau email.
+- **Laba per Pesanan dan SKU** (Accounting, Analisis): laba bersih setelah HPP, potongan platform, dan alokasi iklan.
+- **Analisis CRM** (Umum): pembeli ulang, pelanggan berisiko pergi dengan tombol WhatsApp, 20 pelanggan terbesar.
+- **Skenario Arus Kas** (Finance): proyeksi 8 minggu dengan persen tertagih, penjualan, biaya, dan rencana beli stok.
+- **Jenjang Persetujuan** (Pengajuan Anggaran): batas nominal yang menentukan apakah cukup Accounting, Manager, atau wajib General Manager. Nilai 0 berarti alur lengkap.
+- **Pencarian global**: tombol kaca pembesar di atas atau Ctrl+K.
+- **Laporan Terjadwal** (Pengaturan): email ringkasan bulanan dari Apps Script. Tempel Code.gs terbaru, deploy ulang, lalu jalankan `pasangJadwalLaporan` sekali.
+- **Input Cepat** (Umum): pintasan besar untuk dipakai dari HP.
