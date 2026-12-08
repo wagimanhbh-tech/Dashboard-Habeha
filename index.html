@@ -1843,7 +1843,7 @@ function rKas(D,o){
   order.forEach(function(g){
     var cl=g.lines.filter(function(l){return CASHK[l.akun]});
     if(!cl.length)return;
-    var dl=sumArr(cl,function(l){return l.debit-l.kredit}),isOpen=g.ket==='Saldo awal';
+    var dl=sumArr(cl,function(l){return l.debit-l.kredit}),isOpen=isOpenKet(g.ket);
     if(isOpen||(o.from&&g.tgl<o.from)){begin+=dl;return}
     if(o.to&&g.tgl>=o.to)return;
     if(Math.round(dl)===0)return;
@@ -1876,7 +1876,7 @@ function kbCalc(D,o){
   var R0={};accts.forEach(function(a){R0[a.kode]={a:a,awal:0,days:{},masuk:0,keluar:0,pm:0,pk:0}});
   order.forEach(function(g){
     var cl=g.lines.filter(function(l){return R0[l.akun]});if(!cl.length)return;
-    var isOpen=g.ket==='Saldo awal',nonCash=g.lines.some(function(l){return!R0[l.akun]}),transfer=!nonCash&&!isOpen;
+    var isOpen=isOpenKet(g.ket),nonCash=g.lines.some(function(l){return!R0[l.akun]}),transfer=!nonCash&&!isOpen;
     cl.forEach(function(l){
       var r=R0[l.akun],net=l.debit-l.kredit;
       if(isOpen||(o.from&&g.tgl<o.from)){r.awal+=net;return}
@@ -4248,24 +4248,66 @@ function viewAkun(){
 
 /* ---------- Rekening kas dan bank ---------- */
 function kbRekOpts(selv,all){return(all?'<option value="all">Semua rekening</option>':'')+cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'"'+(a.kode===selv?' selected':'')+'>'+esc(a.kode+' '+a.nama)+'</option>'}).join('')}
+/* ---------- Saldo awal kas dan bank (input dan ubah) ---------- */
+var SAB_PREF='Saldo awal kas dan bank';
+function isOpenKet(k){return k==='Saldo awal'||String(k||'').indexOf(SAB_PREF)===0}
+function sabInfo(kode){
+  var mine=S.data.jurnal.filter(function(l){return String(l.ket||'').indexOf(SAB_PREF+': '+kode+' ')===0});
+  var cash=mine.find(function(l){return l.akun===kode&&l.debit>0}),eq=cash?mine.find(function(l){return l.no===cash.no&&l!==cash}):null;
+  var other=S.data.jurnal.filter(function(l){return l.akun===kode&&l.ket==='Saldo awal'});
+  return{cash:cash,eq:eq,lines:mine,jml:cash?cash.debit:0,tgl:cash?cash.tgl:null,other:sum(other,function(l){return l.debit-l.kredit}),otherNo:other.length?other[0].no:''};
+}
+function sabDefaultTgl(){
+  var first=S.data.jurnal.reduce(function(m,l){return!m||l.tgl<m?l.tgl:m},null),y=(first||TODAY).getFullYear();
+  return new Date(y,first?first.getMonth():0,1);
+}
+function sabCard(){
+  var cs=cashAccts(S.data.akun),ro=roHere(),kode=S.sab&&cs.some(function(a){return a.kode===S.sab})?S.sab:(cs[0]&&cs[0].kode)||'',inf=kode?sabInfo(kode):null;
+  var rows=cs.map(function(a){var i=sabInfo(a.kode);
+    return'<tr><td><b>'+esc(a.nama)+'</b><br><small class="dim">'+esc(a.kode)+'</small></td><td>'+(i.tgl?esc(fd(i.tgl)):'<span class="dim">-</span>')+'</td><td class="r n">'+(i.cash?rp(i.jml):'<span class="dim">belum diisi</span>')+'</td><td class="r n">'+(i.other?rp(i.other)+'<br><small class="dim">dari jurnal Saldo awal '+esc(i.otherNo)+'</small>':'<span class="dim">-</span>')+'</td><td class="r n"><b>'+rp(i.jml+i.other)+'</b></td><td>'+(ro?'':'<button type="button" class="btn sm" data-act="sab-edit" data-k="'+esc(a.kode)+'">'+(i.cash?'Ubah':'Isi')+'</button>')+'</td></tr>'}).join('');
+  var m=S.msg.sabForm;
+  var form=ro||!kode?'':'<form class="form-grid" id="sabForm" data-form="sabForm" style="margin-top:14px">'+sel('sabRek','Rekening',cs.map(function(a){return'<option value="'+esc(a.kode)+'"'+(a.kode===kode?' selected':'')+'>'+esc(a.kode+' '+a.nama)+'</option>'}).join(''))+
+    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:'')+'" placeholder="0"')+
+    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
+  return'<section class="card" style="margin-bottom:16px"><div class="cardhead"><h2>Saldo awal kas dan bank</h2></div><div class="tbl"><table><thead><tr><th class="ns">Rekening</th><th class="ns">Tanggal</th><th class="ns r">Saldo awal (form ini)</th><th class="ns r">Saldo awal jurnal lain</th><th class="ns r">Total saldo awal</th><th class="ns"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">Belum ada akun kas dan bank.</td></tr>')+'</tbody></table></div>'+form+
+    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" tidak diubah di sini; ubah lewat menu Jurnal.</p></section>';
+}
+function onSab(){
+  var kode=v('sabRek'),tgl=pdate(v('sabTgl')),jml=Math.round(num(v('sabJml')));
+  if(!kode||!tgl)return fail('sabForm','Pilih rekening dan tanggal.');
+  if(!(jml>=0))return fail('sabForm','Saldo awal harus berupa angka 0 atau lebih.');
+  if(!S.data.akun.some(function(a){return a.kode==='3100'})&&S.data.akun.length)return fail('sabForm','Akun Modal Disetor (3100) tidak ada di Bagan Akun.');
+  var inf=sabInfo(kode),ket=SAB_PREF+': '+kode+' '+accName(kode);
+  if(inf.cash){
+    if(jml===0)return commit('sabForm',{deletes:[{sheet:'Jurnal',objs:inf.lines}],ok:'Saldo awal '+accName(kode)+' dihapus.'});
+    var ups=[];
+    inf.lines.forEach(function(l){if(+l.tgl!==+tgl)ups.push({sheet:'Jurnal',obj:l,field:'tgl',value:tgl})});
+    if(inf.cash.debit!==jml)ups.push({sheet:'Jurnal',obj:inf.cash,field:'debit',value:jml});
+    if(inf.eq&&inf.eq.kredit!==jml)ups.push({sheet:'Jurnal',obj:inf.eq,field:'kredit',value:jml});
+    if(!ups.length)return setMsg('sabForm','Tidak ada perubahan.');
+    return commit('sabForm',{updates:ups,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
+  }
+  if(jml===0)return fail('sabForm','Isi saldo awal lebih dari 0.');
+  commit('sabForm',{appends:[['Jurnal',jLines(tgl,ket,[[kode,jml,0],['3100',0,jml]])]],ok:'Saldo awal '+accName(kode)+' sebesar '+rp(jml)+' tercatat.'});
+}
 function viewSaldoBank(){
   var o=repOpts('saldobank'),K=kbCalc(S.data,o),rep=buildReport('saldobank',S.data,o);
   var tot=sum(K.list,function(r){return r.akhir});
   var kp='<div class="kpis">'+K.list.map(function(r){return kpi(r.a.nama,rpShort(r.akhir),'<span>'+esc(r.a.kode)+' · saldo akhir periode</span>',r.akhir<0)}).join('')+kpi('Total kas dan bank',rpShort(tot),'<span>'+K.list.length+' rekening</span>',tot<0)+'</div>';
   var ch=hbars(K.list.map(function(r,i){return{l:r.a.nama,v:Math.max(0,r.akhir),t:rpShort(r.akhir),c:'var(--c'+(i%3+1)+')'}}),{empty:'Belum ada rekening.'});
-  return'<div class="grid"><div class="s12">'+kp+'</div><section class="card s12"><div class="cardhead ctl"><h2>Saldo akhir per rekening</h2>'+dlBtns('saldobank')+'</div>'+ch+'</section></div><div style="margin-top:16px">'+reportHtml(rep)+'</div>';
+  return'<div class="grid"><div class="s12">'+kp+'</div><div class="s12">'+sabCard()+'</div><section class="card s12"><div class="cardhead ctl"><h2>Saldo akhir per rekening</h2>'+dlBtns('saldobank')+'</div>'+ch+'</section></div><div style="margin-top:16px">'+reportHtml(rep)+'</div>';
 }
 function viewKasBank(){
   var cur=S.kbRek&&(S.kbRek==='all'||cashAccts(S.data.akun).some(function(a){return a.kode===S.kbRek}))?S.kbRek:'all';S.kbRek=cur;
   var rep=buildReport('kasbank',S.data,repOpts('kasbank'));
-  return'<section class="card" style="margin-bottom:16px"><div class="cardhead ctl"><div style="min-width:240px;flex:1;max-width:420px">'+sel('kbRek','Rekening',kbRekOpts(cur,true))+'</div>'+dlBtns('kasbank')+'</div></section>'+reportHtml(rep);
+  return sabCard()+'<section class="card" style="margin-bottom:16px"><div class="cardhead ctl"><div style="min-width:240px;flex:1;max-width:420px">'+sel('kbRek','Rekening',kbRekOpts(cur,true))+'</div>'+dlBtns('kasbank')+'</div></section>'+reportHtml(rep);
 }
 function pindahList(){
   var g={},ord=[],cs=cashAccts(S.data.akun).map(function(a){return a.kode});
   S.data.jurnal.forEach(function(l){if(!g[l.no]){g[l.no]={no:l.no,tgl:l.tgl,ket:l.ket,lines:[]};ord.push(g[l.no])}g[l.no].lines.push(l)});
   var out=[];
   ord.forEach(function(e){
-    if(e.ket==='Saldo awal'||!e.lines.length||!e.lines.every(function(l){return cs.indexOf(l.akun)>=0}))return;
+    if(isOpenKet(e.ket)||!e.lines.length||!e.lines.every(function(l){return cs.indexOf(l.akun)>=0}))return;
     var de=e.lines.filter(function(l){return l.debit>0}),kr=e.lines.filter(function(l){return l.kredit>0});
     if(de.length!==1||kr.length!==1||de[0].akun===kr[0].akun)return;
     out.push({tgl:e.tgl,no:e.no,ket:e.ket,dari:kr[0].akun,ke:de[0].akun,jml:de[0].debit,l:e.lines[0]});
@@ -10436,7 +10478,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -10469,6 +10511,7 @@ document.addEventListener('click',function(e){if(S.notifOpen&&!e.target.closest(
 document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='asMaster')S.asMasterOpen=e.target.open},true);
 document.addEventListener('input',function(e){
   var t=e.target;
+  if(t.id==='sabRek'){S.sab=t.value;renderView();return}
   if(t.id&&t.id.indexOf('kal')===0&&kalInput(t))return;
   if(t.dataset&&t.dataset.fresi!==undefined){S.fpResi=S.fpResi||{};S.fpResi[t.dataset.fresi]=t.value;return}
   if(t.id==='mpQ'){mpS().q=t.value;renderView();var q0=$('mpQ');if(q0){q0.focus();q0.setSelectionRange(q0.value.length,q0.value.length)}return}
@@ -10610,6 +10653,7 @@ document.addEventListener('click',function(e){
   else if(a==='kal-reset'){S.kal=kalDefault();setMsg('kalForm','Dikembalikan ke nilai bawaan. Tekan Simpan skenario untuk menyimpannya.');renderView()}
   else if(a==='kal-save'){if(roHere())return;var k4=kalState();saveSettings('kalForm',{'kal.bisnis':JSON.stringify(k4)},'Skenario "'+k4.nama+'" disimpan.')}
   else if(a==='kal-copy'){var tx=kalText(kalCalc());try{navigator.clipboard.writeText(tx).then(function(){toast('Laporan disalin.')},function(){toast('Salin tidak diizinkan di tampilan ini. Unduh CSV sebagai gantinya.',true)})}catch(_){toast('Salin tidak diizinkan di tampilan ini. Unduh CSV sebagai gantinya.',true)}}
+  else if(a==='sab-edit'){S.sab=t.dataset.k;renderView();var sj=$('sabJml');if(sj){sj.focus();sj.scrollIntoView({block:'center'})}}
   else if(a==='ed-del'){if(!canDelete())return delDenied('edForm');S.ed.confirm=true;renderEditor()}
   else if(a==='ed-del-no'){S.ed.confirm=false;renderEditor()}
   else if(a==='ed-print'){printForm(S.ed.sheet,S.ed.i)}
