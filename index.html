@@ -244,6 +244,9 @@ button.hrow.on{background:var(--accent-soft)}
 .sumline{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--fg-2);margin-bottom:12px}
 .sumline b{color:var(--fg);font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
 .tbl{overflow-x:auto;margin:0 -4px}
+tr.bgrp th{background:var(--surface-2);text-transform:none;letter-spacing:0;font-weight:600;color:var(--fg)}
+tr.btot th{background:none;text-transform:none;letter-spacing:0;font-weight:600;color:var(--fg)}
+tr.btot td,tr.btot th{border-top:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;min-width:560px;font-size:inherit}
 th{text-align:left;font-size:12px;font-weight:500;color:var(--fg-2);padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
 th.r,td.r{text-align:right}
@@ -8316,7 +8319,7 @@ function viewRetur(){
     var rows=it.map(function(x,i){var s0=stokOf(x.kode);return'<tr><td><b>'+esc(x.kode)+'</b> '+esc(s0?s0.nama:'')+(x.bonus?' <span class="chip">Bonus</span>':'')+'</td><td class="r n">'+nf.format(x.qty)+'</td><td><input class="rtq" data-i="'+i+'" type="number" min="0" max="'+x.qty+'" step="1" value="'+x.qty+'" style="width:90px"></td><td><select class="rtk" data-i="'+i+'"><option>Baik</option><option>Rusak</option></select></td></tr>'}).join('');
     form=formCard('rtrForm','Retur '+cur.resi+' - '+cur.pelanggan+' ('+cur.faktur+')',
       inp('rtTgl','Tanggal diterima','type="date" required value="'+iso(TODAY)+'"')+gudInput('rtGud','Gudang tujuan',(it[0]&&it[0].gud)||GUDANG0)+
-      '<div class="wide">'+(it.length?'<table class="tbl"><thead><tr><th>Barang</th><th class="r">Dikirim</th><th>Diterima</th><th>Kondisi</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p class="empty">Isi barang tidak ditemukan untuk faktur ini.</p>')+'</div>'+
+      '<div class="wide">'+(it.length?'<table><thead><tr><th>Barang</th><th class="r">Dikirim</th><th>Diterima</th><th>Kondisi</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p class="empty">Isi barang tidak ditemukan untuk faktur ini.</p>')+'</div>'+
       (canRev?'<label class="chk wide" for="rtBatal"><input type="checkbox" id="rtBatal" checked> Batalkan faktur yang belum dibayar (jurnal balik penjualan dan piutang, hanya jika semua barang diterima)</label>':'<p class="hint wide">Faktur sudah dibayar atau tidak punya piutang, jadi tidak dibatalkan otomatis. Pengembalian dana dicatat terpisah.</p>'),
       'Terima retur','Barang kondisi Baik masuk stok gudang dan HPP-nya dijurnal balik (Dr Persediaan 1400, Cr HPP 5100). Barang Rusak tidak masuk stok. Paket ditandai Retur diterima gudang dan masuk pelacakan.','s12');
   }
@@ -9183,20 +9186,20 @@ function viewBandingan(){
     var items=Object.keys(ks).sort().map(function(k){var a=acct(am,k);return{n:a.nama,a:nat(a,X[k]),b:nat(a,Y[k])}}).filter(function(x){return Math.round(x.a)||Math.round(x.b)});
     var ta=sum(items,function(x){return x.a}),tb=sum(items,function(x){return x.b});
     tot.push([ta,tb]);
-    return'<tr class="grp"><th colspan="5">'+title+'</th></tr>'+items.map(function(x){return'<tr><td style="padding-left:18px">'+esc(x.n)+'</td>'+cell(x.a,x.b)+'</tr>'}).join('')+'<tr class="tot"><th>Total '+(title==='HPP'?title:title.toLowerCase())+'</th>'+cell(ta,tb).replace(/<td/g,'<td style="font-weight:600"')+'</tr>';
+    return'<tr class="bgrp"><th class="ns" colspan="5">'+title+'</th></tr>'+items.map(function(x){return'<tr><td style="padding-left:18px">'+esc(x.n)+'</td>'+cell(x.a,x.b)+'</tr>'}).join('')+'<tr class="btot"><th class="ns">Total '+(title==='HPP'?title:title.toLowerCase())+'</th>'+cell(ta,tb).replace(/<td/g,'<td style="font-weight:600"')+'</tr>';
   }
   var t1=[],t2=[];
   var lr=sect('Pendapatan','Pendapatan',A,B,t1)+sect('HPP','HPP',A,B,t1)+sect('Beban','Beban',A,B,t1);
   var lk=[t1[0][0]-t1[1][0],t1[0][1]-t1[1][1]],lb=[lk[0]-t1[2][0],lk[1]-t1[2][1]];
-  lr+='<tr class="tot"><th>Laba kotor</th>'+cell(lk[0],lk[1])+'</tr><tr class="tot"><th>Laba (rugi) bersih</th>'+cell(lb[0],lb[1])+'</tr>';
+  lr+='<tr class="btot"><th class="ns">Laba kotor</th>'+cell(lk[0],lk[1])+'</tr><tr class="btot"><th class="ns">Laba (rugi) bersih</th>'+cell(lb[0],lb[1])+'</tr>';
   var nr=sect('Aset','Aset',NA,NB,t2)+sect('Liabilitas','Liabilitas',NA,NB,t2)+sect('Ekuitas','Ekuitas',NA,NB,t2);
   var cum=function(N){var s=0;Object.keys(N).forEach(function(k){var a=acct(am,k);if(a.tipe==='Pendapatan')s+=nat(a,N[k]);else if(a.tipe==='HPP'||a.tipe==='Beban')s-=nat(a,N[k])});return s},ca=cum(NA),cb=cum(NB);
-  nr+='<tr><td style="padding-left:18px">Laba (rugi) berjalan</td>'+cell(ca,cb)+'</tr><tr class="tot"><th>Total liabilitas dan ekuitas</th>'+cell(t2[1][0]+t2[2][0]+ca,t2[1][1]+t2[2][1]+cb)+'</tr>';
-  var head='<thead><tr><th></th><th class="r">Periode ini</th><th class="r">Pembanding</th><th class="r">Selisih</th><th class="r">%</th></tr></thead>';
+  nr+='<tr><td style="padding-left:18px">Laba (rugi) berjalan</td>'+cell(ca,cb)+'</tr><tr class="btot"><th class="ns">Total liabilitas dan ekuitas</th>'+cell(t2[1][0]+t2[2][0]+ca,t2[1][1]+t2[2][1]+cb)+'</tr>';
+  var head='<thead><tr><th class="ns"></th><th class="ns r">Periode ini</th><th class="ns r">Pembanding</th><th class="ns r">Selisih</th><th class="ns r">%</th></tr></thead>';
   var kp=kpi('Pendapatan',rpShort(t1[0][0]),'<span>'+(pctS2(t1[0][0],t1[0][1])==null?'-':dec(pctS2(t1[0][0],t1[0][1]))+'% vs pembanding')+'</span>')+kpi('Laba bersih',rpShort(lb[0]),'<span>'+(pctS2(lb[0],lb[1])==null?'-':dec(pctS2(lb[0],lb[1]))+'% vs pembanding')+'</span>',lb[0]<0)+kpi('Total aset',rpShort(t2[0][0]),'<span>Pembanding '+rpShort(t2[0][1])+'</span>');
   return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div><p class="hint s12">Periode ini: '+esc(periodName())+'. Pembanding: '+esc(fd(pr[0])+' s.d. '+fd(addDays(pr[1],-1)))+'. Neraca per akhir tiap periode.</p>'+
-    '<section class="card s12"><h2>Laba rugi bandingan</h2><div style="overflow-x:auto"><table class="tbl">'+head+'<tbody>'+lr+'</tbody></table></div></section>'+
-    '<section class="card s12"><h2>Neraca bandingan</h2><div style="overflow-x:auto"><table class="tbl">'+head+'<tbody>'+nr+'</tbody></table></div></section></div>';
+    '<section class="card s12"><h2>Laba rugi bandingan</h2><div class="tbl"><table>'+head+'<tbody>'+lr+'</tbody></table></div></section>'+
+    '<section class="card s12"><h2>Neraca bandingan</h2><div class="tbl"><table>'+head+'<tbody>'+nr+'</tbody></table></div></section></div>';
 }
 
 /* ----- Segmen pelanggan ----- */
