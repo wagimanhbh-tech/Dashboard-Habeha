@@ -32,3 +32,4 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 - **Pencarian global**: tombol kaca pembesar di atas atau Ctrl+K.
 - **Laporan Terjadwal** (Pengaturan): email ringkasan bulanan dari Apps Script. Tempel Code.gs terbaru, deploy ulang, lalu jalankan `pasangJadwalLaporan` sekali.
 - **Input Cepat** (Umum): pintasan besar untuk dipakai dari HP.
+- **Import Masal Penjualan** (Umum, Penjualan, di bawah form kasir): unggah template Format Import Masal Penjualan (.xlsx atau .csv). Baris dengan NO yang sama menjadi satu pesanan. Setiap pesanan menjadi faktur lengkap (piutang atau kas, jurnal, HPP, mutasi stok) dan, bila ada resi kurir yang dikenal, juga Paket dan Lacak. Nama produk dicocokkan dengan sheet Stok, yang tidak cocok bisa dipilih manual. Pesanan duplikat (resi atau isi sama sudah ada) dilewati.
