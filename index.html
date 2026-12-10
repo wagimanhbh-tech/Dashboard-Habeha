@@ -146,7 +146,7 @@ svg.wf .wl{font-size:11px;text-anchor:middle;fill:var(--fg-2);font-family:var(--
 .kpi .s{font-size:12px;color:var(--fg-2);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s10{grid-column:span 10}.s12{grid-column:span 12}
 @media (max-width:880px){.s4,.s6,.s8{grid-column:span 12}}
 .card h2+*{margin-top:12px}
 .cardhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px}
@@ -721,7 +721,7 @@ a.btn{text-decoration:none}
 .notif li.rd{opacity:.6}.notif li.rd i{background:var(--line)}
 .notif .empty{padding:18px;text-align:center;color:var(--fg-2);margin:0}
 @media (max-width:760px){.notif{position:fixed;left:8px;right:8px;top:60px;width:auto}}
-.aks{display:grid;gap:10px}
+.aks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .aks .atg{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .aks .atgh{font-size:14px}
 .aks .ats{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 0 2px 24px}
@@ -4578,6 +4578,23 @@ function inputsFirst(){
     g.insertBefore(el,ref);
   });
   if(last&&row!==0){var nw=12-lastRow;if([4,6,8,12].indexOf(nw)<0)nw=12;last.el.className=last.el.className.replace(/\bs(4|6|8|12)\b/,'s'+nw)}
+  fillRows(g);
+}
+/* Isi baris yang belum penuh: kartu terakhir di baris itu dilebarkan agar tidak ada ruang kosong di kanan. */
+function fillRows(g){
+  if(window.innerWidth<=880)return;
+  var kids=Array.prototype.slice.call(g.children).filter(function(e){return e.offsetParent!==null||e.hidden===false&&e.style.display!=='none'});
+  var wOf=function(el){var m=/\bs(4|6|8|12)\b/.exec(el.className);return m?+m[1]:12};
+  var setW=function(el,n){if(/\bs(4|6|8|12)\b/.test(el.className))el.className=el.className.replace(/\bs(4|6|8|12)\b/,'s'+n);else el.className+=' s'+n};
+  var row=0,lastEl=null;
+  kids.forEach(function(el){
+    if(el.hidden)return;
+    var w=wOf(el);
+    if(row+w>12){if(lastEl&&row<12)setW(lastEl,wOf(lastEl)+12-row);row=0}
+    row+=w;lastEl=el;
+    if(row>=12){row=0;lastEl=null}
+  });
+  if(lastEl&&row>0&&row<12)setW(lastEl,wOf(lastEl)+12-row);
 }
 function renderView0(){
   var h,A=access();
@@ -11623,7 +11640,7 @@ function viewPengguna(){
     inp('uEmail','Email (opsional)','type="email" autocomplete="off"','wide')+
     '<fieldset class="wide chks aks" id="uTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+boxes+'</fieldset>'+
     '<fieldset class="wide chks aks" id="ueTree" hidden><legend>Mode Lihat: menu dan sub menu yang tetap boleh diedit</legend>'+aksTree('ue','')+'</fieldset>',
-    'Buat akun','Pilih jabatan untuk mengisi menu standarnya; menu masih bisa disesuaikan per orang. Sandi disimpan sebagai hash (PBKDF2) di sheet Pengguna, bukan teks biasa. Sampaikan User ID dan sandi awal kepada karyawan secara langsung.','s6');
+    'Buat akun','Pilih jabatan untuk mengisi menu standarnya; menu masih bisa disesuaikan per orang. Sandi disimpan sebagai hash (PBKDF2) di sheet Pengguna, bukan teks biasa. Sampaikan User ID dan sandi awal kepada karyawan secara langsung.','s12');
   var opts=S.data.pengguna.map(function(u,i){return'<option value="'+i+'">'+esc(u.nama+(u.userId?' ('+u.userId+')':''))+'</option>'}).join('');
   var pw=formCard('pwForm','Atur atau reset sandi',
     sel('pUser','Pengguna',opts,'wide')+inp('pUserId','User ID (diisi bila belum ada)','autocomplete="off" autocapitalize="none" placeholder="hanya jika kosong"','wide')+

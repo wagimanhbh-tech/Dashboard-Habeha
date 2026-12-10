@@ -25,6 +25,7 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 - **Rekonsiliasi Pencairan** (Penjualan Marketplace, Keuangan): mencocokkan pesanan dengan dana cair, menandai pesanan belum cair, potongan janggal, selisih omzet, dan pencairan tanpa pesanan.
 - **Target per PIC dan Marketplace** (Management Target) dengan papan peringkat di Ringkasan Executive.
 - **Ringkasan Executive tampilan baru**: banner skor kesehatan, KPI dengan sparkline, tren 6 bulan interaktif (toggle Penjualan/Laba/Kas), gauge capaian bulan berjalan, donat kategori/status paket/metode bayar (hover menyorot), funnel pesanan sampai terkirim, Top pelanggan/sales/kategori, tooltip pada grafik, dan wawasan otomatis (6 teratas + tombol lihat semua).
+- **Tata letak tanpa ruang kosong**: baris kartu yang belum penuh otomatis dilebarkan di semua menu; form Buat akun pengguna memakai lebar penuh dengan daftar menu dan sub menu tersusun dalam beberapa kolom.
 - **Aturan Peringatan** (Agenda dan Pengingat): batas piutang, stok, biaya, retur, pencairan, dan laju target. Peringatan muncul di lonceng dan bisa dikirim lewat WhatsApp atau email.
 - **Laba per Pesanan dan SKU** (Accounting, Analisis): laba bersih setelah HPP, potongan platform, dan alokasi iklan.
 - **Analisis CRM** (Umum): pembeli ulang, pelanggan berisiko pergi dengan tombol WhatsApp, 20 pelanggan terbesar.
