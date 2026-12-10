@@ -184,11 +184,13 @@ function colNum_(s) { var n = 0; for (var i = 0; i < s.length; i++) n = n * 26 +
 function pasangJadwalLaporan() {
   hapusJadwalLaporan();
   ScriptApp.newTrigger('kirimLaporanBulanan').timeBased().everyDays(1).atHour(7).create();
+  ScriptApp.newTrigger('kirimRingkasanHarian').timeBased().everyDays(1).atHour(7).create();
 }
 function hapusJadwalLaporan() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'kirimLaporanBulanan') ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(function (t) { var f = t.getHandlerFunction(); if (f === 'kirimLaporanBulanan' || f === 'kirimRingkasanHarian') ScriptApp.deleteTrigger(t); });
 }
 function kirimLaporanUji() { kirimLaporanBulanan(true); }
+function kirimRingkasanHarianUji() { kirimRingkasanHarian(true); }
 
 function tabel_(ss, nama) {
   var sh = ss.getSheetByName(nama);
@@ -248,4 +250,51 @@ function kirimLaporanBulanan(paksa) {
     row('Laba bersih menurut jurnal', rp_(pend - hpp - beban)) + row('Piutang beredar saat ini', rp_(piut)) + row('Piutang lewat jatuh tempo', rp_(telat)) +
     '</table><p style="color:#888;font-size:12px;margin-top:16px">Dikirim otomatis dari Dasbor Usaha. Buka dasbor untuk laporan lengkap dan PDF.</p></div>';
   MailApp.sendEmail({ to: to, subject: 'Ringkasan bulanan ' + bln + ' - ' + nama, htmlBody: html });
+}
+
+/* ===== Ringkasan harian lewat email =====
+ * Aktifkan kotak "Kirim ringkasan harian" di Pengaturan > Laporan Terjadwal, simpan, lalu jalankan pasangJadwalLaporan sekali.
+ * Isi: paket gagal antar yang belum di-follow up, faktur Non COD sudah diterima tapi belum direkon Finance, dan stok GA menipis.
+ * Email hanya dikirim bila ada hal yang perlu ditindaklanjuti (kecuali dijalankan lewat kirimRingkasanHarianUji). */
+function kirimRingkasanHarian(paksa) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), nama = ss.getName(), now = new Date();
+  var set = {};
+  tabel_(ss, 'Pengaturan').forEach(function (r) { set[String(r['Kunci'])] = r['Nilai']; });
+  var cfg = {};
+  try { cfg = JSON.parse(set['lap.jadwal'] || '{}'); } catch (e) {}
+  if (paksa !== true && !cfg.harian) return;
+  var to = String(cfg.email || '').replace(/[;\s]+/g, ',').replace(/^,|,$/g, '');
+  if (!to) { if (paksa === true) throw new Error('Email tujuan belum diisi di Pengaturan > Laporan Terjadwal'); return; }
+  var hari = function (d) { return d ? Math.floor((now - d) / 86400000) : 0; };
+  /* paket gagal antar */
+  var gagal = {};
+  tabel_(ss, 'Lacak').forEach(function (r) {
+    if (String(r['Status']) !== 'Bermasalah') return;
+    var d = tgl_(r['Tanggal']), k = String(r['No Resi']);
+    if (d && (!gagal[k] || d > gagal[k])) gagal[k] = d;
+  });
+  var paket = tabel_(ss, 'Paket'), pk = paket.filter(function (r) { return String(r['Status']) === 'Bermasalah'; });
+  var pkTelat = pk.filter(function (r) { return hari(gagal[String(r['No Resi'])]) >= 2; });
+  /* Non COD belum direkon */
+  var sisa = {}, nonCod = {};
+  tabel_(ss, 'Piutang').forEach(function (r) { var s = (+r['Jumlah'] || 0) - (+r['Dibayar'] || 0); if (s > 0.5) sisa[String(r['No Faktur'])] = s; });
+  tabel_(ss, 'Penjualan').forEach(function (r) { if (String(r['Metode Bayar']) === 'Non COD' && String(r['Status']) === 'Belum Lunas') nonCod[String(r['No Faktur'])] = 1; });
+  var terima = {};
+  paket.forEach(function (r) { if (String(r['Status']) === 'Diterima') terima[String(r['No Faktur'])] = tgl_(r['Tgl Diterima']); });
+  var nn = Object.keys(nonCod).filter(function (f) { return sisa[f] && terima[f] && hari(terima[f]) >= 3; });
+  var nnTot = nn.reduce(function (a, f) { return a + sisa[f]; }, 0);
+  /* stok GA */
+  var ga = tabel_(ss, 'GaStok').filter(function (r) { return (+r['Stok'] || 0) <= (+r['Stok Minimum'] || 0); });
+  var gq = tabel_(ss, 'GaMinta').filter(function (r) { return String(r['Status']) === 'Diajukan'; }).length;
+  if (paksa !== true && !pkTelat.length && !nn.length && !ga.length && !gq) return;
+  var row = function (l, v) { return '<tr><td style="padding:6px 14px 6px 0;color:#555">' + l + '</td><td style="padding:6px 0;text-align:right"><b>' + v + '</b></td></tr>'; };
+  var daftar = pkTelat.slice(0, 10).map(function (r) { return '<li>' + r['No Resi'] + ' - ' + r['Pelanggan'] + ' (' + r['Kurir'] + ')</li>'; }).join('');
+  var gaDaf = ga.slice(0, 10).map(function (r) { return '<li>' + r['Nama Barang'] + (r['Ukuran'] ? ' ' + r['Ukuran'] : '') + ': stok ' + r['Stok'] + ', minimum ' + r['Stok Minimum'] + '</li>'; }).join('');
+  var html = '<div style="font-family:Arial,sans-serif;max-width:540px"><h2 style="margin:0 0 4px">Ringkasan harian</h2><p style="margin:0 0 14px;color:#666">' + nama + ' - ' + Utilities.formatDate(now, ss.getSpreadsheetTimeZone(), 'dd-MM-yyyy') + '</p><table style="border-collapse:collapse;width:100%">' +
+    row('Paket gagal antar (total)', pk.length) + row('Gagal antar belum di-follow up lebih dari 1 hari', pkTelat.length) +
+    row('Non COD diterima pelanggan, belum direkon Finance', nn.length + ' (' + rp_(nnTot) + ')') + row('Barang GA di bawah stok minimum', ga.length) + row('Permintaan barang GA menunggu', gq) +
+    '</table>' + (daftar ? '<h3 style="margin:16px 0 4px;font-size:14px">Paket yang perlu di-follow up</h3><ul style="margin:0;padding-left:18px">' + daftar + '</ul>' : '') +
+    (gaDaf ? '<h3 style="margin:16px 0 4px;font-size:14px">Stok GA perlu dibeli</h3><ul style="margin:0;padding-left:18px">' + gaDaf + '</ul>' : '') +
+    '<p style="color:#888;font-size:12px;margin-top:16px">Dikirim otomatis dari Dasbor Usaha.</p></div>';
+  MailApp.sendEmail({ to: to, subject: 'Ringkasan harian - ' + nama, htmlBody: html });
 }
