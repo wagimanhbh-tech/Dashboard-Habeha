@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>
+<title>Dasbor Usaha</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00786F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dasbor">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/*@@CSS@@*/</style>
+<div id="gate" class="gate">
+  <div class="gate-brand">
+    <svg class="gb-shield" viewBox="0 0 200 220" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M100 8l84 30v66c0 52-36 88-84 108C52 192 16 156 16 104V38z"/><path d="M60 110l28 28 54-62" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="gb-chip gb-c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9" /><path d="M15 7h5v5"/></svg>Penjualan</div><div class="gb-chip gb-c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg>Stok Gudang</div><div class="gb-chip gb-c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Kas dan Bank</div><div class="gb-chip gb-c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>Laporan PDF</div><div class="gb-chip gb-c5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Persetujuan</div><div class="gb-chip gb-c6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Peta Pengiriman</div>
+    <div class="gb-k">Kelola usaha dalam satu dasbor</div>
+    <h2 class="gb-h">Penjualan, stok, dan keuangan <em>terhubung dan tersinkron otomatis</em></h2>
+    <p class="gb-p">Data tersimpan di Google Sheets Anda. Menu mengikuti jabatan, laporan PDF memuat blok pengesahan.</p>
+  </div>
+  <div class="gate-main"><div class="gate-card"><div class="gate-id"><div class="logo lg" aria-hidden="true">DU</div><div><h1>Dasbor Usaha</h1><small id="gateTag"></small></div></div><div id="gateCard" style="display:flex;flex-direction:column;gap:14px"></div></div></div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">DU</div>
+      <div>
+        <h1>Dasbor Usaha</h1>
+        <p class="sub">Penjualan, finance, accounting, dan pajak dari Google Sheets.</p>
+      </div>
+    </div>
+    <div class="crumb" id="crumb"></div>
+    <div class="top-r">
+      <div id="srcChip" role="status"></div>
+      <button type="button" class="iconbtn" id="btnSearch" data-act="gs-open" aria-label="Cari di semua data (Ctrl+K)" title="Cari di semua data (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button type="button" class="iconbtn" id="btnTour" data-act="tour" aria-label="Tur singkat" title="Tur singkat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button>
+      <button type="button" class="iconbtn" id="btnTheme" data-act="theme-toggle"></button>
+      <span id="notifWrap" class="notifwrap"><button type="button" class="iconbtn" id="btnNotif" data-act="notif-toggle" hidden></button><div id="notifPanel" class="notif" hidden></div></span>
+      <div id="userChip" class="uchip"></div>
+    </div>
+  </header>
+
+  <details class="card" id="srcDetails">
+    <summary><h2>Sumber data</h2><span class="hint" id="srcSummary"></span></summary>
+    <div class="src-body">
+      <form class="conn" id="connForm">
+        <label for="sheetUrl">Tautan atau ID Google Sheets
+          <input id="sheetUrl" type="text" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="btn primary" type="submit" id="connBtn">Hubungkan</button>
+      </form>
+      <div class="actions" id="connActions"></div>
+      <div class="msg" id="connMsg"></div>
+      <details>
+        <summary class="hint" style="cursor:pointer">Struktur sheet yang dibaca (baris 1 berisi judul kolom)</summary>
+        <div class="struct" id="structBox"></div>
+        <p class="hint" style="margin-top:10px">Urutan kolom bebas, nama kolom harus sama. Tulis tanggal sebagai 18-11-2026 dan kode akun sebagai angka, misalnya 1200. Dari Accurate, ekspor laporan ke Excel atau CSV lalu tempel ke sheet dengan judul kolom ini. Laporan keuangan dihitung dari sheet Jurnal.</p>
+      </details>
+    </div>
+  </details>
+
+  <aside class="side" id="side"><div class="sbbrand"><div class="logo" aria-hidden="true">DU</div><div class="sbt"><b id="sbName">Dasbor Usaha</b><span>Dasbor manajemen</span></div></div><nav class="groups" id="groups" aria-label="Divisi"></nav></aside>
+  <nav class="tabs" id="tabs" aria-label="Menu"></nav>
+
+  <div class="filters" id="filters">
+    <div class="seg" id="segPer" role="group" aria-label="Periode">
+      <button type="button" data-period="bulan">Bulan ini</button>
+      <button type="button" data-period="bulanlalu">Bulan lalu</button>
+      <button type="button" data-period="3bulan">3 bulan</button>
+      <button type="button" data-period="tahun">Tahun ini</button>
+      <button type="button" data-period="semua">Semua</button>
+      <button type="button" data-period="kustom">Kustom</button>
+    </div>
+    <div class="range" id="customRange" hidden>
+      <label for="fFrom">Dari<input id="fFrom" type="date"></label>
+      <label for="fTo">Sampai<input id="fTo" type="date"></label>
+    </div>
+    <div class="xf" id="xFilters"></div>
+    <label for="fCat" id="lblCat">Kategori
+      <select id="fCat"><option value="">Semua kategori</option></select>
+    </label>
+    <label class="grow" for="fQ" id="lblQ">Cari
+      <input id="fQ" type="search" placeholder="Nama, faktur, atau keterangan" autocomplete="off">
+    </label>
+  </div>
+
+  <div id="kpis"></div>
+  <main id="view"></main>
+</div>
+<div id="editor" class="modal" hidden></div>
+<div id="mpDetail" class="modal" hidden></div>
+<nav id="bnav" class="bnav" aria-label="Navigasi utama"></nav>
+<div id="msheet" class="msheet" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+/*@@JS@@*/</script>
+
+</body></html>

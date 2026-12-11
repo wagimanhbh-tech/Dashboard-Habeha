@@ -1,0 +1,7 @@
+/* Membuat tests/test.html dari index.html dengan membuka objek window.__T (hanya untuk pengujian). */
+const fs = require('fs'), path = require('path');
+const s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const i = s.lastIndexOf('})();');
+const inj = "window.__T={genData,S,commit,afterAccess,renderAll,defaultAkun,openEditor,renderEditor,onEdSave,canDelete,buildReport,kbCalc,reportToCsv,pdfFromReport,repOpts,paAct:paAct,patCfg:patCfg,patRoute:patRoute,shipSpec:shipSpec,onRekonNon:onRekonNon};";
+fs.writeFileSync(path.join(__dirname, 'test.html'), s.slice(0, i) + inj + s.slice(i));
+console.log('tests/test.html dibuat');

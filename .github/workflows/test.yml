@@ -1,0 +1,25 @@
+name: Uji dasbor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: index.html harus sesuai dengan src/
+        run: python3 tools/build.py --check
+      - name: Periksa sintaks Code.gs
+        run: cp Code.gs /tmp/Code.js && node --check /tmp/Code.js
+      - name: Pasang Playwright
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Jalankan tes
+        run: npm test

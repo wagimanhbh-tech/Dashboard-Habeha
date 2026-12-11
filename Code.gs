@@ -9,6 +9,7 @@ var KUNCI = '';
 
 function doGet() { return out_({ ok: true, payload: { status: 'Dasbor Usaha siap' } }); }
 
+var SECURE_ = false, SESI_ = null;
 var BACA_ = { get_spreadsheet: 1, get_values: 1, get_many: 1, get_version: 1 };
 
 /* Penanda versi per sheet: naik setiap ada penulisan (dari dasbor atau edit manual), dipakai dasbor untuk sinkron cepat. */
@@ -59,6 +60,10 @@ function many_(ss, ranges) {
 
 /* Menjalankan satu perintah tulis, mengembalikan daftar nama sheet yang berubah. */
 function exec_(ss, tool, inp) {
+  if (SECURE_ && SESI_ && SESI_.peran !== 'Admin') {
+    var rs = tool === 'batch_clear_values' ? (inp.ranges || []) : (inp.range ? [inp.range] : []);
+    rs.forEach(function (a1) { if (split_(a1).name.trim().toLowerCase() === 'pengguna') throw new Error('Hanya Admin yang boleh mengubah data Pengguna.'); });
+  }
   switch (tool) {
     case 'update_values': setValues_(ss, inp.range, inp.values, false); return { n: [split_(inp.range).name], u: true };
     case 'append_values': setValues_(ss, inp.range, inp.values, true); return { n: [split_(inp.range).name], u: false };
@@ -85,10 +90,18 @@ function doPost(e) {
     if (KUNCI && req.key !== KUNCI) return out_({ ok: false, message: 'Kunci salah' });
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var inp = req.input || {};
+    SECURE_ = PropertiesService.getScriptProperties().getProperty('WAJIB_LOGIN') === '1';
+    SESI_ = null;
+    if (req.tool === 'auth_salt') return out_(authSalt_(ss, inp));
+    if (req.tool === 'auth_login') return out_(authLogin_(ss, inp));
+    if (SECURE_ && req.tool !== 'get_version') {
+      SESI_ = sesi_(req.token);
+      if (!SESI_) return out_({ ok: false, code: 'login_wajib', message: 'Masuk dulu dengan User ID dan sandi.' });
+    }
     /* Membaca tidak memakai kunci, jadi cepat dan tidak saling menunggu. Hanya penulisan yang antre. */
     if (!BACA_[req.tool]) { lock = LockService.getScriptLock(); lock.waitLock(30000); }
     switch (req.tool) {
-      case 'get_version': return out_({ ok: true, payload: { ver: ver_(), upd: updMap_(), rows: rows_(ss) } });
+      case 'get_version': return out_({ ok: true, payload: { ver: ver_(), upd: updMap_(), rows: rows_(ss), secure: SECURE_ } });
       case 'get_spreadsheet':
         return out_({ ok: true, payload: { properties: { title: ss.getName() },
           sheets: ss.getSheets().map(function (s) { return { properties: { title: s.getName() } }; }) } });
@@ -147,7 +160,15 @@ function getValues_(ss, a1) {
     });
   });
   while (v.length && v[v.length - 1].every(function (c) { return c === ''; })) v.pop();
+  if (SECURE_ && sh.getName().trim().toLowerCase() === 'pengguna') v = maskSandi_(v);
   return v;
+}
+/* Mode login server: hash sandi tidak pernah dikirim ke peramban. Kolom Sandi diganti tanda '*' (cukup untuk tahu sudah terisi). */
+function maskSandi_(v) {
+  if (!v.length) return v;
+  var h = v[0].map(function (x) { return String(x).trim().toLowerCase(); }), i = h.indexOf('sandi');
+  if (i < 0) return v;
+  return v.map(function (r, n) { if (!n || r[i] === '' || r[i] == null) return r; var c = r.slice(); c[i] = '*'; return c; });
 }
 function setValues_(ss, a1, values, append) {
   if (!values || !values.length) return;
@@ -297,4 +318,124 @@ function kirimRingkasanHarian(paksa) {
     (gaDaf ? '<h3 style="margin:16px 0 4px;font-size:14px">Stok GA perlu dibeli</h3><ul style="margin:0;padding-left:18px">' + gaDaf + '</ul>' : '') +
     '<p style="color:#888;font-size:12px;margin-top:16px">Dikirim otomatis dari Dasbor Usaha.</p></div>';
   MailApp.sendEmail({ to: to, subject: 'Ringkasan harian - ' + nama, htmlBody: html });
+}
+
+
+/* ===== Login terverifikasi server (opsional) =====
+ * Bawaan: login dicek di peramban, sehingga hash sandi ikut terbaca siapa pun yang bisa memanggil Web App ini.
+ * Dengan mode ini, sandi dicek DI SERVER: hash tidak pernah dikirim, semua pembacaan dan penulisan wajib membawa token sesi (berlaku 6 jam),
+ * salah sandi 5 kali dikunci 10 menit per User ID, dan hanya Admin yang bisa mengubah sheet Pengguna.
+ * Cara aktif: pastikan sudah ada akun Admin yang punya User ID dan Sandi, lalu jalankan aktifkanLoginServer SEKALI. Untuk mematikan: matikanLoginServer.
+ * Setelah aktif, pendaftaran mandiri dimatikan; Admin membuat akun karyawan dari menu Pengguna. */
+function hex_(b) { return b.map(function (x) { return ((x & 255) + 256).toString(16).slice(1); }).join(''); }
+function pengguna_(ss, uid) {
+  uid = String(uid || '').trim().toLowerCase();
+  var r = tabel_(ss, 'Pengguna').filter(function (x) { return String(x['User ID'] || '').trim().toLowerCase() === uid; });
+  return uid && r.length ? r[0] : null;
+}
+function authSalt_(ss, inp) {
+  var u = pengguna_(ss, inp.userId), p = u ? String(u['Sandi'] || '').split('$') : [];
+  if (p.length === 4 && p[0] === 'pbkdf2') return { ok: true, payload: { iter: +p[1], salt: p[2] } };
+  /* User tidak ada: kembalikan garam palsu yang konsisten agar User ID yang valid tidak bisa ditebak dari jawaban. */
+  var props = PropertiesService.getScriptProperties(), k = props.getProperty('GARAM_PALSU');
+  if (!k) { k = Utilities.getUuid(); props.setProperty('GARAM_PALSU', k); }
+  var sig = Utilities.computeHmacSha256Signature(String(inp.userId || '').trim().toLowerCase(), k);
+  return { ok: true, payload: { iter: 100000, salt: Utilities.base64Encode(sig.slice(0, 16)) } };
+}
+function authLogin_(ss, inp) {
+  var uid = String(inp.userId || '').trim().toLowerCase(), cache = CacheService.getScriptCache(), fk = 'gagal_' + uid;
+  var n = +(cache.get(fk) || 0);
+  if (n >= 5) return { ok: false, message: 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.' };
+  var u = pengguna_(ss, uid), p = u ? String(u['Sandi'] || '').split('$') : [], good = false;
+  if (u && p.length === 4 && p[0] === 'pbkdf2' && String(u['Aktif'] || 'Ya').trim().toLowerCase() !== 'tidak') {
+    var a = String(inp.hash || ''), b = p[3], d = a.length ^ b.length;
+    for (var i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+    good = d === 0;
+  }
+  if (!good) { cache.put(fk, String(n + 1), 600); return { ok: false, message: 'User ID atau sandi salah.' }; }
+  cache.remove(fk);
+  var tok = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+  var s = { u: String(u['User ID']).trim().toLowerCase(), peran: String(u['Peran'] || ''), nama: String(u['Nama'] || '') };
+  cache.put('sesi_' + tok, JSON.stringify(s), 21600);
+  return { ok: true, payload: { token: tok, user: s.u, peran: s.peran } };
+}
+function sesi_(tok) {
+  if (!tok) return null;
+  var j = CacheService.getScriptCache().get('sesi_' + tok);
+  try { return j ? JSON.parse(j) : null; } catch (e) { return null; }
+}
+function aktifkanLoginServer() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ada = tabel_(ss, 'Pengguna').some(function (x) {
+    return String(x['Peran']) === 'Admin' && String(x['User ID'] || '').trim() && String(x['Sandi'] || '').indexOf('pbkdf2$') === 0 && String(x['Aktif'] || 'Ya').trim().toLowerCase() !== 'tidak';
+  });
+  if (!ada) throw new Error('Buat dulu akun Admin yang punya User ID dan Sandi lewat dasbor, baru aktifkan mode ini.');
+  PropertiesService.getScriptProperties().setProperty('WAJIB_LOGIN', '1');
+}
+function matikanLoginServer() { PropertiesService.getScriptProperties().deleteProperty('WAJIB_LOGIN'); }
+
+/* ===== Cadangan otomatis ke Google Drive =====
+ * Jalankan pasangCadangan SEKALI (setujui izin Drive). Setiap hari pukul 02.00 skrip menyalin seluruh spreadsheet ke folder
+ * "Cadangan Dasbor Usaha" di Drive Anda dan menghapus salinan yang lebih tua dari 30 hari (ubah HARI_SIMPAN bila perlu).
+ * Pemulihan: buka salinan terbaru, lalu salin sheet yang rusak, atau unduh sebagai Excel dan pakai menu Backup dan Reset di dasbor.
+ * Uji langsung: jalankan cadanganHarian. */
+var HARI_SIMPAN = 30;
+function pasangCadangan() {
+  hapusCadangan();
+  ScriptApp.newTrigger('cadanganHarian').timeBased().everyDays(1).atHour(2).create();
+}
+function hapusCadangan() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'cadanganHarian') ScriptApp.deleteTrigger(t); });
+}
+function cadanganHarian() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), nama = 'Cadangan Dasbor Usaha';
+  var it = DriveApp.getFoldersByName(nama), dir = it.hasNext() ? it.next() : DriveApp.createFolder(nama);
+  var tz = ss.getSpreadsheetTimeZone(), stamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd_HHmm');
+  DriveApp.getFileById(ss.getId()).makeCopy(ss.getName() + ' - ' + stamp, dir);
+  var batas = new Date().getTime() - HARI_SIMPAN * 86400000, fs = dir.getFiles();
+  while (fs.hasNext()) { var f = fs.next(); if (f.getDateCreated().getTime() < batas) f.setTrashed(true); }
+}
+
+
+/* ===== Cek status kurir otomatis (opsional, butuh akun BinderByte) =====
+ * Dasbor tidak menulis status paket otomatis, karena status Diterima dikunci dan harus dicatat staf Monitoring Paket.
+ * Skrip ini hanya MEMERIKSA: paket yang di dasbor masih Dikirim/Transit/Bermasalah tetapi sudah DELIVERED menurut kurir,
+ * lalu mengirim daftarnya lewat email ke alamat di Pengaturan > Laporan Terjadwal agar staf segera memperbaruinya.
+ * Cara pakai: daftar di binderbyte.com, simpan API key di Project Settings > Script Properties dengan nama BINDERBYTE_KEY,
+ * lalu jalankan pasangCekKurir SEKALI (setiap hari pukul 10.00 dan 16.00). Uji langsung: cekStatusKurirUji.
+ * Batas paket per eksekusi dijaga 40 supaya kuota API tidak habis. Kode kurir ada di KODE_KURIR_ (sesuaikan bila perlu). */
+var KODE_KURIR_ = { 'jne': 'jne', 'j&t': 'jnt', 'jnt': 'jnt', 'sicepat': 'sicepat', 'anteraja': 'anteraja', 'ninja': 'ninja', 'ninja xpress': 'ninja', 'id express': 'ide', 'pos': 'pos', 'pos indonesia': 'pos', 'wahana': 'wahana', 'tiki': 'tiki', 'lion parcel': 'lion', 'sap': 'sap' };
+function pasangCekKurir() {
+  hapusCekKurir();
+  ScriptApp.newTrigger('cekStatusKurir').timeBased().everyDays(1).atHour(10).create();
+  ScriptApp.newTrigger('cekStatusKurir').timeBased().everyDays(1).atHour(16).create();
+}
+function hapusCekKurir() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'cekStatusKurir') ScriptApp.deleteTrigger(t); });
+}
+function cekStatusKurirUji() { cekStatusKurir(true); }
+function cekStatusKurir(paksa) {
+  var key = PropertiesService.getScriptProperties().getProperty('BINDERBYTE_KEY');
+  if (!key) { if (paksa === true) throw new Error('Isi BINDERBYTE_KEY di Script Properties lebih dulu.'); return; }
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), set = {};
+  tabel_(ss, 'Pengaturan').forEach(function (r) { set[String(r['Kunci'])] = r['Nilai']; });
+  var cfg = {}; try { cfg = JSON.parse(set['lap.jadwal'] || '{}'); } catch (e) {}
+  var to = String(cfg.email || '').replace(/[;\s]+/g, ',').replace(/^,|,$/g, '');
+  if (!to) { if (paksa === true) throw new Error('Email tujuan belum diisi di Pengaturan > Laporan Terjadwal'); return; }
+  var buka = tabel_(ss, 'Paket').filter(function (r) { var s = String(r['Status']); return s === 'Dikirim' || s === 'Transit' || s === 'Bermasalah'; }).slice(0, 40);
+  var selesai = [], galat = 0;
+  buka.forEach(function (r) {
+    var kode = KODE_KURIR_[String(r['Kurir'] || '').trim().toLowerCase()], resi = String(r['No Resi'] || '').trim();
+    if (!kode || !resi) return;
+    try {
+      var res = UrlFetchApp.fetch('https://api.binderbyte.com/v1/track?api_key=' + encodeURIComponent(key) + '&courier=' + kode + '&awb=' + encodeURIComponent(resi), { muteHttpExceptions: true });
+      var j = JSON.parse(res.getContentText()), st = j && j.data && j.data.summary && String(j.data.summary.status || '').toUpperCase();
+      if (st === 'DELIVERED') selesai.push(r);
+    } catch (e) { galat++; }
+  });
+  if (!selesai.length && paksa !== true) return;
+  var li = selesai.map(function (r) { return '<li>' + r['No Resi'] + ' - ' + r['Pelanggan'] + ' (' + r['Kurir'] + '), status di dasbor: ' + r['Status'] + '</li>'; }).join('');
+  MailApp.sendEmail({ to: to, subject: 'Paket sudah diterima menurut kurir - ' + ss.getName(), htmlBody: '<div style="font-family:Arial,sans-serif;max-width:540px"><h2 style="margin:0 0 8px">Perlu diperbarui di Monitoring Paket</h2>' +
+    (selesai.length ? '<p>Menurut kurir, paket berikut sudah DELIVERED tetapi di dasbor belum berstatus Diterima:</p><ul>' + li + '</ul>' : '<p>Tidak ada paket yang perlu diperbarui.</p>') +
+    (galat ? '<p style="color:#888">' + galat + ' pengecekan gagal (kuota atau kode kurir).</p>' : '') + '<p style="color:#888;font-size:12px">Dikirim otomatis dari Dasbor Usaha.</p></div>' });
 }

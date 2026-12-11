@@ -1,0 +1,10 @@
+{
+  "name": "dasbor-usaha",
+  "private": true,
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "check": "python3 tools/build.py --check",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": { "playwright": "^1.48.0" }
+}

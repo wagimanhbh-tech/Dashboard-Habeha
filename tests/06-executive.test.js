@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1360,height:900},deviceScaleFactor:1});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='bulan';T.afterAccess()});
+await pg.evaluate(()=>{location.hash='#exec'});await pg.waitForTimeout(700);
+await pg.screenshot({path:SP+'ex1.png',fullPage:true});
+await pg.hover('svg.xsvg rect[data-tip] >> nth=2');await pg.waitForTimeout(200);console.log('tip:',await pg.evaluate(()=>{const t=document.querySelector('.xtip');return t&&!t.hidden?t.textContent:'none'}));
+await pg.click('[data-act=ex-ser][data-s=kas]');await pg.waitForTimeout(300);await pg.click('[data-act=ex-top][data-m=sales]');await pg.waitForTimeout(300);
+await pg.hover('.xdn li');await pg.waitForTimeout(200);console.log('hi:',await pg.evaluate(()=>document.querySelectorAll('.xdn.hi').length));
+await pg.evaluate(()=>{S=window.__T.S;S.theme=null;document.documentElement.setAttribute('data-theme','dark')});await pg.waitForTimeout(300);await pg.screenshot({path:SP+'ex2.png',fullPage:true});
+console.log('ERR',errs.join('|')||'none');await b.close()})();

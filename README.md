@@ -47,3 +47,18 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 - **Bukti pembaruan paket**: kolom tautan foto atau dokumen bukti di form pembaruan status, tampil di riwayat pelacakan (kolom opsional `Bukti` di sheet `Lacak`).
 - **Ringkasan harian lewat email**: centang di Pengaturan > Laporan Terjadwal, lalu jalankan `pasangJadwalLaporan` sekali. Email pukul 07.00 hanya dikirim bila ada paket gagal antar belum di-follow up, Non COD belum direkon, atau stok GA menipis. Uji dengan `kirimRingkasanHarianUji`.
 - **Tata letak**: semua formulir input dan impor berkas ditampilkan paling atas di tiap menu.
+
+## Keamanan, cadangan, dan operasional
+- **Login terverifikasi server (opsional)**: jalankan `aktifkanLoginServer` di Apps Script. Sandi dicek di server, hash tidak pernah dikirim ke peramban, token sesi 6 jam, salah sandi 5 kali dikunci 10 menit, hanya Admin yang boleh mengubah sheet Pengguna. Matikan dengan `matikanLoginServer`. Wajib sudah ada Admin yang punya User ID dan Sandi.
+- **Cadangan otomatis ke Drive**: jalankan `pasangCadangan` sekali. Salinan harian jam 02.00 di folder "Cadangan Dasbor Usaha", disimpan 30 hari.
+- **Cek status kurir (opsional)**: isi `BINDERBYTE_KEY` di Script Properties, jalankan `pasangCekKurir`. Skrip hanya mengirim email daftar paket yang sudah DELIVERED menurut kurir tetapi belum Diterima di dasbor; tidak mengubah data. Tersedia juga tombol "Cek di kurir" per resi.
+- **Pindai barcode** di pilihan barang (penjualan, gudang, retur) dan di pencarian global. Memakai kamera bila peramban mendukung BarcodeDetector, atau scanner USB/Bluetooth lewat kolom ketik.
+- **Tur singkat** muncul saat login pertama per pengguna, bisa dibuka lagi lewat tombol ?.
+- **Ekspor akuntansi** (Master Data > Ekspor Data): jurnal CSV format umum, Accurate, atau Jurnal.id, plus daftar akun. Nama kolom bisa dipetakan ulang saat impor.
+- **Cetak label A6 dan surat jalan A4** massal di Fulfillment > Cetak Manifes.
+- **PWA**: bisa dipasang di layar utama, cangkang aplikasi tersimpan untuk offline (data tetap butuh koneksi).
+
+## Pengembangan
+- Edit sumber di `src/` (`style.css`, `js/*.js`, `index.template.html`), lalu `python3 tools/build.py` untuk merakit `index.html`. Commit keduanya. `python3 tools/build.py --check` memastikan keduanya sinkron.
+- Tes: `npm install && npx playwright install chromium && npm test`. GitHub Actions menjalankannya pada setiap push (`.github/workflows/test.yml`).
+- Naikkan `VERSI` di `sw.js` bila berkas cangkang berubah agar pengguna mendapat versi baru.

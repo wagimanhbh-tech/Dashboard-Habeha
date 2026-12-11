@@ -1,0 +1,28 @@
+const {chromium}=require('playwright');const crypto=require('crypto');const SP=__dirname+'/';
+const salt=crypto.randomBytes(16),hash=crypto.pbkdf2Sync('rahasia1',salt,100000,32,'sha256').toString('base64');
+const rec='pbkdf2$100000$'+salt.toString('base64')+'$'+hash;
+const TOK='tok123';let calls=[];
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.route('**/script.google.com/**',async r=>{
+ const q=JSON.parse(r.request().postData()||'{}');calls.push(q.tool+(q.token?'+T':''));
+ const ok=p=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(p)});
+ if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
+ if(q.tool==='get_version')return ok({ok:true,payload:{ver:{},upd:{},rows:{},secure:true}});
+ if(q.tool==='auth_salt')return ok({ok:true,payload:{iter:100000,salt:salt.toString('base64')}});
+ if(q.tool==='auth_login')return q.input.hash===hash&&q.input.userId==='adi'?ok({ok:true,payload:{token:TOK,user:'adi',peran:'Admin'}}):ok({ok:false,message:'User ID atau sandi salah.'});
+ if(q.token!==TOK)return ok({ok:false,code:'login_wajib',message:'Masuk dulu'});
+ if(q.tool==='get_many')return ok({ok:true,payload:{title:'Tes',titles:['Pengguna'],values:q.input.ranges.map(a=>a.startsWith('Pengguna')?[['Nama','Email','ID Claude','Peran','Akses','Mode','Aktif','User ID','Sandi'],['Adi','','','Admin','','Edit','Ya','adi','*']]:[])}});
+ return ok({ok:true,payload:{}});
+});
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(1500);
+console.log('form',await pg.evaluate(()=>!!document.getElementById('lgUser')),'daftar link',await pg.evaluate(()=>document.body.textContent.includes('Belum punya akun')),await pg.evaluate(()=>document.getElementById('gateCard').textContent.slice(0,120)));
+await pg.fill('#lgUser','adi');await pg.fill('#lgPass','salah!!');await pg.click('#gateGo');await pg.waitForTimeout(800);
+console.log('wrong pw msg:',await pg.evaluate(()=>document.getElementById('gMsg').textContent));
+await pg.fill('#lgPass','rahasia1');await pg.click('#gateGo');await pg.waitForTimeout(1500);
+console.log('after login locked body?',await pg.evaluate(()=>document.body.classList.contains('locked')),'state',await pg.evaluate(()=>window.__T.S.conn.state),'who',await pg.evaluate(()=>JSON.stringify(window.__T.S.who)));
+await pg.reload();await pg.waitForTimeout(1500);
+console.log('after reload locked?',await pg.evaluate(()=>document.body.classList.contains('locked')),'state',await pg.evaluate(()=>window.__T.S.conn.state));
+console.log('calls',calls.join(','));
+console.log('ERR',errs.join('|')||'none');await b.close()})();
