@@ -645,7 +645,7 @@ function viewRekonBank(){
   var form=un.length?formCard('rbForm','Buat jurnal dari baris bank terpilih',
     sel('rbLawan','Akun lawan',acctOptions('',function(a){return a.kode!=='1300'&&a.kode!=='2100'&&!isCashCode(a.kode)}))+'<div class="actions wide"><button type="button" class="btn sm" data-act="rb-all">Pilih semua yang belum cocok</button></div>',
     'Buat jurnal','Uang masuk: Dr akun bank, Cr akun lawan. Uang keluar: Dr akun lawan, Cr akun bank. Untuk pelunasan piutang atau hutang, pakai menu Piutang atau Hutang agar sub-ledger ikut berubah, lalu impor ulang berkas ini.','s12'):'';
-  return'<div class="grid">'+up+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+
+  return'<div class="grid">'+up+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+rbSugCard(R)+form+
     '<section class="card s12"><h2>Mutasi bank</h2>'+table('rbbank',bc,R.bank,{nosort:true})+'</section>'+
     '<section class="card s12"><h2>Jurnal yang belum ada di mutasi bank</h2>'+table('rbled',lc,R.led,{nosort:true,empty:'Semua baris jurnal pada rentang ini sudah ada di mutasi bank.'})+'</section></div>';
 }
@@ -940,7 +940,7 @@ function scanInputHtml(){
 /* ---------- Persetujuan berjenjang untuk transaksi sensitif dan anggaran per divisi ---------- */
 function gateOn(){return getSet('gate.on','Ya')!=='Tidak'}
 function gateCfg(){return{diskon:Math.max(0,+getSet('gate.diskon','20')||0),stok:Math.max(0,+getSet('gate.stok','1000000')||0),lepas:Math.max(0,+getSet('gate.lepas','1')||0)}}
-var GATE_DOK=['Diskon','Penyesuaian Stok','Pelepasan Aset'];
+var SENS_DOK=['Ubah Data','Hapus Data','Harga di Bawah HPP'],GATE_DOK=['Diskon','Penyesuaian Stok','Pelepasan Aset'].concat(SENS_DOK);
 function gateUsed(a){return/^Terpakai/.test(a.cat||'')}
 /* null = diblokir (pesan sudah tampil), array = pembaruan yang harus ikut disimpan */
 function gateCheck(fid,dok,key,ring,div){
@@ -951,7 +951,7 @@ function gateCheck(fid,dok,key,ring,div){
   if(act){fail(fid,'Transaksi ini menunggu persetujuan ('+act.no+', '+act.status+'). Setelah General Manager menyetujui, simpan lagi dengan isian yang sama.');return null}
   if(!apReady(fid))return null;
   var no=nextNo(S.data.persetujuan,'no','APR-'+TODAY.getFullYear()+'-',4);
-  commit(fid,{appends:[['Persetujuan',[{tgl:TODAY,no:no,dok:dok,ref:key,divisi:div,ring:ring,oleh:S.signBuat||curUserName(),status:'Menunggu Manager',mgr:'',tglMgr:null,gm:'',tglGm:null,cat:''}]]],ok:'Perlu persetujuan berjenjang ('+ring+'). Pengajuan '+no+' dikirim ke Manager Operasional lalu General Manager. Setelah disetujui, simpan lagi dengan isian yang sama.'});
+  commit(fid,{appends:[['Persetujuan',[{tgl:TODAY,no:no,dok:dok,ref:key,divisi:div,ring:ring,oleh:S.signBuat||curUserName(),status:'Menunggu Manager',mgr:'',tglMgr:null,gm:'',tglGm:null,cat:''}]]],ok:'Perlu persetujuan '+(SENS_DOK.indexOf(dok)>=0&&getSet('gate.sens.level','Manager')!=='GM'?'Manager Operasional':'berjenjang')+' ('+ring+'). Pengajuan '+no+' dikirim ke '+(SENS_DOK.indexOf(dok)>=0&&getSet('gate.sens.level','Manager')!=='GM'?'Manager Operasional':'Manager Operasional lalu General Manager')+'. Setelah disetujui, ulangi aksi yang sama.'});
   return null;
 }
 function curUserName(){var A=access();return A&&A.nama?A.nama:'Staf'}
@@ -960,6 +960,11 @@ function gateVal(fid,dok,key,ring,div,val,thr){
   return gateCheck(fid,dok,key,ring,div);
 }
 function gateSale(o){
+  var g1=gateSale0(o);if(!g1)return null;
+  var g2=gateHpp(o);if(!g2)return null;
+  return g1.concat(g2);
+}
+function gateSale0(o){
   var cfg=gateCfg(),sub=sum(o.items.filter(function(x){return!x.bonus}),function(x){return x.qty*x.harga}),dis=Math.max(0,+o.dis||0);
   if(!gateOn()||!(cfg.diskon>0)||!(sub>0))return[];
   var pct=dis/sub*100;if(pct<=cfg.diskon)return[];
@@ -969,7 +974,10 @@ function viewApAtur(){
   var c=gateCfg(),rows=S.data.persetujuan.filter(function(a){return GATE_DOK.indexOf(a.dok)>=0}).sort(function(a,b){return a.tgl>b.tgl?-1:1}).slice(0,60);
   var form=formCard('apAturForm','Batas persetujuan transaksi',
     sel('gtOn','Penahanan transaksi',['Ya','Tidak'].map(function(x){return'<option'+(x===(gateOn()?'Ya':'Tidak')?' selected':'')+'>'+x+'</option>'}).join(''))+
-    inp('gtDis','Diskon lebih dari (% subtotal)','type="number" min="0" step="1" value="'+c.diskon+'"')+inp('gtStok','Penyesuaian atau pengeluaran stok bernilai (Rp) dari','type="number" min="0" step="1" value="'+c.stok+'"')+inp('gtLepas','Pelepasan aset berharga perolehan (Rp) dari','type="number" min="0" step="1" value="'+c.lepas+'"'),
+    inp('gtDis','Diskon lebih dari (% subtotal)','type="number" min="0" step="1" value="'+c.diskon+'"')+inp('gtStok','Penyesuaian atau pengeluaran stok bernilai (Rp) dari','type="number" min="0" step="1" value="'+c.stok+'"')+inp('gtLepas','Pelepasan aset berharga perolehan (Rp) dari','type="number" min="0" step="1" value="'+c.lepas+'"')+
+    sel('gtSens','Ubah atau hapus data transaksi butuh persetujuan',['Tidak','Ya'].map(function(x){return'<option'+(x===(sensOn('edit')?'Ya':'Tidak')?' selected':'')+'>'+x+'</option>'}).join(''),'wide')+
+    sel('gtHpp','Harga jual di bawah HPP butuh persetujuan',['Tidak','Ya'].map(function(x){return'<option'+(x===(sensOn('hpp')?'Ya':'Tidak')?' selected':'')+'>'+x+'</option>'}).join(''),'wide')+
+    sel('gtLevel','Jenjang untuk dua aturan di atas',['Manager Operasional saja','Manager Operasional lalu General Manager'].map(function(x,i){return'<option value="'+(i?'GM':'Manager')+'"'+((getSet('gate.sens.level','Manager')==='GM')===!!i?' selected':'')+'>'+x+'</option>'}).join(''),'wide'),
     'Simpan','Isi 0 untuk mematikan satu aturan. Transaksi yang melewati batas tidak langsung tersimpan: sistem membuat pengajuan, Manager Operasional lalu General Manager menyetujuinya di menu Antrean, kemudian transaksi yang sama disimpan ulang dan lolos satu kali.','s4');
   var cols=[{k:'tgl',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'no',l:'No Pengajuan',v:function(x){return x.no},nw:1},{k:'dok',l:'Jenis',v:function(x){return x.dok},nw:1},{k:'ring',l:'Ringkasan',v:function(x){return x.ring}},
     {k:'st',l:'Status',v:function(x){return x.status},f:function(x){return apChip(x)+(gateUsed(x)?' '+chip('Terpakai',''):'')},nw:1}];
@@ -977,7 +985,7 @@ function viewApAtur(){
 }
 function onApAtur(){
   var d=Math.max(0,+v('gtDis')||0),s=Math.max(0,Math.round(num(v('gtStok')))),l=Math.max(0,Math.round(num(v('gtLepas'))));
-  saveSettings('apAturForm',{'gate.on':v('gtOn'),'gate.diskon':String(d),'gate.stok':String(s),'gate.lepas':String(l)},'Batas persetujuan disimpan.');
+  saveSettings('apAturForm',{'gate.on':v('gtOn'),'gate.diskon':String(d),'gate.stok':String(s),'gate.lepas':String(l),'gate.sens.edit':v('gtSens'),'gate.sens.hpp':v('gtHpp'),'gate.sens.level':v('gtLevel')},'Batas persetujuan disimpan.');
 }
 
 /* ----- #11 Anggaran versus realisasi per divisi (dari Pengajuan Anggaran) ----- */

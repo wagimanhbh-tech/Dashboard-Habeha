@@ -58,6 +58,10 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 - **Cetak label A6 dan surat jalan A4** massal di Fulfillment > Cetak Manifes.
 - **PWA**: bisa dipasang di layar utama, cangkang aplikasi tersimpan untuk offline (data tetap butuh koneksi).
 
+- **Retur penjualan** (Umum > Retur Penjualan): nota kredit pelanggan dengan PDF. Jurnal Dr Penjualan dan PPN Keluaran, Cr Piutang (sebesar sisa piutang) dan sisanya dikembalikan lewat akun kas. Kondisi Baik menambah stok dan membalik HPP. Perlu sheet `ReturJual` (tombol buat sheet muncul otomatis).
+- **Pencocokan mutasi bank otomatis** (Accounting > Rekonsiliasi Bank): setelah impor CSV mutasi, kartu "Saran pencocokan otomatis" mencocokkan uang masuk ke piutang dan uang keluar ke hutang lewat nomor faktur di berita, nominal, dan nama. Posting sekali klik mengisi kas, jurnal, dan sisa piutang atau hutang.
+- **Persetujuan perubahan sensitif** (Persetujuan > Batas Persetujuan): ubah atau hapus data transaksi dan harga jual di bawah HPP bisa diwajibkan persetujuan Manager (atau Manager lalu GM). Bawaannya mati. Admin, Manager Operasional, dan General Manager tidak terkena. Setelah disetujui, aksi yang sama diulang dan lolos satu kali.
+
 ## Pengembangan
 - Edit sumber di `src/` (`style.css`, `js/*.js`, `index.template.html`), lalu `python3 tools/build.py` untuk merakit `index.html`. Commit keduanya. `python3 tools/build.py --check` memastikan keduanya sinkron.
 - Tes: `npm install && npx playwright install chromium && npm test`. GitHub Actions menjalankannya pada setiap push (`.github/workflows/test.yml`).

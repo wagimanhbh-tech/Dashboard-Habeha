@@ -404,8 +404,9 @@ function apAct(act,no){
     if(curRole()==='Manager Operasional'){ups.push({sheet:'Persetujuan',obj:a,field:'mgr',value:S.signMgr||'Manager Operasional'},{sheet:'Persetujuan',obj:a,field:'tglMgr',value:TODAY})}
     else{ups.push({sheet:'Persetujuan',obj:a,field:'gm',value:S.signGm||'General Manager'},{sheet:'Persetujuan',obj:a,field:'tglGm',value:TODAY})}
   }else if(act==='setuju'){
-    if(curRole()!=='Manager Operasional'||a.status!=='Menunggu Manager')return fail('apForm','Hanya Manager Operasional yang dapat menyetujui dokumen berstatus Menunggu Manager.');
-    ups=[{sheet:'Persetujuan',obj:a,field:'status',value:'Menunggu GM'},{sheet:'Persetujuan',obj:a,field:'mgr',value:S.signMgr||'Manager Operasional'},{sheet:'Persetujuan',obj:a,field:'tglMgr',value:TODAY}];
+    var sd=SENS_DOK.indexOf(a.dok)>=0,solo=sd&&getSet('gate.sens.level','Manager')!=='GM';
+    if(!(curRole()==='Manager Operasional'||(sd&&curRole()==='General Manager'))||a.status!=='Menunggu Manager')return fail('apForm','Hanya Manager Operasional yang dapat menyetujui dokumen berstatus Menunggu Manager.');
+    ups=[{sheet:'Persetujuan',obj:a,field:'status',value:solo?'Disetujui':'Menunggu GM'},{sheet:'Persetujuan',obj:a,field:'mgr',value:S.signMgr||'Manager Operasional'},{sheet:'Persetujuan',obj:a,field:'tglMgr',value:TODAY}];
     if(cat)ups.push({sheet:'Persetujuan',obj:a,field:'cat',value:cat});
   }else{
     if(curRole()!=='General Manager'||a.status!=='Menunggu GM')return fail('apForm','Hanya General Manager yang dapat mengetahui dokumen berstatus Menunggu GM.');
@@ -426,7 +427,7 @@ function apCols(act){
   ];
   if(act)c.push({k:'a',l:'',ns:1,v:function(){return 0},f:function(x){
     var b='';
-    if(curRole()==='Manager Operasional'&&x.status==='Menunggu Manager')b='<button type="button" class="btn sm primary" data-ap="setuju|'+esc(x.no)+'">Setujui</button> <button type="button" class="btn sm danger" data-ap="tolak|'+esc(x.no)+'">Tolak</button>';
+    if((curRole()==='Manager Operasional'||(SENS_DOK.indexOf(x.dok)>=0&&curRole()==='General Manager'))&&x.status==='Menunggu Manager')b='<button type="button" class="btn sm primary" data-ap="setuju|'+esc(x.no)+'">Setujui</button> <button type="button" class="btn sm danger" data-ap="tolak|'+esc(x.no)+'">Tolak</button>';
     else if(curRole()==='General Manager'&&x.status==='Menunggu GM')b='<button type="button" class="btn sm primary" data-ap="tahu|'+esc(x.no)+'">Ketahui</button> <button type="button" class="btn sm danger" data-ap="tolak|'+esc(x.no)+'">Tolak</button>';
     else b='<span class="dim">'+esc(x.status==='Menunggu Manager'?'Menunggu Manager':'Menunggu GM')+'</span>';
     return b+' <button type="button" class="btn sm" data-apform="'+esc(x.no)+'">Form</button>';
