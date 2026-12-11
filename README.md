@@ -66,3 +66,9 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 - Edit sumber di `src/` (`style.css`, `js/*.js`, `index.template.html`), lalu `python3 tools/build.py` untuk merakit `index.html`. Commit keduanya. `python3 tools/build.py --check` memastikan keduanya sinkron.
 - Tes: `npm install && npx playwright install chromium && npm test`. GitHub Actions menjalankannya pada setiap push (`.github/workflows/test.yml`).
 - Naikkan `VERSI` di `sw.js` bila berkas cangkang berubah agar pengguna mendapat versi baru.
+
+## Peta Area: pengelompokan Kota / Kabupaten
+
+Di Monitoring Paket > Peta Area ada pilihan tingkat **Provinsi** dan **Kota / Kabupaten**. Tingkat kedua menampilkan papan petak (batas wilayah kota dan kabupaten tidak tersedia), dikelompokkan per pulau, lalu provinsi, lalu bagian Kota dan Kabupaten. Warna dan legenda mengikuti pilihan Sukses, Retur, atau Volume. Klik petak untuk membuka rincian provinsinya, yang kini memuat tabel semua kota dan kabupaten dengan kolom Jenis dan % sukses.
+
+Jenis ditentukan dari awalan di kolom Kota ("Kota ..." atau "Kab. ..."). Tanpa awalan, nama yang termasuk 98 kota di Indonesia dianggap Kota dan selainnya Kabupaten. "Kota Bandung" dan "Bandung" digabung menjadi satu.

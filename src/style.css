@@ -842,3 +842,17 @@ a.btn{text-decoration:none}
 .pcard .btn.primary{border-radius:10px;min-height:42px}
 @media (max-width:980px){.posgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.posl th:nth-child(3),.posl td:nth-child(3){display:none}.pos3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pos3 .pf:first-child{grid-column:1/-1}.posf{grid-template-columns:minmax(0,1fr)}}
+.kt-board{margin-top:8px;display:grid;gap:18px}
+.kt-pulau>h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);border-bottom:1px solid var(--line);padding-bottom:6px}
+.kt-prov{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface)}
+.kt-prov.sel{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg) inset}
+.kt-ph{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}.kt-ph .linkbtn{font-weight:700;font-size:14px}
+.kt-sub{margin-top:6px}.kt-j{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2);margin-bottom:4px}.kt-j i{font-style:normal;font-family:var(--mono);opacity:.7}
+.kt-row{display:flex;flex-wrap:wrap;gap:6px}
+.kt{--tx:var(--fg);display:inline-flex;flex-direction:column;justify-content:center;min-width:84px;max-width:150px;padding:6px 9px;border:1px solid var(--surface);border-radius:8px;font:inherit;color:var(--tx);cursor:pointer;text-align:left;background:var(--surface-2);transition:transform .12s ease,box-shadow .12s ease}
+.kt b{font-size:12px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kt span{font-family:var(--mono);font-size:11px;opacity:.9}
+.kt:hover,.kt:focus-visible{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.22);outline:none}
+.kt.g2{--tx:var(--surface);background:var(--ok)}.kt.g1{background:color-mix(in srgb,var(--ok) 42%,var(--surface))}.kt.mid{background:var(--warn-soft)}.kt.b1{background:color-mix(in srgb,var(--crit) 42%,var(--surface))}.kt.b2{--tx:var(--surface);background:var(--crit)}
+.kt.v1{background:color-mix(in srgb,var(--c2) 18%,var(--surface))}.kt.v2{background:color-mix(in srgb,var(--c2) 40%,var(--surface))}.kt.v3{--tx:var(--surface);background:color-mix(in srgb,var(--c2) 70%,var(--surface))}.kt.v4{--tx:var(--surface);background:var(--c2)}
+.kt.none{--tx:var(--fg-2);background:var(--surface-2)}
+.kt-pu{margin:8px 0 4px;flex-wrap:wrap}

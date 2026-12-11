@@ -632,6 +632,8 @@ document.addEventListener('click',function(e){
   else if(a==='jb-post'){onJbPost()}
   else if(a==='jb-toggle'){jbToggle(t.dataset.k)}
   else if(a==='pkp-sel'){nxS().pkpSel=t.dataset.k;renderView()}
+  else if(a==='pkp-lvl'){nxS().pkpLvl=t.dataset.m;renderView()}
+  else if(a==='pkp-pulau'){nxS().pkpPulau=t.dataset.m;renderView()}
   else if(a==='pkp-mode'){nxS().pkpMode=t.dataset.m;renderView()}
   else if(a==='inv-adj'){onInvAdj(t.dataset.m)}
   else if(a==='exec-copy'){try{navigator.clipboard.writeText(S.execText||'').then(function(){toast('Ringkasan disalin.')},function(){toast('Tidak bisa menyalin di tampilan ini.',true)})}catch(e){toast('Tidak bisa menyalin di tampilan ini.',true)}}
