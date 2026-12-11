@@ -778,6 +778,7 @@ function tourAuto(){if(access().mode==='ok'&&!tourSeen())setTimeout(tourOpen,400
 var SCAN_IDS=['fProd','wBrg','kKode','rtbBrg'],scanSt={stream:null,timer:0,target:''};
 function scanSupported(){return!!(window.BarcodeDetector&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
 function scanButtons(){
+  return; /* ikon kamera disembunyikan atas permintaan; kolom scan barcode tetap ada */
   SCAN_IDS.forEach(function(id){
     var el=$(id);if(!el||el.tagName!=='SELECT')return;
     var lb=el.closest('label');if(!lb||lb.querySelector('.scanbtn'))return;

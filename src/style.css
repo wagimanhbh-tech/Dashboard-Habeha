@@ -724,7 +724,6 @@ a.btn{text-decoration:none}
 .scanbtn{position:absolute;right:34px;bottom:5px;width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg-2);cursor:pointer;padding:0}
 .scanbtn:hover{color:var(--accent);border-color:var(--accent)}
 .scanbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hasscan>select{padding-right:80px}
 .scanm{max-width:460px}.scanv{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .scanv video{width:100%;height:100%;object-fit:cover}
 .scanline{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ef4444;box-shadow:0 0 8px #ef4444;animation:scanmv 1.6s ease-in-out infinite alternate}

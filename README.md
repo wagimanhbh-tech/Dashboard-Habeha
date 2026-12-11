@@ -52,7 +52,7 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 - **Login terverifikasi server (opsional)**: jalankan `aktifkanLoginServer` di Apps Script. Sandi dicek di server, hash tidak pernah dikirim ke peramban, token sesi 6 jam, salah sandi 5 kali dikunci 10 menit, hanya Admin yang boleh mengubah sheet Pengguna. Matikan dengan `matikanLoginServer`. Wajib sudah ada Admin yang punya User ID dan Sandi.
 - **Cadangan otomatis ke Drive**: jalankan `pasangCadangan` sekali. Salinan harian jam 02.00 di folder "Cadangan Dasbor Usaha", disimpan 30 hari.
 - **Cek status kurir (opsional)**: isi `BINDERBYTE_KEY` di Script Properties, jalankan `pasangCekKurir`. Skrip hanya mengirim email daftar paket yang sudah DELIVERED menurut kurir tetapi belum Diterima di dasbor; tidak mengubah data. Tersedia juga tombol "Cek di kurir" per resi.
-- **Pindai barcode** di pilihan barang (penjualan, gudang, retur) dan di pencarian global. Memakai kamera bila peramban mendukung BarcodeDetector, atau scanner USB/Bluetooth lewat kolom ketik.
+- **Pindai barcode** lewat kolom "Scan barcode" di form penjualan dan lewat pencarian global (kamera bila peramban mendukung, atau scanner USB/Bluetooth). Ikon kamera di samping pilihan barang sudah dihilangkan.
 - **Tur singkat** muncul saat login pertama per pengguna, bisa dibuka lagi lewat tombol ?.
 - **Ekspor akuntansi** (Master Data > Ekspor Data): jurnal CSV format umum, Accurate, atau Jurnal.id, plus daftar akun. Nama kolom bisa dipetakan ulang saat impor.
 - **Cetak label A6 dan surat jalan A4** massal di Fulfillment > Cetak Manifes.
