@@ -72,3 +72,7 @@ Menu **Management Target** berisi dua tab: **Kalkulator Bisnis** (batas aman ang
 Di Monitoring Paket > Peta Area ada pilihan tingkat **Provinsi** dan **Kota / Kabupaten**. Tingkat kedua menampilkan papan petak (batas wilayah kota dan kabupaten tidak tersedia), dikelompokkan per pulau, lalu provinsi, lalu bagian Kota dan Kabupaten. Warna dan legenda mengikuti pilihan Sukses, Retur, atau Volume. Klik petak untuk membuka rincian provinsinya, yang kini memuat tabel semua kota dan kabupaten dengan kolom Jenis dan % sukses.
 
 Jenis ditentukan dari awalan di kolom Kota ("Kota ..." atau "Kab. ..."). Tanpa awalan, nama yang termasuk 98 kota di Indonesia dianggap Kota dan selainnya Kabupaten. "Kota Bandung" dan "Bandung" digabung menjadi satu.
+
+## Pemeriksa Kualitas Data
+
+Menu **Audit Internal > Kualitas Data** memeriksa 20 hal dalam satu layar: faktur penjualan, pembelian, dan piutang ganda, resi dan kode barang ganda, nomor faktur dan PO yang loncat, harga jual di bawah HPP, stok negatif (total dan per gudang), HPP kosong, jatuh tempo kosong, paket Diterima tanpa tanggal terima, tanggal faktur janggal, piutang dibayar berlebih, dan jurnal tidak seimbang. Ada skor kualitas, tombol **Buka** ke menu terkait, dan **Unduh CSV**. Tombol **Perbaiki** (dengan konfirmasi) hanya untuk koreksi aman: mengisi jatuh tempo (tanggal faktur + 30 hari) dan tanggal terima paket. Kode ada di `src/js/10c-kualitas-data.js`.
