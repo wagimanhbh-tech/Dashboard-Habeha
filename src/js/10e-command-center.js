@@ -1,5 +1,5 @@
 /* ---------- Command Center: ringkasan eksekutif bergaya papan gelap (Ringkasan Executive > Command Center) ---------- */
-var CC_COL=['#b6e51d','#22b8f0','#ff7a2f','#8b5cf6','#ff4d8d','#2ecc8f'];
+var CC_COL=['var(--a1)','var(--a2)','var(--a3)','var(--a4)','var(--a5)','var(--a6)'];
 function ccTarget(key){
   var p=mtState().plans[key];
   if(p&&p.basis){var B=mtActual(p.basis);return{t:Math.round(B.jual*(1+((p.pct&&p.pct.jual)||0)/100)),plan:true}}
@@ -70,34 +70,34 @@ function ccGauge(d){
 function ccBars(items,fmt){
   items=items.filter(function(x){return x.v>0});if(!items.length)return'<p class="cc-mut">Belum ada data.</p>';
   var mx=Math.max.apply(null,items.map(function(x){return x.v}));
-  return'<ul class="cc-hb">'+items.map(function(x,i){var col=x.c||CC_COL[i%CC_COL.length];return'<li data-tip="'+esc(x.l+': '+rp(x.v))+'"><span class="cc-hl">'+esc(x.l)+'</span><div class="cc-ht"><i style="width:'+Math.max(2,x.v/mx*100).toFixed(1)+'%;background:'+col+';box-shadow:0 0 10px '+col+'66"></i></div><em>'+(fmt?fmt(x):rpShort(x.v).replace('Rp ','Rp '))+'</em></li>'}).join('')+'</ul>';
+  return'<ul class="cc-hb">'+items.map(function(x,i){var col=x.c||CC_COL[i%CC_COL.length];return'<li data-tip="'+esc(x.l+': '+rp(x.v))+'"><span class="cc-hl">'+esc(x.l)+'</span><div class="cc-ht"><i style="width:'+Math.max(2,x.v/mx*100).toFixed(1)+'%;background:'+col+';box-shadow:0 0 10px color-mix(in srgb,'+col+' 40%,transparent)"></i></div><em>'+(fmt?fmt(x):rpShort(x.v).replace('Rp ','Rp '))+'</em></li>'}).join('')+'</ul>';
 }
 function viewCommandCenter(){
   var d=ccData(),Dm=d.cur,pm=d.pm,pend=Dm.jual,labaM=pm?pm.laba:null,lbl=EX_BLN[d.M0]+' '+d.Y;
   var mLaba=pm&&pm.pend>0?pm.laba/pm.pend:null,mLabaP=d.pmPrev&&d.pmPrev.pend>0?d.pmPrev.laba/d.pmPrev.pend:null,ebitda=pm?pm.laba+pm.peny:null,ebitdaP=d.pmPrev?d.pmPrev.laba+d.pmPrev.peny:null;
   var pc=d.tYtd>0?d.jYtd/d.tYtd:null,sc=d.sc.score;
-  var tiles=ccTile('#b6e51d','Pendapatan '+lbl,rpShort(pend),d.prevM?ccDelta(pend,d.prevM.jual,'vs bulan lalu'):'<small class="cc-mut">bulan pertama</small>')+
-    ccTile('#22b8f0','Laba bersih',labaM!=null?rpShort(labaM):'-',labaM!=null?(d.pmPrev&&d.pmPrev.laba>0?ccDelta(labaM,d.pmPrev.laba,'vs bulan lalu'):'<small class="cc-mut">setelah HPP dan beban</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
-    ccTile('#ff7a2f','Margin laba bersih',mLaba!=null?dec(mLaba*100)+'%':'-',mLaba!=null&&mLabaP!=null?'<small class="'+(mLaba>=mLabaP?'cc-up':'cc-dn')+'">'+(mLaba>=mLabaP?'▲ ':'▼ ')+dec(Math.abs(mLaba-mLabaP)*100)+' poin vs bulan lalu</small>':'<small class="cc-mut">dari pendapatan jurnal</small>')+
-    ccTile('#8b5cf6','EBITDA',ebitda!=null?rpShort(ebitda):'-',ebitda!=null?(ebitdaP>0?ccDelta(ebitda,ebitdaP,'vs bulan lalu'):'<small class="cc-mut">laba + penyusutan</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
-    ccTile('#ff4d8d','Saldo kas dan bank',rpShort(d.kas),'<small class="'+(d.kNet>=0?'cc-up':'cc-dn')+'">Arus bersih bulan ini '+(d.kNet>=0?'+':'')+rpShort(d.kNet)+'</small>')+
-    ccTile('#b6e51d','Capaian target YTD',pc!=null?dec(pc*100)+'%':'-','<small class="cc-mut">'+rpShort(d.jYtd)+' dari '+rpShort(d.tYtd)+'</small>')+
-    ccTile('#22b8f0','Pertumbuhan YoY (YTD)',d.jPrevYtd>0?(d.jYtd>=d.jPrevYtd?'+':'-')+dec(Math.abs((d.jYtd-d.jPrevYtd)/d.jPrevYtd)*100)+'%':'-','<small class="cc-mut">'+(d.jPrevYtd>0?'vs periode sama tahun lalu':'belum ada data tahun lalu')+'</small>')+
-    ccTile('#ff7a2f','Piutang beredar',rpShort(d.pTot),d.pOdT>0?'<small class="cc-dn">'+rpShort(d.pOdT)+' terlambat</small>':'<small class="cc-up">tidak ada yang terlambat</small>')+
-    ccTile('#8b5cf6','Retur paket bulan ini',d.rt.tS?dec(d.rate*100)+'%':'-',d.rt.tS?'<small class="'+(d.rate>0.05?'cc-dn':'cc-up')+'">'+nf.format(d.rt.tR)+' dari '+nf.format(d.rt.tS)+' kiriman</small>':'<small class="cc-mut">belum ada kiriman</small>')+
-    ccTile('#ff4d8d','Skor kesehatan usaha',sc!=null?String(sc):'-','<small class="'+(sc>=75?'cc-up':sc>=50?'cc-mut':'cc-dn')+'">'+(sc==null?'belum cukup data':sc>=75?'Sehat':sc>=50?'Perlu perhatian':'Perlu tindakan')+'</small>')+
-    ccTile('#b6e51d','Pelanggan aktif',nf.format(d.nPlg30),'<small class="cc-mut">30 hari terakhir · '+nf.format(d.nPlg)+' sejak Januari</small>')+
-    ccTile('#22b8f0','Temuan audit terbuka',nf.format(d.aud.length),'<small class="'+(d.aud.filter(function(x){return x.risiko==='Tinggi'}).length?'cc-dn':'cc-up')+'">'+d.aud.filter(function(x){return x.risiko==='Tinggi'}).length+' berisiko tinggi</small>');
+  var tiles=ccTile('var(--a1)','Pendapatan '+lbl,rpShort(pend),d.prevM?ccDelta(pend,d.prevM.jual,'vs bulan lalu'):'<small class="cc-mut">bulan pertama</small>')+
+    ccTile('var(--a2)','Laba bersih',labaM!=null?rpShort(labaM):'-',labaM!=null?(d.pmPrev&&d.pmPrev.laba>0?ccDelta(labaM,d.pmPrev.laba,'vs bulan lalu'):'<small class="cc-mut">setelah HPP dan beban</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
+    ccTile('var(--a3)','Margin laba bersih',mLaba!=null?dec(mLaba*100)+'%':'-',mLaba!=null&&mLabaP!=null?'<small class="'+(mLaba>=mLabaP?'cc-up':'cc-dn')+'">'+(mLaba>=mLabaP?'▲ ':'▼ ')+dec(Math.abs(mLaba-mLabaP)*100)+' poin vs bulan lalu</small>':'<small class="cc-mut">dari pendapatan jurnal</small>')+
+    ccTile('var(--a4)','EBITDA',ebitda!=null?rpShort(ebitda):'-',ebitda!=null?(ebitdaP>0?ccDelta(ebitda,ebitdaP,'vs bulan lalu'):'<small class="cc-mut">laba + penyusutan</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
+    ccTile('var(--a5)','Saldo kas dan bank',rpShort(d.kas),'<small class="'+(d.kNet>=0?'cc-up':'cc-dn')+'">Arus bersih bulan ini '+(d.kNet>=0?'+':'')+rpShort(d.kNet)+'</small>')+
+    ccTile('var(--a1)','Capaian target YTD',pc!=null?dec(pc*100)+'%':'-','<small class="cc-mut">'+rpShort(d.jYtd)+' dari '+rpShort(d.tYtd)+'</small>')+
+    ccTile('var(--a2)','Pertumbuhan YoY (YTD)',d.jPrevYtd>0?(d.jYtd>=d.jPrevYtd?'+':'-')+dec(Math.abs((d.jYtd-d.jPrevYtd)/d.jPrevYtd)*100)+'%':'-','<small class="cc-mut">'+(d.jPrevYtd>0?'vs periode sama tahun lalu':'belum ada data tahun lalu')+'</small>')+
+    ccTile('var(--a3)','Piutang beredar',rpShort(d.pTot),d.pOdT>0?'<small class="cc-dn">'+rpShort(d.pOdT)+' terlambat</small>':'<small class="cc-up">tidak ada yang terlambat</small>')+
+    ccTile('var(--a4)','Retur paket bulan ini',d.rt.tS?dec(d.rate*100)+'%':'-',d.rt.tS?'<small class="'+(d.rate>0.05?'cc-dn':'cc-up')+'">'+nf.format(d.rt.tR)+' dari '+nf.format(d.rt.tS)+' kiriman</small>':'<small class="cc-mut">belum ada kiriman</small>')+
+    ccTile('var(--a5)','Skor kesehatan usaha',sc!=null?String(sc):'-','<small class="'+(sc>=75?'cc-up':sc>=50?'cc-mut':'cc-dn')+'">'+(sc==null?'belum cukup data':sc>=75?'Sehat':sc>=50?'Perlu perhatian':'Perlu tindakan')+'</small>')+
+    ccTile('var(--a1)','Pelanggan aktif',nf.format(d.nPlg30),'<small class="cc-mut">30 hari terakhir · '+nf.format(d.nPlg)+' sejak Januari</small>')+
+    ccTile('var(--a2)','Temuan audit terbuka',nf.format(d.aud.length),'<small class="'+(d.aud.filter(function(x){return x.risiko==='Tinggi'}).length?'cc-dn':'cc-up')+'">'+d.aud.filter(function(x){return x.risiko==='Tinggi'}).length+' berisiko tinggi</small>');
   var kItems=Object.keys(d.byK).map(function(k){return{l:k,v:d.byK[k],t:rpShort(d.byK[k])}}).sort(function(a,b){return b.v-a.v}).map(function(x,i){x.c=CC_COL[i%CC_COL.length];return x});
-  var wItems=Object.keys(d.byW).map(function(k,i){return{l:k,v:d.byW[k]}}).sort(function(a,b){return b.v-a.v}).map(function(x,i){x.c=x.l==='Tidak diketahui'?'#6b7488':CC_COL[(i+3)%CC_COL.length];return x});
+  var wItems=Object.keys(d.byW).map(function(k,i){return{l:k,v:d.byW[k]}}).sort(function(a,b){return b.v-a.v}).map(function(x,i){x.c=x.l==='Tidak diketahui'?'var(--cc-mut2)':CC_COL[(i+3)%CC_COL.length];return x});
   var y=d.ytd,cost=[];
-  if(y&&y.pend>0)cost=[['HPP',y.hpp,'#ff4d8d'],['Gaji',y.gaji,'#ff7a2f'],['Pemasaran dan iklan',y.mkt,'#22b8f0'],['Penyusutan',y.peny,'#8b5cf6'],['Beban operasi lain',y.lain,'#b6e51d']].map(function(z){return{l:z[0],v:z[1],c:z[2],p:z[1]/y.pend}});
+  if(y&&y.pend>0)cost=[['HPP',y.hpp,'var(--a5)'],['Gaji',y.gaji,'var(--a3)'],['Pemasaran dan iklan',y.mkt,'var(--a2)'],['Penyusutan',y.peny,'var(--a4)'],['Beban operasi lain',y.lain,'var(--a1)']].map(function(z){return{l:z[0],v:z[1],c:z[2],p:z[1]/y.pend}});
   var totSales=sum(kItems,function(x){return x.v}),unk=d.byW['Tidak diketahui']||0;
   var hdr='<div class="cc-hd"><div><b>EXECUTIVE COMMAND CENTER</b><span>// keuangan · penjualan · operasional · '+esc(lbl)+' dan YTD</span></div><span class="cc-note">Kartu bulan ini dan YTD tidak mengikuti filter periode</span></div>';
   return'<div class="cc">'+hdr+'<div class="cc-tiles">'+tiles+'</div>'+
-    '<div class="cc-row cc-r21"><section class="cc-card"><h3><i style="background:#b6e51d"></i>Pendapatan vs Target dan Laba Bersih per Bulan</h3><div class="cc-leg"><span><i style="background:#b6e51d"></i>Pendapatan</span><span><i style="background:#5b6478"></i>Target</span><span><i class="ln"></i>Laba bersih (sumbu kanan)</span></div>'+ccTrend(d)+(d.hasGL?'':'<p class="cc-mut">Garis laba muncul setelah ada data jurnal.</p>')+'</section>'+
-    '<section class="cc-card"><h3><i style="background:#ff7a2f"></i>Capaian Target Pendapatan YTD</h3>'+ccGauge(d)+'<p class="cc-mut cc-sm">Target diambil dari Management Target. Bulan tanpa target memakai pendapatan bulan sebelumnya sebagai acuan.</p></section></div>'+
-    '<div class="cc-row cc-r3"><section class="cc-card"><h3><i style="background:#22b8f0"></i>Komposisi Pendapatan per Kategori (YTD)</h3>'+exDonut(kItems,rpShort(totSales).replace('Rp ',''),'pendapatan YTD')+'</section>'+
-    '<section class="cc-card"><h3><i style="background:#8b5cf6"></i>Pendapatan per Wilayah (YTD)</h3>'+ccBars(wItems)+(unk&&unk/Math.max(1,totSales)>0.3?'<p class="cc-mut cc-sm">'+dec(unk/totSales*100)+'% penjualan belum punya provinsi. Isi kolom Provinsi pada Penjualan agar peta wilayah akurat.</p>':'')+'</section>'+
-    '<section class="cc-card"><h3><i style="background:#ff4d8d"></i>Struktur Biaya (YTD)</h3>'+(cost.length?ccBars(cost,function(x){return dec(x.p*100)+'% '+rpShort(x.v)}):'<p class="cc-mut">Struktur biaya muncul setelah ada jurnal pendapatan.</p>')+'</section></div></div>';
+    '<div class="cc-row cc-r21"><section class="cc-card"><h3><i style="background:var(--a1)"></i>Pendapatan vs Target dan Laba Bersih per Bulan</h3><div class="cc-leg"><span><i style="background:var(--a1)"></i>Pendapatan</span><span><i style="background:var(--cc-mut2)"></i>Target</span><span><i class="ln"></i>Laba bersih (sumbu kanan)</span></div>'+ccTrend(d)+(d.hasGL?'':'<p class="cc-mut">Garis laba muncul setelah ada data jurnal.</p>')+'</section>'+
+    '<section class="cc-card"><h3><i style="background:var(--a3)"></i>Capaian Target Pendapatan YTD</h3>'+ccGauge(d)+'<p class="cc-mut cc-sm">Target diambil dari Management Target. Bulan tanpa target memakai pendapatan bulan sebelumnya sebagai acuan.</p></section></div>'+
+    '<div class="cc-row cc-r3"><section class="cc-card"><h3><i style="background:var(--a2)"></i>Komposisi Pendapatan per Kategori (YTD)</h3>'+exDonut(kItems,rpShort(totSales).replace('Rp ',''),'pendapatan YTD')+'</section>'+
+    '<section class="cc-card"><h3><i style="background:var(--a4)"></i>Pendapatan per Wilayah (YTD)</h3>'+ccBars(wItems)+(unk&&unk/Math.max(1,totSales)>0.3?'<p class="cc-mut cc-sm">'+dec(unk/totSales*100)+'% penjualan belum punya provinsi. Isi kolom Provinsi pada Penjualan agar peta wilayah akurat.</p>':'')+'</section>'+
+    '<section class="cc-card"><h3><i style="background:var(--a5)"></i>Struktur Biaya (YTD)</h3>'+(cost.length?ccBars(cost,function(x){return dec(x.p*100)+'% '+rpShort(x.v)}):'<p class="cc-mut">Struktur biaya muncul setelah ada jurnal pendapatan.</p>')+'</section></div></div>';
 }
