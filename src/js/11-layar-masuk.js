@@ -455,6 +455,7 @@ document.addEventListener('change',function(e){
   if(t.id==='nnFile'){nxFile('nn',t.files&&t.files[0]);return}
   if(t.id==='rcFile'){nxFile('rc',t.files&&t.files[0]);return}
   if(t.id==='rbFile'){nxFile('rb',t.files&&t.files[0]);return}
+  if(t.id==='soFile'){nxFile('so',t.files&&t.files[0]);return}
   if(t.id==='asImpFile'){asImpFile(t.files&&t.files[0]);return}
   if(t.id==='sLogo'){onLogoFile(t.files&&t.files[0]);t.value='';return}
   if(t.id==='impPost'){impOpt().post=t.checked;renderView();return}
@@ -632,6 +633,8 @@ document.addEventListener('click',function(e){
   else if(a==='jb-post'){onJbPost()}
   else if(a==='jb-toggle'){jbToggle(t.dataset.k)}
   else if(a==='pkp-sel'){nxS().pkpSel=t.dataset.k;renderView()}
+  else if(a==='so-cat'){nxS().soCat=t.dataset.m;renderView()}
+  else if(a==='so-csv'){onSoCsv()}
   else if(a==='kd-fix'){onKdFix(t.dataset.id)}
   else if(a==='kd-csv'){onKdCsv()}
   else if(a==='pkp-lvl'){nxS().pkpLvl=t.dataset.m;renderView()}

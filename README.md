@@ -76,3 +76,7 @@ Jenis ditentukan dari awalan di kolom Kota ("Kota ..." atau "Kab. ..."). Tanpa a
 ## Pemeriksa Kualitas Data
 
 Menu **Audit Internal > Kualitas Data** memeriksa 20 hal dalam satu layar: faktur penjualan, pembelian, dan piutang ganda, resi dan kode barang ganda, nomor faktur dan PO yang loncat, harga jual di bawah HPP, stok negatif (total dan per gudang), HPP kosong, jatuh tempo kosong, paket Diterima tanpa tanggal terima, tanggal faktur janggal, piutang dibayar berlebih, dan jurnal tidak seimbang. Ada skor kualitas, tombol **Buka** ke menu terkait, dan **Unduh CSV**. Tombol **Perbaiki** (dengan konfirmasi) hanya untuk koreksi aman: mengisi jatuh tempo (tanggal faktur + 30 hari) dan tanggal terima paket. Kode ada di `src/js/10c-kualitas-data.js`.
+
+## Selisih Ongkir
+
+Menu **Monitoring Paket > Selisih Ongkir** membandingkan tagihan kurir dengan ongkir yang tercatat dan ongkir yang ditagih ke pelanggan. Impor CSV tagihan kurir (kolom wajib: No Resi dan Tagihan/Biaya Kirim/Total; opsional: Kurir, Tanggal, Berat). Setiap resi dicocokkan dengan Monitoring Paket, dan ongkir pelanggan diambil dari Pesanan. Hasilnya: **Tagihan di atas catatan** (kurir menagih lebih dari Rp 500 di atas ongkir tercatat), **Ongkir tidak tertagih** (paket ditanggung pelanggan tetapi ongkir di Pesanan lebih kecil dari tagihan), **Tagihan tanpa paket**, dan **Paket belum ada di tagihan**. Ada ringkasan per kurir dan Unduh CSV. Halaman ini hanya menganalisis, tidak mengubah data atau jurnal. Kode: `src/js/10d-selisih-ongkir.js`.
