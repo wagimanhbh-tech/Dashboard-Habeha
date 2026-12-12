@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1400,height:1000}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='bulan';T.afterAccess();location.hash='#cc'});await pg.waitForTimeout(800);
+console.log('tile',await pg.locator('.cc-tile').count(),'kartu',await pg.locator('.cc-card').count(),'bar',await pg.locator('.cc-b1').count(),'garis',await pg.locator('.cc-ln').count(),'gauge',await pg.locator('.cc-gv').count(),'donut seg',await pg.locator('.cc .xs').count(),'hbar',await pg.locator('.cc-hb li').count());
+const ov=await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);console.log('scroll horizontal',ov);
+console.log('NaN',await pg.evaluate(()=>/NaN|undefined|Infinity/.test(document.querySelector('.cc').innerText)));
+await pg.screenshot({path:SP+'cc.png',fullPage:true});
+await pg.setViewportSize({width:420,height:900});await pg.waitForTimeout(300);console.log('mobile scroll',await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2));
+console.log('ERR',errs.join('|')||'none');await b.close()})();
