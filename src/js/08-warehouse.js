@@ -197,23 +197,6 @@ function pkCols(short){
 }
 function pkAll(){return S.data.paket.filter(function(p){return!S.fx.kurir||p.kurir===S.fx.kurir})}
 function pkIn(){var r=range();return pkAll().filter(function(p){return inR(p.tgl,r)})}
-function viewPkDash(){
-  var all=pkAll(),list=pkIn(),open=all.filter(pkOpen),telat=open.filter(function(p){return pkTelat(p,TODAY)}),mas=all.filter(function(p){return p.status==='Bermasalah'});
-  var done=list.filter(function(p){return p.status==='Diterima'}),tepat=done.filter(function(p){return!pkTelat(p,TODAY)});
-  var kp='<div class="kpis">'+kpi('Paket dibuat',String(list.length),'<span>'+periodName()+'</span>')+kpi('Sedang berjalan',String(open.length),'<span>'+mas.length+' bermasalah</span>',mas.length>0)+
-    kpi('Terlambat',String(telat.length),'<span>Lewat estimasi, belum sampai</span>',telat.length>0)+kpi('Tepat waktu',done.length?Math.round(tepat.length/done.length*100)+'%':'-','<span>Dari '+done.length+' paket diterima</span>')+kpi('Ongkir',rpShort(sum(list,function(p){return p.ongkir})),dlBtns('paket'))+(S.data.pencairan.length?(function(){var r0=range(),cr=pcIn(S.data,r0[0],r0[1]);return kpi('Pencairan COD bersih',rpShort(sum(cr,pcBersih)),'<span>'+cr.length+' paket cair · <a href="#pkcair">Lihat</a></span>')})():'')+'</div>';
-  var sc=PK_ST.map(function(s,i){var n=list.filter(function(p){return p.status===s}).length;return{l:s,v:n,t:String(n),c:s==='Diterima'?'var(--ok)':s==='Bermasalah'?'var(--crit)':s==='Retur'?'var(--c3)':'var(--c1)'}}).filter(function(x){return x.v>0});
-  var kg={};list.forEach(function(p){kg[p.kurir]=(kg[p.kurir]||0)+1});
-  var kc=Object.keys(kg).sort(function(a,b){return kg[b]-kg[a]}).map(function(k,i){return{l:k,v:kg[k],t:String(kg[k]),c:'var(--c'+(i%3+1)+')'}});
-  var att=all.filter(function(p){return pkOpen(p)&&(pkTelat(p,TODAY)||p.status==='Bermasalah')});
-  var r0=range(),ML=pkMasalah(S.data,r0[0],r0[1],S.fx.kurir),MS=pkMasalahSum(ML);
-  var mk=Object.keys(MS.kurir).sort().map(function(k){return MS.kurir[k]});
-  var mcols=[{k:'kurir',l:'Kurir',v:function(x){return x.kurir}},{k:'n',l:'Bermasalah',al:'r',n:1,v:function(x){return x.n},f:function(x){return String(x.n)}},{k:'fu',l:'Sudah follow up',al:'r',n:1,v:function(x){return x.fu},f:function(x){return String(x.fu)}},{k:'bf',l:'Belum',al:'r',n:1,v:function(x){return x.n-x.fu},f:function(x){return String(x.n-x.fu)}},{k:'ok',l:'Berhasil',al:'r',n:1,v:function(x){return x.ok},f:function(x){return String(x.ok)}},{k:'ul',l:'Diantar ulang',al:'r',n:1,v:function(x){return x.ulang},f:function(x){return String(x.ulang)}},{k:'rt',l:'Retur',al:'r',n:1,v:function(x){return x.retur},f:function(x){return String(x.retur)}},{k:'gl',l:'Masih gagal',al:'r',n:1,v:function(x){return x.gagal},f:function(x){return x.gagal?'<b style="color:var(--crit)">'+x.gagal+'</b>':'0'}}];
-  var masalah='<section class="card s12"><div class="cardhead ctl"><h2>Paket bermasalah (gagal antar)</h2><span class="note">'+periodName()+'</span>'+dlBtns('pkmasalah')+'</div><div class="kpis" style="margin-top:12px">'+kpi('Pernah bermasalah',String(MS.n),'<span>Gagal antar pada periode ini</span>',MS.n>0)+kpi('Sudah di-follow up',String(MS.fu),'<span>'+(MS.n?Math.round(MS.fu/MS.n*100)+'% dari yang bermasalah':'-')+'</span>')+kpi('Berhasil diterima',String(MS.ok),'<span>Setelah gagal antar</span>')+kpi('Masih gagal antar',String(MS.gagal),'<span>'+(MS.n-MS.fu)+' belum di-follow up</span>',MS.gagal>0)+'</div><div style="margin-top:12px">'+table('pkmasalah',mcols,mk,{nosort:true,empty:'Tidak ada paket bermasalah pada periode ini.'})+'</div></section>';
-  return'<div class="grid"><div class="s12">'+kp+'</div>'+masalah+'<section class="card s6"><h2>Status paket</h2>'+hbars(sc,{empty:'Belum ada paket pada periode ini.'})+'</section>'+
-    '<section class="card s6"><h2>Paket per kurir</h2>'+hbars(kc,{empty:'Belum ada paket pada periode ini.'})+'</section>'+
-    '<section class="card s12"><h2>Perlu perhatian</h2>'+(att.length?table('pkAtt',pkCols(true),att,{nosort:true}):'<p class="empty">Tidak ada paket terlambat atau bermasalah.</p>')+'</section></div>';
-}
 function viewPkDaftar(){
   var st=S.pkSt||'',rows=pkIn().filter(function(p){return qmatch(p.resi,p.faktur,p.pelanggan,p.tujuan,p.kurir)&&(!st||(st==='Terlambat'?pkTelat(p,TODAY):p.status===st))});
   var f='<label class="inl" for="pkSt">Status <select id="pkSt"><option value="">Semua</option>'+PK_ST.concat(['Terlambat']).map(function(s){return'<option'+(s===st?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>';

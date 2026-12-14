@@ -580,6 +580,7 @@ document.addEventListener('click',function(e){
   else if(a==='bonus-add'){bonusAdd()}
   else if(a==='sale-rm'){var ci=+t.dataset.i;if(S.cart&&S.cart[ci]){S.cart.splice(ci,1);calcSale()}}
   else if(a==='pj-cols'){addPjCols()}
+  else if(a==='psx-sec'){psxToggle(t.dataset.k);renderView()}
   else if(a==='lk-year'){nxS().lkYear=+t.dataset.m;renderView()}
   else if(a==='lk-pdf'){onLkExport('pdf',+t.dataset.y)}
   else if(a==='lk-pptx'){onLkExport('pptx',+t.dataset.y)}
