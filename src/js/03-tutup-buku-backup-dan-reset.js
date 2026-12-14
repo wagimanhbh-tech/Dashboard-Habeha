@@ -1074,7 +1074,7 @@ function saleFormHtml(){
     '<label for="fOngkir" class="pf">Ongkir (Rp)<input id="fOngkir" type="number" min="0" step="1" value="0"></label>'+
     '<label for="fDiskon" class="pf">Diskon (Rp)<input id="fDiskon" type="number" min="0" step="1" value="0"></label>'+
     '<label for="fPpn" class="pf">PPN<select id="fPpn"><option value="Ya"'+(S.ppnDefault==='Tidak'?'':' selected')+'>Dengan PPN ('+dec(ppnEff(S.tax)*100)+'% efektif)</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option></select></label>'+
-    '<label for="fFeeCod" class="pf" id="fFeeL" hidden>Fee COD<select id="fFeeCod"><option value="0.02">2% dari (nilai barang + ongkir)</option><option value="0.03">3% dari (nilai barang + ongkir)</option></select></label>'+
+    '<label for="fFeeCod" class="pf" id="fFeeL" hidden>Fee COD<select id="fFeeCod"><option value="0.02">2% dari (nilai barang + ongkir, sebelum diskon)</option><option value="0.03">3% dari (nilai barang + ongkir, sebelum diskon)</option></select></label>'+
     '<label for="fBulat" class="pf" id="fBulatL" hidden>Pembulatan total (Rp, boleh minus)<input id="fBulat" type="number" step="1" value="0"><button type="button" class="btn sm" data-act="cod-round">Bulatkan ke Rp 100 terdekat</button></label>'+
     '<label for="fAkun" class="pf" id="fAkunL"'+(S.saleFill&&S.saleFill.fMetode==='lunas'?'':' hidden')+'>Diterima di (tunai lunas)<select id="fAkun">'+cashOptions()+'</select></label>'+
     '<div class="calc posc full" id="fCalc"></div>'+

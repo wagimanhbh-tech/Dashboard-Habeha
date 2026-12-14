@@ -7,7 +7,7 @@ await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T
 const kode=await pg.evaluate(()=>{const p=window.__T.S.data.stok.find(s=>s.hpp>0&&s.stok>5);return p.kode});
 await pg.selectOption('#fProd',kode);await pg.fill('#fQty','1');await pg.fill('#fHarga','100000');await pg.click('[data-act=sale-add]');await pg.waitForTimeout(300);
 console.log('fee tersembunyi sebelum COD',await pg.locator('#fFeeL').isHidden());
-await pg.selectOption('#fPpn','Tidak');await pg.fill('#fOngkir','20500');await pg.selectOption('#fMetode','cod');await pg.waitForTimeout(300);
+await pg.selectOption('#fPpn','Tidak');await pg.fill('#fOngkir','20500');await pg.fill('#fDiskon','10000');await pg.selectOption('#fMetode','cod');await pg.waitForTimeout(300);
 console.log('fee tampil',await pg.locator('#fFeeL').isVisible(),await pg.locator('#fBulatL').isVisible());
 const tot=async()=>await pg.locator('#fCalc').innerText();
 console.log('2%:',(await tot()).replace(/\s+/g,' '));
