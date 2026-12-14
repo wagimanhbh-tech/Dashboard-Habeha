@@ -268,7 +268,7 @@ function onPk(){
   if(!tgl||!pel||!kota)return fail('pkForm','Lengkapi tanggal, pelanggan, dan kota tujuan.');
   if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');
   var resi=v('bResi').trim().toUpperCase();
-  if(!resi){var base=KURIR_KODE[k]+iso(tgl).slice(2).replace(/-/g,'');resi=base+pad(S.data.paket.filter(function(p){return p.resi.indexOf(base)===0}).length+1,3)}
+  if(!resi){var base=krKode(k)+iso(tgl).slice(2).replace(/-/g,'');resi=base+pad(S.data.paket.filter(function(p){return p.resi.indexOf(base)===0}).length+1,3)}
   if(S.data.paket.some(function(p){return p.resi===resi}))return fail('pkForm','No resi '+resi+' sudah ada.');
   var ap=[['Paket',[{tgl:tgl,resi:resi,faktur:fak,pelanggan:pel,tujuan:kota,kurir:k,layanan:ly,berat:br,ongkir:ong,status:'Dikemas',est:pkEst(tgl,ly),tglTerima:null,penerima:'',tanggung:tg,ket:v('bKet').trim()}]],['Lacak',[lcStamp({tgl:tgl,resi:resi,status:'Dikemas',lokasi:'Gudang Utama',ket:'Paket dibuat'+(fak?' untuk faktur '+fak:'')+'.'})]]];
   if(ong>0&&tg==='Perusahaan'){var ket='Ongkir '+resi+' - '+pel;ap.push(['Kas',[{tgl:tgl,ket:ket,jenis:'Keluar',akun:accName(ak),jumlah:ong}]]);ap.push(['Jurnal',jLines(tgl,ket,[['6400',ong,0],[ak,0,ong]])])}

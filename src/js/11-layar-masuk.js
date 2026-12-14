@@ -174,6 +174,7 @@ function applySettings(){
   S.signBuat=getSet('signBuat',lsGet('dasbor.signBuat',''));S.signMgr=getSet('signMgr',lsGet('dasbor.signMgr',''));S.signGm=getSet('signGm',lsGet('dasbor.signGm',''));S.signAcc=getSet('signAcc','');S.signFin=getSet('signFin','');
   var dt=loadTaxDefaults();
   Object.keys(dt).forEach(function(k){var x=getSet('tax.'+k,'');if(x!==''){var n=+x;if(isFinite(n)&&(n>0||k.indexOf('tgl')===0))S.tax[k]=n}});
+  krApply();
   S.ppnDefault=getSet('ppnDefault','Ya')==='Tidak'?'Tidak':'Ya';
   if(!S._perDone&&S.conn.state!=='loading'&&(S.conn.state==='ok'||!S.sheetId)){
     S._perDone=true;var pd=getSet('periode','');
@@ -347,7 +348,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -580,6 +581,7 @@ document.addEventListener('click',function(e){
   else if(a==='bonus-add'){bonusAdd()}
   else if(a==='sale-rm'){var ci=+t.dataset.i;if(S.cart&&S.cart[ci]){S.cart.splice(ci,1);calcSale()}}
   else if(a==='pj-cols'){addPjCols()}
+  else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
   else if(a==='psx-sec'){psxToggle(t.dataset.k);renderView()}
   else if(a==='lk-year'){nxS().lkYear=+t.dataset.m;renderView()}
   else if(a==='lk-pdf'){onLkExport('pdf',+t.dataset.y)}

@@ -108,3 +108,10 @@ Tab **Monitoring Paket > Ringkasan** kini berupa halaman **Statistik** dengan em
 - **Seller Insight:** ekspedisi terbaik, waktu kirim, total biaya, rasio retur tertinggi, tabel perbandingan ekspedisi, alokasi paket, dan estimasi potensi hemat ongkir (selisih tarif per kg terhadap ekspedisi termurah dengan sukses minimal 80%).
 - **Customer Insight:** pelanggan aktif, baru, berulang, berisiko, pelanggan teratas, kota tujuan teratas, dan daftar pelanggan yang perlu dihubungi lewat WhatsApp.
 COD ditentukan dari Metode Bayar pada faktur penjualan paket. Tag "Dibatalkan" dihitung dari pesanan berstatus batal. Daftar "Perlu perhatian" tetap ada di bagian bawah. Kode ada di `src/js/10h-statistik-paket.js`, tes `tests/23-statistik-paket.test.js`.
+
+## Pengaturan Kurir / Ekspedisi
+Menu **Pengaturan > Profil Usaha > Kurir** mengatur daftar kurir yang muncul di form penjualan (Ekspedisi), pembuatan paket, filter kurir, dan pengisian resi di Fulfillment. Bawaannya sembilan kurir yang umum dipakai: JNE, J&T Express, SiCepat, AnterAja, Pos Indonesia, ID Express, Ninja Xpress, Lion Parcel, dan SAP Express. Dari menu itu bisa:
+- menambah dari daftar kurir umum (Wahana, TIKI, Paxel, J&T Cargo, Indah Logistik Cargo, Dakota Cargo, Sentral Cargo, GoSend, Grab Express, Lalamove) atau menambah kurir lain dengan nama sendiri;
+- mengubah urutan, mengubah kode resi (awalan nomor resi otomatis, 2 sampai 5 karakter, tidak boleh kembar), dan menghapus kurir;
+- mengembalikan ke daftar bawaan.
+Kurir yang masih dipakai pesanan yang belum dikirim tidak bisa dihapus. Paket lama dari kurir yang dihapus tetap tercatat. "Ambil sendiri / kurir toko" selalu tersedia. Daftar disimpan di sheet Pengaturan (kunci `kurir`) sehingga berlaku untuk semua pengguna; tanpa sheet itu tersimpan di peramban saja. Kode ada di `src/js/10i-pengaturan-kurir.js`, tes `tests/24-pengaturan-kurir.test.js`. Data demo tetap memakai lima kurir pertama.

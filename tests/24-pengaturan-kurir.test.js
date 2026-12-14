@@ -1,0 +1,28 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};T.afterAccess();location.hash='#setkurir'});
+await pg.waitForTimeout(800);
+const rows=()=>pg.locator('.krk').count();
+console.log('awal',await rows());
+await pg.click('[data-act=kr-add][data-n=Wahana]');await pg.waitForTimeout(500);console.log('tambah Wahana',await rows());
+await pg.fill('#krNama','Kurir Internal');await pg.fill('#krKodeI','kin');await pg.click('#krForm button[type=submit]');await pg.waitForTimeout(500);console.log('tambah custom',await rows());
+await pg.fill('#krNama','jne');await pg.click('#krForm button[type=submit]');await pg.waitForTimeout(300);console.log('duplikat ->',await pg.locator('[data-for=krForm]').innerText());
+await pg.click('[data-act=kr-dn][data-i="0"]');await pg.waitForTimeout(400);
+console.log('urutan',await pg.evaluate(()=>window.__T.S&&[].slice.call(document.querySelectorAll('.krk')).map(e=>e.dataset.kn).slice(0,3).join(',')));
+await pg.fill('.krk[data-kn="Kurir Internal"]','KIX');await pg.click('[data-act=kr-codes]');await pg.waitForTimeout(500);
+console.log('kode','KIX'===await pg.inputValue('.krk[data-kn="Kurir Internal"]'));
+await pg.fill('.krk[data-kn="Wahana"]','JT');await pg.click('[data-act=kr-codes]');await pg.waitForTimeout(300);console.log('kode ganda ->',await pg.locator('[data-for=krCodes]').innerText());
+// hapus Wahana
+const iw=await pg.evaluate(()=>[].slice.call(document.querySelectorAll('.krk')).findIndex(e=>e.dataset.kn==='Wahana'));
+await pg.click('[data-act=kr-del][data-i="'+iw+'"]');await pg.waitForTimeout(500);console.log('hapus Wahana',await rows());
+location_ok=await pg.evaluate(()=>{location.hash='#penjualan';return 1});await pg.waitForTimeout(700);
+const opts=await pg.evaluate(()=>{const s=document.querySelector('#fEksp')||[].slice.call(document.querySelectorAll('select')).find(x=>[].some.call(x.options,o=>/Ambil sendiri/.test(o.text)));return s?[].map.call(s.options,o=>o.text):[]});
+console.log('opsi form penjualan',opts.join(' | '));
+await pg.evaluate(()=>{location.hash='#pkdaftar'});await pg.waitForTimeout(500);
+const flt=await pg.evaluate(()=>{const s=[].slice.call(document.querySelectorAll('select')).find(x=>[].some.call(x.options,o=>/Semua kurir/.test(o.text)));return s?[].map.call(s.options,o=>o.text).join(' | '):'tidak ada'});console.log('filter kurir',flt);
+await pg.evaluate(()=>{location.hash='#setkurir'});await pg.waitForTimeout(500);
+await pg.click('[data-act=kr-reset]');await pg.waitForTimeout(500);console.log('reset',await rows());
+console.log('ERR',errs.join('|')||'none');await b.close()})();

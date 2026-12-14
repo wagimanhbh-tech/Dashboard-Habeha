@@ -300,8 +300,9 @@ function genPO(stok,today,seed,beli){
 }
 /* ---------- monitoring paket ---------- */
 var PK_ST=['Dikemas','Dikirim','Transit','Diterima','Bermasalah','Retur'];
-var KURIR=['JNE','J&T Express','SiCepat','AnterAja','Pos Indonesia'];
-var KURIR_KODE={'JNE':'JNE','J&T Express':'JT','SiCepat':'SCP','AnterAja':'ANT','Pos Indonesia':'POS'};
+var KURIR_DEMO=['JNE','J&T Express','SiCepat','AnterAja','Pos Indonesia'];
+var KURIR=KURIR_DEMO.concat(['ID Express','Ninja Xpress','Lion Parcel','SAP Express']);
+var KURIR_KODE={'JNE':'JNE','J&T Express':'JT','SiCepat':'SCP','AnterAja':'ANT','Pos Indonesia':'POS','ID Express':'IDE','Ninja Xpress':'NJV','Lion Parcel':'LNP','SAP Express':'SAP'};
 var KOTA=['Bandung','Surabaya','Semarang','Medan','Yogyakarta','Makassar','Denpasar','Bekasi'];
 var LAYANAN=['Reguler','Express','Cargo'];
 var PK_HARI={Reguler:3,Express:1,Cargo:5};
@@ -321,14 +322,14 @@ function genPaket(pen,today,seed){
   var ag=function(i){return diffDays(t0,list[i].tgl)},bI=-1,rI=-1,tI=-1;
   for(var q=0;q<list.length;q++){if(bI<0&&ag(q)>=5)bI=q;else if(rI<0&&ag(q)>=10)rI=q;else if(tI<0&&ag(q)>=4&&q%6!==1&&q%6!==4)tI=q}
   list.forEach(function(x,i){
-    var k=KURIR[i%KURIR.length],ly=i%6===1?'Express':i%6===4?'Cargo':'Reguler',hari=PK_HARI[ly],age=diffDays(t0,x.tgl),kota=KOTA[(i*3+1)%KOTA.length];
+    var k=KURIR_DEMO[i%KURIR_DEMO.length],ly=i%6===1?'Express':i%6===4?'Cargo':'Reguler',hari=PK_HARI[ly],age=diffDays(t0,x.tgl),kota=KOTA[(i*3+1)%KOTA.length];
     var late=i%4===0,arrive=hari+(late?2:0),st,tr=null;
     if(i===bI)st='Bermasalah';else if(i===rI)st='Retur';else if(i===tI)st='Transit';
     else if(age>=arrive){st='Diterima';tr=addDays(x.tgl,arrive)}
     else if(age>=2)st='Transit';else if(age>=1)st='Dikirim';else st='Dikemas';
     var berat=Math.round((1+rnd()*14)*2)/2,rate=ly==='Express'?15000:ly==='Cargo'?7000:9000,ong=Math.round(berat*rate/500)*500;
     n++;
-    var p={tgl:x.tgl,resi:KURIR_KODE[k]+pad(Math.floor(rnd()*1e9),9),faktur:x.faktur,pelanggan:x.pelanggan,tujuan:kota,kurir:k,layanan:ly,berat:berat,ongkir:ong,status:st,est:pkEst(x.tgl,ly),tglTerima:tr,penerima:tr?PN[i%PN.length]:'',ket:st==='Bermasalah'?'Alamat kurang lengkap, kurir menunggu konfirmasi pelanggan.':st==='Retur'?'Ditolak penerima, barang dikembalikan ke gudang.':'',tanggung:'Perusahaan'};
+    var p={tgl:x.tgl,resi:(KURIR_KODE[k]||'KRM')+pad(Math.floor(rnd()*1e9),9),faktur:x.faktur,pelanggan:x.pelanggan,tujuan:kota,kurir:k,layanan:ly,berat:berat,ongkir:ong,status:st,est:pkEst(x.tgl,ly),tglTerima:tr,penerima:tr?PN[i%PN.length]:'',ket:st==='Bermasalah'?'Alamat kurang lengkap, kurir menunggu konfirmasi pelanggan.':st==='Retur'?'Ditolak penerima, barang dikembalikan ke gudang.':'',tanggung:'Perusahaan'};
     out.push(p);
     lac.push.apply(lac,pkLacak(p));
   });
