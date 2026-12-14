@@ -88,3 +88,11 @@ Tab baru **Ringkasan Executive > Command Center** menampilkan papan gelap bergay
 ## Fee COD pada penjualan
 
 Di form Penjualan, bila Metode Pembayaran **COD**, muncul pilihan **Fee COD 2% atau 3%** dan kolom **Pembulatan total**. Fee = persen x (nilai barang sebelum diskon + ongkir), tanpa PPN dan tanpa pengurangan diskon. Total tagihan = nilai barang + PPN + ongkir + fee + pembulatan. Bila totalnya ganjil, isi pembulatan sendiri (boleh minus) atau tekan **Bulatkan ke Rp 100 terdekat**. Fee dan pembulatan ikut tersimpan pada Pesanan dan Penjualan (kolom opsional **Fee COD** dan **Pembulatan**), masuk ke piutang, dan tampil di nota. Di jurnal, fee dan pembulatan dikreditkan ke 6400 bersama ongkir, sehingga jurnal tetap seimbang. Pada sheet Google yang sudah ada, tambahkan dulu judul kolom "Fee COD" dan "Pembulatan" di sebelah kanan kolom terakhir sheet Pesanan dan Penjualan.
+
+## Sinkron dengan spreadsheet
+
+Data di dasbor mengikuti isi Google Sheets. Edit langsung di spreadsheet (ketik, tempel, tambah atau hapus baris) akan muncul di dasbor tanpa memuat ulang halaman, dengan notifikasi "Data diperbarui dari spreadsheet".
+
+- **Segera saat kembali ke dasbor:** begitu tab dasbor dibuka lagi, data yang sudah lebih dari 30 detik disegarkan.
+- **Otomatis di latar:** dasbor mengecek penanda versi tiap 5 detik, dan membaca ulang seluruh sheet paling lama tiap sekitar 80 detik sebagai jaring pengaman. Penyegaran ditunda selama Anda mengetik di sebuah form atau editor terbuka, lalu dilanjutkan sendiri.
+- **Pemicu Apps Script (disarankan, sekali saja):** tempel `Code.gs` terbaru, deploy ulang, lalu jalankan fungsi `pasangSinkron` sekali dari editor Apps Script dan setujui izinnya. Pemicu itu menangkap edit manual, tempel data, serta sisip atau hapus baris yang tidak ditangkap `onEdit` sederhana, sehingga dasbor langsung tahu ada perubahan. `matikanSinkron` melepasnya.

@@ -253,6 +253,7 @@ async function loadAll(silent,only,pre){
     if(!part)S.lastFull=Date.now();
     if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true;if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}}
     else{
+      var changedSrc=silent&&!part&&S.sig&&S.sig!==sig&&S.conn.state==='ok';
       var next=part?S.data:emptyData(),idx=part?S.idx:{},problems=part?S.problems:[];
       results.forEach(function(r){
         var o=toObjects(r.n,r.v);
@@ -261,6 +262,7 @@ async function loadAll(silent,only,pre){
         else{next[SCHEMA[r.n].key]=o.objs;idx[r.n]=o.idx}
         if(o.skipped&&!part)problems.push('Sheet '+r.n+': '+o.skipped+' baris dilewati karena tanggal tidak terbaca');
       });
+      if(changedSrc)S._srcChanged=true;
       S.data=next;S.idx=idx;S.titleMap=titleMap;S.missing=missing;S.problems=problems;S.sig=part?'':sig;
       S.demo=false;S.title=title;S.conn={state:'ok',at:new Date()};S.connMsg='';
       if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}
@@ -274,6 +276,7 @@ async function loadAll(silent,only,pre){
     else{S.conn={state:'error'};S.connMsg=errMsg(e)}
   }finally{S.busy=false}
   if(!skip)renderAll();
+  if(S._srcChanged){S._srcChanged=false;toast('Data diperbarui dari spreadsheet.')}
 }
 /* ---------- sinkron otomatis antar pengguna ---------- */
 function verMap(raw){
@@ -283,7 +286,7 @@ function verMap(raw){
 }
 function userBusy(){
   var ae=document.activeElement;
-  return !!(S.ed||(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))||Date.now()-(S.typeAt||0)<8000);
+  return !!(S.ed||(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.closest&&ae.closest('form'))||Date.now()-(S.typeAt||0)<8000);
 }
 /* Ambil hanya baris baru di bawah sheet (tanpa membaca ulang puluhan ribu baris lama). */
 async function syncTail(m,tail){
@@ -332,7 +335,15 @@ async function syncTick(){
   function act(){S.actAt=Date.now()}
   ['pointerdown','keydown','scroll'].forEach(function(ev){document.addEventListener(ev,act,{passive:true,capture:true})});
   document.addEventListener('input',function(){S.typeAt=Date.now()},true);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncTick()});
+  function segarkan(){
+    if(document.hidden||S.demo||S.conn.state!=='ok'||S.busy||S.syncing)return;
+    syncTick().then(function(){
+      if(S.busy||userBusy()||S.demo)return;
+      if(Date.now()-(S.lastFull||0)>30000)loadAll(true);
+    });
+  }
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)segarkan()});
+  window.addEventListener('focus',segarkan);
   (function loop(){
     var idle=Date.now()-(S.actAt||Date.now())>120000;
     setTimeout(function(){syncTick().then(loop,loop)},idle?20000:5000);

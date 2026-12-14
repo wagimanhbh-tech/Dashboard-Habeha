@@ -723,10 +723,8 @@ if(savedApps)S.apps=savedApps;
 var savedId=savedApps?'apps':(SHEET_TETAP||lsGet('dasbor.sheetId',''));
 if(savedId){S.sheetId=savedId;$('sheetUrl').value=savedApps?savedApps.url:savedId;loadAll(false)}
 setInterval(function(){
-  var ae=document.activeElement;
-  if(S.ed)return;
-  if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;
-  if(S.apps&&!S.noVer&&Date.now()-(S.lastFull||0)<170000)return;
+  if(userBusy())return;
+  if(S.apps&&!S.noVer&&Date.now()-(S.lastFull||0)<80000)return;
   if(S.conn.state==='ok'&&!S.busy&&!document.hidden)loadAll(true);
 },60000);
 

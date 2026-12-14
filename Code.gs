@@ -48,6 +48,46 @@ function onEdit(e) {
   } catch (x) {}
 }
 
+/* Pemicu terpasang (dipasang sekali lewat pasangSinkron): menangkap edit manual, tempel data, sisip atau hapus baris,
+   dan perubahan lewat API yang tidak ditangkap onEdit sederhana di atas. Dasbor lalu menyegarkan data dalam hitungan detik. */
+function sinkronEdit_(e) { onEdit(e); }
+function sinkronUbah_(e) {
+  try {
+    var l = LockService.getScriptLock();
+    if (!l.tryLock(3000)) return;
+    try {
+      var ss = SpreadsheetApp.getActiveSpreadsheet(), props = PropertiesService.getScriptProperties(), rows = rows_(ss), old = {};
+      try { old = JSON.parse(props.getProperty('ROWS') || '{}'); } catch (x) {}
+      var nm = [];
+      Object.keys(rows).forEach(function (k) { if (old[k] !== rows[k]) nm.push(k); });
+      Object.keys(old).forEach(function (k) { if (rows[k] === undefined && nm.indexOf(k) < 0) nm.push(k); });
+      if (e && e.changeType !== 'FORMAT') {
+        try { var a = ss.getActiveSheet().getName(); if (nm.indexOf(a) < 0) nm.push(a); } catch (x) {}
+      }
+      props.setProperty('ROWS', JSON.stringify(rows));
+      bump_(nm, nm);
+    } finally { l.releaseLock(); }
+  } catch (x) {}
+}
+/* Jalankan SEKALI dari editor Apps Script. Aman diulang: pemicu lama diganti. */
+function pasangSinkron() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    var h = t.getHandlerFunction();
+    if (h === 'sinkronEdit_' || h === 'sinkronUbah_') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('sinkronEdit_').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('sinkronUbah_').forSpreadsheet(ss).onChange().create();
+  PropertiesService.getScriptProperties().setProperty('ROWS', JSON.stringify(rows_(ss)));
+  Logger.log('Sinkron otomatis terpasang: setiap perubahan di spreadsheet akan langsung muncul di dasbor.');
+}
+function matikanSinkron() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    var h = t.getHandlerFunction();
+    if (h === 'sinkronEdit_' || h === 'sinkronUbah_') ScriptApp.deleteTrigger(t);
+  });
+}
+
 function many_(ss, ranges) {
   var byName = {};
   var titles = ss.getSheets().map(function (s) { byName[String(s.getName()).trim().toLowerCase()] = s.getName(); return s.getName(); });
