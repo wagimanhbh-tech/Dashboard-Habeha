@@ -580,6 +580,9 @@ document.addEventListener('click',function(e){
   else if(a==='bonus-add'){bonusAdd()}
   else if(a==='sale-rm'){var ci=+t.dataset.i;if(S.cart&&S.cart[ci]){S.cart.splice(ci,1);calcSale()}}
   else if(a==='pj-cols'){addPjCols()}
+  else if(a==='lk-year'){nxS().lkYear=+t.dataset.m;renderView()}
+  else if(a==='lk-pdf'){onLkExport('pdf',+t.dataset.y)}
+  else if(a==='lk-pptx'){onLkExport('pptx',+t.dataset.y)}
   else if(a==='cod-round'){var tt=saleTotals(),b0=tt.base+tt.fee,tg=Math.round(b0/100)*100;$('fBulat').value=tg-b0;calcSale()}
   else if(a==='sale-mode'){S.saleMode=t.dataset.m}
   else if(a==='sale-cancel'){S.saleEdit='';S.cart=[];renderView()}

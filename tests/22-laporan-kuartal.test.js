@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const fs=require('fs');const SP=__dirname+'/';const OUT=process.env.LK_OUT||'/tmp/claude-0/-home-claude/06668128-209c-55b9-b0ec-067632ed238d/scratchpad/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1400,height:1000}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.company='PT Contoh Sejahtera';T.afterAccess();location.hash='#lapkuartal'});await pg.waitForTimeout(900);
+console.log('slide pratinjau',await pg.locator('.lk-slide').count(),'tombol',await pg.locator('[data-act=lk-pdf]').count(),await pg.locator('[data-act=lk-pptx]').count());
+const r=await pg.evaluate(()=>{const T=window.__T,Y=new Date().getFullYear(),R=T.lkCalc(Y),sl=T.lkBuild(R);const pdf=T.lkPdf(sl),pp=T.lkPptx(sl,Y);return{n:sl.length,pdf:Array.from(pdf),pptx:Array.from(pp),svg:sl.map(s=>T.lkSvg(s))}});
+fs.writeFileSync(OUT+'lk.pdf',Buffer.from(r.pdf));fs.writeFileSync(OUT+'lk.pptx',Buffer.from(r.pptx));
+r.svg.forEach((s,i)=>fs.writeFileSync(OUT+'s'+(i+1)+'.svg',s));
+console.log('slide',r.n,'pdf bytes',r.pdf.length,'pptx bytes',r.pptx.length);
+console.log('NaN di svg',r.svg.some(s=>/NaN|undefined|Infinity/.test(s)));
+console.log('ERR',errs.join('|')||'none');await b.close()})();
