@@ -491,14 +491,16 @@ function v(id){var e=$(id);return e?e.value:''}
 function saleTotals(){
   var c=S.cart||[],sub=0;c.forEach(function(x){if(!x.bonus)sub+=x.qty*x.harga});
   var dis=Math.max(0,Math.min(Math.round(num(v('fDiskon'))),sub)),dpp=sub-dis,noPpn=v('fPpn')==='Tidak',ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax)),ong=Math.max(0,Math.round(num(v('fOngkir'))));
-  return{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,noPpn:noPpn,gross:dpp+ppn+ong};
+  var cod=v('fMetode')==='cod',base=dpp+ppn+ong,pct=cod?(parseFloat(v('fFeeCod'))||0):0,fee=Math.round(base*pct),bul=cod?Math.round(num(v('fBulat'))):0;
+  bul=Math.max(bul,-(base+fee));
+  return{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,noPpn:noPpn,cod:cod,pct:pct,fee:fee,bul:bul,base:base,gross:base+fee+bul};
 }
 function calcSale(){
   var el=$('fCalc');if(!el)return;
   var t=saleTotals(),cc=$('fCnt');
   if(cc)cc.textContent='('+(S.cart||[]).length+' item)';
   var sc=$('saleCart');var sg=JSON.stringify(S.cart||[]);if(sc&&sc.dataset.n!==sg){sc.innerHTML=saleCartHtml();sc.dataset.n=sg;labelTables()}
-  el.innerHTML='<div class="cl"><span>Subtotal barang</span><b>'+rp(t.sub)+'</b></div>'+(t.dis?'<div class="cl"><span>Diskon</span><b>-'+rp(t.dis)+'</b></div>':'')+'<div class="cl"><span>DPP</span><b>'+rp(t.dpp)+'</b></div><div class="cl"><span>PPN</span><b>'+rp(t.ppn)+'</b></div>'+(t.ong?'<div class="cl"><span>Ongkir</span><b>'+rp(t.ong)+'</b></div>':'')+'<div class="cl tot"><span>Total tagihan</span><b>'+rp(t.gross)+'</b></div>';
+  el.innerHTML='<div class="cl"><span>Subtotal barang</span><b>'+rp(t.sub)+'</b></div>'+(t.dis?'<div class="cl"><span>Diskon</span><b>-'+rp(t.dis)+'</b></div>':'')+'<div class="cl"><span>DPP</span><b>'+rp(t.dpp)+'</b></div><div class="cl"><span>PPN</span><b>'+rp(t.ppn)+'</b></div>'+(t.ong?'<div class="cl"><span>Ongkir</span><b>'+rp(t.ong)+'</b></div>':'')+(t.fee?'<div class="cl"><span>Fee COD ('+dec(t.pct*100)+'% dari '+rp(t.base)+')</span><b>'+rp(t.fee)+'</b></div>':'')+(t.bul?'<div class="cl"><span>Pembulatan</span><b>'+(t.bul<0?'-':'')+rp(Math.abs(t.bul))+'</b></div>':'')+'<div class="cl tot"><span>Total tagihan</span><b>'+rp(t.gross)+'</b></div>';
 }
 function cartStokCek(p,q){
   var di=sum((S.cart||[]).filter(function(x){return x.kode===p.kode}),function(x){return x.qty});
@@ -762,8 +764,8 @@ function stokOf(k){return S.data.stok.find(function(s){return s.kode===k})}
 function itemText(p){return itemsOf(p).map(function(x){var s=stokOf(x.kode);return(x.bonus==='V'?'Voucher '+x.lbl:(s?s.nama:x.kode))+' x'+x.qty+(x.bonus?' (bonus)':'')}).join('; ')}
 function ordT(p){
   var sub=0;itemsOf(p).forEach(function(x){if(!x.bonus)sub+=x.qty*x.harga});
-  var dis=Math.max(0,Math.min(p.diskon||0,sub)),dpp=sub-dis,ppn=p.ppn==='Tidak'?0:Math.round(dpp*ppnEff(S.tax)),ong=p.ongkir||0;
-  return{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,gross:dpp+ppn+ong};
+  var dis=Math.max(0,Math.min(p.diskon||0,sub)),dpp=sub-dis,ppn=p.ppn==='Tidak'?0:Math.round(dpp*ppnEff(S.tax)),ong=p.ongkir||0,fee=p.feeCod||0,bul=p.bulat||0;
+  return{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,fee:fee,bul:bul,gross:dpp+ppn+ong+fee+bul};
 }
 function alamatText(p){return[p.alamat,p.kec,p.kota,p.prov,p.kodepos].filter(Boolean).join(', ')}
 function roBlock(){var A=access();if(A.mode==='ok'&&roHere()){toast('Mode lihat saja: tidak bisa mengubah data.',true);return true}return false}
@@ -774,19 +776,20 @@ function fpSetupCard(){
   return'<section class="card s12"><h2>Sheet Pesanan belum ada</h2><p class="hint">Pesanan dan statusnya disimpan di sheet <b>Pesanan</b> (dan riwayat di sheet <b>Log</b>). Sheet lain tidak diubah.</p><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="Pesanan,Log"'+(S.busy?' disabled':'')+'>Buat sheet Pesanan dan Log</button></div></section>';
 }
 function pesananRow(o,status,no,tglKirim){
-  return{no:no,tgl:o.tgl,sales:o.sales,divisi:o.divisi,pelanggan:o.pel,hp:o.hp,prov:o.prov,kota:o.kota,kec:o.kec,kodepos:o.pos||'',alamat:o.alamat,metode:o.met,ekspedisi:o.eksp,ongkir:o.ong,diskon:o.dis,ppn:o.noPpn?'Tidak':'Ya',akun:o.ak,gudang:o.gud,item:itemsStr(o.items),status:status,resi:'',faktur:'',tglKirim:null,cat:o.cat||''};
+  return{no:no,tgl:o.tgl,sales:o.sales,divisi:o.divisi,pelanggan:o.pel,hp:o.hp,prov:o.prov,kota:o.kota,kec:o.kec,kodepos:o.pos||'',alamat:o.alamat,metode:o.met,ekspedisi:o.eksp,ongkir:o.ong,feeCod:o.fee||0,bulat:o.bul||0,diskon:o.dis,ppn:o.noPpn?'Tidak':'Ya',akun:o.ak,gudang:o.gud,item:itemsStr(o.items),status:status,resi:'',faktur:'',tglKirim:null,cat:o.cat||''};
 }
+function codToggle(){var c=v('fMetode')==='cod',a=$('fFeeL'),b=$('fBulatL');if(a)a.hidden=!c;if(b)b.hidden=!c;if(!c&&$('fBulat'))$('fBulat').value=0}
 function fillSale(){
   var f=S.saleFill;if(!f)return;S.saleFill=null;
   Object.keys(f).forEach(function(k){var e=$(k);if(e)e.value=f[k]});
   var fl=$('fAkunL');if(fl&&$('fMetode'))fl.hidden=v('fMetode')!=='lunas';
-  calcSale();
+  codToggle();calcSale();
 }
 function editDraft(no){
   var p=S.data.pesanan.find(function(x){return x.no===no});if(!p||p.status!=='Draft')return;
   S.cart=itemsOf(p).map(function(x){var s=stokOf(x.kode);return{kode:x.kode,nama:x.bonus==='V'?x.lbl:(s?s.nama:x.kode),kategori:s?s.kategori:'',qty:x.qty,harga:x.harga,bonus:x.bonus,lbl:x.lbl}});
   S.saleEdit=no;
-  S.saleFill={fTgl:iso(p.tgl||TODAY),fPel:p.pelanggan,fHp:p.hp,fProv:p.prov,fKota:p.kota,fKec:p.kec,fPos:p.kodepos||'',fAlamat:p.alamat,fCatatan:p.cat||'',fMetode:p.metode||'rekon',fEksp:p.ekspedisi,fOngkir:p.ongkir,fDiskon:p.diskon,fPpn:p.ppn||'Ya',fGud:p.gudang||GUDANG0,fAkun:p.akun||''};
+  S.saleFill={fTgl:iso(p.tgl||TODAY),fPel:p.pelanggan,fHp:p.hp,fProv:p.prov,fKota:p.kota,fKec:p.kec,fPos:p.kodepos||'',fAlamat:p.alamat,fCatatan:p.cat||'',fMetode:p.metode||'rekon',fEksp:p.ekspedisi,fOngkir:p.ongkir,fFeeCod:((p.feeCod||0)/Math.max(1,ordT(p).dpp+ordT(p).ppn+(p.ongkir||0))>0.025?'0.03':'0.02'),fBulat:p.bulat||0,fDiskon:p.diskon,fPpn:p.ppn||'Ya',fGud:p.gudang||GUDANG0,fAkun:p.akun||''};
   location.hash='#penjualan';
 }
 function saleSpec(o){
@@ -802,18 +805,18 @@ function saleSpec(o){
     if(need[k]>hv)return{err:'Stok '+p.nama+' di '+o.gud+' hanya '+nf.format(hv)+'. Pilih gudang lain atau transfer dulu.'};
   }
   var sub=0;items.forEach(function(x){sub+=Math.round(x.qty*x.harga)});
-  var dis=Math.max(0,Math.min(Math.round(o.dis||0),sub)),dpp=sub-dis,ppn=o.noPpn?0:Math.round(dpp*ppnEff(S.tax)),ong=Math.max(0,Math.round(o.ong||0)),gross=dpp+ppn+ong;
+  var dis=Math.max(0,Math.min(Math.round(o.dis||0),sub)),dpp=sub-dis,ppn=o.noPpn?0:Math.round(dpp*ppnEff(S.tax)),ong=Math.max(0,Math.round(o.ong||0)),fee=o.met==='cod'?Math.round(o.fee||0):0,bul=o.met==='cod'?Math.round(o.bul||0):0,gross=dpp+ppn+ong+fee+bul,tr=ong+fee+bul;
   var faktur=nextNo(S.data.penjualan,'faktur','INV-'+TODAY.getFullYear()+'-',4),paid=o.met==='lunas',ak=o.ak||'1100',cogs=0,left=dis,rows=[];
   items.forEach(function(x,i){
     var p=stokOf(x.kode),gl=Math.round(x.qty*x.harga),d=i===items.length-1?left:Math.round(dis*gl/(sub||1));
     if(d>left)d=left;left-=d;cogs+=x.qty*p.hpp;
     rows.push({tgl:o.tgl,faktur:faktur,pelanggan:o.pel,kategori:p.kategori,produk:p.nama,qty:x.qty,harga:x.harga,total:gl-d,status:paid?'Lunas':'Belum Lunas',kenaPpn:o.noPpn?'Tidak':'Ya',
-      sales:o.sales,divisi:o.divisi,hp:o.hp,prov:o.prov,kota:o.kota,kec:o.kec,kodepos:o.pos||'',alamat:o.alamat,metode:o.met==='cod'?'COD':'Non COD',ekspedisi:o.eksp,ongkir:i===0?ong:0,diskon:d,catatan:o.cat||''});
+      sales:o.sales,divisi:o.divisi,hp:o.hp,prov:o.prov,kota:o.kota,kec:o.kec,kodepos:o.pos||'',alamat:o.alamat,metode:o.met==='cod'?'COD':'Non COD',ekspedisi:o.eksp,ongkir:i===0?ong:0,feeCod:i===0?fee:0,bulat:i===0?bul:0,diskon:d,catatan:o.cat||''});
   });
   var ket='Penjualan '+faktur+' - '+o.pel,apps=[['Penjualan',rows]];
   if(paid)apps.push(['Kas',[{tgl:o.tgl,ket:'Penerimaan '+faktur+' - '+o.pel,jenis:'Masuk',akun:accName(ak),jumlah:gross}]]);
   else apps.push(['Piutang',[{faktur:faktur,pelanggan:o.pel,tglFaktur:o.tgl,jatuhTempo:addDays(o.tgl,o.met==='tempo'?30:14),jumlah:gross,dibayar:0}]]);
-  apps.push(['Jurnal',jLines(o.tgl,ket,[[paid?ak:'1300',gross,0],['4100',0,dpp],['2200',0,ppn],['6400',0,ong],['5100',cogs,0],['1400',0,cogs]])]);
+  apps.push(['Jurnal',jLines(o.tgl,ket,[[paid?ak:'1300',gross,0],['4100',0,dpp],['2200',0,ppn],['6400',tr<0?-tr:0,tr>0?tr:0],['5100',cogs,0],['1400',0,cogs]])]);
   var muts=[],ups=[],bStok=0,bVcr=0;
   items.forEach(function(x){muts.push(mutObj(faktur,'Pengeluaran',x.kode,o.gud,-x.qty,'Penjualan '+faktur+' - '+o.pel,o.tgl))});
   bons.forEach(function(x){
@@ -828,11 +831,11 @@ function saleSpec(o){
   }
   for(var kk in need){var pq=stokOf(kk);ups.push({sheet:'Stok',obj:pq,field:'stok',value:pq.stok-need[kk]})}
   apps.push(['Mutasi',muts]);
-  return{faktur:faktur,apps:apps,ups:ups,T:{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,gross:gross}};
+  return{faktur:faktur,apps:apps,ups:ups,T:{sub:sub,dis:dis,dpp:dpp,ppn:ppn,ong:ong,fee:fee,bul:bul,gross:gross}};
 }
 function readOrder(){
   var si=salesInfo();
-  return{tgl:pdate(v('fTgl')),pel:v('fPel').trim(),hp:v('fHp').trim(),prov:v('fProv'),kota:v('fKota').trim(),kec:v('fKec').trim(),pos:v('fPos').trim(),alamat:v('fAlamat').trim(),cat:v('fCatatan').trim(),met:v('fMetode'),eksp:v('fEksp'),ong:Math.max(0,Math.round(num(v('fOngkir')))),dis:Math.max(0,Math.round(num(v('fDiskon')))),noPpn:v('fPpn')==='Tidak',ak:v('fAkun')||'1100',gud:v('fGud')||GUDANG0,items:(S.cart||[]).map(function(x){return{kode:x.kode,qty:x.qty,harga:x.harga,bonus:x.bonus||'',lbl:x.lbl||''}}),sales:si.nama,divisi:si.divisi};
+  return{tgl:pdate(v('fTgl')),pel:v('fPel').trim(),hp:v('fHp').trim(),prov:v('fProv'),kota:v('fKota').trim(),kec:v('fKec').trim(),pos:v('fPos').trim(),alamat:v('fAlamat').trim(),cat:v('fCatatan').trim(),met:v('fMetode'),eksp:v('fEksp'),ong:Math.max(0,Math.round(num(v('fOngkir')))),dis:Math.max(0,Math.round(num(v('fDiskon')))),noPpn:v('fPpn')==='Tidak',ak:v('fAkun')||'1100',gud:v('fGud')||GUDANG0,items:(S.cart||[]).map(function(x){return{kode:x.kode,qty:x.qty,harga:x.harga,bonus:x.bonus||'',lbl:x.lbl||''}}),sales:si.nama,divisi:si.divisi,fee:saleTotals().fee,bul:saleTotals().bul};
 }
 function onSale(){
   var mode=S.saleMode||'pesan';S.saleMode='pesan';
@@ -841,6 +844,7 @@ function onSale(){
   if(!o.items.length||!o.items.some(function(x){return!x.bonus}))return fail('saleForm','Tambahkan minimal satu produk yang dijual (bonus saja tidak cukup).');
   if(!o.tgl||!o.pel)return fail('saleForm','Lengkapi tanggal dan nama customer.');
   if(mode!=='draft'&&String(o.hp).replace(/\D/g,'').length<8)return fail('saleForm','Isi No. HP / WhatsApp customer (minimal 8 angka).');
+  if(!S.demo&&(o.fee||o.bul)){var sh=mode==='langsung'?'Penjualan':'Pesanan';if(S.idx[sh]&&S.idx[sh].feeCod===undefined)return fail('saleForm','Sheet '+sh+' belum punya kolom "Fee COD" dan "Pembulatan". Tambahkan judul kedua kolom itu di sebelah kanan kolom terakhir, lalu simpan lagi.')}
   var gt=[];if(mode!=='draft'){gt=gateSale(o);if(!gt)return}
   if(mode==='langsung'){
     if(!S.demo){
@@ -856,13 +860,13 @@ function onSale(){
   if(S.saleEdit){
     var p=S.data.pesanan.find(function(x){return x.no===S.saleEdit});
     if(!p||p.status!=='Draft'){S.saleEdit='';return fail('saleForm','Draft tidak ditemukan atau sudah diproses.')}
-    var nv=pesananRow(o,status,p.no),fl=['pelanggan','hp','prov','kota','kec','kodepos','alamat','cat','metode','ekspedisi','ongkir','diskon','ppn','akun','gudang','item','status'],ups=[];
+    var nv=pesananRow(o,status,p.no),fl=['pelanggan','hp','prov','kota','kec','kodepos','alamat','cat','metode','ekspedisi','ongkir','diskon','ppn','akun','gudang','item','status','feeCod','bulat'],ups=[];
     fl.forEach(function(f){if(String(p[f]==null?'':p[f])!==String(nv[f]==null?'':nv[f]))ups.push({sheet:'Pesanan',obj:p,field:f,value:nv[f]})});
     if(!ups.length)ups.push({sheet:'Pesanan',obj:p,field:'status',value:status});
     return commit('saleForm',{updates:ups.concat(gt),ok:(mode==='draft'?'Draft ':'Pesanan ')+p.no+' diperbarui'+(mode==='draft'?'.':' dan masuk ke daftar pesanan (Perlu Dikemas).'),after:function(){S.cart=[];S.saleEdit='';renderView()}});
   }
   var no=nextNo(S.data.pesanan,'no','SO-'+TODAY.getFullYear()+'-',4);
-  commit('saleForm',{appends:[['Pesanan',[pesananRow(o,status,no)]]],updates:gt,ok:mode==='draft'?'Tersimpan sebagai draft '+no+'.':'Pesanan '+no+' masuk ke daftar pesanan (Perlu Dikemas), total '+rp(ordT({item:itemsStr(o.items),diskon:o.dis,ppn:o.noPpn?'Tidak':'Ya',ongkir:o.ong}).gross)+'.',after:function(){S.cart=[];renderView()}});
+  commit('saleForm',{appends:[['Pesanan',[pesananRow(o,status,no)]]],updates:gt,ok:mode==='draft'?'Tersimpan sebagai draft '+no+'.':'Pesanan '+no+' masuk ke daftar pesanan (Perlu Dikemas), total '+rp(ordT({item:itemsStr(o.items),diskon:o.dis,ppn:o.noPpn?'Tidak':'Ya',ongkir:o.ong,feeCod:o.fee,bulat:o.bul}).gross)+'.',after:function(){S.cart=[];renderView()}});
 }
 function validasiOrder(p){
   var it=itemsOf(p);
@@ -875,7 +879,7 @@ function validasiOrder(p){
   return'';
 }
 function shipSpec(p,resi){
-  var o={tgl:TODAY,pel:p.pelanggan,hp:p.hp,prov:p.prov,kota:p.kota,kec:p.kec,pos:p.kodepos||'',alamat:p.alamat,met:p.metode,eksp:p.ekspedisi,ong:p.ongkir,dis:p.diskon,noPpn:p.ppn==='Tidak',ak:p.akun||'1100',gud:p.gudang||GUDANG0,items:itemsOf(p),sales:p.sales,divisi:p.divisi,cat:p.cat||''};
+  var o={tgl:TODAY,pel:p.pelanggan,hp:p.hp,prov:p.prov,kota:p.kota,kec:p.kec,pos:p.kodepos||'',alamat:p.alamat,met:p.metode,eksp:p.ekspedisi,ong:p.ongkir,fee:p.feeCod||0,bul:p.bulat||0,dis:p.diskon,noPpn:p.ppn==='Tidak',ak:p.akun||'1100',gud:p.gudang||GUDANG0,items:itemsOf(p),sales:p.sales,divisi:p.divisi,cat:p.cat||''};
   var sp=saleSpec(o);if(sp.err)return sp;
   var apps=sp.apps;
   if(KURIR.indexOf(p.ekspedisi)>=0&&resi){
