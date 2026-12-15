@@ -1000,14 +1000,14 @@ function accessOf(rec,why){
   var raw=splitAkses(rec.akses),g=[],full={},part={},admin=isAdm(rec.peran);
   raw.forEach(function(t){var i=t.indexOf('/');if(i>0){var gid=t.slice(0,i);if(g.indexOf(gid)<0)g.push(gid);(part[gid]=part[gid]||[]).push(t.slice(i+1))}else{full[t]=1;if(g.indexOf(t)<0)g.push(t)}});
   Object.keys(full).forEach(function(k){delete part[k]});
-  if(admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'){GROUP_IDS.forEach(function(x){if(g.indexOf(x)<0)g.push(x)})}
+  if(admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'||rec.peran==='Auditor Internal'){GROUP_IDS.forEach(function(x){if(g.indexOf(x)<0)g.push(x)})}
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
   if(g.indexOf('mgtarget')<0&&g.some(function(x){return x==='finance'||x==='marketing'}))g.push('mgtarget');delete part.mgtarget;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');
-  var fullA=admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional';
-  return{mode:'ok',rec:rec,groups:g,tabs:admin?{}:part,admin:admin,ro:String(rec.mode).toLowerCase()==='lihat',edits:splitAkses(rec.aksesEdit),peran:rec.peran,nama:rec.nama,full:fullA,why:why||''};
+  var fullA=admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'||rec.peran==='Auditor Internal',aud=rec.peran==='Auditor Internal';
+  return{mode:'ok',rec:rec,groups:g,tabs:admin?{}:part,admin:admin,ro:aud||String(rec.mode).toLowerCase()==='lihat',edits:aud?['audit']:splitAkses(rec.aksesEdit),peran:rec.peran,nama:rec.nama,full:fullA,why:why||''};
 }
 function openAccess(note){return{mode:'open',groups:GROUP_IDS.concat(['pengguna','pengaturan']),admin:true,ro:false,peran:'Admin',full:true,note:note||''}}
 var LOGIN={mode:'login',groups:[],admin:false,ro:true,full:false};

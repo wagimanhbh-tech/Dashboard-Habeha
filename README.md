@@ -146,3 +146,15 @@ PPnBM selalu Rp0 karena dasbor belum memiliki data barang mewah. Kode di `src/js
 ## Pengaturan > Database
 
 Panel **Sumber data** (tautan Apps Script / Google Sheets, Hubungkan, Muat ulang, Siapkan sheet kosong, Kosongkan data, Putuskan) tidak lagi tampil di bagian atas setiap halaman. Pengaturan penting ini dipindah ke tab **Pengaturan > Database** yang hanya bisa dibuka Admin. Lencana status koneksi di header menjadi tautan ke tab ini untuk Admin. Pesan kesalahan yang dulu menyebut "panel Sumber data" kini menunjuk ke Pengaturan > Database.
+
+## Divisi Audit Internal
+
+Grup menu **Audit Internal** kini lengkap untuk divisi auditor:
+
+- **Jabatan Auditor Internal**: melihat semua menu dan laporan (mode baca saja), tetapi bisa mengisi menu Audit Internal. Tidak punya akses Pengaturan atau Pengguna.
+- **Program Audit** (sheet baru `AuditProgram`): rencanakan program per area dan periode, tetapkan auditor, lalu tutup dengan kesimpulan dan tingkat pengendalian. Jumlah temuan dihitung otomatis per program.
+- **Pengujian Sampel**: sampel acak, nilai terbesar, atau sistematis dari faktur penjualan, faktur pembelian, kas, jurnal, atau mutasi stok. Benih acak yang sama menghasilkan sampel yang sama, jadi bisa diulang.
+- **Review Akses**: konflik pemisahan tugas per pengguna, jumlah Admin, pengguna nonaktif yang masih aktif di log, penghapusan dan aktivitas di luar jam kerja.
+- **Laporan Audit** dan kelompok **Audit Internal** di menu Laporan: Laporan Hasil Audit Internal (ringkasan, ruang lingkup, hasil uji, rekonsiliasi, temuan, tindak lanjut, kesimpulan), Program dan Realisasi, Hasil Uji Kontrol, Register Temuan, Pemantauan Tindak Lanjut (umur keterlambatan), Matriks Risiko per Area, Review Akses, Ringkasan Jejak Aktivitas, dan Kertas Kerja Sampel. Semua bisa diunduh PDF atau CSV.
+
+Sheet `AuditProgram` dibuat lewat tombol di tab Program Audit. Tingkat pengendalian pada laporan dihitung otomatis dan hanya sebagai usulan.

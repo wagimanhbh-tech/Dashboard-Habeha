@@ -10,6 +10,7 @@ var DEMO_DESC={
  audit:'Ringkasan hasil pemeriksaan internal dan tingkat kepatuhan data.',
  audtemuan:'Catat temuan audit, penanggung jawab, dan tindak lanjutnya sampai selesai.',
  kualdata:'Pemeriksa kualitas data: 20 pengecekan otomatis, dengan perbaikan aman untuk beberapa masalah.',
+ audprogram:'Rencanakan program audit, tetapkan auditor, dan catat kesimpulan serta tingkat pengendalian.',audsampel:'Ambil sampel transaksi untuk diperiksa: acak, nilai terbesar, atau sistematis, dengan benih yang bisa diulang.',audakses:'Tinjau akses pengguna dan konflik pemisahan tugas.',audlaporan:'Laporan audit lengkap yang bisa diunduh sebagai PDF atau CSV.',
  auditlog:'Jejak siapa mengubah apa dan kapan di seluruh dasbor.',
  penjualan:'Catat penjualan: pilih produk, harga, diskon, PPN, ongkir, metode bayar (termasuk COD dengan fee), lalu cetak nota.',
  invoice:'Daftar invoice, status lunas atau belum, dan cetak ulang dokumen.',
