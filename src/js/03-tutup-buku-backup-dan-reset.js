@@ -108,11 +108,11 @@ var GROUPS=[
  {id:'persetujuan',l:'Persetujuan',tabs:[['antrean','Antrean'],['riwayat','Riwayat'],['apatur','Batas Persetujuan']]},
  {id:'pajak',l:'Pajak',tabs:[['ppn','PPN'],['pph','PPh'],['faktur','Faktur Pajak'],['spt','SPT Tahunan Badan'],['asetfiskal','Penyusutan Fiskal'],['kalender','Kalender Pajak']]},
  {id:'pengguna',l:'Pengguna',tabs:[['pengguna','Pengguna dan Akses']]},
- {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak'],['settoko','Akun Toko'],['setkurir','Kurir'],['alur','Alur dan Integrasi'],['setlog','Log Aktivitas'],['setbackup','Backup dan Reset'],['setlaporan','Laporan Terjadwal']]},
+ {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak'],['settoko','Akun Toko'],['setkurir','Kurir'],['setdb','Database'],['alur','Alur dan Integrasi'],['setlog','Log Aktivitas'],['setbackup','Backup dan Reset'],['setlaporan','Laporan Terjadwal']]},
  {id:'laporan',l:'Laporan',tabs:[['laporan','Laporan Keuangan'],['lapdivisi','Laporan per Divisi'],['grafiklaba','Grafik Laba Rugi'],['rekap','Rekap Periodik']]}
 ];
 var TABS=[];GROUPS.forEach(function(g){g.tabs.forEach(function(t){TABS.push(t[0])})});
-var TF={setkurir:'',lapkuartal:'',cc:'',pkongkir:'',kualdata:'',gajatah:'',gaminta:'',gastok:'q',gariwayat:'pq',gakeluar:'',gamasuk:'',rekonnon:'',inputcepat:'',setlaporan:'',pjtier:'',kasskenario:'',crm:'',labapesanan:'p',aturanalert:'',mgtpic:'',mprekon:'',mgtarget:'',grafiklaba:'p',kalbisnis:'p',lapdivisi:'p',saldoiklan:'',pkpeta:'p',pelanggan:'q',bandingan:'p',matchpo:'',prakiraan:'',jurnalberulang:'',apatur:'',budgetdiv:'p',penagihan:'',rekoncod:'',rekonbank:'',margin:'p',opnjadwal:'q',returbeli:'',pengingat:'',audit:'',audtemuan:'',auditlog:'q',invoice:'pq',terimaretur:'',asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
+var TF={setdb:'',setkurir:'',lapkuartal:'',cc:'',pkongkir:'',kualdata:'',gajatah:'',gaminta:'',gastok:'q',gariwayat:'pq',gakeluar:'',gamasuk:'',rekonnon:'',inputcepat:'',setlaporan:'',pjtier:'',kasskenario:'',crm:'',labapesanan:'p',aturanalert:'',mgtpic:'',mprekon:'',mgtarget:'',grafiklaba:'p',kalbisnis:'p',lapdivisi:'p',saldoiklan:'',pkpeta:'p',pelanggan:'q',bandingan:'p',matchpo:'',prakiraan:'',jurnalberulang:'',apatur:'',budgetdiv:'p',penagihan:'',rekoncod:'',rekonbank:'',margin:'p',opnjadwal:'q',returbeli:'',pengingat:'',audit:'',audtemuan:'',auditlog:'q',invoice:'pq',terimaretur:'',asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
 function groupOf(tab){for(var i=0;i<GROUPS.length;i++)for(var j=0;j<GROUPS[i].tabs.length;j++)if(GROUPS[i].tabs[j][0]===tab)return GROUPS[i];return GROUPS[0]}
 
 function loadTax(){
@@ -268,7 +268,7 @@ async function loadAll(silent,only,pre){
       if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}
       S.rowEnd=part?(S.rowEnd||{}):{};results.forEach(function(r){S.rowEnd[r.n]=r.v.length});
       if(part&&pre&&pre.ver){var vm=verMap(pre.ver);S.ver=S.ver||{};have.forEach(function(n){if(vm[n]!==undefined)S.ver[n]=vm[n]});if(pre.upd){var um=verMap(pre.upd);S.upd=S.upd||{};have.forEach(function(n){if(um[n]!==undefined)S.upd[n]=um[n]})}}
-      if(!silent)$('srcDetails').open=!!(missing.length||problems.length);
+      if(!silent){$('srcDetails').open=!!(missing.length||problems.length);if((missing.length||problems.length)&&(access().admin||(S.auth&&S.auth.isOwner)))toast('Ada sheet yang perlu disiapkan atau diperiksa. Buka Pengaturan > Database.',true)}
     }
   }catch(e){
     if(e&&e.code==='login_wajib'){S.token='';ssSet('dasbor.token','');if(S.conn.state==='ok'||S.who){S.who=null;ssSet('dasbor.who','')}S.conn={state:'locked'};S.connMsg='';S._gateHtml='';S.secure=true}
@@ -358,7 +358,7 @@ function connect(raw){
 }
 function disconnect(){
   S.apps=null;lsDel('dasbor.apps');S.sheetId='';S.title='';S.demo=true;S.data=emptyData();S.idx={};S.titleMap={};S.missing=[];S.problems=[];S.conn={state:'demo'};S.connMsg='';S.confirmSeed=false;
-  lsDel('dasbor.sheetId');$('sheetUrl').value='';$('srcDetails').open=true;renderAll();
+  lsDel('dasbor.sheetId');$('sheetUrl').value='';$('srcDetails').open=true;renderAll();if(access().admin||(S.auth&&S.auth.isOwner))location.hash='#setdb';
 }
 async function writeChunks(m,title,rows){
   var CH=2000;
@@ -686,6 +686,7 @@ function renderStatus(){
   else if(c.state==='ok')h='<span class="chip ok"><span class="dot"></span>Terhubung · '+esc(S.title)+' · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
   else if(c.state==='error')h='<span class="chip crit"><span class="dot"></span>Gagal terhubung</span>';
   else h='<span class="chip warn"><span class="dot"></span>Belum terhubung</span>';
+  if(access().admin||(S.auth&&S.auth.isOwner))h='<a href="#setdb" class="srclink" title="Buka Pengaturan > Database">'+h+'</a>';
   $('srcChip').innerHTML=h;
   renderUserChip();
   $('srcSummary').textContent=c.state==='ok'?'Dibaca dari '+S.title:'Hubungkan Google Sheets untuk memakai data sendiri';

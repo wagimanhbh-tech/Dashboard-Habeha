@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+const vis=()=>pg.evaluate(()=>{const d=document.getElementById('srcDetails');return {has:!!d,shown:!!d&&d.offsetParent!==null,inSlot:!!d&&!!d.closest('#srcSlot'),inHold:!!d&&!!d.closest('#srcHold')}});
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#umum'});await pg.waitForTimeout(500);
+const a=await vis();console.log('halaman lain: panel tersembunyi',a.has&&!a.shown&&a.inHold);
+await pg.evaluate(()=>{location.hash='#setdb'});await pg.waitForTimeout(700);
+const c=await vis();console.log('tab Database: panel tampil',c.shown&&c.inSlot);
+console.log('input URL & tombol hubungkan',await pg.locator('#sheetUrl').isVisible(),await pg.locator('#connBtn').isVisible());
+await pg.evaluate(()=>{location.hash='#kas'});await pg.waitForTimeout(500);
+const d=await vis();console.log('kembali: panel disimpan lagi',d.inHold&&!d.shown);
+await pg.evaluate(()=>{location.hash='#setdb'});await pg.waitForTimeout(600);
+console.log('muncul lagi',(await vis()).shown);
+console.log('ERR',errs.join('|')||'none');await b.close()})();

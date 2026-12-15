@@ -125,6 +125,7 @@ var DEMO_DESC={
  setumum:'Preferensi tampilan dan input, seperti periode awal dan PPN bawaan.',
  setpajak:'Parameter pajak yang dipakai perhitungan.',
  settoko:'Akun toko marketplace.',
+ setdb:'Menghubungkan Google Sheets atau Apps Script, memuat ulang data, menyiapkan sheet kosong, mengosongkan data, dan memutuskan koneksi.',
  setkurir:'Daftar kurir atau ekspedisi yang dipakai: tambah, urutkan, ubah kode resi, dan hapus.',
  alur:'Alur dokumen dan integrasi ke layanan lain.',
  setlog:'Log aktivitas sistem.',

@@ -981,6 +981,9 @@ a.btn{text-decoration:none}
 @media(max-width:800px){.rpt-grid{grid-template-columns:1fr}.rpt-q{max-width:none;flex:1 1 100%}}
 
 .kr-off td{opacity:.62}.kr-off td:last-child,.kr-off td:nth-child(4){opacity:1}
+
+.srclink{text-decoration:none;color:inherit}.srclink:hover .chip{filter:brightness(.96)}
+#srcSlot details.card{margin:0}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -1012,6 +1015,7 @@ a.btn{text-decoration:none}
     </div>
   </header>
 
+  <div id="srcHold" hidden>
   <details class="card" id="srcDetails">
     <summary><h2>Sumber data</h2><span class="hint" id="srcSummary"></span></summary>
     <div class="src-body">
@@ -1030,6 +1034,7 @@ a.btn{text-decoration:none}
       </details>
     </div>
   </details>
+  </div>
 
   <aside class="side" id="side"><div class="sbbrand"><div class="logo" aria-hidden="true">DU</div><div class="sbt"><b id="sbName">Dasbor Usaha</b><span>Dasbor manajemen</span></div></div><nav class="groups" id="groups" aria-label="Divisi"></nav></aside>
   <nav class="tabs" id="tabs" aria-label="Menu"></nav>
@@ -3269,11 +3274,11 @@ var GROUPS=[
  {id:'persetujuan',l:'Persetujuan',tabs:[['antrean','Antrean'],['riwayat','Riwayat'],['apatur','Batas Persetujuan']]},
  {id:'pajak',l:'Pajak',tabs:[['ppn','PPN'],['pph','PPh'],['faktur','Faktur Pajak'],['spt','SPT Tahunan Badan'],['asetfiskal','Penyusutan Fiskal'],['kalender','Kalender Pajak']]},
  {id:'pengguna',l:'Pengguna',tabs:[['pengguna','Pengguna dan Akses']]},
- {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak'],['settoko','Akun Toko'],['setkurir','Kurir'],['alur','Alur dan Integrasi'],['setlog','Log Aktivitas'],['setbackup','Backup dan Reset'],['setlaporan','Laporan Terjadwal']]},
+ {id:'pengaturan',l:'Pengaturan',tabs:[['setperusahaan','Perusahaan'],['setpengesahan','Pengesahan'],['setumum','Umum'],['setpajak','Pajak'],['settoko','Akun Toko'],['setkurir','Kurir'],['setdb','Database'],['alur','Alur dan Integrasi'],['setlog','Log Aktivitas'],['setbackup','Backup dan Reset'],['setlaporan','Laporan Terjadwal']]},
  {id:'laporan',l:'Laporan',tabs:[['laporan','Laporan Keuangan'],['lapdivisi','Laporan per Divisi'],['grafiklaba','Grafik Laba Rugi'],['rekap','Rekap Periodik']]}
 ];
 var TABS=[];GROUPS.forEach(function(g){g.tabs.forEach(function(t){TABS.push(t[0])})});
-var TF={setkurir:'',lapkuartal:'',cc:'',pkongkir:'',kualdata:'',gajatah:'',gaminta:'',gastok:'q',gariwayat:'pq',gakeluar:'',gamasuk:'',rekonnon:'',inputcepat:'',setlaporan:'',pjtier:'',kasskenario:'',crm:'',labapesanan:'p',aturanalert:'',mgtpic:'',mprekon:'',mgtarget:'',grafiklaba:'p',kalbisnis:'p',lapdivisi:'p',saldoiklan:'',pkpeta:'p',pelanggan:'q',bandingan:'p',matchpo:'',prakiraan:'',jurnalberulang:'',apatur:'',budgetdiv:'p',penagihan:'',rekoncod:'',rekonbank:'',margin:'p',opnjadwal:'q',returbeli:'',pengingat:'',audit:'',audtemuan:'',auditlog:'q',invoice:'pq',terimaretur:'',asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
+var TF={setdb:'',setkurir:'',lapkuartal:'',cc:'',pkongkir:'',kualdata:'',gajatah:'',gaminta:'',gastok:'q',gariwayat:'pq',gakeluar:'',gamasuk:'',rekonnon:'',inputcepat:'',setlaporan:'',pjtier:'',kasskenario:'',crm:'',labapesanan:'p',aturanalert:'',mgtpic:'',mprekon:'',mgtarget:'',grafiklaba:'p',kalbisnis:'p',lapdivisi:'p',saldoiklan:'',pkpeta:'p',pelanggan:'q',bandingan:'p',matchpo:'',prakiraan:'',jurnalberulang:'',apatur:'',budgetdiv:'p',penagihan:'',rekoncod:'',rekonbank:'',margin:'p',opnjadwal:'q',returbeli:'',pengingat:'',audit:'',audtemuan:'',auditlog:'q',invoice:'pq',terimaretur:'',asetdata:'q',asetfiskal:'',agenda:'',jualpic:'p',pkretur:'px',pkclaim:'pq',petty:'pq',gudanglap:'p',spt:'',mpsemua:'',settoko:'',mplazada:'',mpshopee:'',mptiktok:'',mpcair:'',mpmutasi:'',exec:'p',fpdaftar:'q',fpproses:'',fpcetak:'',setlog:'q',saldobank:'p',kasbank:'p',pindahkas:'p',pjbuat:'',pjdaftar:'pq',pjcair:'',setperusahaan:'',setpengesahan:'',setumum:'',setpajak:'',pkplg:'pq',jualbrand:'px',alur:'',ringkasan:'pcq',penjualan:'pcqx',stok:'cq',kas:'pq',piutang:'q',hutang:'q',anggaran:'p',proyeksi:'',jurnal:'pq',bukubesar:'p',saldo:'p',aset:'q',akun:'q',ppn:'p',pph:'pq',faktur:'pq',kalender:'',laporan:'p',gudang:'p',stokgudang:'cq',terima:'pqx',keluar:'pqx',transfer:'pqx',opname:'pqx',kartu:'',reorder:'q',alur:'',antrean:'',riwayat:'pq',pengguna:'q',beli:'p',po:'pq',terimapo:'',pemasok:'q',rekom:'q',pkdash:'px',pkdaftar:'pqx',pklacak:'',pkkurir:'px',pkkirim:'pqx',pkcair:'pqx',pksaldo:'p',pkimpor:'',mdhome:'',tutupbuku:'',setbackup:'',mdagregator:'q',mdekspor:'',rekap:'p',mkdash:'px',mktarget:'px',mkiklan:'pqx',mkkinerja:'px',mkbrand:'qx'};
 function groupOf(tab){for(var i=0;i<GROUPS.length;i++)for(var j=0;j<GROUPS[i].tabs.length;j++)if(GROUPS[i].tabs[j][0]===tab)return GROUPS[i];return GROUPS[0]}
 
 function loadTax(){
@@ -3429,7 +3434,7 @@ async function loadAll(silent,only,pre){
       if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}
       S.rowEnd=part?(S.rowEnd||{}):{};results.forEach(function(r){S.rowEnd[r.n]=r.v.length});
       if(part&&pre&&pre.ver){var vm=verMap(pre.ver);S.ver=S.ver||{};have.forEach(function(n){if(vm[n]!==undefined)S.ver[n]=vm[n]});if(pre.upd){var um=verMap(pre.upd);S.upd=S.upd||{};have.forEach(function(n){if(um[n]!==undefined)S.upd[n]=um[n]})}}
-      if(!silent)$('srcDetails').open=!!(missing.length||problems.length);
+      if(!silent){$('srcDetails').open=!!(missing.length||problems.length);if((missing.length||problems.length)&&(access().admin||(S.auth&&S.auth.isOwner)))toast('Ada sheet yang perlu disiapkan atau diperiksa. Buka Pengaturan > Database.',true)}
     }
   }catch(e){
     if(e&&e.code==='login_wajib'){S.token='';ssSet('dasbor.token','');if(S.conn.state==='ok'||S.who){S.who=null;ssSet('dasbor.who','')}S.conn={state:'locked'};S.connMsg='';S._gateHtml='';S.secure=true}
@@ -3519,7 +3524,7 @@ function connect(raw){
 }
 function disconnect(){
   S.apps=null;lsDel('dasbor.apps');S.sheetId='';S.title='';S.demo=true;S.data=emptyData();S.idx={};S.titleMap={};S.missing=[];S.problems=[];S.conn={state:'demo'};S.connMsg='';S.confirmSeed=false;
-  lsDel('dasbor.sheetId');$('sheetUrl').value='';$('srcDetails').open=true;renderAll();
+  lsDel('dasbor.sheetId');$('sheetUrl').value='';$('srcDetails').open=true;renderAll();if(access().admin||(S.auth&&S.auth.isOwner))location.hash='#setdb';
 }
 async function writeChunks(m,title,rows){
   var CH=2000;
@@ -3847,6 +3852,7 @@ function renderStatus(){
   else if(c.state==='ok')h='<span class="chip ok"><span class="dot"></span>Terhubung · '+esc(S.title)+' · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
   else if(c.state==='error')h='<span class="chip crit"><span class="dot"></span>Gagal terhubung</span>';
   else h='<span class="chip warn"><span class="dot"></span>Belum terhubung</span>';
+  if(access().admin||(S.auth&&S.auth.isOwner))h='<a href="#setdb" class="srclink" title="Buka Pengaturan > Database">'+h+'</a>';
   $('srcChip').innerHTML=h;
   renderUserChip();
   $('srcSummary').textContent=c.state==='ok'?'Dibaca dari '+S.title:'Hubungkan Google Sheets untuk memakai data sendiri';
@@ -4724,7 +4730,7 @@ async function downloadReport(kind,fmt){
 }
 
 /* ---------- render ---------- */
-var VIEWS={setkurir:viewSetKurir,lapkuartal:viewLapKuartal,cc:viewCommandCenter,pkongkir:viewSelisihOngkir,kualdata:viewKualData,returjual:viewReturJual,gajatah:viewGaJatah,gaminta:viewGaMinta,gastok:viewGaStok,gariwayat:viewGaRiwayat,gakeluar:viewGaKeluar,gamasuk:viewGaMasuk,rekonnon:viewRekonNon,inputcepat:viewInputCepat,setlaporan:viewLapJadwal,pjtier:viewPjTier,kasskenario:viewKasSkenario,crm:viewCrm,labapesanan:viewLabaPesanan,aturanalert:viewAlert,mgtpic:viewMgtPic,mprekon:viewMpRekon,mgtarget:viewMgTarget,grafiklaba:viewGrafikLaba,kalbisnis:viewKalBisnis,lapdivisi:viewLapDivisi,saldoiklan:viewSaldoIklan,pkpeta:viewPkPeta,pelanggan:viewPelanggan,bandingan:viewBandingan,matchpo:viewMatchPo,prakiraan:viewPrakiraan,jurnalberulang:viewJurnalBerulang,apatur:viewApAtur,budgetdiv:viewBudgetDiv,penagihan:viewPenagihan,rekoncod:viewRekonCod,rekonbank:viewRekonBank,margin:viewMargin,opnjadwal:viewOpnJadwal,returbeli:viewReturBeli,pengingat:viewPengingat,audit:viewAudit,audtemuan:viewAudTemuan,auditlog:viewLog,invoice:viewInvoice,terimaretur:viewRetur,asetdata:viewAsetData,asetfiskal:viewAsetFiskal,spt:viewSpt,mpsemua:viewMpSemua,settoko:viewSetToko,mpshopee:viewMpShopee,mptiktok:viewMpTiktok,mplazada:viewMpLazada,mpcair:viewMpCair,mpmutasi:viewMpMutasi,exec:viewExec,fpdaftar:viewFpDaftar,fpproses:viewFpProses,fpcetak:viewFpCetak,setlog:viewLog,tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkclaim:viewPkClaim,pkretur:viewPkRetur,jualpic:viewJualPic,agenda:viewAgenda,petty:viewPetty,gudanglap:viewGudangLap,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
+var VIEWS={setdb:viewSetDb,setkurir:viewSetKurir,lapkuartal:viewLapKuartal,cc:viewCommandCenter,pkongkir:viewSelisihOngkir,kualdata:viewKualData,returjual:viewReturJual,gajatah:viewGaJatah,gaminta:viewGaMinta,gastok:viewGaStok,gariwayat:viewGaRiwayat,gakeluar:viewGaKeluar,gamasuk:viewGaMasuk,rekonnon:viewRekonNon,inputcepat:viewInputCepat,setlaporan:viewLapJadwal,pjtier:viewPjTier,kasskenario:viewKasSkenario,crm:viewCrm,labapesanan:viewLabaPesanan,aturanalert:viewAlert,mgtpic:viewMgtPic,mprekon:viewMpRekon,mgtarget:viewMgTarget,grafiklaba:viewGrafikLaba,kalbisnis:viewKalBisnis,lapdivisi:viewLapDivisi,saldoiklan:viewSaldoIklan,pkpeta:viewPkPeta,pelanggan:viewPelanggan,bandingan:viewBandingan,matchpo:viewMatchPo,prakiraan:viewPrakiraan,jurnalberulang:viewJurnalBerulang,apatur:viewApAtur,budgetdiv:viewBudgetDiv,penagihan:viewPenagihan,rekoncod:viewRekonCod,rekonbank:viewRekonBank,margin:viewMargin,opnjadwal:viewOpnJadwal,returbeli:viewReturBeli,pengingat:viewPengingat,audit:viewAudit,audtemuan:viewAudTemuan,auditlog:viewLog,invoice:viewInvoice,terimaretur:viewRetur,asetdata:viewAsetData,asetfiskal:viewAsetFiskal,spt:viewSpt,mpsemua:viewMpSemua,settoko:viewSetToko,mpshopee:viewMpShopee,mptiktok:viewMpTiktok,mplazada:viewMpLazada,mpcair:viewMpCair,mpmutasi:viewMpMutasi,exec:viewExec,fpdaftar:viewFpDaftar,fpproses:viewFpProses,fpcetak:viewFpCetak,setlog:viewLog,tutupbuku:viewTutupBuku,setbackup:viewBackup,mdhome:viewMdHome,mdagregator:viewMdAgregator,mdekspor:viewMdEkspor,saldobank:viewSaldoBank,kasbank:viewKasBank,pindahkas:viewPindah,pjbuat:viewPaBuat,pjdaftar:viewPaDaftar,pjcair:viewPaCair,setperusahaan:viewSetPerusahaan,setpengesahan:viewSetPengesahan,setumum:viewSetUmum,setpajak:viewSetPajak,pkplg:viewPkPlg,jualbrand:viewJualBrand,ringkasan:viewRingkasan,penjualan:viewPenjualan,stok:viewStok,kas:viewKas,piutang:viewPiutang,hutang:viewHutang,anggaran:viewAnggaran,proyeksi:viewProyeksi,jurnal:viewJurnal,bukubesar:viewBuku,saldo:viewSaldo,aset:viewAset,akun:viewAkun,ppn:viewPpn,pph:viewPph,faktur:viewFaktur,kalender:viewKalender,laporan:viewLaporan,gudang:viewGudang,stokgudang:viewStokGudang,terima:viewTerima,keluar:viewKeluar,transfer:viewTransfer,opname:viewOpname,kartu:viewKartu,reorder:viewReorder,alur:viewAlur,antrean:viewAntrean,pengguna:viewPengguna,riwayat:viewRiwayat,beli:viewBeli,po:viewPo,terimapo:viewTerimaPo,pemasok:viewPemasok,rekom:viewRekom,pkdash:viewPkDash,pkdaftar:viewPkDaftar,pkclaim:viewPkClaim,pkretur:viewPkRetur,jualpic:viewJualPic,agenda:viewAgenda,petty:viewPetty,gudanglap:viewGudangLap,pklacak:viewPkLacak,pkkurir:viewPkKurir,pkkirim:viewPkKirim,pkcair:viewPkCair,pksaldo:viewPkSaldo,pkimpor:viewPkImpor,rekap:viewRekap,mkdash:viewMkDash,mktarget:viewMkTarget,mkiklan:viewMkIklan,mkkinerja:viewMkKinerja,mkbrand:viewMkBrand};
 function renderView(){
   if(S._rv){S._rvAgain=1;return}
   S._rv=1;
@@ -4769,11 +4775,13 @@ function fillRows(g){
   if(lastEl&&row>0&&row<12)setW(lastEl,wOf(lastEl)+12-row);
 }
 function renderView0(){
+  srcStash();
   var h,A=access();
   if(A.mode==='wait'||A.mode==='login'){$('view').innerHTML=blockedHtml(A);return}
   if(!canTab(S.tab)){var ft=firstTab();if(ft&&ft!==S.tab){S.tab=ft;renderNav()}else{$('view').innerHTML='<section class="card"><p class="empty">Anda tidak memiliki akses ke menu apa pun. Hubungi Admin.</p></section>';return}}
   try{h=VIEWS[S.tab]()}catch(e){h='<section class="card"><p class="msg err">Menu ini gagal ditampilkan: '+esc(shortMsg(e&&e.message))+'</p></section>';if(window.console)console.error(e)}
   $('view').innerHTML=accessNote()+h;
+  srcPlace();
   try{inputsFirst()}catch(_){}
   try{scanButtons()}catch(_){}
   applyReadOnly();
@@ -4966,7 +4974,7 @@ var TSUB={
  ga:[['Stok',['gastok']],['Barang Masuk dan Keluar',['gamasuk','gakeluar','gaminta']],['Riwayat dan Jatah',['gariwayat','gajatah']]],
  mgtarget:[['Kalkulator',['kalbisnis']],['Target',['mgtarget','mgtpic']]],
  pajak:[['Pajak Masa',['ppn','pph','faktur']],['Tahunan dan Fiskal',['spt','asetfiskal']],['Kalender',['kalender']]],
- pengaturan:[['Profil Usaha',['setperusahaan','setpengesahan','setumum','setpajak','settoko','setkurir']],['Sistem',['alur','setlog','setbackup','setlaporan']]]
+ pengaturan:[['Profil Usaha',['setperusahaan','setpengesahan','setumum','setpajak','settoko','setkurir']],['Sistem',['setdb','alur','setlog','setbackup','setlaporan']]]
 };
 function tabLink(t,cur,menu){return'<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(menu?' role="menuitem"':'')+'>'+esc(t[1])+'</a>'}
 function tabsHtml(g,cur){
@@ -8757,7 +8765,7 @@ function viewPkKurir(){
 function onPk(){
   var tgl=pdate(v('bTgl')),fak=v('bFak'),pel=v('bPel').trim(),kota=v('bKota').trim(),k=v('bKurir'),ly=v('bLay'),br=+v('bBerat')||0,ong=Math.round(num(v('bOng'))),tg=v('bTg'),ak=v('bAkun');
   if(!tgl||!pel||!kota)return fail('pkForm','Lengkapi tanggal, pelanggan, dan kota tujuan.');
-  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');
+  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');
   var resi=v('bResi').trim().toUpperCase();
   if(!resi){var base=krKode(k)+iso(tgl).slice(2).replace(/-/g,'');resi=base+pad(S.data.paket.filter(function(p){return p.resi.indexOf(base)===0}).length+1,3)}
   if(S.data.paket.some(function(p){return p.resi===resi}))return fail('pkForm','No resi '+resi+' sudah ada.');
@@ -8771,7 +8779,7 @@ function onPkTrack(){
   if(p.status==='Diterima')return fail('pkTrackForm','Paket sudah Diterima, status tidak bisa diubah lagi.');
   if((st==='Bermasalah'||st==='Retur')&&!ket)return fail('pkTrackForm','Isi keterangan (alasan gagal antar atau retur).');
   var bukti=v('tBukti').trim();if(bukti&&!/^https?:\/\/\S+$/i.test(bukti))return fail('pkTrackForm','Tautan bukti harus diawali http:// atau https:// tanpa spasi.');
-  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkTrackForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');
+  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkTrackForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');
   var ups=[{sheet:'Paket',obj:p,field:'status',value:st}],pen=v('tPen').trim();
   if(st==='Diterima'){ups.push({sheet:'Paket',obj:p,field:'tglTerima',value:tgl});ups.push({sheet:'Paket',obj:p,field:'penerima',value:pen||p.pelanggan})}
   if((st==='Bermasalah'||st==='Retur')&&ket)ups.push({sheet:'Paket',obj:p,field:'ket',value:ket});
@@ -8894,7 +8902,7 @@ function viewMkBrand(){
   return'<div class="grid"><section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> brand</span></div>'+(ul.length?'<p class="msg err">Kategori belum dipetakan ke brand: '+esc(ul.join(', '))+'.</p>':'')+table('mkbrand',cols,rows,{empty:'Belum ada brand. Tambahkan lewat formulir di bawah.'})+'</section>'+form+'</div>';
 }
 function mkReady(fid,sheets){
-  if(!S.demo){var miss=sheets.filter(function(s){return!S.idx[s]});if(miss.length){fail(fid,'Sheet '+miss.join(', ')+' belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');return false}}
+  if(!S.demo){var miss=sheets.filter(function(s){return!S.idx[s]});if(miss.length){fail(fid,'Sheet '+miss.join(', ')+' belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}}
   return true;
 }
 function onBrand(){
@@ -11066,7 +11074,7 @@ async function printForm(sheet,i){
 /* ---------- Persetujuan ---------- */
 S.role=lsGet('dasbor.role','Staf');
 function apReady(fid){
-  if(!S.demo&&!S.idx.Persetujuan){fail(fid,'Sheet Persetujuan belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');return false}
+  if(!S.demo&&!S.idx.Persetujuan){fail(fid,'Sheet Persetujuan belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}
   return true;
 }
 function docRef(sheet,o,i){return String(o.no||o.faktur||o.kode||('Baris '+(i+1)))}
@@ -12989,6 +12997,7 @@ var DEMO_DESC={
  setumum:'Preferensi tampilan dan input, seperti periode awal dan PPN bawaan.',
  setpajak:'Parameter pajak yang dipakai perhitungan.',
  settoko:'Akun toko marketplace.',
+ setdb:'Menghubungkan Google Sheets atau Apps Script, memuat ulang data, menyiapkan sheet kosong, mengosongkan data, dan memutuskan koneksi.',
  setkurir:'Daftar kurir atau ekspedisi yang dipakai: tambah, urutkan, ubah kode resi, dan hapus.',
  alur:'Alur dokumen dan integrasi ke layanan lain.',
  setlog:'Log aktivitas sistem.',
@@ -13340,6 +13349,19 @@ function rptFilter(q){
   cat.querySelector('.rpt-none').hidden=n>0;
   [].forEach.call(cat.querySelectorAll('.rpt-chip'),function(b){b.classList.toggle('dim',!!q)});
 }
+/* ---------- Pengaturan > Database: panel sumber data dipindah dari bagian atas semua halaman ---------- */
+/* Panel (#srcDetails) adalah satu elemen yang dipertahankan. Selain di tab Database ia disimpan di penampung tersembunyi (#srcHold),
+   supaya kode yang memakai id-nya tetap bekerja dan elemen tidak ikut terhapus saat tampilan digambar ulang. */
+function srcStash(){var d=$('srcDetails'),h=$('srcHold');if(d&&h&&d.parentNode!==h)h.appendChild(d)}
+function srcPlace(){var d=$('srcDetails'),s=$('srcSlot');if(d&&s){s.appendChild(d);if(!S._srcSeen){d.open=true;S._srcSeen=1}}}
+function viewSetDb(){
+  var c=S.conn,st=c.state==='ok'?'Terhubung':c.state==='loading'?'Memuat':c.state==='error'?'Gagal terhubung':S.demo?'Mode contoh (belum terhubung)':'Belum terhubung';
+  var miss=(S.missing||[]).length,prob=(S.problems||[]).length;
+  var info='<section class="card s12"><div class="cardhead"><h2>Database dan sumber data</h2><span class="note">Hanya Admin</span></div>'+
+    '<dl class="kv"><dt>Status</dt><dd>'+esc(st)+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet belum ada</dt><dd>'+(miss?esc(S.missing.join(', ')):'Tidak ada')+'</dd><dt>Catatan data</dt><dd>'+(prob?prob+' catatan, lihat pesan di panel di bawah':'Tidak ada')+'</dd></dl>'+
+    '<p class="hint" style="margin-top:10px">Pengaturan penting ini sebelumnya ada di bagian atas semua halaman dan terlihat oleh semua pengguna. Sekarang hanya bisa dibuka Admin lewat menu ini. Di sini Anda menghubungkan tautan Web App Apps Script atau Google Sheets, memuat ulang data, menyiapkan sheet kosong, mengosongkan data, dan memutuskan koneksi. Tombol <b>Kosongkan data</b> menghapus isi sheet, jadi gunakan dengan hati-hati dan buat backup lebih dulu di <a href="#setbackup">Backup dan Reset</a>.</p></section>';
+  return'<div class="grid">'+info+'<div class="s12" id="srcSlot"></div></div>';
+}
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -13553,7 +13575,7 @@ async function saveSettings(fid,map,okText){
   applySettings();renderBrand();
   var local=!S.demo&&!S.idx.Pengaturan;
   if(local||(!ups.length&&!apps.length)){
-    if(fid)setMsg(fid,local?'Tersimpan di peramban ini saja. Sheet Pengaturan belum ada: pilih "Siapkan sheet kosong" di panel Sumber data agar tersimpan di Google Sheets dan berlaku untuk semua pengguna.':'Tidak ada perubahan.',false);
+    if(fid)setMsg(fid,local?'Tersimpan di peramban ini saja. Sheet Pengaturan belum ada: pilih "Siapkan sheet kosong" di Pengaturan > Database agar tersimpan di Google Sheets dan berlaku untuk semua pengguna.':'Tidak ada perubahan.',false);
     renderKpis();renderView();return;
   }
   await commit(fid||'setQuiet',{appends:apps.length?[['Pengaturan',apps]]:[],updates:ups,ok:okText||'Pengaturan disimpan.'});
@@ -13618,7 +13640,7 @@ function viewSetUmum(){
     sel('suPer','Periode awal saat dasbor dibuka',SET_PERIODE.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(getSet('periode','bulan'))?' selected':'')+'>'+x[1]+'</option>'}).join(''))+
     sel('suPpn','PPN bawaan di form penjualan','<option value="Ya"'+(S.ppnDefault==='Ya'?' selected':'')+'>Dengan PPN</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option>'),
     'Simpan','Berlaku untuk semua pengguna dasbor ini; pilihan periode masih bisa diganti kapan saja di bilah filter.','s8');
-  var conn='<section class="card s4"><h2>Sumber data</h2><dl class="kv"><dt>Status</dt><dd>'+(S.conn.state==='ok'?'Terhubung':'Belum terhubung')+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet Pengaturan</dt><dd>'+(S.demo||S.idx.Pengaturan?'Ada':'Belum ada')+'</dd></dl><p class="hint" style="margin-top:8px">Hubungkan, putuskan, siapkan, atau kosongkan sheet lewat panel Sumber data di bagian atas halaman.</p></section>';
+  var conn='<section class="card s4"><h2>Sumber data</h2><dl class="kv"><dt>Status</dt><dd>'+(S.conn.state==='ok'?'Terhubung':'Belum terhubung')+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet Pengaturan</dt><dd>'+(S.demo||S.idx.Pengaturan?'Ada':'Belum ada')+'</dd></dl><p class="hint" style="margin-top:8px">Hubungkan, putuskan, siapkan, atau kosongkan sheet lewat <a href="#setdb">Pengaturan > Database</a>.</p></section>';
   return'<div class="grid">'+form+conn+'</div>';
 }
 function onSetUm(){setMsg('setUmForm','Menyimpan…',false);saveSettings('setUmForm',{periode:v('suPer'),ppnDefault:v('suPpn')},'Preferensi disimpan.')}
@@ -13653,7 +13675,7 @@ function uEditToggle(){var f=$('ueTree'),m=$('uMode');if(f&&m)f.hidden=m.value!=
 function userColsOk(fid){
   if(S.demo)return true;
   var ix=S.idx.Pengguna;
-  if(!ix){fail(fid,'Sheet Pengguna belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');return false}
+  if(!ix){fail(fid,'Sheet Pengguna belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}
   if(ix.userId===undefined||ix.sandi===undefined){fail(fid,'Tambahkan kolom "User ID" dan "Sandi" di sheet Pengguna (baris 1, di kanan kolom Aktif) lebih dulu.');return false}
   return true;
 }

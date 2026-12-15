@@ -968,3 +968,6 @@ a.btn{text-decoration:none}
 @media(max-width:800px){.rpt-grid{grid-template-columns:1fr}.rpt-q{max-width:none;flex:1 1 100%}}
 
 .kr-off td{opacity:.62}.kr-off td:last-child,.kr-off td:nth-child(4){opacity:1}
+
+.srclink{text-decoration:none;color:inherit}.srclink:hover .chip{filter:brightness(.96)}
+#srcSlot details.card{margin:0}

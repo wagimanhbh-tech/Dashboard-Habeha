@@ -266,7 +266,7 @@ function viewPkKurir(){
 function onPk(){
   var tgl=pdate(v('bTgl')),fak=v('bFak'),pel=v('bPel').trim(),kota=v('bKota').trim(),k=v('bKurir'),ly=v('bLay'),br=+v('bBerat')||0,ong=Math.round(num(v('bOng'))),tg=v('bTg'),ak=v('bAkun');
   if(!tgl||!pel||!kota)return fail('pkForm','Lengkapi tanggal, pelanggan, dan kota tujuan.');
-  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');
+  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');
   var resi=v('bResi').trim().toUpperCase();
   if(!resi){var base=krKode(k)+iso(tgl).slice(2).replace(/-/g,'');resi=base+pad(S.data.paket.filter(function(p){return p.resi.indexOf(base)===0}).length+1,3)}
   if(S.data.paket.some(function(p){return p.resi===resi}))return fail('pkForm','No resi '+resi+' sudah ada.');
@@ -280,7 +280,7 @@ function onPkTrack(){
   if(p.status==='Diterima')return fail('pkTrackForm','Paket sudah Diterima, status tidak bisa diubah lagi.');
   if((st==='Bermasalah'||st==='Retur')&&!ket)return fail('pkTrackForm','Isi keterangan (alasan gagal antar atau retur).');
   var bukti=v('tBukti').trim();if(bukti&&!/^https?:\/\/\S+$/i.test(bukti))return fail('pkTrackForm','Tautan bukti harus diawali http:// atau https:// tanpa spasi.');
-  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkTrackForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');
+  if(!S.demo&&(!S.idx.Paket||!S.idx.Lacak))return fail('pkTrackForm','Sheet Paket atau Lacak belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');
   var ups=[{sheet:'Paket',obj:p,field:'status',value:st}],pen=v('tPen').trim();
   if(st==='Diterima'){ups.push({sheet:'Paket',obj:p,field:'tglTerima',value:tgl});ups.push({sheet:'Paket',obj:p,field:'penerima',value:pen||p.pelanggan})}
   if((st==='Bermasalah'||st==='Retur')&&ket)ups.push({sheet:'Paket',obj:p,field:'ket',value:ket});
@@ -403,7 +403,7 @@ function viewMkBrand(){
   return'<div class="grid"><section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> brand</span></div>'+(ul.length?'<p class="msg err">Kategori belum dipetakan ke brand: '+esc(ul.join(', '))+'.</p>':'')+table('mkbrand',cols,rows,{empty:'Belum ada brand. Tambahkan lewat formulir di bawah.'})+'</section>'+form+'</div>';
 }
 function mkReady(fid,sheets){
-  if(!S.demo){var miss=sheets.filter(function(s){return!S.idx[s]});if(miss.length){fail(fid,'Sheet '+miss.join(', ')+' belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');return false}}
+  if(!S.demo){var miss=sheets.filter(function(s){return!S.idx[s]});if(miss.length){fail(fid,'Sheet '+miss.join(', ')+' belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}}
   return true;
 }
 function onBrand(){

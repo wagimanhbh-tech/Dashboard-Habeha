@@ -383,7 +383,7 @@ async function printForm(sheet,i){
 /* ---------- Persetujuan ---------- */
 S.role=lsGet('dasbor.role','Staf');
 function apReady(fid){
-  if(!S.demo&&!S.idx.Persetujuan){fail(fid,'Sheet Persetujuan belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');return false}
+  if(!S.demo&&!S.idx.Persetujuan){fail(fid,'Sheet Persetujuan belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}
   return true;
 }
 function docRef(sheet,o,i){return String(o.no||o.faktur||o.kode||('Baris '+(i+1)))}

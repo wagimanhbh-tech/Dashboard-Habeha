@@ -142,3 +142,7 @@ Tujuh laporan pajak baru (kelompok Pajak), semuanya bisa diunduh PDF dan CSV:
 - **Daftar Bukti Potong PPh Pembelian:** PPh 23, 4(2), dan 22 yang dipotong perusahaan.
 - **Daftar Bukti Potong PPh Penjualan:** PPh yang dipotong pelanggan. Catat di **Pajak > PPh** dengan jenis baru **PPh Dipotong Pelanggan** (status langsung Sudah Disetor, keterangan berisi pelanggan dan nomor bukti potong).
 PPnBM selalu Rp0 karena dasbor belum memiliki data barang mewah. Kode di `src/js/10l-laporan-pajak.js` dan `src/js/10m-katalog-laporan.js`; tes `tests/28-laporan-pajak.test.js`.
+
+## Pengaturan > Database
+
+Panel **Sumber data** (tautan Apps Script / Google Sheets, Hubungkan, Muat ulang, Siapkan sheet kosong, Kosongkan data, Putuskan) tidak lagi tampil di bagian atas setiap halaman. Pengaturan penting ini dipindah ke tab **Pengaturan > Database** yang hanya bisa dibuka Admin. Lencana status koneksi di header menjadi tautan ke tab ini untuk Admin. Pesan kesalahan yang dulu menyebut "panel Sumber data" kini menunjuk ke Pengaturan > Database.

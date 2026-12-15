@@ -211,7 +211,7 @@ async function saveSettings(fid,map,okText){
   applySettings();renderBrand();
   var local=!S.demo&&!S.idx.Pengaturan;
   if(local||(!ups.length&&!apps.length)){
-    if(fid)setMsg(fid,local?'Tersimpan di peramban ini saja. Sheet Pengaturan belum ada: pilih "Siapkan sheet kosong" di panel Sumber data agar tersimpan di Google Sheets dan berlaku untuk semua pengguna.':'Tidak ada perubahan.',false);
+    if(fid)setMsg(fid,local?'Tersimpan di peramban ini saja. Sheet Pengaturan belum ada: pilih "Siapkan sheet kosong" di Pengaturan > Database agar tersimpan di Google Sheets dan berlaku untuk semua pengguna.':'Tidak ada perubahan.',false);
     renderKpis();renderView();return;
   }
   await commit(fid||'setQuiet',{appends:apps.length?[['Pengaturan',apps]]:[],updates:ups,ok:okText||'Pengaturan disimpan.'});
@@ -276,7 +276,7 @@ function viewSetUmum(){
     sel('suPer','Periode awal saat dasbor dibuka',SET_PERIODE.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(getSet('periode','bulan'))?' selected':'')+'>'+x[1]+'</option>'}).join(''))+
     sel('suPpn','PPN bawaan di form penjualan','<option value="Ya"'+(S.ppnDefault==='Ya'?' selected':'')+'>Dengan PPN</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option>'),
     'Simpan','Berlaku untuk semua pengguna dasbor ini; pilihan periode masih bisa diganti kapan saja di bilah filter.','s8');
-  var conn='<section class="card s4"><h2>Sumber data</h2><dl class="kv"><dt>Status</dt><dd>'+(S.conn.state==='ok'?'Terhubung':'Belum terhubung')+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet Pengaturan</dt><dd>'+(S.demo||S.idx.Pengaturan?'Ada':'Belum ada')+'</dd></dl><p class="hint" style="margin-top:8px">Hubungkan, putuskan, siapkan, atau kosongkan sheet lewat panel Sumber data di bagian atas halaman.</p></section>';
+  var conn='<section class="card s4"><h2>Sumber data</h2><dl class="kv"><dt>Status</dt><dd>'+(S.conn.state==='ok'?'Terhubung':'Belum terhubung')+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet Pengaturan</dt><dd>'+(S.demo||S.idx.Pengaturan?'Ada':'Belum ada')+'</dd></dl><p class="hint" style="margin-top:8px">Hubungkan, putuskan, siapkan, atau kosongkan sheet lewat <a href="#setdb">Pengaturan > Database</a>.</p></section>';
   return'<div class="grid">'+form+conn+'</div>';
 }
 function onSetUm(){setMsg('setUmForm','Menyimpan…',false);saveSettings('setUmForm',{periode:v('suPer'),ppnDefault:v('suPpn')},'Preferensi disimpan.')}
@@ -311,7 +311,7 @@ function uEditToggle(){var f=$('ueTree'),m=$('uMode');if(f&&m)f.hidden=m.value!=
 function userColsOk(fid){
   if(S.demo)return true;
   var ix=S.idx.Pengguna;
-  if(!ix){fail(fid,'Sheet Pengguna belum ada. Pilih "Siapkan sheet kosong" di panel Sumber data lebih dulu.');return false}
+  if(!ix){fail(fid,'Sheet Pengguna belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}
   if(ix.userId===undefined||ix.sandi===undefined){fail(fid,'Tambahkan kolom "User ID" dan "Sandi" di sheet Pengguna (baris 1, di kanan kolom Aktif) lebih dulu.');return false}
   return true;
 }
