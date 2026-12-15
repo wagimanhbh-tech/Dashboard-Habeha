@@ -158,3 +158,15 @@ Grup menu **Audit Internal** kini lengkap untuk divisi auditor:
 - **Laporan Audit** dan kelompok **Audit Internal** di menu Laporan: Laporan Hasil Audit Internal (ringkasan, ruang lingkup, hasil uji, rekonsiliasi, temuan, tindak lanjut, kesimpulan), Program dan Realisasi, Hasil Uji Kontrol, Register Temuan, Pemantauan Tindak Lanjut (umur keterlambatan), Matriks Risiko per Area, Review Akses, Ringkasan Jejak Aktivitas, dan Kertas Kerja Sampel. Semua bisa diunduh PDF atau CSV.
 
 Sheet `AuditProgram` dibuat lewat tombol di tab Program Audit. Tingkat pengendalian pada laporan dihitung otomatis dan hanya sebagai usulan.
+
+## Pajak: perencanaan pajak dan kepatuhan
+
+Tiga tab baru di menu **Pajak**, dan tiga laporan di kelompok Pajak:
+
+- **Perencanaan Pajak (tax planning):** proyeksi peredaran dan penghasilan neto fiskal setahun, perbandingan PPh Badan antar skema (tarif umum, fasilitas Pasal 31E, PPh final UMKM) lengkap dengan syarat batas peredaran, skenario biaya tambahan dan pembelian aset (penyusutan fiskal menurut kelompok dan metode), serta daftar peluang dan hal yang perlu dijaga: skema termurah, kedekatan dengan batas Rp4,8 miliar, angsuran PPh 25 berlebih atau kurang, rugi fiskal, koreksi fiskal positif, tarif marginal per Rp1 juta biaya, dan PPN masukan tanpa faktur pajak. Asumsi tersimpan per tahun di Pengaturan.
+- **Kepatuhan Pajak:** skor dan 13 pemeriksaan: NPWP, kewajiban kalender terlewat, PPh terlambat setor atau lapor, angsuran PPh 25 bulanan, faktur pembelian tanpa nomor faktur pajak (termasuk yang lewat batas kredit 3 bulan), format 16 digit, nomor ganda, kesesuaian PPN dengan tarif, indikasi pemotongan PPh 23 atau 4(2) yang belum dicatat, aset tanpa kelompok pajak, dan isian SPT Tahunan.
+- **Rekap SPT Masa:** rekap PPh dan PPN per masa dengan batas setor dan lapor, status, keterlambatan, serta estimasi bunga dan denda. Bunga per bulan diatur sendiri karena tarifnya berubah berkala. Jenis pajak **PPN** kini tersedia di form Catat PPh agar setoran PPN tercatat.
+
+Semuanya perkiraan dari data di dasbor, bukan pengganti penelaahan konsultan pajak.
+
+Catatan teknis: id form baru diberi awalan khusus (`audSmpForm`, `txpForm`, `txbForm`) karena id form yang sama dipakai dua kali menyebabkan formulir lain ikut terpanggil.

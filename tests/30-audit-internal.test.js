@@ -21,8 +21,8 @@ console.log('program selesai',await pg.evaluate(()=>{const p=window.__T.S.data.a
 for(const h of ['#audsampel','#audakses','#audlaporan']){await pg.evaluate(x=>location.hash=x,h);await pg.waitForTimeout(500);console.log(h,'teks',await pg.evaluate(()=>document.getElementById('view').innerText.length>200))}
 await pg.evaluate(()=>location.hash='#audsampel');await pg.waitForTimeout(400);
 const smp=async()=>pg.evaluate(()=>[].map.call(document.querySelectorAll('#view table tbody tr'),r=>r.cells[2]&&r.cells[2].textContent).join(','));
-await pg.fill('#asN','5');await pg.click('#asForm button[type=submit],#asForm .btn.primary');await pg.waitForTimeout(400);const s1=await smp();
-await pg.fill('#asN','5');await pg.click('#asForm button[type=submit],#asForm .btn.primary');await pg.waitForTimeout(400);console.log('sampel sama dengan benih sama',s1===await smp(),s1.split(',').length);
+await pg.fill('#audSmpN','5');await pg.click('#audSmpForm button[type=submit],#audSmpForm .btn.primary');await pg.waitForTimeout(400);const s1=await smp();
+await pg.fill('#audSmpN','5');await pg.click('#audSmpForm button[type=submit],#audSmpForm .btn.primary');await pg.waitForTimeout(400);console.log('sampel sama dengan benih sama',s1===await smp(),s1.split(',').length);
 await pg.evaluate(()=>location.hash='#audlaporan');await pg.waitForTimeout(500);
 for(const k of ['audlap','audprog','audkontrol','audtemuanrpt','audtl','audrisiko','audakses','audjejak','audsampel']){
   const r=await pg.evaluate(k=>{const T=window.__T;const rep=T.buildReport(k,T.S.data,T.repOpts(k));return rep.sections.length+'|'+T.reportToCsv(rep).length},k);console.log('laporan',k,r)}
