@@ -724,7 +724,7 @@ function xDefs(tab){
   if(g==='marketing'){d.push({k:'brand',l:'Brand',all:'Semua brand',o:brandNames()});if(tab==='mkiklan'||tab==='mkkinerja')d.push({k:'platform',l:'Platform',all:'Semua platform',o:PLATFORM})}
   else if(tab==='pkkirim'){var pgr=S.data.pengiriman||[],cl2={};pgr.forEach(function(x){if(x.cs)cl2[x.cs]=1});d.push({k:'cs',l:'CS',all:'Semua CS',o:Object.keys(cl2).sort()},{k:'stp',l:'Status paket',all:'Semua status',o:PK_ST})}
   else if(tab==='pkcair'){var pcr=S.data.pencairan||[],pkm=kabMap(pcr),cl={};pcr.forEach(function(x){if(x.cs)cl[x.cs]=1});d.push({k:'cs',l:'CS',all:'Semua CS',o:Object.keys(cl).sort()},{k:'kab',l:'Kabupaten',all:'Semua kabupaten',o:Object.keys(pkm).map(function(k){return pkm[k]}).sort()})}
-  else if(g==='paket'&&['pkdash','pkdaftar','pkkurir','pkretur'].indexOf(tab)>=0){var kl=KURIR.slice();S.data.paket.forEach(function(p){if(p.kurir&&kl.indexOf(p.kurir)<0)kl.push(p.kurir)});d.push({k:'kurir',l:'Kurir',all:'Semua kurir',o:kl})}
+  else if(g==='paket'&&['pkdash','pkdaftar','pkkurir','pkretur'].indexOf(tab)>=0){var kl=KURIR_AKTIF.slice();S.data.paket.forEach(function(p){if(p.kurir&&kl.indexOf(p.kurir)<0)kl.push(p.kurir)});d.push({k:'kurir',l:'Kurir',all:'Semua kurir',o:kl})}
   else if(g==='warehouse'&&['terima','keluar','transfer','opname'].indexOf(tab)>=0)d.push({k:'gudang',l:'Gudang',all:'Semua gudang',o:gudangList(S.data)});
   else if(tab==='penjualan'||tab==='jualbrand')d.push({k:'brand',l:'Brand',all:'Semua brand',o:brandNames()});
   return d;
@@ -1050,7 +1050,7 @@ function saleCartHtml(){
 function saleFormHtml(){
   var pel={},kt={};S.data.penjualan.forEach(function(x){if(x.pelanggan)pel[x.pelanggan]=1;if(x.kota)kt[x.kota]=1});S.data.paket.forEach(function(x){if(x.tujuan)kt[x.tujuan]=1});
   var si=salesInfo(),m=S.msg.saleForm,miss=pjColsMissing(),c0=S.data.stok[0];
-  var ekspOpts='<option>Ambil sendiri / kurir toko</option>'+KURIR.map(function(k){return'<option>'+esc(k)+'</option>'}).join('');
+  var ekspOpts='<option>Ambil sendiri / kurir toko</option>'+KURIR_AKTIF.map(function(k){return'<option>'+esc(k)+'</option>'}).join('');
   var warn=miss.length?'<div class="banner warn" style="margin-bottom:12px"><span>Sheet Penjualan belum punya kolom: <b>'+esc(miss.join(', '))+'</b>. Tanpa kolom itu nama Sales dan data pengiriman tidak tersimpan.</span><button type="button" class="btn sm" data-act="pj-cols">Tambah kolom otomatis</button></div>':'';
   var prodOpts=S.data.stok.map(function(s){var out=!(s.stok>0);return'<option value="'+esc(s.kode)+'"'+(out?' disabled':'')+'>'+esc(s.kode+' - '+s.nama)+(out?' (STOK HABIS)':' ('+nf.format(s.stok)+')')+'</option>'}).join('');
   var left='<section class="card pcard"><h2>1. Pilih Produk <small>(bisa lebih dari 1 barang, harga bisa diedit)</small></h2>'+

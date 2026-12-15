@@ -582,7 +582,7 @@ document.addEventListener('click',function(e){
   else if(a==='bonus-add'){bonusAdd()}
   else if(a==='sale-rm'){var ci=+t.dataset.i;if(S.cart&&S.cart[ci]){S.cart.splice(ci,1);calcSale()}}
   else if(a==='pj-cols'){addPjCols()}
-  else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
+  else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-tog'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
   else if(a==='rpt-grp'){S.rptGrp=t.dataset.g;renderView()}
   else if(a==='rpt-pick'){S.rpt=t.dataset.k;S.rptGrp=t.dataset.g;renderView();var rp0=document.querySelector('.paper');if(rp0&&rp0.scrollIntoView)rp0.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='psx-sec'){psxToggle(t.dataset.k);renderView()}

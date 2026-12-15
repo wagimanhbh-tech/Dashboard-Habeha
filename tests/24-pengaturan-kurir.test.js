@@ -25,4 +25,22 @@ await pg.evaluate(()=>{location.hash='#pkdaftar'});await pg.waitForTimeout(500);
 const flt=await pg.evaluate(()=>{const s=[].slice.call(document.querySelectorAll('select')).find(x=>[].some.call(x.options,o=>/Semua kurir/.test(o.text)));return s?[].map.call(s.options,o=>o.text).join(' | '):'tidak ada'});console.log('filter kurir',flt);
 await pg.evaluate(()=>{location.hash='#setkurir'});await pg.waitForTimeout(500);
 await pg.click('[data-act=kr-reset]');await pg.waitForTimeout(500);console.log('reset',await rows());
+
+// edit nama + nonaktif
+const before=await pg.evaluate(()=>window.__T.S.data.paket.filter(p=>p.kurir==='JNE').length);
+await pg.fill('.krn[data-kn="JNE"]','JNE Express');await pg.fill('.krk[data-kn="JNE"]','JNX');await pg.click('[data-act=kr-codes]');await pg.waitForTimeout(700);
+const ren=await pg.evaluate(()=>{const D=window.__T.S.data;return{jne:D.paket.filter(p=>p.kurir==='JNE').length,baru:D.paket.filter(p=>p.kurir==='JNE Express').length,nama:[].slice.call(document.querySelectorAll('.krn')).map(e=>e.value)[0],kode:[].slice.call(document.querySelectorAll('.krk')).map(e=>e.value)[0]}});
+console.log('ganti nama: paket JNE sebelum',before,'-> sesudah',JSON.stringify(ren));
+await pg.fill('.krn[data-kn="SiCepat"]','jne express');await pg.click('[data-act=kr-codes]');await pg.waitForTimeout(300);console.log('nama kembar ->',await pg.locator('[data-for=krCodes]').innerText());
+await pg.evaluate(()=>{location.hash='#setkurir'});await pg.waitForTimeout(300);
+const ipos=await pg.evaluate(()=>[].slice.call(document.querySelectorAll('.krn')).findIndex(e=>e.dataset.kn==='Pos Indonesia'));
+await pg.click('[data-act=kr-tog][data-i="'+ipos+'"]');await pg.waitForTimeout(500);
+console.log('status Pos:',await pg.evaluate(i=>document.querySelectorAll('tbody tr')[i].innerText.replace(/\s+/g,' ').slice(0,60),ipos),'| tombol hapus nonaktif:',await pg.locator('[data-act=kr-del][data-i="'+ipos+'"]').isDisabled());
+await pg.evaluate(()=>{location.hash='#penjualan'});await pg.waitForTimeout(600);
+const op2=await pg.evaluate(()=>{const s=[].slice.call(document.querySelectorAll('select')).find(x=>[].some.call(x.options,o=>/Ambil sendiri/.test(o.text)));return[].map.call(s.options,o=>o.text)});
+console.log('form penjualan: ada JNE Express',op2.includes('JNE Express'),'| ada Pos (nonaktif)',op2.includes('Pos Indonesia'));
+await pg.evaluate(()=>{location.hash='#setkurir'});await pg.waitForTimeout(400);
+await pg.click('[data-act=kr-tog][data-i="'+ipos+'"]');await pg.waitForTimeout(500);
+await pg.evaluate(()=>{location.hash='#penjualan'});await pg.waitForTimeout(500);
+console.log('diaktifkan lagi: ada Pos',await pg.evaluate(()=>[].some.call(document.querySelectorAll('select option'),o=>o.text==='Pos Indonesia')));
 console.log('ERR',errs.join('|')||'none');await b.close()})();

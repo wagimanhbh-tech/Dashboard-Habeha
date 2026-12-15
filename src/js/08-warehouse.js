@@ -208,7 +208,7 @@ function viewPkBuat(){
   var form=formCard('pkForm','Buat paket pengiriman',
     inp('bTgl','Tanggal kirim','type="date" required value="'+iso(TODAY)+'"')+sel('bFak','Faktur penjualan','<option value="">Tanpa faktur</option>'+fo,'wide')+
     inp('bPel','Pelanggan / penerima','required autocomplete="off"','wide')+inp('bKota','Kota tujuan','required autocomplete="off" list="dlKota"')+'<datalist id="dlKota">'+KOTA.map(function(k){return'<option value="'+k+'">'}).join('')+'</datalist>'+
-    sel('bKurir','Kurir',KURIR.map(function(k){return'<option>'+esc(k)+'</option>'}).join(''))+sel('bLay','Layanan',LAYANAN.map(function(k){return'<option>'+k+'</option>'}).join(''))+
+    sel('bKurir','Kurir',KURIR_AKTIF.map(function(k){return'<option>'+esc(k)+'</option>'}).join(''))+sel('bLay','Layanan',LAYANAN.map(function(k){return'<option>'+k+'</option>'}).join(''))+
     inp('bBerat','Berat (kg)','type="number" min="0" step="0.5" value="1"')+inp('bOng','Ongkir (Rp)','type="number" min="0" step="500" value="0"')+
     sel('bTg','Ongkir ditanggung','<option>Perusahaan</option><option>Pelanggan</option>')+sel('bAkun','Dibayar dari',cashOptions())+
     inp('bResi','No resi','autocomplete="off" placeholder="Kosongkan untuk dibuat otomatis"')+inp('bKet','Catatan','autocomplete="off"','wide'),
