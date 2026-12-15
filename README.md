@@ -122,3 +122,12 @@ Menu **Pengaturan** dan **Pengguna** hanya tampil untuk akun berjabatan **Admin*
 ## Demo menu per akun
 Tombol **?** di bagian atas membuka tur pengguna; di langkah pertama dan terakhir ada tombol **Demo semua menu saya**. Demo menelusuri menu dan sub menu yang benar-benar ada di akun itu (sesuai jabatan dan akses yang diberikan Admin), satu per satu: halaman aslinya terbuka di belakang, dan kartu panduan di pojok kanan bawah menjelaskan fungsinya, dengan tombol Sebelumnya, Berikutnya, Menu berikutnya, dan daftar semua menu untuk melompat. Demo hanya berpindah halaman, tidak mengubah data.
 Admin bisa menjalankan demo atas nama akun lain: di menu **Pengguna**, tombol **Demo menu** di baris pengguna membuka tampilan pratinjau akun itu lalu memulai demonya (keluar lewat banner "Pratinjau"). Deskripsi tiap sub menu ada di `DEMO_DESC` pada `src/js/10j-demo-menu.js`; tes `tests/26-demo-menu.test.js`.
+
+## Laporan faktur penjualan (menu Laporan > Laporan Keuangan)
+Lima laporan baru di daftar Jenis laporan (periode mengikuti filter, ada tombol PDF dan CSV dengan kolom pengesahan):
+- **Rincian Faktur Penjualan per Penjual:** ringkasan per penjual (faktur, qty, penjualan, porsi, rata-rata per faktur) lalu rincian faktur tiap penjual dengan subtotal. Nama dari kolom Sales; tanpa nama masuk "Tanpa penjual".
+- **Rincian Faktur Penjualan per Brand:** ringkasan per brand, lalu faktur tiap brand. Faktur campuran brand muncul di tiap brand dengan nilai barang brand itu saja.
+- **Rincian Faktur Penjualan per Hari:** ringkasan harian berurutan tanggal, lalu faktur tiap hari dengan total harian.
+- **Grafik Penjualan Bulanan:** grafik batang penjualan dan retur per bulan (maksimal 12 bulan terakhir pada periode; pilih "Tahun ini" untuk setahun) dan tabel per bulan dengan perubahan dibanding bulan lalu.
+- **Rincian Retur Penjualan:** daftar retur dari sheet ReturJual dengan ringkasan per kondisi barang dan per penyelesaian.
+Nilai penjualan sebelum PPN; faktur berstatus Retur ditandai dan tidak masuk total. Kode di `src/js/10k-laporan-faktur.js`, tes `tests/27-laporan-faktur.test.js`.
