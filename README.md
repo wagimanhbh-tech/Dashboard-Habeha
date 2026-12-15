@@ -131,3 +131,13 @@ Lima laporan baru di daftar Jenis laporan (periode mengikuti filter, ada tombol 
 - **Grafik Penjualan Bulanan:** grafik batang penjualan dan retur per bulan (maksimal 12 bulan terakhir pada periode; pilih "Tahun ini" untuk setahun) dan tabel per bulan dengan perubahan dibanding bulan lalu.
 - **Rincian Retur Penjualan:** daftar retur dari sheet ReturJual dengan ringkasan per kondisi barang dan per penyelesaian.
 Nilai penjualan sebelum PPN; faktur berstatus Retur ditandai dan tidak masuk total. Kode di `src/js/10k-laporan-faktur.js`, tes `tests/27-laporan-faktur.test.js`.
+
+## Laporan pajak dan katalog laporan
+Menu **Laporan > Laporan Keuangan** kini berupa **katalog laporan** yang dikelompokkan menurut menu (Penjualan, Monitoring Paket, Marketing, Warehouse, Purchasing, Finance, Accounting, Pajak). Klik chip kelompok untuk melihat kartu laporannya, atau ketik di kotak cari untuk mencari di semua kelompok. Klik kartu untuk membuka laporannya; pilihan jenis laporan di bawahnya juga dikelompokkan per menu. Hanya laporan yang boleh diakses akun Anda yang tampil.
+Tujuh laporan pajak baru (kelompok Pajak), semuanya bisa diunduh PDF dan CSV:
+- **Daftar PPN/PPnBM Keluaran** dan **Daftar PPN/PPnBM Masukan** (masukan menandai faktur yang belum punya nomor faktur pajak).
+- **Rekonsiliasi PPN Lebih/Kurang Bayar:** per masa, dengan kompensasi lebih bayar ke masa berikutnya dan setoran yang tercatat.
+- **Faktur Penjualan SPT Masa PPN** dan **Faktur Pembelian SPT Masa PPN:** dikelompokkan per masa pajak; pembelian dipisah antara yang dapat dikreditkan dan yang belum bernomor faktur pajak.
+- **Daftar Bukti Potong PPh Pembelian:** PPh 23, 4(2), dan 22 yang dipotong perusahaan.
+- **Daftar Bukti Potong PPh Penjualan:** PPh yang dipotong pelanggan. Catat di **Pajak > PPh** dengan jenis baru **PPh Dipotong Pelanggan** (status langsung Sudah Disetor, keterangan berisi pelanggan dan nomor bukti potong).
+PPnBM selalu Rp0 karena dasbor belum memiliki data barang mewah. Kode di `src/js/10l-laporan-pajak.js` dan `src/js/10m-katalog-laporan.js`; tes `tests/28-laporan-pajak.test.js`.

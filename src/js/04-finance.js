@@ -341,7 +341,7 @@ function viewPph(){
   ];
   var now=new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1);
   var form=formCard('pjkForm','Catat PPh',
-    sel('pjJenis','Jenis pajak','<option>PPh 21</option><option selected>PPh 23</option><option>PPh 4(2)</option><option>PPh 25</option>')+
+    sel('pjJenis','Jenis pajak','<option>PPh 21</option><option selected>PPh 23</option><option>PPh 4(2)</option><option>PPh 25</option><option>'+PPH_PLG+'</option>')+
     sel('pjBulan','Masa pajak',MONTHS.map(function(m,i){return'<option value="'+(i+1)+'"'+(i===now.getMonth()?' selected':'')+'>'+BULAN[i]+'</option>'}).join(''))+
     inp('pjTahun','Tahun','type="number" min="2000" step="1" required value="'+now.getFullYear()+'"')+
     inp('pjDasar','Dasar pengenaan (Rp)','type="number" min="0" step="1"')+inp('pjTarif','Tarif (%)','type="number" min="0" step="0.01" placeholder="Otomatis dari parameter"')+
@@ -402,8 +402,8 @@ function viewLaporan(){
   if(!allowedReport(S.rpt)){var rl=reportsAllowed();if(rl.length)S.rpt=rl[0][0]}
   var kind=S.rpt,rep=buildReport(kind,S.data,repOpts(kind));
   var akunSel=kind==='kartustok'?kartuSel():kind==='bukubesar'?sel('rptAkun','Akun','<option value="all">Semua akun</option>'+acctOptions(S.rptAkun)):'';
-  return'<div class="grid"><section class="card s12"><div class="cardhead"><h2>Laporan keuangan</h2><span class="note">'+periodName()+'</span></div>'+
-    '<div class="form-grid" style="margin-top:12px">'+sel('rptKind','Jenis laporan',reportsAllowed().map(function(r){return'<option value="'+r[0]+'"'+(r[0]===kind?' selected':'')+'>'+esc(r[1])+'</option>'}).join(''),'wide')+akunSel+inp('rptCo','Nama perusahaan di kop','value="'+esc(S.company)+'" autocomplete="off"','wide')+inp('rptBuat','Nama pembuat (opsional)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('rptMgr','Nama Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off" placeholder="Disetujui oleh"')+inp('rptGm','Nama General Manager','value="'+esc(S.signGm)+'" autocomplete="off" placeholder="Diketahui oleh"')+
+  return'<div class="grid">'+rptCatalog(kind)+'<section class="card s12"><div class="cardhead"><h2>Laporan terpilih: '+esc(rptName(kind))+'</h2><span class="note">'+periodName()+'</span></div>'+
+    '<div class="form-grid" style="margin-top:12px">'+sel('rptKind','Jenis laporan',rptOptions(kind),'wide')+akunSel+inp('rptCo','Nama perusahaan di kop','value="'+esc(S.company)+'" autocomplete="off"','wide')+inp('rptBuat','Nama pembuat (opsional)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('rptMgr','Nama Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off" placeholder="Disetujui oleh"')+inp('rptGm','Nama General Manager','value="'+esc(S.signGm)+'" autocomplete="off" placeholder="Diketahui oleh"')+
     '<div class="actions"><button type="button" class="btn primary" data-dl="pdf|'+kind+'">Unduh PDF</button><button type="button" class="btn" data-dl="csv|'+kind+'">Unduh CSV</button></div></div>'+
     '<p class="hint" style="margin-top:10px">Setiap laporan dan form memuat kolom pengesahan: dibuat oleh staf divisi, disetujui Manager Operasional, dan diketahui General Manager. Nama boleh dikosongkan untuk ditulis tangan. Pilih periode di atas. Neraca dan Neraca Saldo dihitung sampai akhir periode. Tombol cetak langsung tidak tersedia di halaman ini, jadi unduh PDF lalu cetak dari penampil PDF. CSV memakai pemisah titik koma dan bisa dibuka di Excel.</p></section><div class="s12">'+reportHtml(rep)+'</div></div>';
 }

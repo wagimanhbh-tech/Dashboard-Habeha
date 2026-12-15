@@ -953,3 +953,16 @@ a.btn{text-decoration:none}
 .demo-chip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:999px;padding:3px 10px;cursor:pointer}.demo-chip small{color:var(--fg-2)}
 .demo-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.demo-chip.on small{color:#fff}
 @media(max-width:1099px){.demo{right:8px;left:8px;width:auto;bottom:72px;max-height:55vh}}
+
+/* Katalog laporan */
+.rpt-q{min-width:220px;max-width:320px;flex:0 1 280px}
+.rpt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rpt-chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:999px;padding:5px 14px;cursor:pointer}
+.rpt-chip small{color:var(--fg-2);font-weight:500}.rpt-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.rpt-chip.on small{color:#fff}.rpt-chip.dim{opacity:.5}
+.rpt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+.rpt-card{display:flex;gap:14px;align-items:flex-start;text-align:left;font:inherit;color:var(--fg);background:none;border:1px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer}
+.rpt-card[hidden]{display:none}.rpt-card:hover,.rpt-card:focus-visible{background:var(--surface-2);outline:none}
+.rpt-card.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.rpt-ic{flex:none;width:44px;height:44px;color:var(--accent)}.rpt-ic svg{width:100%;height:100%}
+.rpt-tx{display:grid;gap:2px;min-width:0}.rpt-tx b{font-size:15px;font-weight:600}.rpt-tx small{font-size:13px;color:var(--fg-2);line-height:1.35}
+@media(max-width:800px){.rpt-grid{grid-template-columns:1fr}.rpt-q{max-width:none;flex:1 1 100%}}

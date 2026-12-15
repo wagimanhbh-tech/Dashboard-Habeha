@@ -383,6 +383,7 @@ document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&Strin
 document.addEventListener('click',function(e){var b=$('gsBox');if(b&&!b.hidden&&e.target===b)gsClose()});
 document.addEventListener('input',function(e){
   var t=e.target;
+  if(t.id==='rptQ'){rptFilter(t.value);return}
   if(t.id==='sabRek'){S.sab=t.value;renderView();return}
   if(t.id&&t.id.indexOf('kal')===0&&kalInput(t))return;
   if(t.id&&t.id.indexOf('mgt')===0&&mtInput(t))return;
@@ -582,6 +583,8 @@ document.addEventListener('click',function(e){
   else if(a==='sale-rm'){var ci=+t.dataset.i;if(S.cart&&S.cart[ci]){S.cart.splice(ci,1);calcSale()}}
   else if(a==='pj-cols'){addPjCols()}
   else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
+  else if(a==='rpt-grp'){S.rptGrp=t.dataset.g;renderView()}
+  else if(a==='rpt-pick'){S.rpt=t.dataset.k;S.rptGrp=t.dataset.g;renderView();var rp0=document.querySelector('.paper');if(rp0&&rp0.scrollIntoView)rp0.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='psx-sec'){psxToggle(t.dataset.k);renderView()}
   else if(a==='lk-year'){nxS().lkYear=+t.dataset.m;renderView()}
   else if(a==='lk-pdf'){onLkExport('pdf',+t.dataset.y)}

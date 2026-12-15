@@ -810,7 +810,7 @@ function onPjk(){
   var jenis=v('pjJenis'),mb=+v('pjBulan'),mt=Math.floor(+v('pjTahun')),dasar=Math.round(num(v('pjDasar'))),tarif=v('pjTarif').trim()?num(v('pjTarif')):jenisTarif(jenis),jml=v('pjJml').trim()?Math.round(num(v('pjJml'))):Math.round(dasar*tarif/100);
   if(!mb||!mt)return fail('pjkForm','Pilih masa dan tahun pajak.');
   if(!(jml>0))return fail('pjkForm','Isi dasar pengenaan dan tarif, atau isi jumlah pajak langsung.');
-  commit('pjkForm',{appends:[['Pajak',[{tgl:TODAY,jenis:jenis,masaB:mb,masaT:mt,dasar:dasar,tarif:tarif,jumlah:jml,status:'Belum Disetor',ket:v('pjKet').trim()}]]],ok:jenis+' '+rp(jml)+' dicatat.'});
+  commit('pjkForm',{appends:[['Pajak',[{tgl:TODAY,jenis:jenis,masaB:mb,masaT:mt,dasar:dasar,tarif:tarif,jumlah:jml,status:jenis===PPH_PLG?'Sudah Disetor':'Belum Disetor',ket:v('pjKet').trim()}]]],ok:jenis+' '+rp(jml)+' dicatat.'});
 }
 function onPjAct(act,i){
   var p=S.data.pajak[i];if(!p)return;
