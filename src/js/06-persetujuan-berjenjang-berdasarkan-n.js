@@ -770,7 +770,7 @@ function tourRender(){
   var n=tourSt.steps.length,i=tourSt.i,s=tourSt.steps[i];
   b.innerHTML='<div class="gsm tourm"><div class="tourk">Langkah '+(i+1)+' dari '+n+'</div><h2>'+esc(s.t)+'</h2><p>'+esc(s.b)+'</p>'+
     '<div class="tourdots">'+tourSt.steps.map(function(_,k){return'<i'+(k===i?' class="on"':'')+'></i>'}).join('')+'</div>'+
-    '<div class="actions" style="justify-content:space-between"><button type="button" class="btn" data-act="tour-x">'+(i===n-1?'Tutup':'Lewati')+'</button><span class="actions">'+(i>0?'<button type="button" class="btn" data-act="tour-prev">Kembali</button>':'')+(i<n-1?'<button type="button" class="btn primary" data-act="tour-next">Lanjut</button>':'<button type="button" class="btn primary" data-act="tour-x">Mulai memakai</button>')+'</span></div></div>';
+    '<div class="actions" style="justify-content:space-between"><button type="button" class="btn" data-act="tour-x">'+(i===n-1?'Tutup':'Lewati')+'</button><span class="actions">'+(i===0?'<button type="button" class="btn" data-act="demo-start">Demo semua menu saya</button>':'')+(i>0?'<button type="button" class="btn" data-act="tour-prev">Kembali</button>':'')+(i<n-1?'<button type="button" class="btn primary" data-act="tour-next">Lanjut</button>':'<button type="button" class="btn" data-act="demo-start">Demo semua menu saya</button><button type="button" class="btn primary" data-act="tour-x">Mulai memakai</button>')+'</span></div></div>';
 }
 function tourClose(){var b=$('tourBox');if(b)b.hidden=true;try{localStorage.setItem(tourKey(),'1')}catch(_){}}
 function tourAuto(){if(access().mode==='ok'&&!tourSeen())setTimeout(tourOpen,400)}

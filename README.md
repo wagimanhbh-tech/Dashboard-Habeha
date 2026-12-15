@@ -118,3 +118,7 @@ Kurir yang masih dipakai pesanan yang belum dikirim tidak bisa dihapus. Paket la
 
 ## Catatan akses menu Pengaturan dan Pengguna
 Menu **Pengaturan** dan **Pengguna** hanya tampil untuk akun berjabatan **Admin** (atau pemilik halaman). Jabatan dikenali tanpa peduli huruf besar-kecil dan spasi di sheet Pengguna. Jika kedua menu tidak muncul: pastikan kolom Jabatan akun Anda berisi "Admin", dan tidak sedang dalam mode **Pratinjau sebagai pengguna lain** (tombol "Keluar pratinjau" ada di banner kuning). Tes: `tests/25-admin-menu.test.js`.
+
+## Demo menu per akun
+Tombol **?** di bagian atas membuka tur pengguna; di langkah pertama dan terakhir ada tombol **Demo semua menu saya**. Demo menelusuri menu dan sub menu yang benar-benar ada di akun itu (sesuai jabatan dan akses yang diberikan Admin), satu per satu: halaman aslinya terbuka di belakang, dan kartu panduan di pojok kanan bawah menjelaskan fungsinya, dengan tombol Sebelumnya, Berikutnya, Menu berikutnya, dan daftar semua menu untuk melompat. Demo hanya berpindah halaman, tidak mengubah data.
+Admin bisa menjalankan demo atas nama akun lain: di menu **Pengguna**, tombol **Demo menu** di baris pengguna membuka tampilan pratinjau akun itu lalu memulai demonya (keluar lewat banner "Pratinjau"). Deskripsi tiap sub menu ada di `DEMO_DESC` pada `src/js/10j-demo-menu.js`; tes `tests/26-demo-menu.test.js`.

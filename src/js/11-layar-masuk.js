@@ -159,7 +159,7 @@ function userCols(){
     {k:'mode',l:'Mode',v:function(u){return u.mode},f:function(u){return chip(u.mode||'Edit',String(u.mode).toLowerCase()==='lihat'?'warn':'ok')},nw:1},
     {k:'sandi',l:'Sandi',v:function(u){return u.sandi?1:0},f:function(u){return u.sandi?chip('Sudah diatur','ok'):chip('Belum diatur','crit')},nw:1},
     {k:'aktif',l:'Aktif',v:function(u){return u.aktif},f:function(u){return String(u.aktif||'Ya').toLowerCase()==='tidak'?chip('Nonaktif','crit'):chip('Aktif','ok')},nw:1},
-    {k:'a',l:'',ns:1,v:function(){return 0},f:function(u){var i=S.data.pengguna.indexOf(u);return'<button type="button" class="btn sm" data-act="as-user" data-i="'+i+'">Pratinjau</button> <button type="button" class="btn sm" data-edit="Pengguna|'+i+'">Ubah</button>'}}
+    {k:'a',l:'',ns:1,v:function(){return 0},f:function(u){var i=S.data.pengguna.indexOf(u);return'<button type="button" class="btn sm" data-act="as-user" data-i="'+i+'">Pratinjau</button> <button type="button" class="btn sm" data-act="as-demo" data-i="'+i+'" title="Jalankan demo semua menu milik akun ini">Demo menu</button> <button type="button" class="btn sm" data-edit="Pengguna|'+i+'">Ubah</button>'}}
   ];
 }
 /* ---------- Pengaturan: identitas perusahaan dan preferensi (disimpan di sheet Pengaturan, cadangan di peramban) ---------- */
@@ -619,6 +619,7 @@ document.addEventListener('click',function(e){
   else if(a==='tour-next'){tourSt.i=Math.min(tourSt.i+1,tourSt.steps.length-1);tourRender()}
   else if(a==='tour-prev'){tourSt.i=Math.max(tourSt.i-1,0);tourRender()}
   else if(a==='tour-x'){tourClose()}
+  else if(/^demo-|^as-demo$/.test(a)){demoAct(a,t)}
   else if(a==='scan'){scanOpen(ds.t)}
   else if(a==='scan-x'){scanStop()}
   else if(a==='gq-ok'){gaMintaOk(t.dataset.no)}
