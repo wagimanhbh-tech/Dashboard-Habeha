@@ -4996,7 +4996,7 @@ function aksSync(root){
 function onAcc(){
   var u=S.data.pengguna[+(S.accIdx||0)];
   if(!u)return fail('accForm','Pilih pengguna.');
-  if(u.peran==='Admin')return fail('accForm','Admin selalu punya akses penuh. Ubah jabatannya lebih dulu bila perlu.');
+  if(isAdm(u.peran))return fail('accForm','Admin selalu punya akses penuh. Ubah jabatannya lebih dulu bila perlu.');
   var tk=aksRead($('xTree'));
   if(!tk.length)return fail('accForm','Pilih minimal satu menu atau sub menu.');
   commit('accForm',{updates:[{sheet:'Pengguna',obj:u,field:'akses',value:tk.join(',')},{sheet:'Pengguna',obj:u,field:'mode',value:v('xMode')}],ok:'Akses '+(u.nama||u.userId)+' diperbarui.'});
@@ -5010,8 +5010,8 @@ function accCard(){
   return formCard('accForm','Atur menu dan sub menu per pengguna',
     sel('xUser','Pengguna',opts,'wide')+
     sel('xMode','Mode','<option'+(String(u.mode).toLowerCase()==='lihat'?'':' selected')+'>Edit</option><option'+(String(u.mode).toLowerCase()==='lihat'?' selected':'')+'>Lihat</option>')+
-    '<fieldset class="wide chks aks" id="xTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+(u.peran==='Admin'?'<p class="hint">Admin selalu punya akses penuh.</p>':aksTree('x',u.akses))+'</fieldset>',
-    u.peran==='Admin'?null:'Simpan akses','Centang menu untuk membuka semua sub menunya, atau centang sub menu tertentu saja. Perubahan berlaku saat pengguna itu masuk kembali atau memuat ulang.','s12');
+    '<fieldset class="wide chks aks" id="xTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+(isAdm(u.peran)?'<p class="hint">Admin selalu punya akses penuh.</p>':aksTree('x',u.akses))+'</fieldset>',
+    isAdm(u.peran)?null:'Simpan akses','Centang menu untuk membuka semua sub menunya, atau centang sub menu tertentu saja. Perubahan berlaku saat pengguna itu masuk kembali atau memuat ulang.','s12');
 }
 
 /* ===== Fulfillment ===== */
@@ -10067,7 +10067,7 @@ function audTests(){
   add('Aset Tetap','Aset hilang atau rusak berat masih aktif',as,'Sedang','asetdata','Pertimbangkan pelepasan atau penghapusan aset.');
   var noKat=(D.aset||[]).filter(function(a){return(a.status||'Aktif')!=='Dilepas'&&!a.kat}).map(function(a){return a.kode+' '+a.nama});
   add('Aset Tetap','Aset tanpa kategori dan kelompok pajak',noKat,'Rendah','asetdata','Penyusutan fiskal memakai Kelompok 3 bila kategori kosong.');
-  var us=D.pengguna||[],nonAdm=us.filter(function(u){return u.aktif==='Ya'&&u.peran!=='Admin'&&u.mode==='Edit'&&String(u.akses||'').split(',').length>=GROUP_IDS.length-1}).map(function(u){return u.nama+' ('+u.peran+')'});
+  var us=D.pengguna||[],nonAdm=us.filter(function(u){return u.aktif==='Ya'&&!isAdm(u.peran)&&u.mode==='Edit'&&String(u.akses||'').split(',').length>=GROUP_IDS.length-1}).map(function(u){return u.nama+' ('+u.peran+')'});
   add('Sistem dan Akses','Pengguna non-Admin dengan akses Edit ke hampir semua menu',nonAdm,'Sedang','pengguna','Batasi akses sesuai tugas (pemisahan tugas).');
   var nsd=us.filter(function(u){return u.aktif==='Ya'&&!u.userId}).map(function(u){return u.nama});
   add('Sistem dan Akses','Pengguna aktif tanpa User ID',nsd,'Rendah','pengguna','Pengguna tanpa User ID tidak bisa dilacak di log.');
@@ -11648,8 +11648,10 @@ function findUser(uid){
     return normUid(u.userId)===uid;
   })||null;
 }
+/* Jabatan Admin dikenali tanpa peduli huruf besar-kecil dan spasi, agar data sheet yang diketik manual tetap membuka menu Pengaturan dan Pengguna. */
+function isAdm(p){return String(p==null?'':p).trim().toLowerCase()==='admin'}
 function accessOf(rec,why){
-  var raw=splitAkses(rec.akses),g=[],full={},part={},admin=rec.peran==='Admin';
+  var raw=splitAkses(rec.akses),g=[],full={},part={},admin=isAdm(rec.peran);
   raw.forEach(function(t){var i=t.indexOf('/');if(i>0){var gid=t.slice(0,i);if(g.indexOf(gid)<0)g.push(gid);(part[gid]=part[gid]||[]).push(t.slice(i+1))}else{full[t]=1;if(g.indexOf(t)<0)g.push(t)}});
   Object.keys(full).forEach(function(k){delete part[k]});
   if(admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'){GROUP_IDS.forEach(function(x){if(g.indexOf(x)<0)g.push(x)})}

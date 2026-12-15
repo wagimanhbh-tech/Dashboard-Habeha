@@ -441,7 +441,7 @@ function audTests(){
   add('Aset Tetap','Aset hilang atau rusak berat masih aktif',as,'Sedang','asetdata','Pertimbangkan pelepasan atau penghapusan aset.');
   var noKat=(D.aset||[]).filter(function(a){return(a.status||'Aktif')!=='Dilepas'&&!a.kat}).map(function(a){return a.kode+' '+a.nama});
   add('Aset Tetap','Aset tanpa kategori dan kelompok pajak',noKat,'Rendah','asetdata','Penyusutan fiskal memakai Kelompok 3 bila kategori kosong.');
-  var us=D.pengguna||[],nonAdm=us.filter(function(u){return u.aktif==='Ya'&&u.peran!=='Admin'&&u.mode==='Edit'&&String(u.akses||'').split(',').length>=GROUP_IDS.length-1}).map(function(u){return u.nama+' ('+u.peran+')'});
+  var us=D.pengguna||[],nonAdm=us.filter(function(u){return u.aktif==='Ya'&&!isAdm(u.peran)&&u.mode==='Edit'&&String(u.akses||'').split(',').length>=GROUP_IDS.length-1}).map(function(u){return u.nama+' ('+u.peran+')'});
   add('Sistem dan Akses','Pengguna non-Admin dengan akses Edit ke hampir semua menu',nonAdm,'Sedang','pengguna','Batasi akses sesuai tugas (pemisahan tugas).');
   var nsd=us.filter(function(u){return u.aktif==='Ya'&&!u.userId}).map(function(u){return u.nama});
   add('Sistem dan Akses','Pengguna aktif tanpa User ID',nsd,'Rendah','pengguna','Pengguna tanpa User ID tidak bisa dilacak di log.');

@@ -115,3 +115,6 @@ Menu **Pengaturan > Profil Usaha > Kurir** mengatur daftar kurir yang muncul di 
 - mengubah urutan, mengubah kode resi (awalan nomor resi otomatis, 2 sampai 5 karakter, tidak boleh kembar), dan menghapus kurir;
 - mengembalikan ke daftar bawaan.
 Kurir yang masih dipakai pesanan yang belum dikirim tidak bisa dihapus. Paket lama dari kurir yang dihapus tetap tercatat. "Ambil sendiri / kurir toko" selalu tersedia. Daftar disimpan di sheet Pengaturan (kunci `kurir`) sehingga berlaku untuk semua pengguna; tanpa sheet itu tersimpan di peramban saja. Kode ada di `src/js/10i-pengaturan-kurir.js`, tes `tests/24-pengaturan-kurir.test.js`. Data demo tetap memakai lima kurir pertama.
+
+## Catatan akses menu Pengaturan dan Pengguna
+Menu **Pengaturan** dan **Pengguna** hanya tampil untuk akun berjabatan **Admin** (atau pemilik halaman). Jabatan dikenali tanpa peduli huruf besar-kecil dan spasi di sheet Pengguna. Jika kedua menu tidak muncul: pastikan kolom Jabatan akun Anda berisi "Admin", dan tidak sedang dalam mode **Pratinjau sebagai pengguna lain** (tombol "Keluar pratinjau" ada di banner kuning). Tes: `tests/25-admin-menu.test.js`.

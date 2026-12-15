@@ -723,7 +723,7 @@ function aksSync(root){
 function onAcc(){
   var u=S.data.pengguna[+(S.accIdx||0)];
   if(!u)return fail('accForm','Pilih pengguna.');
-  if(u.peran==='Admin')return fail('accForm','Admin selalu punya akses penuh. Ubah jabatannya lebih dulu bila perlu.');
+  if(isAdm(u.peran))return fail('accForm','Admin selalu punya akses penuh. Ubah jabatannya lebih dulu bila perlu.');
   var tk=aksRead($('xTree'));
   if(!tk.length)return fail('accForm','Pilih minimal satu menu atau sub menu.');
   commit('accForm',{updates:[{sheet:'Pengguna',obj:u,field:'akses',value:tk.join(',')},{sheet:'Pengguna',obj:u,field:'mode',value:v('xMode')}],ok:'Akses '+(u.nama||u.userId)+' diperbarui.'});
@@ -737,8 +737,8 @@ function accCard(){
   return formCard('accForm','Atur menu dan sub menu per pengguna',
     sel('xUser','Pengguna',opts,'wide')+
     sel('xMode','Mode','<option'+(String(u.mode).toLowerCase()==='lihat'?'':' selected')+'>Edit</option><option'+(String(u.mode).toLowerCase()==='lihat'?' selected':'')+'>Lihat</option>')+
-    '<fieldset class="wide chks aks" id="xTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+(u.peran==='Admin'?'<p class="hint">Admin selalu punya akses penuh.</p>':aksTree('x',u.akses))+'</fieldset>',
-    u.peran==='Admin'?null:'Simpan akses','Centang menu untuk membuka semua sub menunya, atau centang sub menu tertentu saja. Perubahan berlaku saat pengguna itu masuk kembali atau memuat ulang.','s12');
+    '<fieldset class="wide chks aks" id="xTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+(isAdm(u.peran)?'<p class="hint">Admin selalu punya akses penuh.</p>':aksTree('x',u.akses))+'</fieldset>',
+    isAdm(u.peran)?null:'Simpan akses','Centang menu untuk membuka semua sub menunya, atau centang sub menu tertentu saja. Perubahan berlaku saat pengguna itu masuk kembali atau memuat ulang.','s12');
 }
 
 /* ===== Fulfillment ===== */
