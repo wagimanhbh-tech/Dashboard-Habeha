@@ -984,6 +984,9 @@ a.btn{text-decoration:none}
 
 .srclink{text-decoration:none;color:inherit}.srclink:hover .chip{filter:brightness(.96)}
 #srcSlot details.card{margin:0}
+
+.rowhid{display:none!important}.rowact{display:none}
+tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--accent,#0f766e);outline-offset:-2px}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -4787,6 +4790,7 @@ function renderView0(){
   try{inputsFirst()}catch(_){}
   try{scanButtons()}catch(_){}
   applyReadOnly();
+  try{rowClickify()}catch(_){}
   labelTables();
   calcSale();calcOp();fillSale();
 }
@@ -8422,8 +8426,8 @@ function renderEditor(){
   var casc=(S.ed.sheet==='Penjualan'||S.ed.sheet==='Pembelian'||S.ed.sheet==='Paket'||S.ed.sheet==='Iklan');
   var acts=S.ed.confirm
     ?'<span class="warnline">'+(S.ed.confirm==='all'?'Ikut dihapus: '+esc(relatedText(S.ed.sheet,o))+'. ':'')+'Yakin menghapus? Tindakan ini tidak bisa dibatalkan'+(S.demo?'':' dan mengosongkan baris di Google Sheets')+'.</span><button type="button" class="btn danger" data-act="ed-del-yes"'+(S.busy?' disabled':'')+'>Ya, hapus</button><button type="button" class="btn" data-act="ed-del-no">Batal</button>'
-    :'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Simpan perubahan</button><button type="button" class="btn" data-act="ed-print">Cetak form</button>'+(S.ed.sheet==='Persetujuan'?'':'<button type="button" class="btn" data-act="ed-ajukan">Ajukan persetujuan</button>')+'<button type="button" class="btn" data-act="ed-close">Tutup</button>'+(canDelete()?'<button type="button" class="btn danger ml" data-act="ed-del"'+(S.busy?' disabled':'')+'>'+delTxt+'</button>'+(casc?'<button type="button" class="btn danger" data-act="ed-del-all"'+(S.busy?' disabled':'')+'>Hapus beserta data terkait</button>':''):'');
-  el.innerHTML='<div class="modal-back" data-act="ed-close"></div><section class="modal-card'+(DS?' wide':'')+'" role="dialog" aria-modal="true" aria-labelledby="edT"><h2 id="edT">Ubah '+esc(DS?DS.t+' '+(o[DS.g]||''):c.t.toLowerCase())+'</h2>'+
+    :'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Simpan perubahan</button><button type="button" class="btn" data-act="ed-print">'+(S.ed.sheet==='Penjualan'?'Cetak nota':'Cetak form')+'</button>'+(S.ed.sheet==='Persetujuan'?'':'<button type="button" class="btn" data-act="ed-ajukan">Ajukan persetujuan</button>')+'<button type="button" class="btn" data-act="ed-close">Tutup</button>'+(canDelete()?'<button type="button" class="btn danger ml" data-act="ed-del"'+(S.busy?' disabled':'')+'>'+delTxt+'</button>'+(casc?'<button type="button" class="btn danger" data-act="ed-del-all"'+(S.busy?' disabled':'')+'>Hapus beserta data terkait</button>':''):'');
+  el.innerHTML='<div class="modal-back" data-act="ed-close"></div><section class="modal-card'+(DS?' wide':'')+'" role="dialog" aria-modal="true" aria-labelledby="edT"><h2 id="edT">Rincian dan ubah '+esc(DS?DS.t+' '+(o[DS.g]||''):c.t.toLowerCase())+'</h2>'+
     (S.ed.sheet==='Persetujuan'?'':'<p class="hint" style="margin:-8px 0 12px">Status persetujuan: '+apChip(apLast(S.ed.sheet,docRef(S.ed.sheet,o,S.ed.i)))+'</p>')+'<form data-form="edForm" id="edForm"><div class="form-grid">'+fields+'</div>'+edLinesHtml()+'<div class="actions" style="margin-top:14px;flex-wrap:wrap">'+acts+'</div></form>'+
     (EHINT[S.ed.sheet]?'<p class="hint" style="margin-top:10px">'+esc(EHINT[S.ed.sheet])+'</p>':'')+
     '<p class="msg'+(m&&m.err?' err':'')+'" data-for="edForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p></section>';
@@ -13774,6 +13778,44 @@ function rTaxMasa(D,o){
   rep.sections.push(SEC('Estimasi sanksi',['Komponen','Jumlah (Rp)'],['l','r'],[5,2],[{c:['Bunga keterlambatan setor PPh',fmtN(X.tot.bunga)]},{c:['Denda keterlambatan lapor SPT Masa PPh',fmtN(X.tot.denda)]},{c:['Bunga dan denda PPN',fmtN(sumArr(X.ppn,function(r){return r.bunga+r.denda}))]},{c:['Total estimasi',fmtN(X.tot.bunga+X.tot.denda+sumArr(X.ppn,function(r){return r.bunga+r.denda}))],b:1,rule:1,fill:1}]));
   rep.notes.push('Bunga '+tmBunga()+'% per bulan (dapat diubah di tab Rekap SPT Masa). Perkiraan saja, bukan Surat Tagihan Pajak.');return rep;
 }
+/* ---------- Klik baris data untuk membuka rincian: ubah dan cetak tanpa tombol Ubah atau Form ---------- */
+var RB_SEL='button[data-edit],button[data-print],button[data-apform],button[data-act="toko-edit"]';
+function rowClickify(){
+  var v=$('view');if(!v)return;
+  Array.prototype.forEach.call(v.querySelectorAll('table'),function(tb){
+    var hid={};
+    Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'),function(tr){
+      var bs=tr.querySelectorAll(RB_SEL);if(!bs.length)return;
+      Array.prototype.forEach.call(bs,function(b){b.classList.add('rowhid');b.tabIndex=-1;b.setAttribute('aria-hidden','true')});
+      tr.classList.add('clk');tr.title='Klik untuk membuka rincian, mengubah, dan mencetak';tr.tabIndex=0;
+      Array.prototype.forEach.call(tr.cells,function(td,i){
+        var vis=false;Array.prototype.forEach.call(td.childNodes,function(n){
+          if(n.nodeType===3){if(n.textContent.trim())vis=true}else if(n.nodeType===1&&!n.classList.contains('rowhid'))vis=true});
+        if(!vis){td.classList.add('rowact');hid[i]=(hid[i]||0)+1}else hid[i]=hid[i]||0;
+      });
+    });
+    var nrows=tb.querySelectorAll('tbody tr.clk').length;
+    Object.keys(hid).forEach(function(i){
+      var cells=tb.querySelectorAll('tbody tr.clk');var all=true;
+      Array.prototype.forEach.call(cells,function(tr){var td=tr.cells[i];if(td&&!td.classList.contains('rowact'))all=false});
+      if(all&&nrows&&tb.tHead&&tb.tHead.rows[0]&&tb.tHead.rows[0].cells[i])tb.tHead.rows[0].cells[i].classList.add('rowact');
+      else Array.prototype.forEach.call(cells,function(tr){var td=tr.cells[i];if(td)td.classList.remove('rowact')});
+    });
+  });
+}
+function rowClickGo(tr){
+  var b=tr.querySelector('button.rowhid[data-edit]')||tr.querySelector('button.rowhid[data-act="toko-edit"]')||tr.querySelector('button.rowhid[data-apform]')||tr.querySelector('button.rowhid[data-print]');
+  if(b)b.click();
+}
+$('view').addEventListener('click',function(e){
+  var tr=e.target.closest&&e.target.closest('tr.clk');if(!tr)return;
+  if(e.target.closest('a,button,input,select,textarea,label,summary'))return;
+  var sel=window.getSelection&&window.getSelection();if(sel&&String(sel).length>0)return;
+  rowClickGo(tr);
+});
+$('view').addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ')return;var tr=e.target.classList&&e.target.classList.contains('clk')?e.target:null;if(!tr)return;e.preventDefault();rowClickGo(tr);
+});
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}

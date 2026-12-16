@@ -170,3 +170,7 @@ Tiga tab baru di menu **Pajak**, dan tiga laporan di kelompok Pajak:
 Semuanya perkiraan dari data di dasbor, bukan pengganti penelaahan konsultan pajak.
 
 Catatan teknis: id form baru diberi awalan khusus (`audSmpForm`, `txpForm`, `txbForm`) karena id form yang sama dipakai dua kali menyebabkan formulir lain ikut terpanggil.
+
+## Klik baris untuk membuka rincian
+
+Tombol **Ubah**, **Form**, dan **Nota** di ujung baris tabel sudah dihilangkan. Cukup klik baris data (atau tekan Enter saat baris terpilih) untuk membuka rincian. Di jendela rincian Anda bisa mengubah data, menghapus, mengajukan persetujuan, dan **Cetak form** (untuk penjualan: **Cetak nota**). Di tabel Persetujuan, klik baris mencetak form dokumen sumbernya, dan tombol Setujui atau Tolak tetap ada. Pengguna dengan akses baca saja tidak bisa membuka jendela ubah. Tabel dengan tombol lain seperti Hapus di Toko tetap menampilkan tombol tersebut.

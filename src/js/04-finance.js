@@ -477,6 +477,7 @@ function renderView0(){
   try{inputsFirst()}catch(_){}
   try{scanButtons()}catch(_){}
   applyReadOnly();
+  try{rowClickify()}catch(_){}
   labelTables();
   calcSale();calcOp();fillSale();
 }

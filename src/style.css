@@ -971,3 +971,6 @@ a.btn{text-decoration:none}
 
 .srclink{text-decoration:none;color:inherit}.srclink:hover .chip{filter:brightness(.96)}
 #srcSlot details.card{margin:0}
+
+.rowhid{display:none!important}.rowact{display:none}
+tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--accent,#0f766e);outline-offset:-2px}
