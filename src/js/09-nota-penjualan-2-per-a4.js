@@ -401,7 +401,7 @@ function onInvMan(){
     L.push({d:d,q:q,h:h});
   }
   if(!L.length)return fail('invManForm','Isi minimal satu baris tagihan.');
-  var noPpn=v('imPpn')==='Tidak',dpp=sum(L,function(x){return x.q*x.h}),ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax)),gross=dpp+ppn,termin=Math.max(0,Math.round(+v('imTermin')||0));
+  var noPpn=v('imPpn')==='Tidak'||!isPkp(),dpp=sum(L,function(x){return x.q*x.h}),ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax)),gross=dpp+ppn,termin=Math.max(0,Math.round(+v('imTermin')||0));
   var faktur=nextNo(S.data.penjualan,'faktur','INV-'+TODAY.getFullYear()+'-',4),kat=v('imKat').trim()||'Jasa',si=salesInfo();
   var rows=L.map(function(x){return{tgl:tgl,faktur:faktur,pelanggan:pel,kategori:kat,produk:x.d,qty:x.q,harga:x.h,total:x.q*x.h,status:'Belum Lunas',kenaPpn:noPpn?'Tidak':'Ya',sales:si.nama||'',divisi:si.divisi||'',hp:v('imHp').trim(),prov:'',kota:'',kec:'',alamat:v('imAlamat').trim(),metode:'Non COD',ekspedisi:'',ongkir:0,diskon:0}});
   var ket='Penjualan '+faktur+' - '+pel+' (invoice manual)';

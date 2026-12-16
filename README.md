@@ -186,3 +186,12 @@ PSAK 118 (Penyajian dan Pengungkapan dalam Laporan Keuangan, berlaku untuk perio
 - **Laporan Keuangan Lengkap (PSAK 118):** semua laporan di atas dalam satu paket PDF atau CSV.
 - **Pengaturan > PSAK 118:** atur kategori tiap akun laba rugi (otomatis berdasarkan nama akun), aktivitas utama entitas, dan UKTM seperti EBITDA.
 - Akun baru di bagan akun bawaan: 4800 Pendapatan Bunga dan Investasi, 6980 Beban Bunga dan Keuangan, 6990 Beban Pajak Penghasilan. Data lama perlu menambahkannya di menu Akun.
+
+## Status PKP perusahaan
+
+Di **Pengaturan > Perusahaan** kini ada pilihan **Status PKP** (Sudah PKP atau Belum PKP) dan tanggal pengukuhan. Perhitungan pajak mengikuti statusnya:
+
+- **Sudah PKP** (bawaan, perilaku lama): PPN dipungut pada penjualan, PPN masukan dikreditkan dengan faktur pajak, kewajiban PPN ada di kalender, Rekap SPT Masa, dan pemeriksaan kepatuhan.
+- **Belum PKP:** penjualan baru tidak dikenai PPN (pilihan PPN di form penjualan terkunci pada Tanpa PPN, juga di Import Masal), pembelian baru tidak mencatat PPN masukan karena PPN dari pemasok menjadi bagian harga perolehan (form pembelian meminta total tagihan), jadwal setor dan lapor PPN hilang dari kalender, bagian PPN di Rekap SPT Masa kosong, dan laporan PPN diberi catatan. Pemeriksaan kepatuhan dan Perencanaan Pajak memantau batas peredaran **Rp4,8 miliar** (peringatan di 80% dan kewajiban mengajukan pengukuhan PKP paling lambat akhir bulan berikutnya setelah batas terlewati).
+- PPh Badan (tarif umum, Pasal 31E, final UMKM) tidak bergantung pada status PKP.
+- Perubahan status berlaku untuk transaksi baru. Transaksi lama tetap seperti saat dicatat, sehingga jurnal dan laporan lama tidak berubah.

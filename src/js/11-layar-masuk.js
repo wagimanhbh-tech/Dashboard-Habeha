@@ -226,9 +226,9 @@ function viewSetPerusahaan(){
     inp('sTag','Keterangan di bawah nama','value="'+esc(g('tagline'))+'" placeholder="mis. Distributor alat tulis" autocomplete="off"')+
     inp('sAlamat','Alamat','value="'+esc(g('alamat'))+'" autocomplete="street-address"','wide')+
     inp('sTelp','Telepon','value="'+esc(g('telepon'))+'" autocomplete="tel"')+inp('sEmail','Email','type="email" value="'+esc(g('email'))+'" autocomplete="email"')+
-    inp('sWeb','Situs web','value="'+esc(g('website'))+'" autocomplete="url"')+inp('sNpwp','NPWP','value="'+esc(g('npwp'))+'" autocomplete="off"')+
+    inp('sWeb','Situs web','value="'+esc(g('website'))+'" autocomplete="url"')+inp('sNpwp','NPWP','value="'+esc(g('npwp'))+'" autocomplete="off"')+sel('sPkp','Status pengusaha kena pajak (PKP)','<option value="PKP"'+(isPkp()?' selected':'')+'>Sudah PKP (memungut dan mengkreditkan PPN)</option><option value="Non PKP"'+(isPkp()?'':' selected')+'>Belum PKP (tidak memungut PPN)</option>')+inp('sPkpTgl','Tanggal pengukuhan PKP','type="date" value="'+esc(g('pkpTgl'))+'"')+
     '<div class="wide logobox"><div class="logoprev" id="logoPrev">'+(getSet('logo')?'<img alt="Logo perusahaan" src="'+esc(getSet('logo'))+'">':'<span class="dim">Belum ada logo</span>')+'</div><div class="logoact"><label class="btn" for="sLogo">'+(getSet('logo')?'Ganti logo':'Unggah logo')+'</label><input type="file" id="sLogo" accept="image/png,image/jpeg,image/webp,image/gif" class="vh">'+(getSet('logo')?'<button type="button" class="btn" data-act="logo-del">Hapus logo</button>':'')+'<span class="hint">PNG atau JPG, otomatis diperkecil. Logo tampil di header, layar masuk, dan kop PDF. Latar transparan diganti putih.</span></div></div>',
-    'Simpan identitas','Nama, alamat, dan NPWP tampil sebagai kop pada semua laporan dan form PDF/CSV, dan nama serta singkatan tampil di header dasbor.','s8');
+    'Simpan identitas','Status PKP menentukan apakah PPN dipungut pada penjualan, PPN masukan dikreditkan, dan kewajiban PPN muncul di kalender dan laporan. Nama, alamat, dan NPWP tampil sebagai kop pada semua laporan dan form PDF/CSV, dan nama serta singkatan tampil di header dasbor.','s8');
   var kop='<section class="card s4"><h2>Pratinjau kop</h2><div class="paper kop">'+(getSet('logo')?'<img class="phlogo" alt="" src="'+esc(getSet('logo'))+'">':'')+'<div class="ph">'+esc(S.company||'Nama perusahaan')+'</div>'+(addr.length?'<p class="sub">'+esc(addr.join('  |  '))+'</p>':'<p class="sub dim">Alamat, telepon, dan NPWP belum diisi.</p>')+'<h3 style="margin-top:12px">Judul laporan</h3></div>'+
     '<p class="hint" style="margin-top:8px">'+(S.demo||S.idx.Pengaturan?'Disimpan di sheet Pengaturan Google Sheets Anda dan berlaku untuk semua pengguna.':'Sheet Pengaturan belum ada, jadi pengaturan hanya tersimpan di peramban ini.')+'</p></section>';
   return'<div class="grid">'+form+kop+'</div>';
@@ -261,7 +261,7 @@ async function onLogoFile(f){
 function onSetCo(){
   var nama=v('sNama').trim();if(!nama)return fail('setCoForm','Isi nama perusahaan.');
   setMsg('setCoForm','Menyimpan…',false);
-  saveSettings('setCoForm',{perusahaan:nama,singkatan:v('sSing').trim().toUpperCase(),tagline:v('sTag').trim(),alamat:v('sAlamat').trim(),telepon:v('sTelp').trim(),email:v('sEmail').trim(),website:v('sWeb').trim(),npwp:v('sNpwp').trim()},'Identitas perusahaan disimpan.');
+  saveSettings('setCoForm',{perusahaan:nama,singkatan:v('sSing').trim().toUpperCase(),tagline:v('sTag').trim(),alamat:v('sAlamat').trim(),telepon:v('sTelp').trim(),email:v('sEmail').trim(),website:v('sWeb').trim(),npwp:v('sNpwp').trim(),pkp:v('sPkp'),pkpTgl:v('sPkpTgl')},'Identitas perusahaan disimpan.');
 }
 function viewSetPengesahan(){
   var form=formCard('setSgForm','Nama penandatangan default',

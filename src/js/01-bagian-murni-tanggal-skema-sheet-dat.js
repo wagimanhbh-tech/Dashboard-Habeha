@@ -919,7 +919,7 @@ function deadlines(P,today){
     add(new Date(y,m+1,P.tglSetorPph),'Setor PPh Pasal 21, 23, dan 4(2)',masa,'Setor');
     add(new Date(y,m+1,P.tglSetorPph),'Setor angsuran PPh Pasal 25',masa,'Setor');
     add(new Date(y,m+1,P.tglLaporPph),'Lapor SPT Masa PPh',masa,'Lapor');
-    add(new Date(y,m+2,0),'Setor dan lapor PPN',masa,'Setor dan lapor');
+    if(typeof isPkp!=='function'||isPkp())add(new Date(y,m+2,0),'Setor dan lapor PPN',masa,'Setor dan lapor');
   }
   [today.getFullYear()-1,today.getFullYear()].forEach(function(y){add(new Date(y+1,P.sptTahunBulan,0),'Lapor SPT Tahunan PPh Badan','Tahun pajak '+y,'Lapor')});
   out.sort(function(a,b){return a.date-b.date});

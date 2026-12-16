@@ -48,7 +48,8 @@ function tpTips(X){
   if(c.pos>0&&c.kom>0&&c.pos/c.kom>0.15)L.push(['Koreksi fiskal positif besar','Koreksi positif '+rp(c.pos)+' ('+pctS(c.pos/c.kom*100)+' dari laba komersial). Periksa biaya yang sebenarnya dapat dikurangkan: lengkapi bukti, daftar nominatif untuk jamuan dan sumbangan, dan pastikan PPh atas natura terpenuhi.','warn']);
   L.push(['Nilai biaya tambahan','Setiap Rp1 juta biaya usaha tambahan yang sah dan nyata menurunkan PPh sekitar '+rp(Math.max(0,Math.round(X.marg*1000000)))+' (tarif marginal '+pctS(Math.max(0,X.marg)*100)+'). Biaya harus berkaitan dengan kegiatan usaha, punya bukti, dan dibebankan pada tahun terjadinya. Jangan membuat biaya semata untuk mengurangi pajak.','']);
   if(X.aset>0)L.push(['Pembelian aset','Aset '+rp(X.aset)+' ('+(TP_KEL[X.pl.kel]||TP_KEL[2]).n+', '+(X.pl.met==='gl'?'garis lurus':'saldo menurun')+') menambah penyusutan fiskal tahun ini sekitar '+rp(X.dep)+'. Saldo menurun hanya untuk harta bukan bangunan.','']);
-  var noFp=(S.data.pembelian||[]).filter(function(x){return x.ppn>0&&!String(x.fp||'').trim()&&x.tgl.getFullYear()===X.yr});
+  var noFp=isPkp()?(S.data.pembelian||[]).filter(function(x){return x.ppn>0&&!String(x.fp||'').trim()&&x.tgl.getFullYear()===X.yr}):[];
+  if(!isPkp()){var bi=pkpBatasInfo();L.push(['Status belum PKP',bi.txt+' Selama belum PKP, PPN dari pemasok menjadi biaya dan penjualan tidak dikenai PPN, sehingga harga bisa lebih kompetitif untuk pembeli non-PKP. Pengusaha kecil dapat memilih dikukuhkan sebagai PKP secara sukarela bila pembeli utamanya PKP yang membutuhkan faktur pajak.',bi.lvl==='ok'?'':'warn'])}
   if(noFp.length)L.push(['PPN masukan belum dapat dikreditkan',noFp.length+' faktur pembelian tahun ini ('+rp(sum(noFp,function(x){return x.ppn}))+' PPN) belum punya nomor faktur pajak. Minta faktur pajak dari pemasok sebelum batas 3 bulan setelah masa pajak berakhir.','warn']);
   return L;
 }
@@ -96,16 +97,19 @@ function tcChecks(D){
   var need=TODAY.getMonth(),miss=[];for(var m=1;m<=need;m++)if(!done[m])miss.push(BULAN[m-1]);
   var rugi=(function(){try{return sptCalc(D,P,yr,sptState(yr)).neto<=0}catch(e){return false}})();
   tcAdd(L,miss.length&&!rugi?'warn':'ok','PPh','Angsuran PPh 25 tahun berjalan tercatat tiap bulan',miss.length?(rugi?'Belum tercatat '+miss.length+' bulan, tetapi proyeksi penghasilan neto tidak positif sehingga mungkin tidak terutang.':'Belum tercatat untuk '+miss.join(', ')+'.'):'Lengkap sampai bulan lalu.','pph');
-  var pb=(D.pembelian||[]),noFp=pb.filter(function(x){return x.ppn>0&&!String(x.fp||'').trim()});
+  var pkp=isPkp();
+  if(!pkp){var bi=pkpBatasInfo();tcAdd(L,bi.lvl,'PPN','Batas peredaran Rp4,8 miliar untuk pengukuhan PKP',bi.txt,'setperusahaan')}
+  else tcAdd(L,'ok','PPN','Status PKP tercatat','Perusahaan berstatus PKP'+(getSet('pkpTgl','')?' sejak '+fd(pdate(getSet('pkpTgl',''))):'')+'.','setperusahaan');
+  var pb=pkp?(D.pembelian||[]):[],noFp=pb.filter(function(x){return x.ppn>0&&!String(x.fp||'').trim()});
   var exp=noFp.filter(function(x){return new Date(x.tgl.getFullYear(),x.tgl.getMonth()+4,1)<=TODAY});
-  tcAdd(L,exp.length?'crit':noFp.length?'warn':'ok','PPN','Faktur pembelian ber-PPN tanpa nomor faktur pajak',noFp.length?noFp.length+' faktur ('+rp(sum(noFp,function(x){return x.ppn}))+' PPN) belum punya faktur pajak'+(exp.length?'; '+exp.length+' di antaranya sudah lewat batas 3 bulan setelah masa pajak sehingga PPN masukannya tidak bisa dikreditkan lagi ('+rp(sum(exp,function(x){return x.ppn}))+').':'. Minta ke pemasok sebelum batas kredit 3 bulan.'):'Semua faktur pembelian ber-PPN memiliki nomor faktur pajak.','faktur');
+  tcAdd(L,exp.length?'crit':noFp.length?'warn':'ok','PPN','Faktur pembelian ber-PPN tanpa nomor faktur pajak',!pkp?'Tidak berlaku: perusahaan belum PKP, PPN masukan tidak dikreditkan.':noFp.length?noFp.length+' faktur ('+rp(sum(noFp,function(x){return x.ppn}))+' PPN) belum punya faktur pajak'+(exp.length?'; '+exp.length+' di antaranya sudah lewat batas 3 bulan setelah masa pajak sehingga PPN masukannya tidak bisa dikreditkan lagi ('+rp(sum(exp,function(x){return x.ppn}))+').':'. Minta ke pemasok sebelum batas kredit 3 bulan.'):'Semua faktur pembelian ber-PPN memiliki nomor faktur pajak.','faktur');
   var bad=pb.filter(function(x){return String(x.fp||'').trim()&&!tcFpOk(x.fp)});
   tcAdd(L,bad.length?'warn':'ok','PPN','Format nomor faktur pajak 16 digit',bad.length?bad.length+' nomor tidak 16 digit, contoh: '+bad.slice(0,3).map(function(x){return x.faktur+' ('+x.fp+')'}).join('; ')+'.':'Semua nomor berformat benar.','faktur');
   var seen={},dup=[];pb.forEach(function(x){var k=String(x.fp||'').replace(/\D/g,'');if(k.length!==16)return;if(seen[k])dup.push(x.fp);seen[k]=1});
   tcAdd(L,dup.length?'crit':'ok','PPN','Nomor faktur pajak ganda',dup.length?dup.length+' nomor dipakai lebih dari sekali: '+dup.slice(0,3).join('; ')+'. Kredit ganda berisiko koreksi pemeriksa.':'Tidak ada nomor ganda.','faktur');
   var mis=pb.filter(function(x){var e=Math.round(x.dpp*eff);return x.ppn>0&&x.dpp>0&&Math.abs(x.ppn-e)>Math.max(1000,e*0.05)&&Math.abs(x.ppn-Math.round(x.dpp*P.ppn/100))>Math.max(1000,e*0.05)});
   tcAdd(L,mis.length?'warn':'ok','PPN','PPN pembelian sesuai DPP dan tarif',mis.length?mis.length+' faktur dengan PPN menyimpang dari tarif, contoh: '+mis.slice(0,3).map(function(x){return x.faktur}).join('; ')+'.':'Sesuai tarif.','beli');
-  var jasa=pb.filter(function(x){return x.tgl.getFullYear()===yr&&/jasa|sewa|konsultan|maklon|iklan|angkut|ekspedisi/i.test(x.ket||'')});
+  var jasa=(D.pembelian||[]).filter(function(x){return x.tgl.getFullYear()===yr&&/jasa|sewa|konsultan|maklon|iklan|angkut|ekspedisi/i.test(x.ket||'')});
   var noPot=jasa.filter(function(x){return!pj.some(function(p){return/PPh 23|PPh 4\(2\)/.test(p.jenis)&&p.masaT===x.tgl.getFullYear()&&p.masaB===x.tgl.getMonth()+1})});
   tcAdd(L,noPot.length?'warn':'ok','PPh','Pembelian jasa atau sewa tanpa catatan pemotongan PPh pada masa yang sama',noPot.length?noPot.length+' pembelian berindikasi jasa atau sewa (contoh: '+noPot.slice(0,3).map(function(x){return x.faktur+' '+x.pemasok}).join('; ')+') tanpa catatan PPh 23 atau 4(2) pada bulan itu. Ini indikasi saja: periksa apakah wajib dipotong.':'Tidak ada indikasi.','pph');
   var as=(D.aset||[]).filter(function(a){return(a.status||'Aktif')!=='Dilepas'&&!a.kat});
@@ -146,6 +150,7 @@ function tmData(D,yr){
   var tot={n:out.length,jumlah:sumArr(out,function(r){return r.jumlah}),bunga:sumArr(out,function(r){return r.bunga}),denda:sumArr(Object.keys(dendaL),function(k){return dendaL[k]}),telat:out.filter(function(r){return r.dl>0}).length};
   var ppn=ppnRows(D,{tax:P,from:new Date(yr,0,1),to:new Date(yr+1,0,1)}).map(function(r){var net=r.e.pk-r.e.pm,due=new Date(r.y,r.m+2,0),has=(D.pajak||[]).some(function(p){return p.jenis==='PPN'&&p.masaT===r.y&&p.masaB===r.m+1}),dl=net>0&&!has?late(due,null):0;
     return{masaTxt:BULAN[r.m]+' '+r.y,keluar:r.e.pk,masukan:r.e.pm,net:net,due:due,has:has,dl:dl,bunga:net>0&&!has?Math.round(net*bunga/100*Math.min(24,Math.ceil(dl/30))):0,denda:due<TODAY&&!has?500000:0}});
+  if(!isPkp())ppn=[];
   return{rows:out,tot:tot,ppn:ppn,dendaL:dendaL};
 }
 function viewTaxMasa(){
