@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}
+ const d=new Date();const mk=(no,ket,l)=>l.forEach(x=>S.data.jurnal.push({no:no,tgl:new Date(d.getFullYear(),d.getMonth(),3),ket:ket,akun:x[0],debit:x[1],kredit:x[2]}));
+ mk('JT-1','Bunga bank diterima',[['1200',1000000,0],['4800',0,1000000]]);mk('JT-2','Bunga pinjaman',[['6980',400000,0],['1200',0,400000]]);mk('JT-3','Pajak penghasilan',[['6990',700000,0],['1200',0,700000]]);
+ T.afterAccess();location.hash='#laporan'});await pg.waitForTimeout(700);
+const out=await pg.evaluate(()=>{const T=window.__T,S=T.S;const o=T.repOpts('labarugi');
+ const txt=k=>T.reportToCsv(T.buildReport(k,S.data,T.repOpts(k)));const r={};
+ r.laba=txt('labarugi');r.neraca=txt('neraca');r.kas=txt('aruskas');r.eq=txt('ekuitas');r.cat=txt('psakcatatan');r.lk=txt('lkpsak');return r});
+const L=out.laba;
+console.log(L.split('\n').filter(x=>/Bunga|Pajak|LABA/.test(x)).join(' // '));console.log('kategori',['KATEGORI OPERASI','KATEGORI INVESTASI','KATEGORI PENDANAAN','KATEGORI PAJAK PENGHASILAN','OPERASI YANG DIHENTIKAN','LABA (RUGI) OPERASI','SEBELUM PENDANAAN DAN PAJAK PENGHASILAN','Pendapatan Bunga','Beban Bunga','Beban Pajak'].map(x=>L.includes(x)).join());
+console.log('neraca seimbang',/seimbang/.test(out.neraca)&&!/Tidak seimbang/.test(out.neraca),'lancar',/Aset lancar/.test(out.neraca));
+console.log('kas: bunga diterima investasi',/Bunga dan dividen diterima/.test(out.kas),'bunga dibayar',/Bunga dibayar/.test(out.kas),'pajak',/Pajak penghasilan dibayar/.test(out.kas),'tidak langsung',/Rekonsiliasi dari laba operasi/.test(out.kas),'cocok buku besar',/cocok/.test(out.kas));
+console.log('ekuitas',/Saldo awal/.test(out.eq)&&/Saldo akhir/.test(out.eq),'catatan',/Rincian beban operasi/.test(out.cat),'lengkap',/Laporan Posisi Keuangan/.test(out.lk)&&/Laporan Arus Kas/.test(out.lk)&&/Catatan atas Laporan Keuangan/.test(out.lk));
+console.log(out.kas.split('\n').filter(x=>/Penyesuaian|Arus kas bersih|Laba \(rugi\) operasi|Penyusutan/.test(x)).join(' // '));console.log('pembanding',/Pembanding/.test(L));
+await pg.evaluate(()=>location.hash='#setpsak');await pg.waitForTimeout(600);
+await pg.check('#pskAdj');await pg.selectOption('#psk_4800','op');await pg.click('#psakF button[type=submit]');await pg.waitForTimeout(600);
+const L2=await pg.evaluate(()=>{const T=window.__T;return T.reportToCsv(T.buildReport('labarugi',T.S.data,T.repOpts('labarugi')))+'||'+T.reportToCsv(T.buildReport('psakcatatan',T.S.data,T.repOpts('psakcatatan')))});
+console.log('pengaturan: bunga dialihkan ke operasi',(L2.split('KATEGORI INVESTASI')[0]||'').includes('Pendapatan Bunga'),'UKTM adj',/Laba operasi disesuaikan/.test(L2));
+console.log('ERR',errs.join('|')||'none');await b.close()})();

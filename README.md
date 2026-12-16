@@ -174,3 +174,15 @@ Catatan teknis: id form baru diberi awalan khusus (`audSmpForm`, `txpForm`, `txb
 ## Klik baris untuk membuka rincian
 
 Tombol **Ubah**, **Form**, dan **Nota** di ujung baris tabel sudah dihilangkan. Cukup klik baris data (atau tekan Enter saat baris terpilih) untuk membuka rincian. Di jendela rincian Anda bisa mengubah data, menghapus, mengajukan persetujuan, dan **Cetak form** (untuk penjualan: **Cetak nota**). Di tabel Persetujuan, klik baris mencetak form dokumen sumbernya, dan tombol Setujui atau Tolak tetap ada. Pengguna dengan akses baca saja tidak bisa membuka jendela ubah. Tabel dengan tombol lain seperti Hapus di Toko tetap menampilkan tombol tersebut.
+
+## Laporan keuangan format PSAK 118
+
+PSAK 118 (Penyajian dan Pengungkapan dalam Laporan Keuangan, berlaku untuk periode mulai 1 Januari 2027 dan boleh diterapkan lebih awal) menjadi format laporan keuangan utama:
+
+- **Laporan Laba Rugi (PSAK 118):** kategori Operasi, Investasi, Pendanaan, Pajak Penghasilan, dan Operasi yang Dihentikan, dengan subtotal wajib **Laba (rugi) operasi** dan **Laba (rugi) sebelum pendanaan dan pajak penghasilan**. Laba bruto tetap ada sebagai subtotal tambahan. Beban operasi menurut sifat, beban pokok penjualan menurut fungsi. Ada kolom periode pembanding (bulan atau tahun sebelumnya).
+- **Laporan Posisi Keuangan:** aset lancar dan tidak lancar, liabilitas jangka pendek dan panjang, ekuitas, dengan pembanding akhir periode sebelumnya.
+- **Laporan Arus Kas:** metode langsung dengan klasifikasi PSAK 118 (bunga dan dividen diterima di investasi, bunga dibayar di pendanaan, pajak penghasilan dibayar di operasi), ditambah rekonsiliasi metode tidak langsung yang dimulai dari laba operasi.
+- **Laporan Perubahan Ekuitas** dan **Catatan PSAK 118** (rincian beban menurut sifat, ukuran kinerja tetapan manajemen dengan rekonsiliasi dan efek pajak, ringkasan kategori).
+- **Laporan Keuangan Lengkap (PSAK 118):** semua laporan di atas dalam satu paket PDF atau CSV.
+- **Pengaturan > PSAK 118:** atur kategori tiap akun laba rugi (otomatis berdasarkan nama akun), aktivitas utama entitas, dan UKTM seperti EBITDA.
+- Akun baru di bagan akun bawaan: 4800 Pendapatan Bunga dan Investasi, 6980 Beban Bunga dan Keuangan, 6990 Beban Pajak Penghasilan. Data lama perlu menambahkannya di menu Akun.
