@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();S.agMonth=new Date(2026,11,1);location.hash='#agenda'});
+await pg.waitForTimeout(800);
+const cell=async n=>pg.evaluate(n=>{const c=[].filter.call(document.querySelectorAll('.agc:not(.empty)'),x=>x.querySelector('.n').textContent==String(n))[0];return c?c.className+'|'+(c.querySelector('.hn')?c.querySelector('.hn').textContent:''):'tidak ada'},n);
+console.log('Des 2026: 24',await cell(24),'| 25',await cell(25),'| 26 (Sabtu)',await cell(26));
+await pg.click('[data-ag="mon|1"]');await pg.waitForTimeout(300);console.log('Jan 2027: 1',await cell(1),'| 5',await cell(5));
+await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.click('[data-ag="mon|-1"]');await pg.waitForTimeout(300);
+console.log('Mei 2026 (Mei 27 Iduladha)',await cell(27));
+console.log('legenda',await pg.locator('.aglg').count());
+await pg.fill('#libTgl','2026-05-02');await pg.fill('#libNama','Libur uji');await pg.click('#libForm button[type=submit]');await pg.waitForTimeout(700);
+console.log('libur perusahaan',await cell(2));
+await pg.evaluate(()=>location.hash='#kalender');await pg.waitForTimeout(600);
+console.log('kalender pajak catatan',await pg.evaluate(()=>/hari kerja berikutnya/.test(document.getElementById('view').innerText)||'tidak ada yang jatuh libur bulan ini'));
+console.log('ERR',errs.join('|')||'none');await b.close()})();

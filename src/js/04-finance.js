@@ -384,7 +384,7 @@ function viewKalender(){
   var list=deadlines(S.tax,TODAY);
   var cols=[
     {k:'date',l:'Tanggal',v:function(x){return x.date},f:function(x){return esc(fd(x.date))},nw:1},
-    {k:'label',l:'Kewajiban',v:function(x){return x.label}},{k:'masa',l:'Masa',v:function(x){return x.masa},nw:1},{k:'jenis',l:'Jenis',v:function(x){return x.jenis},nw:1},
+    {k:'label',l:'Kewajiban',v:function(x){return x.label}},{k:'masa',l:'Masa',v:function(x){return x.masa},nw:1},{k:'lib',l:'Catatan hari',ns:1,v:function(){return''},f:function(x){var h=holOf(x.date);if(!hlOffDay(x.date))return'';return'<span class="dim">Jatuh pada '+(h?esc(h.n):'akhir pekan')+'. Setor dan lapor dapat dilakukan pada hari kerja berikutnya, '+esc(fd(hlNextWork(x.date)))+'.</span>'}},{k:'jenis',l:'Jenis',v:function(x){return x.jenis},nw:1},
     {k:'sisa',l:'Waktu',v:function(x){return x.date},f:function(x){
       if(S.done[x.id])return chip('Selesai','ok');
       var d=diffDays(x.date,TODAY);

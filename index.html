@@ -987,6 +987,12 @@ a.btn{text-decoration:none}
 
 .rowhid{display:none!important}.rowact{display:none}
 tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--accent,#0f766e);outline-offset:-2px}
+
+.agc.holL{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.35)}.agc.holC{background:rgba(217,119,6,.12);border-color:rgba(217,119,6,.4)}.agc.holP{background:rgba(37,99,235,.10);border-color:rgba(37,99,235,.35)}
+.agc.we .n{color:#dc2626}.agc.holL .n,.agc.holC .n{color:#dc2626}.agc .hn{font-size:10px;line-height:1.2;color:var(--text);opacity:.85;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.aglg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.aglg .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+.aglg .sw.holL{background:rgba(220,38,38,.25)}.aglg .sw.holC{background:rgba(217,119,6,.3)}.aglg .sw.holP{background:rgba(37,99,235,.25)}.aglg .sw.we{background:var(--surface);border-color:#dc2626}
+@media (max-width:700px){.agc .hn{display:none}}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -4697,7 +4703,7 @@ function viewKalender(){
   var list=deadlines(S.tax,TODAY);
   var cols=[
     {k:'date',l:'Tanggal',v:function(x){return x.date},f:function(x){return esc(fd(x.date))},nw:1},
-    {k:'label',l:'Kewajiban',v:function(x){return x.label}},{k:'masa',l:'Masa',v:function(x){return x.masa},nw:1},{k:'jenis',l:'Jenis',v:function(x){return x.jenis},nw:1},
+    {k:'label',l:'Kewajiban',v:function(x){return x.label}},{k:'masa',l:'Masa',v:function(x){return x.masa},nw:1},{k:'lib',l:'Catatan hari',ns:1,v:function(){return''},f:function(x){var h=holOf(x.date);if(!hlOffDay(x.date))return'';return'<span class="dim">Jatuh pada '+(h?esc(h.n):'akhir pekan')+'. Setor dan lapor dapat dilakukan pada hari kerja berikutnya, '+esc(fd(hlNextWork(x.date)))+'.</span>'}},{k:'jenis',l:'Jenis',v:function(x){return x.jenis},nw:1},
     {k:'sisa',l:'Waktu',v:function(x){return x.date},f:function(x){
       if(S.done[x.id])return chip('Selesai','ok');
       var d=diffDays(x.date,TODAY);
@@ -7652,15 +7658,16 @@ function viewAgenda(){
   var byDay={};L.forEach(function(a){if(a.tgl&&a.tgl.getFullYear()===ms.getFullYear()&&a.tgl.getMonth()===ms.getMonth()){(byDay[a.tgl.getDate()]||(byDay[a.tgl.getDate()]=[])).push(a)}});
   for(var i=0;i<off;i++)cells+='<div class="agc empty"></div>';
   for(var d=1;d<=dim;d++){var es=byDay[d]||[],isT=ms.getFullYear()===TODAY.getFullYear()&&ms.getMonth()===TODAY.getMonth()&&d===TODAY.getDate();
-    cells+='<div class="agc'+(isT?' today':'')+'"><span class="n">'+d+'</span>'+es.slice(0,2).map(function(a){return'<span class="e'+(a.status==='Selesai'?' done':'')+'">'+esc((a.jam?a.jam+' ':'')+a.judul)+'</span>'}).join('')+(es.length>2?'<span class="more">+'+(es.length-2)+' lagi</span>':'')+'</div>'}
+    var dt=new Date(ms.getFullYear(),ms.getMonth(),d),hl=holOf(dt),wk2=hlWeekend(dt);
+    cells+='<div class="agc'+(isT?' today':'')+(hl?' hol'+hl.j:'')+(wk2?' we':'')+'"'+(hl?' title="'+esc(hl.n)+'"':'')+'><span class="n">'+d+'</span>'+(hl?'<span class="hn">'+esc(hl.n)+'</span>':'')+es.slice(0,2).map(function(a){return'<span class="e'+(a.status==='Selesai'?' done':'')+'">'+esc((a.jam?a.jam+' ':'')+a.judul)+'</span>'}).join('')+(es.length>2?'<span class="more">+'+(es.length-2)+' lagi</span>':'')+'</div>'}
   var BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  var cal='<section class="card s12"><div class="cardhead ctl"><h2>Kalender '+BL[ms.getMonth()]+' '+ms.getFullYear()+'</h2><div class="actions"><button type="button" class="btn sm" data-ag="mon|-1">&lsaquo; Sebelumnya</button><button type="button" class="btn sm" data-ag="mon|0">Bulan ini</button><button type="button" class="btn sm" data-ag="mon|1">Berikutnya &rsaquo;</button></div></div><div class="agcal"><div class="agh">Sen</div><div class="agh">Sel</div><div class="agh">Rab</div><div class="agh">Kam</div><div class="agh">Jum</div><div class="agh">Sab</div><div class="agh">Min</div>'+cells+'</div></section>';
+  var cal='<section class="card s12"><div class="cardhead ctl"><h2>Kalender '+BL[ms.getMonth()]+' '+ms.getFullYear()+'</h2><div class="actions"><button type="button" class="btn sm" data-ag="mon|-1">&lsaquo; Sebelumnya</button><button type="button" class="btn sm" data-ag="mon|0">Bulan ini</button><button type="button" class="btn sm" data-ag="mon|1">Berikutnya &rsaquo;</button></div></div><div class="agcal"><div class="agh">Sen</div><div class="agh">Sel</div><div class="agh">Rab</div><div class="agh">Kam</div><div class="agh">Jum</div><div class="agh">Sab</div><div class="agh">Min</div>'+cells+'</div><p class="hint aglg"><span class="sw holL"></span> Libur nasional <span class="sw holC"></span> Cuti bersama <span class="sw holP"></span> Libur perusahaan <span class="sw we"></span> Akhir pekan'+(hlTahunTercakup(ms.getFullYear())?'':'. Daftar libur nasional tahun '+ms.getFullYear()+' belum tersedia, tambahkan sendiri di Libur perusahaan.')+'</p></section>';
   var form=formCard('agForm','Tambah agenda atau pengingat',
     inp('agJudul','Judul','required autocomplete="off" placeholder="Contoh: Rapat evaluasi penjualan"','wide')+inp('agTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+inp('agJam','Jam (opsional)','type="time"')+
     sel('agJenis','Jenis',AG_JENIS.map(function(j){return'<option>'+j+'</option>'}).join(''))+sel('agPrio','Prioritas',AG_PRIO.map(function(j){return'<option>'+j+'</option>'}).join(''))+
     sel('agIngat','Ingatkan',AG_INGAT.map(function(j){return'<option value="'+j[0]+'">'+j[1]+'</option>'}).join(''),'wide')+inp('agKet','Keterangan','autocomplete="off"','wide'),
     'Simpan agenda','Pengingat muncul di ikon lonceng mulai hari yang Anda pilih sampai agenda ditandai selesai. Agenda hanya terlihat oleh pemiliknya'+(adm?' dan Admin':'')+'.','s4');
-  return'<div class="grid">'+banner+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Agenda '+(adm?'semua pengguna':'saya')+'</h2>'+lst+'</section>'+cal+'</div>';
+  return'<div class="grid">'+banner+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Agenda '+(adm?'semua pengguna':'saya')+'</h2>'+lst+'</section>'+cal+hlCustomCard(adm)+'</div>';
 }
 function onAgenda(){
   if(agMissing())return fail('agForm','Sheet Agenda belum ada. Tekan "Buat sheet Agenda" di atas.');
@@ -14141,6 +14148,45 @@ buildReport=function(kind,D,o){
   if(!isPkp()&&PKP_KINDS[kind])rep.notes.unshift('Perusahaan berstatus belum PKP: tidak ada PPN keluaran maupun PPN masukan yang dikreditkan untuk periode setelah perubahan status. Data di bawah hanya transaksi yang dicatat saat berstatus PKP.');
   return rep;
 };
+/* ---------- Hari libur nasional dan cuti bersama (SKB 3 Menteri) serta libur perusahaan ---------- */
+/* j: L = libur nasional, C = cuti bersama. Sumber: SKB 3 Menteri tahun 2026 dan 2027. */
+var HARI_LIBUR={
+ '2026-01-01':['Tahun Baru 2026 Masehi','L'],'2026-01-16':['Isra Mikraj Nabi Muhammad SAW','L'],'2026-02-16':['Cuti Bersama Tahun Baru Imlek 2577','C'],'2026-02-17':['Tahun Baru Imlek 2577 Kongzili','L'],
+ '2026-03-18':['Cuti Bersama Nyepi','C'],'2026-03-19':['Hari Suci Nyepi (Tahun Baru Saka 1948)','L'],'2026-03-20':['Cuti Bersama Idulfitri 1447 H','C'],'2026-03-21':['Idulfitri 1447 H','L'],'2026-03-22':['Idulfitri 1447 H','L'],'2026-03-23':['Cuti Bersama Idulfitri 1447 H','C'],'2026-03-24':['Cuti Bersama Idulfitri 1447 H','C'],
+ '2026-04-03':['Wafat Yesus Kristus','L'],'2026-04-05':['Kebangkitan Yesus Kristus (Paskah)','L'],'2026-05-01':['Hari Buruh Internasional','L'],'2026-05-14':['Kenaikan Yesus Kristus','L'],'2026-05-15':['Cuti Bersama Kenaikan Yesus Kristus','C'],
+ '2026-05-27':['Iduladha 1447 H','L'],'2026-05-28':['Cuti Bersama Iduladha','C'],'2026-05-31':['Hari Raya Waisak 2570 BE','L'],'2026-06-01':['Hari Lahir Pancasila','L'],'2026-06-16':['1 Muharam Tahun Baru Islam 1448 H','L'],
+ '2026-08-17':['Proklamasi Kemerdekaan RI','L'],'2026-08-25':['Maulid Nabi Muhammad SAW','L'],'2026-12-24':['Cuti Bersama Natal','C'],'2026-12-25':['Kelahiran Yesus Kristus (Natal)','L'],
+ '2027-01-01':['Tahun Baru 2027 Masehi','L'],'2027-01-05':['Isra Mikraj Nabi Muhammad SAW 1448 H','L'],'2027-02-05':['Cuti Bersama Tahun Baru Imlek 2578','C'],'2027-02-06':['Tahun Baru Imlek 2578 Kongzili','L'],
+ '2027-03-08':['Hari Suci Nyepi (Tahun Baru Saka 1949)','L'],'2027-03-09':['Cuti Bersama Idulfitri 1448 H','C'],'2027-03-10':['Idulfitri 1448 H','L'],'2027-03-11':['Idulfitri 1448 H','L'],'2027-03-12':['Cuti Bersama Idulfitri 1448 H','C'],'2027-03-15':['Cuti Bersama Idulfitri 1448 H','C'],
+ '2027-03-25':['Cuti Bersama Wafat Yesus Kristus','C'],'2027-03-26':['Wafat Yesus Kristus','L'],'2027-03-28':['Kebangkitan Yesus Kristus (Paskah)','L'],'2027-05-01':['Hari Buruh Internasional','L'],'2027-05-06':['Kenaikan Yesus Kristus','L'],
+ '2027-05-17':['Iduladha 1448 H','L'],'2027-05-18':['Cuti Bersama Iduladha','C'],'2027-05-19':['Cuti Bersama Waisak','C'],'2027-05-20':['Hari Raya Waisak 2571 BE','L'],'2027-06-01':['Hari Lahir Pancasila','L'],'2027-06-06':['1 Muharam Tahun Baru Islam 1449 H','L'],
+ '2027-08-15':['Maulid Nabi Muhammad SAW','L'],'2027-08-17':['Proklamasi Kemerdekaan RI','L'],'2027-12-24':['Cuti Bersama Natal','C'],'2027-12-25':['Kelahiran Yesus Kristus (Natal)','L'],'2027-12-26':['Isra Mikraj Nabi Muhammad SAW 1449 H','L']
+};
+function hlCustom(){try{var a=JSON.parse(getSet('liburKustom','')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+/* mengembalikan {n,j} atau null. j: L libur nasional, C cuti bersama, P libur perusahaan */
+function holOf(d){
+  if(!d)return null;var k=iso(d),c=hlCustom().filter(function(x){return x.t===k})[0];
+  if(HARI_LIBUR[k])return{n:HARI_LIBUR[k][0],j:HARI_LIBUR[k][1]};
+  return c?{n:c.n,j:'P'}:null;
+}
+function hlWeekend(d){var w=d.getDay();return w===0||w===6}
+function hlWork(d){return!hlWeekend(d)&&!holOf(d)||false}
+/* hari kerja berikutnya (libur nasional, akhir pekan, dan libur perusahaan dilewati; cuti bersama tidak dianggap libur kerja wajib) */
+function hlNextWork(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());for(var i=0;i<14;i++){var h=holOf(x);if(!hlWeekend(x)&&!(h&&(h.j==='L'||h.j==='P')))return x;x=addDays(x,1)}return x}
+function hlOffDay(d){var h=holOf(d);return hlWeekend(d)||!!(h&&(h.j==='L'||h.j==='P'))}
+function hlTahunTercakup(y){return y>=2026&&y<=2027}
+function hlCustomCard(adm){
+  var L=hlCustom().slice().sort(function(a,b){return a.t<b.t?-1:1});
+  var rows=L.length?'<ul class="lst">'+L.map(function(x,i){return'<li class="agi"><div><b>'+esc(fd(pdate(x.t)))+'</b> '+esc(x.n)+'</div>'+(adm?'<button type="button" class="btn sm danger" data-act="lib-del" data-t="'+esc(x.t)+'">Hapus</button>':'')+'</li>'}).join('')+'</ul>':'<p class="empty">Belum ada libur perusahaan.</p>';
+  var f=adm?'<form class="form-grid" id="libForm" data-form="libForm">'+inp('libTgl','Tanggal','type="date" required')+inp('libNama','Nama libur','required autocomplete="off" placeholder="Mis. Libur ulang tahun perusahaan"')+'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Tambah libur</button></form><p class="msg'+(S.msg.libForm&&S.msg.libForm.err?' err':'')+'" data-for="libForm" style="margin-top:6px">'+esc(S.msg.libForm?S.msg.libForm.t:'')+'</p>':'';
+  return'<section class="card s4"><h2>Libur perusahaan</h2>'+f+rows+'<p class="hint" style="margin-top:8px">Hari libur nasional dan cuti bersama 2026 dan 2027 mengikuti SKB 3 Menteri. Untuk tahun lain, tambahkan sendiri di sini. Cuti bersama bersifat pilihan bagi perusahaan swasta.</p></section>';
+}
+function onLibur(){
+  var t=v('libTgl'),n=v('libNama').trim();if(!t||!n)return fail('libForm','Isi tanggal dan nama libur.');
+  var L=hlCustom().filter(function(x){return x.t!==t});L.push({t:t,n:n});
+  saveSettings('libForm',{liburKustom:JSON.stringify(L)},'Libur perusahaan ditambahkan.');
+}
+function libDel(t){saveSettings('',{liburKustom:JSON.stringify(hlCustom().filter(function(x){return x.t!==t}))},'Libur perusahaan dihapus.')}
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -14491,7 +14537,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -14728,6 +14774,7 @@ document.addEventListener('click',function(e){
   else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-tog'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
   else if(a==='rpt-grp'){S.rptGrp=t.dataset.g;renderView()}
   else if(a==='aud-rpt'){aoNx().rpt=t.dataset.k;renderView()}
+  else if(a==='lib-del'){libDel(t.dataset.t)}
   else if(a==='tm-yr'){S.tmYr=+t.dataset.y;renderView()}
   else if(a==='rpt-pick'){S.rpt=t.dataset.k;S.rptGrp=t.dataset.g;renderView();var rp0=document.querySelector('.paper');if(rp0&&rp0.scrollIntoView)rp0.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='psx-sec'){psxToggle(t.dataset.k);renderView()}
