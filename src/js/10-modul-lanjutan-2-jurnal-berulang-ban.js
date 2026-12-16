@@ -995,7 +995,7 @@ function findUser(uid){
   })||null;
 }
 /* Jabatan Admin dikenali tanpa peduli huruf besar-kecil dan spasi, agar data sheet yang diketik manual tetap membuka menu Pengaturan dan Pengguna. */
-function isAdm(p){return String(p==null?'':p).trim().toLowerCase()==='admin'}
+function isAdm(p){if(arguments.length===0||p===undefined){var A=access();return!!(A.admin||(S.auth&&S.auth.isOwner))}return String(p==null?"":p).trim().toLowerCase()==="admin"}
 function accessOf(rec,why){
   var raw=splitAkses(rec.akses),g=[],full={},part={},admin=isAdm(rec.peran);
   raw.forEach(function(t){var i=t.indexOf('/');if(i>0){var gid=t.slice(0,i);if(g.indexOf(gid)<0)g.push(gid);(part[gid]=part[gid]||[]).push(t.slice(i+1))}else{full[t]=1;if(g.indexOf(t)<0)g.push(t)}});

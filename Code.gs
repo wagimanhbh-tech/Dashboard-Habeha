@@ -104,6 +104,11 @@ function exec_(ss, tool, inp) {
     var rs = tool === 'batch_clear_values' ? (inp.ranges || []) : (inp.range ? [inp.range] : []);
     rs.forEach(function (a1) { if (split_(a1).name.trim().toLowerCase() === 'pengguna') throw new Error('Hanya Admin yang boleh mengubah data Pengguna.'); });
   }
+  if (SECURE_ && SESI_ && SESI_.peran !== 'Admin' && inp.range && split_(inp.range).name.trim().toLowerCase() === 'tutupbuku') {
+    /* Hanya Admin yang boleh membuka kembali periode yang sudah ditutup (status Buka) atau mengubah/menghapus riwayat. */
+    if (tool !== 'append_values') throw new Error('Hanya Admin yang boleh mengubah riwayat Tutup Buku.');
+    (inp.values || []).forEach(function (r) { if (String(r[1] || '').trim().toLowerCase() !== 'tutup') throw new Error('Hanya Admin yang dapat membuka kembali periode yang sudah ditutup.'); });
+  }
   switch (tool) {
     case 'update_values': setValues_(ss, inp.range, inp.values, false); return { n: [split_(inp.range).name], u: true };
     case 'append_values': setValues_(ss, inp.range, inp.values, true); return { n: [split_(inp.range).name], u: false };

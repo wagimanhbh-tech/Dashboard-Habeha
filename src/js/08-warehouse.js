@@ -777,13 +777,14 @@ function viewTutupBuku(){
       var older=Object.keys(D.jurnal.reduce(function(o,l){if(l.tgl instanceof Date&&ymOf(l.tgl)<ym2&&!cm[ymOf(l.tgl)])o[ymOf(l.tgl)]=1;return o},{}));
       if(older.length)warn.push('Periode sebelumnya masih terbuka: '+older.sort().map(ymLabel).join(', ')+'.');
       conf='<section class="card s12"><h2>Tutup buku '+ymLabel(ym2)+'</h2><div class="kpis">'+kpi('Jurnal',nf.format(s.n))+kpi('Pendapatan',rp(s.pend))+kpi('HPP dan beban',rp(s.hpp+s.beban))+kpi('Laba bersih',rp(s.laba),'',s.laba<0)+'</div>'+
+        '<div class="tbwarn" role="alert" style="margin-top:12px;padding:12px 14px;border:1px solid var(--warn,#c77d00);border-radius:10px;background:rgba(199,125,0,.08)"><b>Peringatan sebelum menutup buku</b><ul style="margin:6px 0 0 18px"><li>Transaksi pada bulan ini terkunci: tidak bisa ditambah, diubah, atau dihapus.</li><li>Pastikan penyusutan aset, jurnal penyesuaian, rekonsiliasi bank, dan pelaporan PPN bulan ini sudah selesai.</li><li>Pastikan backup data sudah dibuat (Pengaturan &gt; Database).</li><li>Setelah ditutup, <b>hanya Admin</b> yang dapat membukanya kembali, dan tindakan itu tercatat.</li></ul></div>'+
         '<ul class="checks" style="margin-top:12px"><li><div><b>Semua jurnal seimbang</b><span>Debit sama dengan kredit pada setiap nomor jurnal.</span></div>'+(okC?chip('Lolos','ok'):chip('Gagal','crit'))+'</li></ul>'+
         warn.map(function(w){return'<p class="hint" style="margin-top:8px">• '+esc(w)+'</p>'}).join('')+
-        '<div class="form-grid" style="margin-top:12px">'+inp('tbCat','Catatan (opsional)','autocomplete="off"','wide')+'</div>'+
+        '<label class="inl" style="margin-top:12px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="tbAck"> Saya sudah membaca peringatan di atas dan ingin menutup periode ini.</label><div class="form-grid" style="margin-top:12px">'+inp('tbCat','Catatan (opsional)','autocomplete="off"','wide')+'</div>'+
         '<p class="hint" style="margin-top:8px">Setelah ditutup, Jurnal, Kas, Penjualan, Pembelian, Piutang, Pajak, Aset, Mutasi, dan PO pada tanggal di bulan ini tidak bisa ditambah, diubah, atau dihapus. Hanya Admin yang dapat membukanya kembali.</p>'+
         '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-tb="ok|'+ym2+'"'+(okC&&!S.busy?'':' disabled')+'>Ya, tutup periode</button><button type="button" class="btn" data-tb="batal|">Batal</button></div></section>';
     }else if(k==='reopen'){
-      conf='<section class="card s12"><h2>Buka kembali '+ymLabel(ym2)+'?</h2><p class="hint">Periode akan terbuka dan transaksinya bisa diubah lagi. Tindakan ini dicatat di sheet TutupBuku.</p><div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-tb="reok|'+ym2+'"'+(S.busy?' disabled':'')+'>Ya, buka kembali</button><button type="button" class="btn" data-tb="batal|">Batal</button></div></section>';
+      conf='<section class="card s12"><h2>Buka kembali '+ymLabel(ym2)+'?</h2><p class="hint">Hanya Admin yang dapat membuka periode yang sudah ditutup. Periode akan terbuka dan transaksinya bisa diubah lagi. Tindakan ini dicatat di sheet TutupBuku.</p><div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-tb="reok|'+ym2+'"'+(S.busy?' disabled':'')+'>Ya, buka kembali</button><button type="button" class="btn" data-tb="batal|">Batal</button></div></section>';
     }
   }
   var yrBtn=can&&openN>1&&!S.tbConfirm?'<button type="button" class="btn" data-tb="tahun|'+y+'"'+(S.busy?' disabled':'')+'>Tutup semua bulan berjalan di '+y+'</button>':'';
@@ -798,12 +799,13 @@ async function onTb(act,ym){
   if(act==='tutup'||act==='reopen'||act==='tahun'){
     if(act==='reopen'&&needAdmin())return;
     if(act!=='reopen'&&!tbCanClose()){toast('Anda tidak punya akses menutup buku.',true);return}
-    if(act==='tahun'){onTbYear(+ym);return}
+    if(act==='tahun'){if(!confirm('PERINGATAN: semua bulan terbuka yang berisi transaksi di tahun '+ym+' akan ditutup dan transaksinya terkunci. Hanya Admin yang dapat membukanya kembali. Lanjutkan?'))return;onTbYear(+ym);return}
     S.tbConfirm=act+'|'+ym;renderView();return;
   }
   var A=access(),who=whoName(A);
   if(act==='ok'){
     if(!tbCanClose())return;
+    if(!($('tbAck')||{}).checked){toast('Centang pernyataan bahwa Anda sudah membaca peringatan.',true);return}
     var s=periodSummary(S.data,ym);if(s.tidakSeimbang.length){toast('Masih ada jurnal tidak seimbang.',true);return}
     S.tbConfirm='';
     commit('tbForm',{appends:[['TutupBuku',[{periode:ym,status:'Tutup',tgl:TODAY,oleh:who,cat:v('tbCat').trim()}]]],ok:'Periode '+ymLabel(ym)+' ditutup buku.'});

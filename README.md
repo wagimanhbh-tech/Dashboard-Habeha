@@ -199,3 +199,10 @@ Di **Pengaturan > Perusahaan** kini ada pilihan **Status PKP** (Sudah PKP atau B
 ## Hari libur nasional di kalender
 
 Kalender di **Agenda Saya** kini menandai **libur nasional** (merah), **cuti bersama** (kuning), **libur perusahaan** (biru), dan akhir pekan, lengkap dengan nama hari liburnya dan legenda warna. Data libur nasional dan cuti bersama tahun **2026 dan 2027** mengikuti SKB 3 Menteri (2026: 17 libur nasional dan 8 cuti bersama; 2027: 18 libur nasional dan 8 cuti bersama). Daftar ada di `src/js/10t-hari-libur.js` (`HARI_LIBUR`); tahun berikutnya ditambahkan setelah SKB-nya terbit. Untuk tahun lain atau hari libur khusus perusahaan, Admin dapat menambahkan **Libur perusahaan** langsung di halaman Agenda. Di **Kalender Pajak**, kewajiban yang jatuh pada akhir pekan atau hari libur diberi catatan hari kerja berikutnya. Cuti bersama tidak dianggap libur wajib bagi perusahaan swasta.
+
+## Tutup Buku: peringatan dan buka kembali khusus Admin
+
+- Sebelum periode ditutup tampil kotak **Peringatan** (transaksi terkunci, cek penyusutan/penyesuaian/rekonsiliasi/PPN, backup, hanya Admin bisa membuka) dan pengguna wajib mencentang pernyataan sebelum "Ya, tutup periode". "Tutup semua bulan" juga meminta konfirmasi.
+- Setelah ditutup, tombol **Buka kembali** hanya muncul untuk Admin; penangan klik juga menolak non-Admin, dan `Code.gs` (mode wajib login) menolak penulisan status "Buka" ke sheet TutupBuku oleh non-Admin.
+- Perbaikan: fungsi `isAdm` terdefinisi ganda sehingga `isAdm()` selalu salah; kini satu fungsi menangani kedua pemakaian.
+- Tes: `tests/36-tutup-buku-peringatan.test.js`.
