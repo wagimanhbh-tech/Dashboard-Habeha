@@ -212,7 +212,7 @@ function genData(today,seed){
   return d;
 }
 /* ---------- pengguna dan akses ---------- */
-var GROUP_IDS=['executive','agenda','umum','marketplace','master','finance','accounting','warehouse','fulfillment','purchasing','paket','marketing','ga','mgtarget','pengajuan','persetujuan','pajak','audit','laporan'];
+var GROUP_IDS=['executive','agenda','umum','marketplace','master','finance','accounting','warehouse','fulfillment','purchasing','paket','marketing','ga','sdm','mgtarget','pengajuan','persetujuan','pajak','audit','laporan'];
 var PERAN=['Admin','General Manager','Manager Operasional','Staf Finance','Staf Accounting','Staf Tax','Staf Warehouse','Staf Purchasing','Staf Monitoring Paket','Staf Marketing','Staf GA','Staf Penjualan','Supervisor Sales & Marketing','Head Finance, Accounting & Tax','Admin Warehouse','CS Deal Maker','CRM','CS DL','Auditor Internal'];
 var PRESET={
   'Admin':{akses:GROUP_IDS.concat(['pengguna']),mode:'Edit'},
@@ -225,7 +225,7 @@ var PRESET={
   'Staf Purchasing':{akses:['purchasing','pengajuan','persetujuan','laporan'],mode:'Edit'},
   'Staf Monitoring Paket':{akses:['paket','pengajuan','persetujuan','laporan'],mode:'Edit'},
   'Staf Marketing':{akses:['marketplace','marketing','pengajuan','persetujuan','laporan'],mode:'Edit'},
-  'Staf GA':{akses:['ga','pengajuan','persetujuan','laporan'],mode:'Edit'},
+  'Staf GA':{akses:['ga','sdm','pengajuan','persetujuan','laporan'],mode:'Edit'},
   'Staf Penjualan':{akses:['umum','fulfillment/fpdaftar','pengajuan','persetujuan'],mode:'Edit'},
   'Supervisor Sales & Marketing':{akses:['umum','marketplace','fulfillment/fpdaftar','marketing','mgtarget','paket','pengajuan','persetujuan','laporan'],mode:'Edit'},
   'Head Finance, Accounting & Tax':{akses:['finance','mgtarget','marketplace','accounting','pajak','pengajuan','persetujuan','laporan'],mode:'Edit'},
@@ -237,7 +237,7 @@ var PRESET={
 };
 var DIVISI_PERAN={'Auditor Internal':'Audit Internal','Admin':'Admin','General Manager':'Manajemen','Manager Operasional':'Operasional','Staf Finance':'Finance','Staf Accounting':'Accounting','Staf Tax':'Tax','Staf Warehouse':'Warehouse','Staf Purchasing':'Purchasing','Staf Monitoring Paket':'Monitoring Paket','Staf Marketing':'Marketing','Staf GA':'General Affairs','Staf Penjualan':'Penjualan','Supervisor Sales & Marketing':'Sales & Marketing','Head Finance, Accounting & Tax':'Finance, Accounting & Tax','Admin Warehouse':'Warehouse','CS Deal Maker':'Customer Service','CRM':'CRM','CS DL':'Customer Service'};
 function divisiOf(peran){return DIVISI_PERAN[peran]||String(peran||'').replace(/^Staf /,'')}
-var GROUP_DIV={finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Warehouse',marketplace:'Marketing',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',pajak:'Tax',mgtarget:'Finance',ga:'General Affairs',audit:'Audit'};
+var GROUP_DIV={finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Warehouse',marketplace:'Marketing',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',pajak:'Tax',mgtarget:'Finance',ga:'General Affairs',sdm:'General Affairs',audit:'Audit'};
 function genPengguna(){
   var N=[['Admin Contoh','Admin'],['Dewi Lestari','General Manager'],['Budi Santoso','Manager Operasional'],['Sari Wulandari','Staf Finance'],['Joko Prasetyo','Staf Accounting'],['Maya Putri','Staf Tax'],['Andi Pratama','Staf Warehouse'],['Rina Marlina','Staf Purchasing'],['Eko Saputra','Staf Monitoring Paket'],['Citra Anggraini','Staf Marketing']];
   return N.map(function(n,i){var pr=PRESET[n[1]];return{nama:n[0],email:n[0].toLowerCase().replace(/ /g,'.')+'@contoh.co.id',uid:'',peran:n[1],akses:pr.akses.join(','),mode:pr.mode,aktif:'Ya',userId:i===0?'admin':n[0].toLowerCase().split(' ')[0],sandi:'demo'}});

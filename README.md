@@ -230,3 +230,9 @@ Semua tombol simpan, tambah, ubah, dan hapus lewat `commit()`. Sebelumnya tampil
 - Laporan: Daftar Karyawan, Inventaris, Seragam, dan ATK per Karyawan (grup "Karyawan dan GA"). Data pribadi tidak dimuat di laporan.
 - Data karyawan dicocokkan dengan nama (sama seperti data GA yang sudah ada), sehingga nama karyawan dibuat unik.
 - Tes: `tests/39-karyawan.test.js`.
+
+## Menu Karyawan terpisah, template dan import massal
+
+- Menu tersendiri **Karyawan** (grup `sdm`) dengan tab Data Karyawan, Import Massal, dan Serah Terima Inventaris. Dipindah dari menu GA. Peran Staf GA baru otomatis mendapat menu ini; akun lama dengan menu GA penuh tetap bisa membukanya, dan untuk akun lain Admin mencentangnya di Pengguna.
+- **Import Massal** (`src/js/10w-karyawan-import.js`): unduh template (.xlsx dengan sheet Keterangan), atau ekspor data yang ada untuk diubah. Unggah .xlsx/.csv lalu lihat pratinjau: baris Baru, Perbarui, Dilewati, atau Ditolak (nama kosong, email salah, PTKP/tanggal tidak dikenali, nama atau ID dobel). ID kosong dibuat otomatis. Pilihan "Lewati" atau "Perbarui kolom yang terisi" untuk data yang sudah ada. Kolom pajak dan rekening hanya diproses untuk pengguna dengan akses Finance atau Accounting. Perubahan nama tidak lewat import (ubah di form agar data GA ikut).
+- Tes: `tests/40-karyawan-import.test.js`.

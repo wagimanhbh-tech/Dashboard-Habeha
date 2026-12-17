@@ -738,6 +738,7 @@ var TOUR_HINT={
  marketing:'Spending iklan, saldo iklan, target brand, dan kinerja ROAS.',
  ga:'Stok ATK dan seragam, barang masuk, pengeluaran, permintaan, dan jatah per karyawan.',
  finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
+ sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
  mgtarget:'Kalkulator bisnis dan form target bulanan berdasarkan data bulan lalu.',
  accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
  pajak:'PPN, PPh, faktur pajak, SPT, dan kalender pajak.',

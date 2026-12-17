@@ -985,7 +985,7 @@ async function paPrint(no){
 /* ---------- Pengguna dan hak akses ---------- */
 S.auth={ready:false,isOwner:false,uid:null,email:null,name:'',api:null};
 S.asUser=null;
-var GROUP_LABEL={agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
+var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
 function splitAkses(x){return String(x||'').split(/[,;\s]+/).filter(Boolean)}
 function findUser(uid){
   uid=normUid(uid);if(!uid)return null;
@@ -1000,6 +1000,7 @@ function accessOf(rec,why){
   var raw=splitAkses(rec.akses),g=[],full={},part={},admin=isAdm(rec.peran);
   raw.forEach(function(t){var i=t.indexOf('/');if(i>0){var gid=t.slice(0,i);if(g.indexOf(gid)<0)g.push(gid);(part[gid]=part[gid]||[]).push(t.slice(i+1))}else{full[t]=1;if(g.indexOf(t)<0)g.push(t)}});
   Object.keys(full).forEach(function(k){delete part[k]});
+  if(full.ga&&g.indexOf('sdm')<0)g.push('sdm');/* akun lama dengan menu GA penuh tetap bisa membuka data karyawan */
   if(admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'||rec.peran==='Auditor Internal'){GROUP_IDS.forEach(function(x){if(g.indexOf(x)<0)g.push(x)})}
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}

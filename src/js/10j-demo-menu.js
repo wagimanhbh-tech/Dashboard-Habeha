@@ -1,5 +1,7 @@
 /* ---------- Demo menu: penelusuran berpemandu semua menu dan sub menu yang ada di akun pengguna ---------- */
 var DEMO_DESC={
+ kryimport:'Unduh template, isi data karyawan banyak sekaligus, dan unggah dengan pratinjau sebelum disimpan.',
+ kryserah:'Riwayat serah dan kembali inventaris kantor per karyawan.',
  karyawan:'Data karyawan (identitas, alamat, pajak, rekening gaji) beserta inventaris kantor yang dibawa, seragam dan ATK yang diterima.',
  buktikas:'Rekap Bukti Kas Masuk dan Bukti Kas Keluar per alat pembayaran, nomor otomatis, cetak A4 (2 BKM atau 3 BKK per lembar).',
  exec:'Skor kesehatan usaha, tren 6 bulan, capaian target bulan ini, dan wawasan otomatis. Klik grafik untuk melihat rinciannya.',

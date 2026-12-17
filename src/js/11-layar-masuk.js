@@ -467,6 +467,7 @@ document.addEventListener('change',function(e){
   if(t.id==='bktYm'){S.bktYm=t.value||buktiYm();renderView();return}
   if(t.id==='bktRek'){S.bktRek=t.value;renderView();return}
   if(t.id==='bktJ'){S.bktJ=t.value;renderView();return}
+  if((t.id==='kimFile'||t.id==='kimMode')&&kimChange(t))return;
   if(t.id==='kyFSt'){kS().st=t.value;renderView();return}
   if(t.id==='kyFDept'){kS().dept=t.value;renderView();return}
   if(t.id==='gkPen'||t.id==='gqPem'){kryAutoDiv(t)}
@@ -597,6 +598,10 @@ document.addEventListener('click',function(e){
   else if(a==='kry-close'){kS().id='';renderView()}
   else if(a==='kry-tab'){var pn=t.dataset.k;document.querySelectorAll('.kypane').forEach(function(x){x.hidden=x.dataset.pane!==pn});document.querySelectorAll('.kytab').forEach(function(x){x.classList.toggle('on',x.dataset.k===pn)})}
   else if(a==='kry-serah'){setMsg('kyStForm','',false);onKrySerah()}
+  else if(a==='kim-tpl'){kimTemplate()}
+  else if(a==='kim-exp'){kimExport()}
+  else if(a==='kim-save'){kimSave()}
+  else if(a==='kim-clear'){var Ik=kimSt();Ik.rows=null;Ik.plan=null;Ik.file='';Ik.msg='';renderView()}
   else if(a==='kry-ret'){kryKembali(t.dataset.k)}
   else if(a==='lib-del'){libDel(t.dataset.t)}
   else if(a==='tm-yr'){S.tmYr=+t.dataset.y;renderView()}
