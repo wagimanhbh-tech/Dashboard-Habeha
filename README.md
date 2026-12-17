@@ -216,3 +216,7 @@ Tab **Finance > Kas dan Bank > Bukti Kas (BKM/BKK)** (`src/js/10u-bukti-kas.js`)
 - Cetak A4: 2 BKM atau 3 BKK per lembar HVS, tanpa warna latar (untuk kertas berwarna), dengan tanda tangan Finance, Mengetahui, Accounting. Setiap bukti juga bisa dicetak satuan.
 - Nomor dihitung dari data Kas, belum disimpan: menambah transaksi bertanggal lebih awal pada bulan yang sama dapat menggeser nomor bukti sesudahnya.
 - Tes: `tests/37-bukti-kas.test.js`.
+
+## Simpan yang responsif (optimistic update)
+
+Semua tombol simpan, tambah, ubah, dan hapus lewat `commit()`. Sebelumnya tampilan baru berubah setelah penulisan ke Google Sheets dan pembacaan ulang selesai (beberapa detik). Kini data lokal langsung diubah dan layar langsung diperbarui dengan pesan "Menyimpan ke Google Sheets...", sementara penulisan berjalan di latar. Bila penulisan gagal, perubahan lokal dibatalkan (undo) lalu data dimuat ulang, dan pesan galat ditampilkan. Tes: `tests/38-simpan-responsif.test.js`.

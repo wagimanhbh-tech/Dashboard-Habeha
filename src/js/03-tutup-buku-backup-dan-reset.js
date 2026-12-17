@@ -510,7 +510,16 @@ async function commit(fid,spec){
     if(spec.after)spec.after();
     renderAll();return;
   }
-  S.busy=true;renderSource();
+  S.busy=true;
+  /* Responsif: ubah data lokal dan tampilkan hasilnya seketika, lalu simpan ke Google Sheets di latar. Bila gagal, perubahan lokal dibatalkan. */
+  var undo=[];
+  try{
+    spec.appends.forEach(function(a){var arr=S.data[SCHEMA[a[0]].key];a[1].forEach(function(o){arr.push(o);undo.push(function(){var i=arr.lastIndexOf(o);if(i>=0)arr.splice(i,1)})})});
+    spec.updates.forEach(function(u){var old=u.obj[u.field];u.obj[u.field]=u.value;undo.push(function(){u.obj[u.field]=old})});
+    spec.deletes.forEach(function(d){var arr=S.data[SCHEMA[d.sheet].key];d.objs.forEach(function(o){var i=arr.indexOf(o);if(i>=0){arr.splice(i,1);undo.push(function(){arr.splice(Math.min(i,arr.length),0,o)})}})});
+  }catch(oe){undo.reverse().forEach(function(f){try{f()}catch(e){}});undo=[]}
+  setMsg(fid,'Menyimpan ke Google Sheets...',false);
+  renderAll();
   var done=[];
   try{
     var m=await getMcp();
@@ -545,6 +554,7 @@ async function commit(fid,spec){
     logCommit(spec);
     if(spec.after)spec.after();
   }catch(err){
+    undo.reverse().forEach(function(f){try{f()}catch(e){}});
     setMsg(fid,(isAmbiguous(err)?'Hasil penyimpanan belum pasti, periksa sheet sebelum mencoba lagi. ':'')+errMsg(err)+(done.length?' Sudah tersimpan: '+done.join(', ')+'.':''),true);
   }finally{S.busy=false}
   var keep=S.msg[fid];
