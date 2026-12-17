@@ -464,6 +464,9 @@ document.addEventListener('change',function(e){
   if(t.id==='impAkun'){impOpt().akun=t.value;renderView();return}
   if(t.id==='rptKind'){S.rpt=t.value;renderView();return}
   if(t.id==='mxSet'){S.mxSet=t.value;return}
+  if(t.id==='bktYm'){S.bktYm=t.value||buktiYm();renderView();return}
+  if(t.id==='bktRek'){S.bktRek=t.value;renderView();return}
+  if(t.id==='bktJ'){S.bktJ=t.value;renderView();return}
   if(t.id==='tbYear'){S.tbYear=+t.value;S.tbConfirm='';renderView();return}
   if(t.id==='bkFile'){onPickBackup(t.files&&t.files[0]);return}
   if(t.id==='bkUser'){bkState().withUser=t.checked;return}
@@ -585,6 +588,7 @@ document.addEventListener('click',function(e){
   else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-tog'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
   else if(a==='rpt-grp'){S.rptGrp=t.dataset.g;renderView()}
   else if(a==='aud-rpt'){aoNx().rpt=t.dataset.k;renderView()}
+  else if(a==='bkt-print'){buktiPrint(t.dataset.j,t.dataset.n)}
   else if(a==='lib-del'){libDel(t.dataset.t)}
   else if(a==='tm-yr'){S.tmYr=+t.dataset.y;renderView()}
   else if(a==='rpt-pick'){S.rpt=t.dataset.k;S.rptGrp=t.dataset.g;renderView();var rp0=document.querySelector('.paper');if(rp0&&rp0.scrollIntoView)rp0.scrollIntoView({behavior:'smooth',block:'start'})}

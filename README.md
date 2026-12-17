@@ -206,3 +206,13 @@ Kalender di **Agenda Saya** kini menandai **libur nasional** (merah), **cuti ber
 - Setelah ditutup, tombol **Buka kembali** hanya muncul untuk Admin; penangan klik juga menolak non-Admin, dan `Code.gs` (mode wajib login) menolak penulisan status "Buka" ke sheet TutupBuku oleh non-Admin.
 - Perbaikan: fungsi `isAdm` terdefinisi ganda sehingga `isAdm()` selalu salah; kini satu fungsi menangani kedua pemakaian.
 - Tes: `tests/36-tutup-buku-peringatan.test.js`.
+
+## Bukti Kas Masuk dan Bukti Kas Keluar (BKM/BKK)
+
+Tab **Finance > Kas dan Bank > Bukti Kas (BKM/BKK)** (`src/js/10u-bukti-kas.js`):
+- Pilih bulan, alat pembayaran/rekening, dan jenis. Ada rekap kas masuk/keluar per alat pembayaran.
+- Nomor otomatis berurutan per jenis dan bulan: `BKM/Oktober/2026/001`, `BKK/November/2026/001` (urut tanggal, lalu alat pembayaran; tidak berubah oleh filter).
+- BKM dirangkum per tanggal (satu baris per rekening). BKK dibuat per tanggal dan alat pembayaran (satu baris per transaksi; Perkiraan diambil dari akun lawan di Jurnal). Bila baris melebihi kapasitas (BKM 14, BKK 6), lembar dilanjutkan dengan nomor berikutnya dan penanda 1/2, 2/2.
+- Cetak A4: 2 BKM atau 3 BKK per lembar HVS, tanpa warna latar (untuk kertas berwarna), dengan tanda tangan Finance, Mengetahui, Accounting. Setiap bukti juga bisa dicetak satuan.
+- Nomor dihitung dari data Kas, belum disimpan: menambah transaksi bertanggal lebih awal pada bulan yang sama dapat menggeser nomor bukti sesudahnya.
+- Tes: `tests/37-bukti-kas.test.js`.

@@ -1,3 +1,5 @@
 node_modules/
 tests/test.html
 tests/*.png
+tests/bukti-kas*.pdf
+tests/bukti-kas*.png
