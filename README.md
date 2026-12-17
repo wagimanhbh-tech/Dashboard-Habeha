@@ -245,3 +245,7 @@ Hostinger saat ini tidak punya paket gratis (hanya berbayar dengan garansi uang 
 3. Unggah isi zip ke `htdocs` (InfinityFree) atau `public_html` (Hostinger) lewat File Manager atau FTP, termasuk `.htaccess`.
 4. Buka alamatnya lewat HTTPS dan hubungkan ke URL Apps Script seperti biasa. Perbarui dengan mengunggah ulang `index.html`.
 Syarat dan fitur hosting gratis bisa berubah; periksa di situs penyedia sebelum mendaftar.
+
+## Tombol Segarkan
+
+Ikon panah melingkar di header (`#btnRefresh`, fungsi `refreshNow()` di `11-layar-masuk.js`) membaca ulang data dari Google Sheets seketika tanpa memuat ulang halaman, melengkapi penyegaran otomatis tiap 60 detik. Ikon berputar saat memuat, lalu muncul pesan "Data diperbarui", "Data sudah yang terbaru", atau "Gagal menyegarkan". Bila ada isian belum tersimpan, diminta konfirmasi. Di mode demo hanya menyegarkan tampilan. Tes: `tests/41-refresh.test.js`.

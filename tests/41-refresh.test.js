@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'A',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess()});
+await pg.waitForTimeout(500);
+console.log('tombol ada',await pg.locator('#btnRefresh').count());
+await pg.click('#btnRefresh');await pg.waitForTimeout(300);
+console.log('demo toast:',await pg.evaluate(()=>document.getElementById('toast').textContent));
+await pg.evaluate(()=>{const S=window.__T.S;S.demo=false;S.sheetId='abc';S.conn={state:'ok',at:new Date()};S.apps={url:'https://script.google.com/macros/s/x/exec',key:''};S.titleMap={};S.idx={}});
+await pg.click('#btnRefresh');await pg.waitForTimeout(150);
+console.log('berputar saat memuat',await pg.evaluate(()=>document.getElementById('btnRefresh').classList.contains('spin')));
+await pg.waitForTimeout(3000);
+console.log('selesai: spin',await pg.evaluate(()=>document.getElementById('btnRefresh').classList.contains('spin')),'| toast:',await pg.evaluate(()=>document.getElementById('toast').textContent.slice(0,60)));
+console.log('ERR',errs.join('|')||'none');await b.close()})();

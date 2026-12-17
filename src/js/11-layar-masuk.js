@@ -712,6 +712,7 @@ document.addEventListener('click',function(e){
   else if(a==='po-print'){printPo(t.dataset.no)}
   else if(a==='po-from'){S.poPre={kode:ds.k,qty:ds.q};location.hash='#po'}
   else if(a==='reload')loadAll(false);
+  else if(a==='refresh'){refreshNow()}
   else if(a==='disconnect')disconnect();
   else if(a==='seed'){S.confirmSeed=true;renderSource()}
   else if(a==='seed-no'){S.confirmSeed=false;renderSource()}
@@ -753,6 +754,23 @@ if(!savedApps){try{var sa=JSON.parse(lsGet('dasbor.apps','null'));savedApps=sa&&
 if(savedApps)S.apps=savedApps;
 var savedId=savedApps?'apps':(SHEET_TETAP||lsGet('dasbor.sheetId',''));
 if(savedId){S.sheetId=savedId;$('sheetUrl').value=savedApps?savedApps.url:savedId;loadAll(false)}
+/* Tombol Segarkan di header: baca ulang data dari Google Sheets sekarang juga, tanpa memuat ulang halaman. */
+async function refreshNow(){
+  var b=$('btnRefresh');
+  if(!S.data)return;
+  if(S.demo||S.conn.state!=='ok'){
+    if(!S.demo&&S.sheetId&&S.conn.state==='error'){b&&b.classList.add('spin');try{await loadAll(false)}finally{b&&b.classList.remove('spin')}return}
+    renderKpis();renderView();toast('Tampilan disegarkan. Hubungkan Google Sheets untuk membaca data terbaru.');return;
+  }
+  if(S.busy){toast('Masih menyimpan atau memuat. Coba lagi sebentar.');return}
+  if(userBusy()&&!window.confirm('Ada isian yang belum disimpan. Segarkan akan mengosongkannya. Lanjutkan?'))return;
+  var before=S.sig;b&&b.classList.add('spin');b&&(b.disabled=true);
+  try{
+    S.lastFull=0;await loadAll(true);
+    if(S.conn.stale)toast('Gagal menyegarkan. Periksa koneksi lalu coba lagi.',true);
+    else{renderStatus();toast(S.sig!==before?'Data diperbarui dari Google Sheets.':'Data sudah yang terbaru.')}
+  }finally{b&&b.classList.remove('spin');b&&(b.disabled=false)}
+}
 setInterval(function(){
   if(userBusy())return;
   if(S.apps&&!S.noVer&&Date.now()-(S.lastFull||0)<80000)return;
