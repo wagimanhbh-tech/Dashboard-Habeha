@@ -4,3 +4,4 @@ tests/*.png
 tests/bukti-kas*.pdf
 tests/bukti-kas*.png
 tests/karyawan.png
+dist/

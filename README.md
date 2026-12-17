@@ -236,3 +236,12 @@ Semua tombol simpan, tambah, ubah, dan hapus lewat `commit()`. Sebelumnya tampil
 - Menu tersendiri **Karyawan** (grup `sdm`) dengan tab Data Karyawan, Import Massal, dan Serah Terima Inventaris. Dipindah dari menu GA. Peran Staf GA baru otomatis mendapat menu ini; akun lama dengan menu GA penuh tetap bisa membukanya, dan untuk akun lain Admin mencentangnya di Pengguna.
 - **Import Massal** (`src/js/10w-karyawan-import.js`): unduh template (.xlsx dengan sheet Keterangan), atau ekspor data yang ada untuk diubah. Unggah .xlsx/.csv lalu lihat pratinjau: baris Baru, Perbarui, Dilewati, atau Ditolak (nama kosong, email salah, PTKP/tanggal tidak dikenali, nama atau ID dobel). ID kosong dibuat otomatis. Pilihan "Lewati" atau "Perbarui kolom yang terisi" untuk data yang sudah ada. Kolom pajak dan rekening hanya diproses untuk pengguna dengan akses Finance atau Accounting. Perubahan nama tidak lewat import (ubah di form agar data GA ikut).
 - Tes: `tests/40-karyawan-import.test.js`.
+
+## Pasang di hosting gratis atau berbayar (InfinityFree, Hostinger, cPanel)
+
+Hostinger saat ini tidak punya paket gratis (hanya berbayar dengan garansi uang kembali 30 hari), jadi untuk gratis pakai misalnya InfinityFree. Dasbor adalah berkas statis, sehingga bisa dipasang di hosting Apache/PHP biasa tanpa PHP atau MySQL; data tetap di Google Sheets.
+1. `python3 tools/make-hosting.py` membuat `dist/dasbor-hosting.zip` (index.html, sw.js, manifest, ikon, `.htaccess` berisi paksa HTTPS, kompresi, dan aturan cache, serta PANDUAN.txt).
+2. Daftar di penyedia hosting, buat akun hosting dan subdomain, aktifkan SSL gratis.
+3. Unggah isi zip ke `htdocs` (InfinityFree) atau `public_html` (Hostinger) lewat File Manager atau FTP, termasuk `.htaccess`.
+4. Buka alamatnya lewat HTTPS dan hubungkan ke URL Apps Script seperti biasa. Perbarui dengan mengunggah ulang `index.html`.
+Syarat dan fitur hosting gratis bisa berubah; periksa di situs penyedia sebelum mendaftar.
