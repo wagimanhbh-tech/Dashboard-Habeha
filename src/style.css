@@ -980,3 +980,10 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--a
 .aglg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.aglg .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
 .aglg .sw.holL{background:rgba(220,38,38,.25)}.aglg .sw.holC{background:rgba(217,119,6,.3)}.aglg .sw.holP{background:rgba(37,99,235,.25)}.aglg .sw.we{background:var(--surface);border-color:#dc2626}
 @media (max-width:700px){.agc .hn{display:none}}
+
+.kycols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.kycols{grid-template-columns:1fr}}
+.kyname{display:flex;gap:6px}.kyname input{flex:1}.kychk{display:flex;align-items:center;gap:12px}
+.kytabs{display:flex;gap:4px;border-bottom:1px solid var(--line,#cfd8dc);margin:8px 0 14px;flex-wrap:wrap}
+.kytab{border:1px solid var(--line,#cfd8dc);border-bottom:0;background:transparent;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit;color:var(--fg-2)}
+.kytab.on{background:var(--card,#fff);color:var(--fg,#111);font-weight:700;box-shadow:inset 0 2px 0 var(--accent,#0b7a6b)}
+.kypane[hidden]{display:none}tr.clk.sel{background:rgba(11,122,107,.10)}

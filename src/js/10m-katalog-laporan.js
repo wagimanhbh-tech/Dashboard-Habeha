@@ -1,5 +1,6 @@
 /* ---------- Katalog laporan: dikelompokkan menurut menu, dengan pencarian ---------- */
 var RPT_GROUPS=[
+ ['Karyawan dan GA',['karyawan','kryinv']],
  ['Audit Internal',['audlap','audprog','audkontrol','audtemuanrpt','audtl','audrisiko','audakses','audjejak','audsampel']],
  ['Penjualan',['fakpenjual','fakbrand','fakhari','jualbulan','rinciretur','jualpic','jualbrand','lapdivisi','rekap']],
  ['Monitoring Paket',['paket','kurir','pkmasalah','retur','claim','kirimplg','pengiriman','pencairan']],
@@ -10,7 +11,7 @@ var RPT_GROUPS=[
  ['Accounting',['lkpsak','labarugi','neraca','ekuitas','aruskas','psakcatatan','saldo','bukubesar','grafiklaba','aset','asetdata','petty']],
  ['Pajak',['taxplan','taxkepatuhan','taxmasa','ppnkeluar','ppnmasuk','ppnrekon','fakjualspt','fakbelispt','bpbeli','bpjual','ppn','pajak','spt','asetfiskal']]
 ];
-var RPT_DESC={
+var RPT_DESC={karyawan:'Daftar karyawan aktif dan nonaktif, jumlah per departemen (tanpa data pribadi).',kryinv:'Inventaris kantor yang dipegang dan seragam atau ATK yang diterima setiap karyawan.',
  lkpsak:'Satu paket: posisi keuangan, laba rugi, perubahan ekuitas, arus kas, dan catatan menurut PSAK 118.',ekuitas:'Perubahan modal disetor, saldo laba, dan ekuitas lainnya dengan periode pembanding.',psakcatatan:'Rincian beban menurut sifat, ukuran kinerja tetapan manajemen, dan kategori laba rugi.',
  taxplan:'Proyeksi PPh Badan, perbandingan skema tarif, skenario biaya dan aset, serta peluang penghematan yang sah.',taxkepatuhan:'Pemeriksaan kepatuhan: setor, lapor, faktur pajak, NPWP, dan SPT.',taxmasa:'Rekap SPT Masa PPh dan PPN per masa beserta estimasi bunga dan denda.',
  audlap:'Laporan lengkap: ringkasan, ruang lingkup, hasil uji, temuan, tindak lanjut, dan kesimpulan.',audprog:'Rencana dan realisasi program audit beserta temuannya.',audkontrol:'Hasil uji pengecualian dan rekonsiliasi buku besar.',audtemuanrpt:'Register temuan audit dalam periode.',audtl:'Umur keterlambatan dan beban tindak lanjut per PIC.',audrisiko:'Skor risiko tiap area untuk menentukan prioritas audit.',audakses:'Pengguna, konflik pemisahan tugas, dan catatan akses.',audjejak:'Aktivitas, login, penghapusan, dan aktivitas di luar jam kerja.',audsampel:'Kertas kerja sampel: populasi, metode, benih, dan daftar sampel.',

@@ -348,7 +348,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
@@ -467,6 +467,9 @@ document.addEventListener('change',function(e){
   if(t.id==='bktYm'){S.bktYm=t.value||buktiYm();renderView();return}
   if(t.id==='bktRek'){S.bktRek=t.value;renderView();return}
   if(t.id==='bktJ'){S.bktJ=t.value;renderView();return}
+  if(t.id==='kyFSt'){kS().st=t.value;renderView();return}
+  if(t.id==='kyFDept'){kS().dept=t.value;renderView();return}
+  if(t.id==='gkPen'||t.id==='gqPem'){kryAutoDiv(t)}
   if(t.id==='tbYear'){S.tbYear=+t.value;S.tbConfirm='';renderView();return}
   if(t.id==='bkFile'){onPickBackup(t.files&&t.files[0]);return}
   if(t.id==='bkUser'){bkState().withUser=t.checked;return}
@@ -589,6 +592,12 @@ document.addEventListener('click',function(e){
   else if(a==='rpt-grp'){S.rptGrp=t.dataset.g;renderView()}
   else if(a==='aud-rpt'){aoNx().rpt=t.dataset.k;renderView()}
   else if(a==='bkt-print'){buktiPrint(t.dataset.j,t.dataset.n)}
+  else if(a==='kry-open'){kS().id=t.dataset.id;S.msg.kryForm=null;renderView();var fm=$('kryForm');if(fm)fm.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='kry-new'){kS().id='new';S.msg.kryForm=null;renderView();var fm2=$('kryForm');if(fm2)fm2.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='kry-close'){kS().id='';renderView()}
+  else if(a==='kry-tab'){var pn=t.dataset.k;document.querySelectorAll('.kypane').forEach(function(x){x.hidden=x.dataset.pane!==pn});document.querySelectorAll('.kytab').forEach(function(x){x.classList.toggle('on',x.dataset.k===pn)})}
+  else if(a==='kry-serah'){setMsg('kyStForm','',false);onKrySerah()}
+  else if(a==='kry-ret'){kryKembali(t.dataset.k)}
   else if(a==='lib-del'){libDel(t.dataset.t)}
   else if(a==='tm-yr'){S.tmYr=+t.dataset.y;renderView()}
   else if(a==='rpt-pick'){S.rpt=t.dataset.k;S.rptGrp=t.dataset.g;renderView();var rp0=document.querySelector('.paper');if(rp0&&rp0.scrollIntoView)rp0.scrollIntoView({behavior:'smooth',block:'start'})}

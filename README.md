@@ -220,3 +220,13 @@ Tab **Finance > Kas dan Bank > Bukti Kas (BKM/BKK)** (`src/js/10u-bukti-kas.js`)
 ## Simpan yang responsif (optimistic update)
 
 Semua tombol simpan, tambah, ubah, dan hapus lewat `commit()`. Sebelumnya tampilan baru berubah setelah penulisan ke Google Sheets dan pembacaan ulang selesai (beberapa detik). Kini data lokal langsung diubah dan layar langsung diperbarui dengan pesan "Menyimpan ke Google Sheets...", sementara penulisan berjalan di latar. Bila penulisan gagal, perubahan lokal dibatalkan (undo) lalu data dimuat ulang, dan pesan galat ditampilkan. Tes: `tests/38-simpan-responsif.test.js`.
+
+## Data Karyawan (GA > Data Karyawan)
+
+`src/js/10v-karyawan.js`, sheet baru **Karyawan** dan **SerahTerima** (dibuat lewat tombol "Buat sheet karyawan"; keduanya opsional, jadi dasbor lama tetap jalan).
+- Form dengan 4 tab seperti contoh: Karyawan (nama, KTP, email, telepon, ID otomatis KRY-0001, jabatan, tgl masuk, cabang, departemen, penjual, status), Alamat, Pajak Penghasilan (NPWP, PTKP, gaji pokok), Rekening Gaji. Tab pajak dan rekening hanya terlihat untuk Admin dan pengguna menu Finance atau Accounting.
+- Klik baris untuk membuka rincian dan mengubah data. Menonaktifkan karyawan yang masih memegang inventaris ditolak. Mengganti nama ikut memperbarui PIC aset, penerima GA, pemohon, dan riwayat serah terima.
+- Terhubung ke: Aset (kolom PIC = inventaris yang dibawa; serahkan dan kembalikan, tercatat di SerahTerima dengan nomor STI-tahun-0001), Pengeluaran/Pembagian GA (seragam dan ATK atas nama penerima, jatah seragam), Permintaan Barang GA, dan Pengguna (akun login). Form Pengeluaran dan Permintaan GA memberi saran nama karyawan dan mengisi divisi otomatis.
+- Laporan: Daftar Karyawan, Inventaris, Seragam, dan ATK per Karyawan (grup "Karyawan dan GA"). Data pribadi tidak dimuat di laporan.
+- Data karyawan dicocokkan dengan nama (sama seperti data GA yang sudah ada), sehingga nama karyawan dibuat unik.
+- Tes: `tests/39-karyawan.test.js`.
