@@ -55,4 +55,5 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(ROOT, f), f)
     z.writestr('.htaccess', HTACCESS)
     z.writestr('PANDUAN.txt', PANDUAN)
+import shutil; os.makedirs(os.path.join(ROOT,'unduh'),exist_ok=True); shutil.copy(out, os.path.join(ROOT,'unduh','dasbor-hosting.zip'))
 print('dibuat:', out, os.path.getsize(out) // 1024, 'KB')

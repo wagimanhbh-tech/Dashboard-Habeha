@@ -258,3 +258,5 @@ Ikon panah melingkar di header (`#btnRefresh`, fungsi `refreshNow()` di `11-laya
 3. Jalankan manual sekali: tab Actions > Deploy ke hosting (FTP) > Run workflow. Setelah itu otomatis.
 4. Buka `https://subdomain-anda.infinityfreeapp.com/` dan aktifkan SSL gratis di panel InfinityFree (Free SSL Certificates) agar PWA dan service worker jalan.
 Password FTP jangan ditulis di kode atau chat; cukup di GitHub Secrets.
+
+Unduhan langsung: berkas `unduh/dasbor-hosting.zip` di repo ini (dibuat ulang oleh `tools/make-hosting.py` setiap kali dasbor berubah).
