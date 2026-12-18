@@ -280,3 +280,6 @@ Data kini disimpan di database Supabase (proyek "Manajemen Dashboard"), bukan la
 
 ### Ukuran index.html (batas 1 MB InfinityFree)
 `python3 tools/build.py` kini menghasilkan `index.html` kecil (±100 KB), `app-kode-1/2/3.txt` (kode aplikasi, tiap berkas di bawah 1 MB), dan `dasbor-lengkap.html` (satu berkas utuh untuk tes dan dibuka dari komputer). Seluruh isi repo ini aman diunggah ke hosting tanpa kehilangan `index.html`, selama `app-kode-*.txt` ikut terunggah. Untuk hosting, tetap lebih rapi memakai `unduh/dasbor-hosting.zip`.
+
+### Masuk pertama kali setelah pindah ke Supabase
+Jika Supabase masih kosong, layar masuk menampilkan **Salin akun dan data dari Google Sheets lama** (menyalin semua sheet termasuk akun pengguna) dan **Siapkan sheet kosong** (mulai dari nol, lalu buat akun Admin pertama). Bila Google Sheets lama memakai login server, dasbor meminta User ID dan sandi Admin lama; sandi di sana disembunyikan server, jadi setelah disalin akun perlu diberi sandi baru lewat pembuatan Admin pertama.
