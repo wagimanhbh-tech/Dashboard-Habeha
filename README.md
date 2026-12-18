@@ -277,3 +277,6 @@ Data kini disimpan di database Supabase (proyek "Manajemen Dashboard"), bukan la
 - `supabase/cadangan.sql`: sebelum penulisan pertama setiap hari, seluruh data disalin ke tabel `dasbor.cadangan` (disimpan 30 hari). Admin bisa membuat cadangan manual dan memulihkan dari Pengaturan > Backup dan Reset > Cadangan otomatis (Supabase). Sebelum memulihkan, keadaan saat ini disimpan dulu sebagai "Sebelum pemulihan".
 - Tombol Simpan: klik tidak lagi diabaikan saat dasbor sedang memuat data di latar; penyimpanan menunggu lalu berjalan. Klik ganda saat sedang menyimpan tetap ditolak agar tidak tercatat dua kali. Permintaan jaringan punya batas waktu (30 dtk baca, 60 dtk tulis) dan status "sibuk" dilepas otomatis setelah 90 detik, jadi tidak perlu refresh.
 - Header: status, tombol ikon, dan kartu pengguna kini sama tinggi; nama panjang dipotong rapi (nama lengkap tampil saat kursor diarahkan).
+
+### Ukuran index.html (batas 1 MB InfinityFree)
+`python3 tools/build.py` kini menghasilkan `index.html` kecil (±100 KB), `app-kode-1/2/3.txt` (kode aplikasi, tiap berkas di bawah 1 MB), dan `dasbor-lengkap.html` (satu berkas utuh untuk tes dan dibuka dari komputer). Seluruh isi repo ini aman diunggah ke hosting tanpa kehilangan `index.html`, selama `app-kode-*.txt` ikut terunggah. Untuk hosting, tetap lebih rapi memakai `unduh/dasbor-hosting.zip`.

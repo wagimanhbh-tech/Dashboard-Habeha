@@ -5,19 +5,14 @@ import os, sys, zipfile, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'build.py'), '--check'], cwd=ROOT) != 0:
     sys.exit('index.html belum sinkron dengan src/. Jalankan python3 tools/build.py dulu.')
-# InfinityFree menghapus otomatis berkas HTML/PHP/JS di atas 1 MB. Untuk hosting, JS dipisah ke app-kode.txt
-# (bukan .js) dan index.html hanya memuatnya, sehingga setiap berkas di bawah 1 MB.
+# Berkas hasil build.py (index.html kecil + app-kode-N.txt) langsung dipakai. Hanya sw.js yang dibuat khusus agar ikut menyimpan app-kode.
 import glob, hashlib
 def _rd(p):
     with open(os.path.join(ROOT, p), encoding='utf-8', newline='') as f: return f.read()
-_js = ''.join(_rd(os.path.relpath(x, ROOT)) for x in sorted(glob.glob(os.path.join(ROOT, 'src/js/*.js'))))
-_ver = hashlib.sha1(_js.encode('utf-8')).hexdigest()[:8]
-_PARTS = [_js[i:i + 600000] for i in range(0, len(_js), 600000)]
-_names = ['app-kode-%d.txt' % (i + 1) for i in range(len(_PARTS))]
-_loader = ("(function(){var N=" + repr(_names).replace('"', "'") + ";Promise.all(N.map(function(n){return fetch(n+'?v=" + _ver + "').then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.text()})}))"
-  ".then(function(a){var e=document.createElement('script');e.text=a.join('');document.body.appendChild(e)})"
-  ".catch(function(){document.body.insertAdjacentHTML('afterbegin','<p style=padding:24px>Gagal memuat aplikasi. Pastikan semua berkas app-kode-*.txt terunggah, lalu muat ulang halaman.</p>')})})();")
-INDEX_HOSTING = _rd('src/index.template.html').replace('/*@@CSS@@*/', _rd('src/style.css')).replace('/*@@JS@@*/', _loader)
+_names = sorted(os.path.basename(x) for x in glob.glob(os.path.join(ROOT, 'app-kode-*.txt')))
+_PARTS = [_rd(n) for n in _names]
+_ver = hashlib.sha1(''.join(_PARTS).encode('utf-8')).hexdigest()[:8]
+INDEX_HOSTING = _rd('index.html')
 SW_HOSTING = _rd('sw.js').replace("'index.html',", "'index.html', " + ', '.join("'%s?v=%s'" % (n, _ver) for n in _names) + ",").replace("'dasbor-v1'", "'dasbor-h-" + _ver + "'")
 FILES = ['manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
 GENERATED = {'index.html': INDEX_HOSTING, 'sw.js': SW_HOSTING}
