@@ -286,3 +286,6 @@ Jika Supabase masih kosong, layar masuk menampilkan **Salin akun dan data dari G
 
 ### Memuat data besar (master spreadsheet)
 Muat penuh kini bertahap: tahap pertama 3.000 baris per sheet, sheet yang masih berlanjut dibaca per 5.000 baris sambil memberi jeda ke layar (status "Memuat… Penjualan 8.000 baris…"), sehingga Apps Script tidak kehabisan waktu dan halaman tidak macet. Tanda perubahan data tidak lagi membangun satu teks JSON raksasa, dan muat ulang penuh otomatis hanya tiap 10 menit bila versi data tersedia (sisanya hanya mengambil baris baru).
+
+### Menyalin dari Spreadsheet master (Apps Script) ke Supabase
+Tombol **Salin data dari Spreadsheet master** (Pengaturan > Database, dan di layar masuk bila Supabase kosong) meminta tautan Apps Script (…/exec) master, membaca semua sheet per 5.000 baris, lalu menyimpannya per 1.000 baris sambil menampilkan kemajuan. Jika Supabase sudah berisi data, dasbor meminta konfirmasi, membuat cadangan otomatis, mengosongkan isi lama, lalu menyalin; isi lama dapat dipulihkan dari Backup dan Reset.

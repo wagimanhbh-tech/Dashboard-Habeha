@@ -14,6 +14,6 @@ await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
 await pg.evaluate(()=>{const T=window.__T,S=T.S;S.demo=false;S.sheetId='apps';S.apps={url:'https://hfauegzslitcvkptvcek.supabase.co',key:'k'};S.conn={state:'ok',at:new Date()};S.data.pengguna=[];S.idx={};S.missing=['Pengguna'];S.titleMap={};T.renderAll();});
 await pg.waitForTimeout(500);
 const btn=await pg.locator('[data-act="gate-migrasi"]').count();console.log('tombol salin di layar masuk:',btn);
-await pg.evaluate(()=>{window.confirm=()=>true;document.querySelector('[data-act="gate-migrasi"]').click()});await pg.waitForTimeout(1500);
+await pg.evaluate(()=>{window.confirm=()=>true;window.prompt=()=>'https://script.google.com/macros/s/AAA/exec';document.querySelector('[data-act="gate-migrasi"]').click()});await pg.waitForTimeout(1500);
 console.log('panggilan',JSON.stringify(calls));
 console.log('ERR',errs.join('|')||'none');await b.close()})();

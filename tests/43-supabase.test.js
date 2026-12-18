@@ -20,7 +20,7 @@ console.log('version',JSON.stringify(r1));
 const q=sb[0];console.log('url',q.u,'| apikey',q.h.apikey,'| auth',q.h.authorization||'-','| body',JSON.stringify(q.b));
 // migrasi
 sb.length=0;
-await pg.evaluate(()=>{const T=window.__T,S=T.S;S.demo=false;S.sheetId='apps';S.conn={state:'ok',at:new Date()};S.apps={url:'https://hfauegzslitcvkptvcek.supabase.co',key:'sb_publishable_zzz'};S.auth=S.auth||{};S.auth.isOwner=true;window.confirm=()=>true;T.renderAll();});
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.demo=false;S.sheetId='apps';S.conn={state:'ok',at:new Date()};S.apps={url:'https://hfauegzslitcvkptvcek.supabase.co',key:'sb_publishable_zzz'};S.auth=S.auth||{};S.auth.isOwner=true;window.confirm=()=>true;window.prompt=()=>'https://script.google.com/macros/s/AAA/exec';T.renderAll();});
 const ada=await pg.evaluate(()=>window.__T.migrasiBtn()!==''&&window.__T.isSupabase());console.log('tombol migrasi ada',ada);
 await pg.evaluate(()=>{document.body.insertAdjacentHTML('beforeend','<button id="mgx" data-act="migrasi">m</button>')});
 await pg.evaluate(()=>document.getElementById('mgx').click());await pg.waitForTimeout(1500);

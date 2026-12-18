@@ -3,7 +3,7 @@ function isSupabase(){return!!(S.apps&&/^https:\/\/[a-z0-9]+\.supabase\.co/i.tes
 function migrasiBtn(){
   if(!isSupabase()||S.demo)return'';
   if(!(access().admin||(S.auth&&S.auth.isOwner)))return'';
-  return'<button type="button" class="btn" data-act="migrasi"'+(S.busy?' disabled':'')+'>Salin data dari Google Sheets lama</button>';
+  return'<button type="button" class="btn" data-act="migrasi"'+(S.busy?' disabled':'')+'>Salin data dari Spreadsheet master</button>';
 }
 function migrasiMsg(t,err){S.connMsg=t;if(!err||S.conn.state!=='ok')S.conn.state=err?'error':S.conn.state;renderSource();try{if($('gMsg'))gmsg(t,err)}catch(e){}}
 async function oldLogin(old){
@@ -16,9 +16,15 @@ async function oldLogin(old){
 }
 async function migrasiData(){
   if(!isSupabase()||S.busy)return;
-  if(!confirm('Menyalin SEMUA data dari Google Sheets lama ke Supabase.\n\nGoogle Sheets lama tidak diubah. Lanjutkan?'))return;
+  var def=lsGet('dasbor.migrasiUrl','');if(!def){try{var sv0=JSON.parse(lsGet('dasbor.apps','null'));if(sv0&&/script\.google\.com/.test(sv0.url))def=sv0.url+(sv0.key?'?key='+encodeURIComponent(sv0.key):'')}catch(e){}}
+  var raw=prompt('Tempel tautan Apps Script (…/exec) dari Spreadsheet master yang datanya ingin disalin ke Supabase:',def||OLD_APPS_URL);
+  if(!raw)return;
+  var ap=parseApps(raw);
+  if(!ap||/supabase\.co/.test(ap.url)){alert('Tautan tidak dikenali. Harus berbentuk https://script.google.com/macros/s/…/exec');return}
+  lsSet('dasbor.migrasiUrl',raw.trim());
+  if(!confirm('Menyalin SEMUA data dari Spreadsheet master tersebut ke Supabase.\n\nSpreadsheet master tidak diubah. Lanjutkan?'))return;
   S.busy=true;renderSource();
-  var old=appsShim(OLD_APPS_URL,''),neu=appsShim(S.apps.url,S.apps.key),total=0,sheets=0;
+  var old=appsShim(ap.url,ap.key),neu=appsShim(S.apps.url,S.apps.key),total=0,sheets=0;
   var tok0=S.token,oldTok='';
   async function oc(tool,input){
     for(var tr=0;tr<2;tr++){
@@ -31,7 +37,12 @@ async function migrasiData(){
   try{
     var vr=await neu.version().catch(function(){return{}});
     var terisi=Object.keys(vr.rows||{}).filter(function(k){return(vr.rows[k]||0)>1});
-    if(terisi.length){migrasiMsg('Supabase sudah berisi data ('+terisi.slice(0,4).join(', ')+'). Penyalinan dibatalkan agar data tidak ganda. Kosongkan data dulu jika memang ingin menyalin ulang.',true);return}
+    if(terisi.length){
+      if(!confirm('Supabase sudah berisi data ('+terisi.slice(0,4).join(', ')+(terisi.length>4?', …':'')+').\n\nLanjut akan MENGGANTI seluruh isi Supabase dengan data dari Spreadsheet master. Cadangan dibuat otomatis lebih dulu dan bisa dipulihkan dari Backup dan Reset.\n\nGanti sekarang?')){migrasiMsg('Penyalinan dibatalkan.',true);return}
+      migrasiMsg('Membuat cadangan Supabase sebelum diganti…');
+      try{await neu.callTool('x','cadangan_buat',{})}catch(ce){migrasiMsg('Gagal membuat cadangan, penyalinan dibatalkan: '+shortMsg(ce&&ce.message||ce),true);return}
+      await neu.callTool('x','batch_clear_values',{ranges:Object.keys(vr.rows||{}).map(function(k){return"'"+k.replace(/'/g,"''")+"'!A1:ZZ"})});
+    }
     var meta=payloadOf(await oc('get_spreadsheet',{}));
     var titles=((meta&&meta.sheets)||[]).map(function(s){return s.properties&&s.properties.title}).filter(Boolean);
     if(!titles.length){migrasiMsg('Google Sheets lama tidak berisi sheet.',true);return}
@@ -43,10 +54,12 @@ async function migrasiData(){
         if(/^pengguna$/i.test(t))part=part.map(function(r,ri){return ri?r.map(function(c){return c==='*'?'':c}):r});
         rows=rows.concat(part);
         more=part.length>=5000;start+=5000;
+        migrasiMsg('Membaca '+(i+1)+' dari '+titles.length+': '+t+' ('+nf.format(rows.length)+' baris)…');await tickUI();
       }
       await neu.callTool('x','update_spreadsheet',{requests:[{addSheet:{properties:{title:t}}}]});
-      for(var k=0;k<rows.length;k+=800){
-        await neu.callTool('x','append_values',{range:q+'!A',values:rows.slice(k,k+800)});
+      for(var k=0;k<rows.length;k+=1000){
+        migrasiMsg('Menyimpan '+(i+1)+' dari '+titles.length+': '+t+' ('+nf.format(Math.min(k+1000,rows.length))+' dari '+nf.format(rows.length)+' baris)…');
+        await neu.callTool('x','append_values',{range:q+'!A',values:rows.slice(k,k+1000)});await tickUI();
       }
       total+=Math.max(rows.length-1,0);sheets++;
     }
