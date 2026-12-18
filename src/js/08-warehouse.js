@@ -877,7 +877,7 @@ function viewBackup(){
     '<div class="form-grid" style="margin-top:10px">'+inp('rsWord','Ketik RESET untuk melanjutkan','autocomplete="off" value="'+esc(b.word||'')+'"','wide')+'</div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn danger" data-bk="reset"'+(S.busy?' disabled':'')+'>Reset data terpilih</button></div>'+
     '<p class="msg'+(xm&&xm.err?' err':'')+'" data-for="bkReset" style="margin-top:8px">'+esc(xm?xm.t:'')+'</p></section>';
-  return'<div class="grid">'+kapasitasCard()+backup+restore+reset+'</div>';
+  return'<div class="grid">'+kapasitasCard()+backup+cadanganCard()+restore+reset+'</div>';
 }
 function stamp(){var d=new Date();return iso(d)+'-'+pad(d.getHours())+pad(d.getMinutes())}
 async function doBackup(withUser,fid){

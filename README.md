@@ -272,3 +272,8 @@ Data kini disimpan di database Supabase (proyek "Manajemen Dashboard"), bukan la
 - Pindah data lama: Pengaturan > Database > **Salin data dari Google Sheets lama** (hanya Admin; membatalkan sendiri jika Supabase sudah berisi data agar tidak ganda).
 - Menyambung ke proyek lain: tempel `https://<ref>.supabase.co?key=<kunci publishable>` di kolom sumber data, lalu jalankan `supabase/schema.sql` di SQL Editor proyek itu.
 - Belum ada di Supabase: email laporan terjadwal, cadangan harian ke Drive, dan cek status kurir otomatis (itu fitur Apps Script). Cadangan manual lewat menu Backup dan Reset tetap berfungsi.
+
+### Cadangan otomatis dan anti macet
+- `supabase/cadangan.sql`: sebelum penulisan pertama setiap hari, seluruh data disalin ke tabel `dasbor.cadangan` (disimpan 30 hari). Admin bisa membuat cadangan manual dan memulihkan dari Pengaturan > Backup dan Reset > Cadangan otomatis (Supabase). Sebelum memulihkan, keadaan saat ini disimpan dulu sebagai "Sebelum pemulihan".
+- Tombol Simpan: klik tidak lagi diabaikan saat dasbor sedang memuat data di latar; penyimpanan menunggu lalu berjalan. Klik ganda saat sedang menyimpan tetap ditolak agar tidak tercatat dua kali. Permintaan jaringan punya batas waktu (30 dtk baca, 60 dtk tulis) dan status "sibuk" dilepas otomatis setelah 90 detik, jadi tidak perlu refresh.
+- Header: status, tombol ikon, dan kartu pengguna kini sama tinggi; nama panjang dipotong rapi (nama lengkap tampil saat kursor diarahkan).

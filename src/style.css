@@ -989,3 +989,17 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--a
 .kypane[hidden]{display:none}tr.clk.sel{background:rgba(11,122,107,.10)}
 
 @keyframes kspin{to{transform:rotate(360deg)}}.iconbtn.spin svg{animation:kspin .8s linear infinite}.iconbtn[disabled]{opacity:.6;cursor:progress}
+
+/* Header: status, tombol ikon, dan kartu pengguna dibuat sama tinggi dan tidak melebar karena nama panjang */
+.top-r{flex-wrap:wrap;gap:8px 10px}
+#srcChip{display:flex;align-items:center;min-width:0;max-width:100%}
+#srcChip .chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;font-size:12.5px;max-width:100%;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+#srcChip .chip .dot{flex:none}
+.uchip{box-sizing:border-box;height:38px;padding:3px 4px 3px 3px;gap:8px;max-width:300px;min-width:0}
+.uchip .av{width:30px;height:30px}
+.uchip .un{flex:1 1 auto;min-width:0}
+.uchip .un b,.uchip .un span{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.uchip .un b{font-size:12.5px}
+.uchip .un span{font-size:10.5px}
+.uchip .btn.sm{flex:none;height:30px;min-height:30px;padding:0 12px;font-size:12.5px;line-height:1}
+@media (max-width:760px){.uchip{height:44px}.uchip .btn.sm{height:36px;min-height:36px}#srcChip .chip{height:44px}}

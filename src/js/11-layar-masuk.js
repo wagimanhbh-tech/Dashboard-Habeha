@@ -12,7 +12,7 @@ function renderUserChip(){
   var A=access(),el=$('userChip');if(!el)return;
   if(A.mode==='wait'||A.mode==='login'){el.innerHTML='';return}
   var nm=whoName(A);
-  el.innerHTML='<span class="av">'+esc(initials(nm))+'</span><span class="un"><b>'+esc(nm)+'</b><span>'+esc(roleLabel(A))+'</span></span><button type="button" class="btn sm" data-act="gate-out">Keluar</button>';
+  el.innerHTML='<span class="av">'+esc(initials(nm))+'</span><span class="un" title="'+esc(nm+' · '+roleLabel(A))+'"><b>'+esc(nm)+'</b><span>'+esc(roleLabel(A))+'</span></span><button type="button" class="btn sm" data-act="gate-out">Keluar</button>';
 }
 function needBootstrap(){
   /* belum ada satu pun akun dengan User ID dan sandi di sheet yang tersambung */
@@ -372,7 +372,8 @@ document.addEventListener('submit',function(e){
   var id=d0&&d0.form;
   if(!id||!FORMS[id])return;
   e.preventDefault();
-  if(S.busy)return;
+  /* Hanya tolak saat ada penyimpanan lain yang sedang berjalan (cegah tercatat ganda). Muat data di latar tidak boleh membuat tombol mati; commit() menunggunya. */
+  if(S.busy&&S._inCommit){setMsg(id,'Sedang menyimpan, mohon tunggu sebentar…',false);return}
   setMsg(id,'',false);
   FORMS[id]();
 });

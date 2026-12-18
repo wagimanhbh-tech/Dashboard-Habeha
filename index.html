@@ -1002,6 +1002,20 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--a
 .kypane[hidden]{display:none}tr.clk.sel{background:rgba(11,122,107,.10)}
 
 @keyframes kspin{to{transform:rotate(360deg)}}.iconbtn.spin svg{animation:kspin .8s linear infinite}.iconbtn[disabled]{opacity:.6;cursor:progress}
+
+/* Header: status, tombol ikon, dan kartu pengguna dibuat sama tinggi dan tidak melebar karena nama panjang */
+.top-r{flex-wrap:wrap;gap:8px 10px}
+#srcChip{display:flex;align-items:center;min-width:0;max-width:100%}
+#srcChip .chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;font-size:12.5px;max-width:100%;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+#srcChip .chip .dot{flex:none}
+.uchip{box-sizing:border-box;height:38px;padding:3px 4px 3px 3px;gap:8px;max-width:300px;min-width:0}
+.uchip .av{width:30px;height:30px}
+.uchip .un{flex:1 1 auto;min-width:0}
+.uchip .un b,.uchip .un span{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.uchip .un b{font-size:12.5px}
+.uchip .un span{font-size:10.5px}
+.uchip .btn.sm{flex:none;height:30px;min-height:30px;padding:0 12px;font-size:12.5px;line-height:1}
+@media (max-width:760px){.uchip{height:44px}.uchip .btn.sm{height:36px;min-height:36px}#srcChip .chip{height:44px}}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -3332,13 +3346,14 @@ function appsShim(url,key){
   o.batch=async function(ops,reads){return payloadOf(await o.callTool('x','batch',{ops:ops,reads:reads||[]}))||{}};
   o.callTool=async function(sv,tool,input){
     var r,j;
-    var sb=/^https:\/\/[a-z0-9]+\.supabase\.co/i.test(url);
+    var sb=/^https:\/\/[a-z0-9]+\.supabase\.co/i.test(url),ac=new AbortController(),tm=setTimeout(function(){ac.abort()},/^(get_|auth_)/.test(tool)?30000:60000);
     try{
       if(sb){var hd={'Content-Type':'application/json',apikey:key||''};if(/^eyJ/.test(key||''))hd.Authorization='Bearer '+key;
-        r=await fetch(url.replace(/\/+$/,'')+'/rest/v1/rpc/dasbor_api',{method:'POST',headers:hd,body:JSON.stringify({req:{token:S.token||'',tool:tool,input:input}})})}
-      else r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',token:S.token||'',tool:tool,input:input})})}
-    catch(e){throw{code:'server_unavailable',message:String(e&&e.message||e)}}
-    try{j=await r.json()}catch(e){throw{code:'upstream_error',message:sb?'Jawaban Supabase tidak terbaca. Pastikan alamat proyek dan kunci benar.':'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
+        r=await fetch(url.replace(/\/+$/,'')+'/rest/v1/rpc/dasbor_api',{method:'POST',headers:hd,body:JSON.stringify({req:{token:S.token||'',tool:tool,input:input}}),signal:ac.signal})}
+      else r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',token:S.token||'',tool:tool,input:input}),signal:ac.signal})}
+    catch(e){clearTimeout(tm);throw{code:'server_unavailable',message:e&&e.name==='AbortError'?'Koneksi terlalu lama (timeout). Periksa internet lalu coba lagi.':String(e&&e.message||e)}}
+    try{j=await r.json()}catch(e){clearTimeout(tm);throw{code:'upstream_error',message:sb?'Jawaban Supabase tidak terbaca. Pastikan alamat proyek dan kunci benar.':'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
+    clearTimeout(tm);
     if(sb&&j&&j.message&&j.ok===undefined)throw{code:'tool_error',message:'Supabase: '+j.message}
     if(j&&j.code==='login_wajib')throw{code:'login_wajib',message:j.message};
     if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.message)||'ditolak'};
@@ -3679,8 +3694,14 @@ async function commitBatch(m,spec,done){
   touched.forEach(function(n){done.push(n)});
   return pre;
 }
+function waitIdle(ms){return new Promise(function(res){var t0=Date.now();(function chk(){if(!S.busy)return res(true);if(Date.now()-t0>ms)return res(false);setTimeout(chk,80)})()})}
 async function commit(fid,spec){
-  if(S.busy)return;
+  if(S.busy){
+    /* Penyimpanan lain sedang jalan: abaikan klik ganda agar tidak tercatat dua kali. Bila yang jalan hanya muat data di latar, tunggu sebentar lalu simpan. */
+    if(S._inCommit){setMsg(fid,'Sedang menyimpan, mohon tunggu sebentar…',false);return}
+    setMsg(fid,'Menunggu pembaruan data selesai, lalu menyimpan…',false);
+    while(S.busy){if(S._inCommit)return;if(!(await waitIdle(25000))){setMsg(fid,'Pembaruan data belum selesai. Klik Simpan sekali lagi.',true);return}}
+  }
   spec.appends=spec.appends||[];spec.updates=spec.updates||[];spec.deletes=spec.deletes||[];
   var lk=lockViolation(S.data,spec);
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
@@ -3706,7 +3727,7 @@ async function commit(fid,spec){
     if(spec.after)spec.after();
     renderAll();return;
   }
-  S.busy=true;
+  S.busy=true;S._inCommit=true;
   /* Responsif: ubah data lokal dan tampilkan hasilnya seketika, lalu simpan ke Google Sheets di latar. Bila gagal, perubahan lokal dibatalkan. */
   var undo=[];
   try{
@@ -3752,7 +3773,7 @@ async function commit(fid,spec){
   }catch(err){
     undo.reverse().forEach(function(f){try{f()}catch(e){}});
     setMsg(fid,(isAmbiguous(err)?'Hasil penyimpanan belum pasti, periksa sheet sebelum mencoba lagi. ':'')+errMsg(err)+(done.length?' Sudah tersimpan: '+done.join(', ')+'.':''),true);
-  }finally{S.busy=false}
+  }finally{S.busy=false;S._inCommit=false}
   var keep=S.msg[fid];
   var touched=[];spec.appends.forEach(function(a){touched.push(a[0])});spec.updates.forEach(function(u){touched.push(u.sheet)});spec.deletes.forEach(function(d){touched.push(d.sheet)});
   await loadAll(true,touched.filter(function(n,i){return touched.indexOf(n)===i}),pre);
@@ -3889,7 +3910,7 @@ function kpi(l,v,s,neg){return'<div class="kpi"><div class="l">'+esc(l)+'</div><
 function renderStatus(){
   var c=S.conn,h;
   if(c.state==='loading')h='<span class="chip"><span class="dot"></span>Memuat…</span>';
-  else if(c.state==='ok')h='<span class="chip ok"><span class="dot"></span>Terhubung · '+esc(S.title)+' · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
+  else if(c.state==='ok')h='<span class="chip ok" title="'+esc(S.title)+'"><span class="dot"></span>Terhubung · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
   else if(c.state==='error')h='<span class="chip crit"><span class="dot"></span>Gagal terhubung</span>';
   else h='<span class="chip warn"><span class="dot"></span>Belum terhubung</span>';
   if(access().admin||(S.auth&&S.auth.isOwner))h='<a href="#setdb" class="srclink" title="Buka Pengaturan > Database">'+h+'</a>';
@@ -9424,7 +9445,7 @@ function viewBackup(){
     '<div class="form-grid" style="margin-top:10px">'+inp('rsWord','Ketik RESET untuk melanjutkan','autocomplete="off" value="'+esc(b.word||'')+'"','wide')+'</div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn danger" data-bk="reset"'+(S.busy?' disabled':'')+'>Reset data terpilih</button></div>'+
     '<p class="msg'+(xm&&xm.err?' err':'')+'" data-for="bkReset" style="margin-top:8px">'+esc(xm?xm.t:'')+'</p></section>';
-  return'<div class="grid">'+kapasitasCard()+backup+restore+reset+'</div>';
+  return'<div class="grid">'+kapasitasCard()+backup+cadanganCard()+restore+reset+'</div>';
 }
 function stamp(){var d=new Date();return iso(d)+'-'+pad(d.getHours())+pad(d.getMinutes())}
 async function doBackup(withUser,fid){
@@ -14703,6 +14724,54 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('[data-act="migrasi"]');
   if(b){ev.preventDefault();migrasiData()}
 });
+/* ===== Cadangan otomatis di Supabase ===== */
+function cadMsg(t,err){S.cad=S.cad||{};S.cad.msg=t;S.cad.err=!!err;if(S.tab==='setbackup')renderView()}
+async function cadMuat(){
+  S.cad=S.cad||{};if(S.cad.loading)return;S.cad.loading=true;
+  try{var m=await getMcp();var p=payloadOf(await m.callTool('x','cadangan_daftar',{}));S.cad.list=(p&&p.list)||[];S.cad.msg=''}
+  catch(e){S.cad.list=[];S.cad.msg='Gagal membaca daftar cadangan: '+shortMsg(e&&e.message||e);S.cad.err=true}
+  S.cad.loading=false;if(S.tab==='setbackup')renderView();
+}
+function cadanganCard(){
+  if(!isSupabase()||S.demo)return'';
+  S.cad=S.cad||{};
+  if(!S.cad.list&&!S.cad.loading)setTimeout(cadMuat,0);
+  var l=S.cad.list||[];
+  var rows=l.length?'<div class="tbl"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="num">Sheet</th><th class="num">Baris</th><th></th></tr></thead><tbody>'+l.map(function(x){
+    var jenis=x.label==='harian'?'Otomatis harian':/^manual/.test(x.label)?'Manual':/^sebelum-pulih/.test(x.label)?'Sebelum pemulihan':esc(x.label);
+    return'<tr><td>'+esc(fd(pdate(x.tgl)))+'</td><td>'+jenis+'</td><td class="num">'+nf.format(x.sheets)+'</td><td class="num">'+nf.format(x.baris||0)+'</td><td><button type="button" class="btn sm" data-act="cad-pulih" data-t="'+esc(x.tgl)+'" data-l="'+esc(x.label)+'"'+(S.busy?' disabled':'')+'>Pulihkan</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="hint">'+(S.cad.loading?'Memuat daftar cadangan…':'Belum ada cadangan. Cadangan pertama dibuat otomatis saat ada data yang disimpan.')+'</p>';
+  return'<section class="card s12"><h2>Cadangan otomatis (Supabase)</h2><p class="hint">Setiap hari, sebelum perubahan pertama, seluruh data disalin otomatis ke cadangan di Supabase dan disimpan 30 hari. Memulihkan akan mengembalikan SEMUA data ke keadaan tanggal itu; keadaan saat ini disimpan dulu sebagai cadangan "Sebelum pemulihan".</p>'+
+    '<div class="actions" style="margin:10px 0"><button type="button" class="btn primary" data-act="cad-buat"'+(S.busy?' disabled':'')+'>Buat cadangan sekarang</button><button type="button" class="btn" data-act="cad-muat">Muat ulang daftar</button></div>'+
+    (S.cad.msg?'<p class="msg'+(S.cad.err?' err':'')+'">'+esc(S.cad.msg)+'</p>':'')+rows+'</section>';
+}
+async function cadAksi(tool,input,ok){
+  if(S.busy)return;S.busy=true;
+  try{var m=await getMcp();await m.callTool('x',tool,input);cadMsg(ok,false);S.cad.list=null;
+    if(tool==='cadangan_pulihkan'){S.busy=false;S.lastFull=0;await loadAll(false)}}
+  catch(e){cadMsg('Gagal: '+shortMsg(e&&e.message||e),true)}
+  finally{S.busy=false}
+  S.cad.list=null;if(S.tab==='setbackup')renderView();
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-act^="cad-"]');if(!b)return;
+  var a=b.getAttribute('data-act');
+  if(a==='cad-muat'){S.cad=S.cad||{};S.cad.list=null;renderView();return}
+  if(!isAdm())return;
+  if(a==='cad-buat')cadAksi('cadangan_buat',{},'Cadangan berhasil dibuat.');
+  if(a==='cad-pulih'){
+    var t=b.getAttribute('data-t'),l=b.getAttribute('data-l');
+    if(confirm('Kembalikan SEMUA data ke cadangan tanggal '+t+'?\n\nData saat ini disimpan dulu sebagai cadangan "Sebelum pemulihan".'))cadAksi('cadangan_pulihkan',{tgl:t,label:l},'Data dipulihkan ke cadangan '+t+'.');
+  }
+});
+
+/* ===== Anti macet: tombol Simpan tidak boleh tertahan selamanya ===== */
+(function(){
+  var v=!!S.busy;
+  try{Object.defineProperty(S,'busy',{get:function(){return v},set:function(x){v=!!x;S._busyAt=v?Date.now():0},enumerable:true,configurable:true})}catch(e){}
+  setInterval(function(){
+    if(S.busy&&S._busyAt&&Date.now()-S._busyAt>90000){S.busy=false;S._inCommit=false;S.syncing=false;try{renderAll()}catch(e){}}
+  },5000);
+})();
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -14717,7 +14786,7 @@ function renderUserChip(){
   var A=access(),el=$('userChip');if(!el)return;
   if(A.mode==='wait'||A.mode==='login'){el.innerHTML='';return}
   var nm=whoName(A);
-  el.innerHTML='<span class="av">'+esc(initials(nm))+'</span><span class="un"><b>'+esc(nm)+'</b><span>'+esc(roleLabel(A))+'</span></span><button type="button" class="btn sm" data-act="gate-out">Keluar</button>';
+  el.innerHTML='<span class="av">'+esc(initials(nm))+'</span><span class="un" title="'+esc(nm+' · '+roleLabel(A))+'"><b>'+esc(nm)+'</b><span>'+esc(roleLabel(A))+'</span></span><button type="button" class="btn sm" data-act="gate-out">Keluar</button>';
 }
 function needBootstrap(){
   /* belum ada satu pun akun dengan User ID dan sandi di sheet yang tersambung */
@@ -15077,7 +15146,8 @@ document.addEventListener('submit',function(e){
   var id=d0&&d0.form;
   if(!id||!FORMS[id])return;
   e.preventDefault();
-  if(S.busy)return;
+  /* Hanya tolak saat ada penyimpanan lain yang sedang berjalan (cegah tercatat ganda). Muat data di latar tidak boleh membuat tombol mati; commit() menunggunya. */
+  if(S.busy&&S._inCommit){setMsg(id,'Sedang menyimpan, mohon tunggu sebentar…',false);return}
   setMsg(id,'',false);
   FORMS[id]();
 });

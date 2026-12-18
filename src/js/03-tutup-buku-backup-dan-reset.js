@@ -142,13 +142,14 @@ function appsShim(url,key){
   o.batch=async function(ops,reads){return payloadOf(await o.callTool('x','batch',{ops:ops,reads:reads||[]}))||{}};
   o.callTool=async function(sv,tool,input){
     var r,j;
-    var sb=/^https:\/\/[a-z0-9]+\.supabase\.co/i.test(url);
+    var sb=/^https:\/\/[a-z0-9]+\.supabase\.co/i.test(url),ac=new AbortController(),tm=setTimeout(function(){ac.abort()},/^(get_|auth_)/.test(tool)?30000:60000);
     try{
       if(sb){var hd={'Content-Type':'application/json',apikey:key||''};if(/^eyJ/.test(key||''))hd.Authorization='Bearer '+key;
-        r=await fetch(url.replace(/\/+$/,'')+'/rest/v1/rpc/dasbor_api',{method:'POST',headers:hd,body:JSON.stringify({req:{token:S.token||'',tool:tool,input:input}})})}
-      else r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',token:S.token||'',tool:tool,input:input})})}
-    catch(e){throw{code:'server_unavailable',message:String(e&&e.message||e)}}
-    try{j=await r.json()}catch(e){throw{code:'upstream_error',message:sb?'Jawaban Supabase tidak terbaca. Pastikan alamat proyek dan kunci benar.':'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
+        r=await fetch(url.replace(/\/+$/,'')+'/rest/v1/rpc/dasbor_api',{method:'POST',headers:hd,body:JSON.stringify({req:{token:S.token||'',tool:tool,input:input}}),signal:ac.signal})}
+      else r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',token:S.token||'',tool:tool,input:input}),signal:ac.signal})}
+    catch(e){clearTimeout(tm);throw{code:'server_unavailable',message:e&&e.name==='AbortError'?'Koneksi terlalu lama (timeout). Periksa internet lalu coba lagi.':String(e&&e.message||e)}}
+    try{j=await r.json()}catch(e){clearTimeout(tm);throw{code:'upstream_error',message:sb?'Jawaban Supabase tidak terbaca. Pastikan alamat proyek dan kunci benar.':'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
+    clearTimeout(tm);
     if(sb&&j&&j.message&&j.ok===undefined)throw{code:'tool_error',message:'Supabase: '+j.message}
     if(j&&j.code==='login_wajib')throw{code:'login_wajib',message:j.message};
     if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.message)||'ditolak'};
@@ -489,8 +490,14 @@ async function commitBatch(m,spec,done){
   touched.forEach(function(n){done.push(n)});
   return pre;
 }
+function waitIdle(ms){return new Promise(function(res){var t0=Date.now();(function chk(){if(!S.busy)return res(true);if(Date.now()-t0>ms)return res(false);setTimeout(chk,80)})()})}
 async function commit(fid,spec){
-  if(S.busy)return;
+  if(S.busy){
+    /* Penyimpanan lain sedang jalan: abaikan klik ganda agar tidak tercatat dua kali. Bila yang jalan hanya muat data di latar, tunggu sebentar lalu simpan. */
+    if(S._inCommit){setMsg(fid,'Sedang menyimpan, mohon tunggu sebentar…',false);return}
+    setMsg(fid,'Menunggu pembaruan data selesai, lalu menyimpan…',false);
+    while(S.busy){if(S._inCommit)return;if(!(await waitIdle(25000))){setMsg(fid,'Pembaruan data belum selesai. Klik Simpan sekali lagi.',true);return}}
+  }
   spec.appends=spec.appends||[];spec.updates=spec.updates||[];spec.deletes=spec.deletes||[];
   var lk=lockViolation(S.data,spec);
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
@@ -516,7 +523,7 @@ async function commit(fid,spec){
     if(spec.after)spec.after();
     renderAll();return;
   }
-  S.busy=true;
+  S.busy=true;S._inCommit=true;
   /* Responsif: ubah data lokal dan tampilkan hasilnya seketika, lalu simpan ke Google Sheets di latar. Bila gagal, perubahan lokal dibatalkan. */
   var undo=[];
   try{
@@ -562,7 +569,7 @@ async function commit(fid,spec){
   }catch(err){
     undo.reverse().forEach(function(f){try{f()}catch(e){}});
     setMsg(fid,(isAmbiguous(err)?'Hasil penyimpanan belum pasti, periksa sheet sebelum mencoba lagi. ':'')+errMsg(err)+(done.length?' Sudah tersimpan: '+done.join(', ')+'.':''),true);
-  }finally{S.busy=false}
+  }finally{S.busy=false;S._inCommit=false}
   var keep=S.msg[fid];
   var touched=[];spec.appends.forEach(function(a){touched.push(a[0])});spec.updates.forEach(function(u){touched.push(u.sheet)});spec.deletes.forEach(function(d){touched.push(d.sheet)});
   await loadAll(true,touched.filter(function(n,i){return touched.indexOf(n)===i}),pre);
@@ -699,7 +706,7 @@ function kpi(l,v,s,neg){return'<div class="kpi"><div class="l">'+esc(l)+'</div><
 function renderStatus(){
   var c=S.conn,h;
   if(c.state==='loading')h='<span class="chip"><span class="dot"></span>Memuat…</span>';
-  else if(c.state==='ok')h='<span class="chip ok"><span class="dot"></span>Terhubung · '+esc(S.title)+' · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
+  else if(c.state==='ok')h='<span class="chip ok" title="'+esc(S.title)+'"><span class="dot"></span>Terhubung · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
   else if(c.state==='error')h='<span class="chip crit"><span class="dot"></span>Gagal terhubung</span>';
   else h='<span class="chip warn"><span class="dot"></span>Belum terhubung</span>';
   if(access().admin||(S.auth&&S.auth.isOwner))h='<a href="#setdb" class="srclink" title="Buka Pengaturan > Database">'+h+'</a>';
