@@ -262,3 +262,13 @@ Ikon panah melingkar di header (`#btnRefresh`, fungsi `refreshNow()` di `11-laya
 Password FTP jangan ditulis di kode atau chat; cukup di GitHub Secrets.
 
 Unduhan langsung: berkas `unduh/dasbor-hosting.zip` di repo ini (dibuat ulang oleh `tools/make-hosting.py` setiap kali dasbor berubah).
+
+
+## Penyimpanan di Supabase (utama)
+
+Data kini disimpan di database Supabase (proyek "Manajemen Dashboard"), bukan lagi di Google Sheets. Google Sheets tetap bisa dipakai sebagai sumber lama atau dihubungkan manual.
+- `supabase/schema.sql` membuat tabel di skema `dasbor` (tidak terbuka ke API publik) dan satu pintu masuk `public.dasbor_api`. Protokolnya sama dengan Apps Script, jadi seluruh fitur dasbor tidak berubah.
+- Kunci `sb_publishable_…` di halaman memang publik; keamanan data ada di login server: begitu ada akun Admin dengan sandi, semua pembacaan dan penulisan wajib login, hash sandi tidak pernah dikirim ke peramban, percobaan salah dibatasi 5 kali per 10 menit, dan hanya Admin yang boleh mengubah Pengguna atau membuka Tutup Buku.
+- Pindah data lama: Pengaturan > Database > **Salin data dari Google Sheets lama** (hanya Admin; membatalkan sendiri jika Supabase sudah berisi data agar tidak ganda).
+- Menyambung ke proyek lain: tempel `https://<ref>.supabase.co?key=<kunci publishable>` di kolom sumber data, lalu jalankan `supabase/schema.sql` di SQL Editor proyek itu.
+- Belum ada di Supabase: email laporan terjadwal, cadangan harian ke Drive, dan cek status kurir otomatis (itu fitur Apps Script). Cadangan manual lewat menu Backup dan Reset tetap berfungsi.

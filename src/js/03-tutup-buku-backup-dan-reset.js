@@ -142,9 +142,14 @@ function appsShim(url,key){
   o.batch=async function(ops,reads){return payloadOf(await o.callTool('x','batch',{ops:ops,reads:reads||[]}))||{}};
   o.callTool=async function(sv,tool,input){
     var r,j;
-    try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',token:S.token||'',tool:tool,input:input})})}
+    var sb=/^https:\/\/[a-z0-9]+\.supabase\.co/i.test(url);
+    try{
+      if(sb){var hd={'Content-Type':'application/json',apikey:key||''};if(/^eyJ/.test(key||''))hd.Authorization='Bearer '+key;
+        r=await fetch(url.replace(/\/+$/,'')+'/rest/v1/rpc/dasbor_api',{method:'POST',headers:hd,body:JSON.stringify({req:{token:S.token||'',tool:tool,input:input}})})}
+      else r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key||'',token:S.token||'',tool:tool,input:input})})}
     catch(e){throw{code:'server_unavailable',message:String(e&&e.message||e)}}
-    try{j=await r.json()}catch(e){throw{code:'upstream_error',message:'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
+    try{j=await r.json()}catch(e){throw{code:'upstream_error',message:sb?'Jawaban Supabase tidak terbaca. Pastikan alamat proyek dan kunci benar.':'Jawaban bukan JSON. Pastikan Web App di-deploy dengan akses Siapa saja.'}}
+    if(sb&&j&&j.message&&j.ok===undefined)throw{code:'tool_error',message:'Supabase: '+j.message}
     if(j&&j.code==='login_wajib')throw{code:'login_wajib',message:j.message};
     if(!j||!j.ok)throw{code:'tool_error',message:(j&&j.message)||'ditolak'};
     return{payload:j.payload}
@@ -152,7 +157,7 @@ function appsShim(url,key){
   return o;
 }
 function parseApps(s){
-  var m=String(s||'').trim().match(/^(https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec)(?:\?(.*))?$/);
+  var m=String(s||'').trim().match(/^(https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec|https:\/\/[a-z0-9]+\.supabase\.co)\/?(?:\?(.*))?$/);
   if(!m)return null;
   var k=(m[2]||'').match(/(?:^|&)key=([^&]*)/);
   return{url:m[1],key:k?decodeURIComponent(k[1]):''};
@@ -354,7 +359,7 @@ function connect(raw){
   var ap=parseApps(raw);
   if(ap){S.apps=ap;S.sheetId='apps';S.confirmSeed=false;lsSet('dasbor.apps',JSON.stringify(ap));loadAll(false);return}
   var id=parseId(raw);
-  if(!id){S.conn={state:'error'};S.connMsg='Tautan tidak dikenali. Tempel tautan Web App Apps Script (…/exec) atau tautan Google Sheets.';renderAll();return}
+  if(!id){S.conn={state:'error'};S.connMsg='Tautan tidak dikenali. Tempel alamat Supabase (https://xxxx.supabase.co?key=…), tautan Web App Apps Script (…/exec), atau tautan Google Sheets.';renderAll();return}
   S.sheetId=id;S.confirmSeed=false;lsSet('dasbor.sheetId',id);loadAll(false);
 }
 function disconnect(){
@@ -519,7 +524,7 @@ async function commit(fid,spec){
     spec.updates.forEach(function(u){var old=u.obj[u.field];u.obj[u.field]=u.value;undo.push(function(){u.obj[u.field]=old})});
     spec.deletes.forEach(function(d){var arr=S.data[SCHEMA[d.sheet].key];d.objs.forEach(function(o){var i=arr.indexOf(o);if(i>=0){arr.splice(i,1);undo.push(function(){arr.splice(Math.min(i,arr.length),0,o)})}})});
   }catch(oe){undo.reverse().forEach(function(f){try{f()}catch(e){}});undo=[]}
-  setMsg(fid,'Menyimpan ke Google Sheets...',false);
+  setMsg(fid,'Menyimpan ke penyimpanan online...',false);
   renderAll();
   var done=[];
   try{
@@ -714,6 +719,7 @@ function renderSource(){
       else a+='<button type="button" class="btn" data-act="clear"'+(S.busy?' disabled':'')+'>Kosongkan data</button>';
     }
     a+='<button type="button" class="btn" data-act="disconnect">Putuskan</button>';
+    a+=migrasiBtn();
   }
   $('connActions').innerHTML=a;
   var msg='';
@@ -763,7 +769,9 @@ function renderNav(){
 /* Isi dengan ID Google Sheets perusahaan agar semua pengguna langsung ke layar masuk. */
 var SHEET_TETAP='';
 /* Isi dengan alamat Web App Apps Script (…/exec) untuk versi GitHub Pages. */
-var APPS_URL='https://script.google.com/macros/s/AKfycbzdQVCjhcEFgHPyDNQutQV3QPTSUVshCBvnNrZVZ-nMi6RPGefAsU4uzNFOMLpq8jMJ/exec',APPS_KEY='';
+var OLD_APPS_URL='https://script.google.com/macros/s/AKfycbzdQVCjhcEFgHPyDNQutQV3QPTSUVshCBvnNrZVZ-nMi6RPGefAsU4uzNFOMLpq8jMJ/exec';
+/* Penyimpanan utama: Supabase (kunci publik 'publishable', aman ditaruh di halaman; data dilindungi login server). */
+var APPS_URL='https://hfauegzslitcvkptvcek.supabase.co',APPS_KEY='sb_publishable_tR39Hc7cmbj1aG8Q7w7zWg_WBn2XdGb';
 var TETAP=SHEET_TETAP||APPS_URL;
 /* ---------- Tampilan aplikasi HP ---------- */
 var BN_PRI=['executive','umum','finance','pengajuan','persetujuan','accounting','warehouse','purchasing','paket','marketing','pajak','laporan'];

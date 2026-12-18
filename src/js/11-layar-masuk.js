@@ -750,7 +750,7 @@ S.last[groupOf(S.tab).id]=S.tab;
 renderAll();
 initAuth();
 var savedApps=APPS_URL?{url:APPS_URL,key:APPS_KEY}:null;
-if(!savedApps){try{var sa=JSON.parse(lsGet('dasbor.apps','null'));savedApps=sa&&/^https:\/\/script\.google\.com\//.test(sa.url)?{url:sa.url,key:sa.key||''}:null}catch(e){savedApps=null}}
+if(!savedApps){try{var sa=JSON.parse(lsGet('dasbor.apps','null'));savedApps=sa&&/^https:\/\/(script\.google\.com|[a-z0-9]+\.supabase\.co)/.test(sa.url)?{url:sa.url,key:sa.key||''}:null}catch(e){savedApps=null}}
 if(savedApps)S.apps=savedApps;
 var savedId=savedApps?'apps':(SHEET_TETAP||lsGet('dasbor.sheetId',''));
 if(savedId){S.sheetId=savedId;$('sheetUrl').value=savedApps?savedApps.url:savedId;loadAll(false)}

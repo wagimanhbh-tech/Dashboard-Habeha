@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const SP=__dirname+'/';
 (async()=>{const b=await chromium.launch();const errs=[];
 const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
-await pg.route('**/script.google.com/**',async r=>{await new Promise(x=>setTimeout(x,1500));r.abort()});await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.route(/script\.google\.com|supabase\.co/,async r=>{await new Promise(x=>setTimeout(x,1500));r.abort()});await pg.route('**/fonts.*/**',r=>r.abort());
 await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
 await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.pengguna=[{nama:'A',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();
  S.demo=false;S.sheetId='abc';S.noBatch=true;S.conn={state:'ok'};S.apps={url:'https://script.google.com/macros/s/x/exec',key:''};S.titleMap={};S.idx={Agenda:{no:0,tgl:1,jam:2,judul:3,jenis:4,ket:5,pemilik:6,ingat:7,prio:8,status:9}};S.titleMap={Agenda:'Agenda'};
