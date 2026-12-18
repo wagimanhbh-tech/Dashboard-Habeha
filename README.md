@@ -240,10 +240,12 @@ Semua tombol simpan, tambah, ubah, dan hapus lewat `commit()`. Sebelumnya tampil
 ## Pasang di hosting gratis atau berbayar (InfinityFree, Hostinger, cPanel)
 
 Hostinger saat ini tidak punya paket gratis (hanya berbayar dengan garansi uang kembali 30 hari), jadi untuk gratis pakai misalnya InfinityFree. Dasbor adalah berkas statis, sehingga bisa dipasang di hosting Apache/PHP biasa tanpa PHP atau MySQL; data tetap di Google Sheets.
-1. `python3 tools/make-hosting.py` membuat `dist/dasbor-hosting.zip` (index.html, sw.js, manifest, ikon, `.htaccess` berisi paksa HTTPS, kompresi, dan aturan cache, serta PANDUAN.txt).
+1. `python3 tools/make-hosting.py` membuat `dist/dasbor-hosting.zip` (index.html kecil, `app-kode-1/2/3.txt` berisi kode aplikasi dipecah, sw.js, manifest, ikon, `.htaccess` berisi paksa HTTPS, kompresi, dan aturan cache, serta PANDUAN.txt).
 2. Daftar di penyedia hosting, buat akun hosting dan subdomain, aktifkan SSL gratis.
 3. Unggah isi zip ke `htdocs` (InfinityFree) atau `public_html` (Hostinger) lewat File Manager atau FTP, termasuk `.htaccess`.
 4. Buka alamatnya lewat HTTPS dan hubungkan ke URL Apps Script seperti biasa. Perbarui dengan mengunggah ulang `index.html`.
+Catatan InfinityFree: berkas HTML/JS/PHP di atas 1 MB dihapus otomatis setelah diunggah. Karena itu versi hosting memecah kode menjadi `app-kode-*.txt` (masing-masing di bawah 1 MB) dan `index.html` hanya ±100 KB. Semua berkas wajib terunggah. Versi GitHub Pages (`index.html` di root) tetap satu berkas.
+
 Syarat dan fitur hosting gratis bisa berubah; periksa di situs penyedia sebelum mendaftar.
 
 ## Tombol Segarkan
