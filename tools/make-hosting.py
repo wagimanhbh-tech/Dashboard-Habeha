@@ -41,6 +41,14 @@ PANDUAN = """DASBOR USAHA - PASANG DI HOSTING
 Catatan: data tetap di Google Sheets Anda; hosting hanya menyimpan halaman dasbor. Gunakan HTTPS.
 """
 os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
+if '--dir' in sys.argv:  # tulis juga sebagai folder (dipakai deploy otomatis lewat FTP)
+    import shutil
+    d = os.path.join(ROOT, 'dist', 'site')
+    shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    for f in FILES:
+        shutil.copy(os.path.join(ROOT, f), os.path.join(d, f))
+    open(os.path.join(d, '.htaccess'), 'w').write(HTACCESS)
+    print('folder:', d)
 out = os.path.join(ROOT, 'dist', 'dasbor-hosting.zip')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in FILES:

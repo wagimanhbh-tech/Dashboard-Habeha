@@ -249,3 +249,12 @@ Syarat dan fitur hosting gratis bisa berubah; periksa di situs penyedia sebelum 
 ## Tombol Segarkan
 
 Ikon panah melingkar di header (`#btnRefresh`, fungsi `refreshNow()` di `11-layar-masuk.js`) membaca ulang data dari Google Sheets seketika tanpa memuat ulang halaman, melengkapi penyegaran otomatis tiap 60 detik. Ikon berputar saat memuat, lalu muncul pesan "Data diperbarui", "Data sudah yang terbaru", atau "Gagal menyegarkan". Bila ada isian belum tersimpan, diminta konfirmasi. Di mode demo hanya menyegarkan tampilan. Tes: `tests/41-refresh.test.js`.
+
+### Sambungan otomatis ke InfinityFree (FTP)
+
+`.github/workflows/deploy-hosting.yml` mengunggah dasbor ke hosting lewat FTP setiap ada perubahan di `main`, sehingga hosting selalu sama dengan versi terbaru. Workflow tidak berjalan sampai secrets diisi, jadi aman.
+1. Di panel InfinityFree buka akun hosting, lalu **FTP Details**: catat FTP Hostname, FTP Username, dan FTP Password.
+2. Di GitHub: repo > Settings > Secrets and variables > Actions > New repository secret. Isi `FTP_SERVER` (hostname), `FTP_USERNAME`, `FTP_PASSWORD`. Opsional `FTP_DIR` bila folder tujuan bukan `htdocs/` (mis. `htdocs/dasbor/`, akhiri dengan `/`).
+3. Jalankan manual sekali: tab Actions > Deploy ke hosting (FTP) > Run workflow. Setelah itu otomatis.
+4. Buka `https://subdomain-anda.infinityfreeapp.com/` dan aktifkan SSL gratis di panel InfinityFree (Free SSL Certificates) agar PWA dan service worker jalan.
+Password FTP jangan ditulis di kode atau chat; cukup di GitHub Secrets.
