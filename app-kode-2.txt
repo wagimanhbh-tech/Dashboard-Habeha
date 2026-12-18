@@ -1,4 +1,18 @@
-an.',
+jualan. Form input dan impor massal selalu ada di bagian atas halaman, tabelnya di bawah.',
+ marketplace:'Pesanan Shopee, TikTok, dan Lazada, pencairan dana, serta rekonsiliasi pencairan.',
+ fulfillment:'Daftar pesanan yang harus dikemas, proses paket (nomor resi, kirim), dan cetak manifes.',
+ warehouse:'Stok per gudang, penerimaan, pengeluaran, transfer, dan opname. Pilih barang bisa dengan tombol pindai barcode.',
+ purchasing:'Purchase Order, penerimaan dan faktur pemasok, pencocokan PO, dan prakiraan stok.',
+ paket:'Pantau paket, update status Gagal Antar sampai Diterima. Setelah Diterima, status terkunci dan riwayatnya tercatat.',
+ marketing:'Spending iklan, saldo iklan, target brand, dan kinerja ROAS.',
+ ga:'Stok ATK dan seragam, barang masuk, pengeluaran, permintaan, dan jatah per karyawan.',
+ finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
+ sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
+ mgtarget:'Kalkulator bisnis dan form target bulanan berdasarkan data bulan lalu.',
+ accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
+ pajak:'PPN, PPh, faktur pajak, SPT, dan kalender pajak.',
+ audit:'Temuan audit, tindak lanjut, dan jejak aktivitas pengguna.',
+ pengajuan:'Buat dan pantau pengajuan anggaran sampai pencairan.',
  persetujuan:'Antrean dokumen yang menunggu persetujuan Anda.',
  laporan:'Laporan keuangan dan per divisi yang bisa diunduh sebagai PDF atau CSV.',
  master:'Data induk dan agregator, serta impor dan ekspor data.',
@@ -5272,12 +5286,4 @@ function lkBuild(R){
   // 8. Profitabilitas dan struktur biaya
   s=add(lkSlide(LK.white));lkChrome(s,'Profitabilitas dan Struktur Biaya '+Y,'Porsi biaya terhadap pendapatan dan margin tiap kuartal',pg());
   lkCard2(s,40,76,430,408,'Struktur biaya (% dari pendapatan)');
-  if(gl&&gl.pend>0){var cs=[{l:'HPP',v:gl.hpp,c:LK.red},{l:'Gaji',v:gl.gaji,c:LK.gold},{l:'Pemasaran dan iklan',v:gl.mkt,c:LK.blue},{l:'Penyusutan',v:gl.peny,c:'#7A5BC9'},{l:'Beban operasi lain',v:gl.lain,c:LK.mut},{l:'Laba bersih',v:Math.max(0,gl.laba),c:LK.green}];
-    lkHBars(s,56,120,398,cs.map(function(z){return{l:z.l,v:z.v,c:z.c,t:lkPct(z.v/gl.pend)+'  '+rpShort(z.v).replace('Rp ','')}}),{lw:130,vw:110,rh:38});
-    lkTxt(s,56,360,398,'Pendapatan menurut jurnal '+rp(gl.pend)+'. Biaya terbesar adalah '+cs.slice(0,5).sort(function(a,b){return b.v-a.v})[0].l+' ('+lkPct(cs.slice(0,5).sort(function(a,b){return b.v-a.v})[0].v/gl.pend)+' dari pendapatan).',{size:9.5,color:LK.mut})}
-  else lkTxt(s,56,200,398,'Struktur biaya muncul setelah ada jurnal pendapatan.',{size:10,color:LK.mut});
-  lkCard2(s,490,76,430,408,'Margin laba bersih per kuartal');
-  if(R.hasGL){lkVBars(s,502,116,406,200,QN,[{v:R.q.map(function(q){return q.start&&q.gl&&q.gl.margin!=null?q.gl.margin:null}),cols:R.q.map(function(q){return q.gl&&q.gl.margin<0?LK.red:LK.teal})}],{fmt:function(v){return dec(v*100)+'%'}});
-    lkTxt(s,506,350,400,'Margin kotor per kuartal',{size:9.5,bold:true,color:LK.navy,nowrap:true});
-    R.q.forEach(function(q,i){lkTxt(s,506+i*100,372,96,QN[i],{size:9,color:LK.mut,nowrap:true});lkTxt(s,506+i*100,388,96,q.start&&q.gl&&q.gl.gross!=null?lkPct(q.gl.gross):'-',{size:14,bold:true,color:LK.navy,nowrap:true})})}
-  else lkTxt(s,510,220,400,'Belum ada data jurnal.',{size:10,color:LK.mut,align:'c'
+  if(gl&&gl.pend>0){var cs=[{l:'HPP',v:gl.hpp,c:LK.red},{l:'Gaji',v:gl.gaji,c:LK.gold},{l:'Pemasaran dan iklan',v:gl.mkt,c:LK

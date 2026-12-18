@@ -283,3 +283,6 @@ Data kini disimpan di database Supabase (proyek "Manajemen Dashboard"), bukan la
 
 ### Masuk pertama kali setelah pindah ke Supabase
 Jika Supabase masih kosong, layar masuk menampilkan **Salin akun dan data dari Google Sheets lama** (menyalin semua sheet termasuk akun pengguna) dan **Siapkan sheet kosong** (mulai dari nol, lalu buat akun Admin pertama). Bila Google Sheets lama memakai login server, dasbor meminta User ID dan sandi Admin lama; sandi di sana disembunyikan server, jadi setelah disalin akun perlu diberi sandi baru lewat pembuatan Admin pertama.
+
+### Memuat data besar (master spreadsheet)
+Muat penuh kini bertahap: tahap pertama 3.000 baris per sheet, sheet yang masih berlanjut dibaca per 5.000 baris sambil memberi jeda ke layar (status "Memuat… Penjualan 8.000 baris…"), sehingga Apps Script tidak kehabisan waktu dan halaman tidak macet. Tanda perubahan data tidak lagi membangun satu teks JSON raksasa, dan muat ulang penuh otomatis hanya tiap 10 menit bila versi data tersedia (sisanya hanya mengambil baris baru).

@@ -2315,6 +2315,17 @@ function call(m,tool,input){return m.callTool(SERVER,tool,input,{cache:false})}
 function parseId(s){s=String(s||'').trim();var m=s.match(/\/d\/([a-zA-Z0-9_-]+)/);if(m)return m[1];return/^[a-zA-Z0-9_-]{20,}$/.test(s)?s:''}
 function sheetRef(n){return S.titleMap[n]||n}
 
+function tickUI(){return new Promise(function(r){setTimeout(r,0)})}
+/* Tanda pengenal isi sheet tanpa membangun satu teks raksasa (JSON.stringify seluruh data membuat halaman berat). */
+function sigOf(results){
+  var h=0,out=[];
+  results.forEach(function(r){
+    h=0;var v=r.v;
+    for(var i=0;i<v.length;i++){var t=v[i].join('\u0001');for(var k=0;k<t.length;k+=7)h=(h*31+t.charCodeAt(k))|0;h=(h*17+t.length)|0}
+    out.push(r.n+':'+v.length+':'+h);
+  });
+  return out.join(';');
+}
 async function loadAll(silent,only,pre){
   if(S.busy)return;
   S.busy=true;
@@ -2337,9 +2348,23 @@ async function loadAll(silent,only,pre){
       have=SHEETS.filter(function(n){return only.indexOf(n)>=0&&titleMap[n]});
     }
     if(m.many&&!part){
-      var all=await m.many(SHEETS.map(rangeOf));
+      /* Baca bertahap agar master besar tidak membuat Apps Script kehabisan waktu atau halaman macet: tahap pertama
+         memuat sampai FIRST baris per sheet, sheet yang masih berlanjut dibaca per CH baris sambil memberi jeda ke layar. */
+      var FIRST=3000,CH=5000;
+      var all=await m.many(SHEETS.map(function(n){return(titleMap?titleMap[n]:n)+'!A1:'+colLetter(SCHEMA[n].cols.length+6)+FIRST}));
       title=all.title||'Google Sheets';mapTitles(all.titles||[]);
       results=have.map(function(n){return{n:n,v:(all.values||[])[SHEETS.indexOf(n)]||[]}});
+      for(var bi=0;bi<results.length;bi++){
+        var br=results[bi];
+        while(br.v.length>=FIRST&&(br.v.length-FIRST)%CH===0){
+          S.loadNote=br.n+' '+nf.format(br.v.length)+' baris…';renderStatus();await tickUI();
+          var st=br.v.length+1,more=await m.many([titleMap[br.n]+'!A'+st+':'+colLetter(SCHEMA[br.n].cols.length+6)+(st+CH-1)]);
+          var mv=(more.values||[])[0]||[];
+          br.v=br.v.concat(mv);
+          if(mv.length<CH)break;
+        }
+      }
+      S.loadNote='';
     }else{
       if(!part){
         var meta=payloadOf(await call(m,'get_spreadsheet',{spreadsheetId:S.sheetId,fields:['properties.title','sheets.properties.title']}));
@@ -2355,7 +2380,7 @@ async function loadAll(silent,only,pre){
         return call(m,'get_values',{spreadsheetId:S.sheetId,range:rangeOf(n)}).then(function(r){return{n:n,v:rowsOf(r)}});
       }));
     }
-    var sig=part?'':JSON.stringify(results.map(function(r){return r.v}));
+    var sig=part?'':sigOf(results);
     if(!part)S.lastFull=Date.now();
     if(silent&&!part&&S.sig===sig&&S.conn.state==='ok'){S.conn.at=new Date();S.conn.stale=undefined;skip=true;if(v0){S.ver=verMap(v0);S.upd=verMap(v0p.upd||{})}}
     else{
@@ -2445,7 +2470,7 @@ async function syncTick(){
     if(document.hidden||S.demo||S.conn.state!=='ok'||S.busy||S.syncing)return;
     syncTick().then(function(){
       if(S.busy||userBusy()||S.demo)return;
-      if(Date.now()-(S.lastFull||0)>30000)loadAll(true);
+      if(Date.now()-(S.lastFull||0)>((S.apps&&!S.noVer&&S.ver)?600000:30000))loadAll(true);
     });
   }
   document.addEventListener('visibilitychange',function(){if(!document.hidden)segarkan()});
@@ -2804,7 +2829,7 @@ function kpi(l,v,s,neg){return'<div class="kpi"><div class="l">'+esc(l)+'</div><
 /* ---------- navigasi dan kerangka ---------- */
 function renderStatus(){
   var c=S.conn,h;
-  if(c.state==='loading')h='<span class="chip"><span class="dot"></span>Memuat…</span>';
+  if(c.state==='loading')h='<span class="chip"><span class="dot"></span>Memuat…'+(S.loadNote?' '+esc(S.loadNote):'')+'</span>';
   else if(c.state==='ok')h='<span class="chip ok" title="'+esc(S.title)+'"><span class="dot"></span>Terhubung · '+hhmmss(c.at)+'</span>'+(c.stale?' <span class="chip warn">Gagal menyegarkan</span>':'');
   else if(c.state==='error')h='<span class="chip crit"><span class="dot"></span>Gagal terhubung</span>';
   else h='<span class="chip warn"><span class="dot"></span>Belum terhubung</span>';
@@ -6083,18 +6108,4 @@ function mfPrint(kind){
 var TOUR_HINT={
  executive:'Ikhtisar kesehatan usaha: skor, tren 6 bulan, target bulan ini, dan wawasan otomatis. Klik grafik untuk detail.',
  agenda:'Agenda Saya dan Pusat Pengingat mengumpulkan hal yang perlu ditindaklanjuti hari ini.',
- umum:'Catat penjualan di Penjualan. Form input dan impor massal selalu ada di bagian atas halaman, tabelnya di bawah.',
- marketplace:'Pesanan Shopee, TikTok, dan Lazada, pencairan dana, serta rekonsiliasi pencairan.',
- fulfillment:'Daftar pesanan yang harus dikemas, proses paket (nomor resi, kirim), dan cetak manifes.',
- warehouse:'Stok per gudang, penerimaan, pengeluaran, transfer, dan opname. Pilih barang bisa dengan tombol pindai barcode.',
- purchasing:'Purchase Order, penerimaan dan faktur pemasok, pencocokan PO, dan prakiraan stok.',
- paket:'Pantau paket, update status Gagal Antar sampai Diterima. Setelah Diterima, status terkunci dan riwayatnya tercatat.',
- marketing:'Spending iklan, saldo iklan, target brand, dan kinerja ROAS.',
- ga:'Stok ATK dan seragam, barang masuk, pengeluaran, permintaan, dan jatah per karyawan.',
- finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
- sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
- mgtarget:'Kalkulator bisnis dan form target bulanan berdasarkan data bulan lalu.',
- accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
- pajak:'PPN, PPh, faktur pajak, SPT, dan kalender pajak.',
- audit:'Temuan audit, tindak lanjut, dan jejak aktivitas pengguna.',
- pengajuan:'Buat dan pantau pengajuan anggaran sampai pencair
+ umum:'Catat penjualan di Pen
