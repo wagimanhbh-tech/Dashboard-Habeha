@@ -22,14 +22,18 @@ function gmsg(t,err){S.gmsg={t:t,err:!!err};var el=$('gMsg');if(el){el.textConte
 function gpw(id,label,ac){
   return'<label for="'+id+'"><span>'+label+'<span class="rq">*</span></span><span class="gpw"><input id="'+id+'" type="password" autocomplete="'+ac+'" required><button type="button" class="pwt" data-act="pw-toggle" data-for="'+id+'" aria-label="Tampilkan atau sembunyikan sandi">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'+'</button></span></label>';
 }
+function gstat(c,lockd,demo){
+  var ok=c.state==='ok'||lockd,t=ok?'Terhubung ke penyimpanan online':(c.state==='loading'?'Menghubungkan…':'Belum terhubung');
+  return'<div class="gstat '+(ok?'ok':'off')+'"><i></i>'+t+'</div>';
+}
 function renderGate(){
   var c=S.conn,h,gm=S.gmsg||{t:'',err:false};
   var msg='<p class="msg'+(gm.err?' err':'')+'" id="gMsg" role="alert">'+esc(gm.t)+'</p>';
   var sheetBox='<form class="gsheet" id="gSheetForm" data-gate-conn><label for="gSheet">Tautan Web App Apps Script atau Google Sheets<input id="gSheet" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" value="'+esc($('sheetUrl').value||'')+'"></label><button type="submit" class="btn">Hubungkan</button></form>';
   var owner=S.auth.isOwner?'<button type="button" class="btn" data-act="gate-owner">Masuk sebagai pemilik halaman</button>':'';
-  var note='<p class="gfoot">Menu yang terbuka mengikuti jabatan Anda. Ini pembatas tampilan dasbor; data di Google Sheets tetap perlu dilindungi lewat pengaturan berbagi Google.</p>';
+  var note='<p class="gfoot">Menu yang terbuka mengikuti jabatan Anda. Data dilindungi login server dan dicadangkan otomatis setiap hari.</p>';
   if(c.state==='loading'||access().mode==='wait'){
-    h='<h2>Memeriksa akun…</h2><p class="hint">Membaca daftar pengguna dari Google Sheets.</p><button type="button" class="btn primary lg" disabled>Mohon tunggu</button>';
+    h='<h2>Memeriksa akun…</h2><p class="hint">Membaca daftar pengguna dari penyimpanan online.</p><button type="button" class="btn primary lg" disabled>Mohon tunggu</button>';
   }else if(needBootstrap()){
     h='<h2>Buat Admin pertama</h2><p class="hint">Sheet ini belum punya akun. Akun yang dibuat sekarang menjadi Admin, yang kemudian membuat akun karyawan lain.</p>'+
       '<form class="gform" id="gBootForm" data-gate-boot><label for="bNama">Nama<input id="bNama" autocomplete="name" required></label><label for="bUser">User ID<input id="bUser" autocomplete="username" placeholder="mis. admin" autocapitalize="none" required></label>'+
@@ -45,7 +49,7 @@ function renderGate(){
       if(c.state==='error'&&S.connMsg)st='<p class="msg err" role="alert">Belum terhubung: '+esc(S.connMsg)+'</p>';
       else st='<p class="hint">Belum terhubung ke data. Buka "Pengaturan koneksi" di bawah untuk menempel tautan Web App Apps Script atau Google Sheets.</p>';
       if(TETAP)st+='<div class="actions"><button type="button" class="btn primary" data-act="gate-retry">Coba lagi</button></div>';
-    }else if(noSheet)st='<p class="hint">Sheet Pengguna belum ada di penyimpanan ini.</p><div class="actions"><button type="button" class="btn primary" data-act="seed-yes">Siapkan sheet kosong</button>'+(isSupabase()?'<button type="button" class="btn primary" data-act="gate-migrasi">Salin akun dan data dari Google Sheets lama</button>':'')+'</div>'+(isSupabase()?'<p class="hint">Sudah punya data di Google Sheets sebelumnya? Pilih "Salin akun dan data…" agar akun dan datanya ikut pindah, lalu masuk seperti biasa. "Siapkan sheet kosong" hanya untuk memulai dari nol.</p>':'');
+    }else if(noSheet)st='<div class="gnotice"><b>Penyimpanan belum berisi akun</b><p>'+(isSupabase()?'Jika sebelumnya Anda memakai Google Sheets, pindahkan akun dan datanya dulu. Setelah itu Anda bisa masuk seperti biasa.':'Sheet Pengguna belum ada. Siapkan sheet kosong untuk mulai dari nol.')+'</p><div class="actions">'+(isSupabase()?'<button type="button" class="btn primary" data-act="gate-migrasi">Salin akun dan data dari Spreadsheet master</button>':'')+'<button type="button" class="btn" data-act="seed-yes">Mulai dari nol</button></div></div>';
     else if(noCol)st='<p class="hint">Sheet Pengguna belum punya kolom <b>User ID</b> dan <b>Sandi</b>. Tambahkan judul kolom itu di baris 1 (di kanan kolom Aktif), lalu muat ulang.</p>';
     var form=daftar?
       '<p class="hint">Isi data di bawah. Akun baru aktif setelah disetujui Admin.</p><form class="gform" id="gRegForm" data-gate-reg><label for="rNama">Nama<input id="rNama" autocomplete="name" required></label><label for="rUser">User ID<input id="rUser" autocomplete="username" placeholder="huruf kecil, angka, titik" autocapitalize="none" spellcheck="false" required></label>'+
@@ -55,7 +59,7 @@ function renderGate(){
       gpw('lgPass','Kata Sandi','current-password')+'<p class="gforgot"><button type="button" class="linkbtn" data-act="gate-forgot">Lupa kata sandi?</button></p>'+msg+
       '<button type="submit" class="btn primary lg" id="gateGo">Masuk</button></form>'+(demo||noSheet||noCol||lockd?'':'<p class="gswitch">Belum punya akun? <button type="button" class="linkbtn" data-act="gate-mode" data-m="daftar">Daftar Sekarang</button></p>');
     var conn=(c.state==='ok'||TETAP)?'':'<details class="gconn"'+(demo?' open':'')+'><summary>Pengaturan koneksi</summary>'+sheetBox+'</details>';
-    h='<h2>'+(daftar?'Daftar akun':'Selamat datang')+'</h2>'+(daftar?'':'<p class="hint" style="font-size:14px;margin-top:-6px">Silakan masukkan User ID dan kata sandi yang sudah terdaftar.</p>')+(c.state==='ok'&&!noSheet&&!noCol&&!daftar?'':st)+form+(owner?'<div class="actions">'+owner+'</div>':'')+conn+note;
+    h='<h2>'+(daftar?'Daftar akun':'Masuk ke akun Anda')+'</h2>'+(daftar?'':'<p class="hint gsub">Gunakan User ID dan kata sandi yang diberikan Admin.</p>')+(c.state==='ok'&&!noSheet&&!noCol&&!daftar?'':st)+form+(owner?'<div class="actions">'+owner+'</div>':'')+conn+gstat(c,lockd,demo)+note;
   }
   if(S._gateHtml!==h){S._gateHtml=h;$('gateCard').innerHTML=h}
 }
@@ -190,7 +194,7 @@ function brandInit(){
   return S.company?initials(S.company):'DU';
 }
 function renderBrand(){
-  var nm=S.company||'Dasbor Usaha',tag=getSet('tagline')||'Penjualan, finance, accounting, dan pajak dari Google Sheets.',ini=brandInit();
+  var nm=S.company||'Dasbor Usaha',tag=getSet('tagline')||'Penjualan, finance, accounting, dan pajak dalam satu dasbor.',ini=brandInit();
   var h=document.querySelector('header.top .brand h1'),sb=document.querySelector('header.top .brand .sub'),lg=document.querySelector('header.top .logo');
   var logo=getSet('logo');
   function setLogo(el){if(!el)return;if(logo){if(el.dataset.lg!==logo){el.dataset.lg=logo;el.innerHTML='<img alt="">';el.firstChild.src=logo}el.classList.add('img')}else{el.dataset.lg='';el.classList.remove('img');el.textContent=ini}}
@@ -769,7 +773,7 @@ async function refreshNow(){
   try{
     S.lastFull=0;await loadAll(true);
     if(S.conn.stale)toast('Gagal menyegarkan. Periksa koneksi lalu coba lagi.',true);
-    else{renderStatus();toast(S.sig!==before?'Data diperbarui dari Google Sheets.':'Data sudah yang terbaru.')}
+    else{renderStatus();toast(S.sig!==before?'Data diperbarui.':'Data sudah yang terbaru.')}
   }finally{b&&b.classList.remove('spin');b&&(b.disabled=false)}
 }
 setInterval(function(){

@@ -25,7 +25,7 @@ async function migrasiData(){
   if(!confirm('Menyalin SEMUA data dari Spreadsheet master tersebut ke Supabase.\n\nSpreadsheet master tidak diubah. Lanjutkan?'))return;
   S.busy=true;renderSource();
   var old=appsShim(ap.url,ap.key),neu=appsShim(S.apps.url,S.apps.key),total=0,sheets=0;
-  var tok0=S.token,oldTok='';
+  var tok0=S.token,oldTok='',salinan=[];
   async function oc(tool,input){
     for(var tr=0;tr<2;tr++){
       S.token=oldTok;
@@ -37,12 +37,6 @@ async function migrasiData(){
   try{
     var vr=await neu.version().catch(function(){return{}});
     var terisi=Object.keys(vr.rows||{}).filter(function(k){return(vr.rows[k]||0)>1});
-    if(terisi.length){
-      if(!confirm('Supabase sudah berisi data ('+terisi.slice(0,4).join(', ')+(terisi.length>4?', …':'')+').\n\nLanjut akan MENGGANTI seluruh isi Supabase dengan data dari Spreadsheet master. Cadangan dibuat otomatis lebih dulu dan bisa dipulihkan dari Backup dan Reset.\n\nGanti sekarang?')){migrasiMsg('Penyalinan dibatalkan.',true);return}
-      migrasiMsg('Membuat cadangan Supabase sebelum diganti…');
-      try{await neu.callTool('x','cadangan_buat',{})}catch(ce){migrasiMsg('Gagal membuat cadangan, penyalinan dibatalkan: '+shortMsg(ce&&ce.message||ce),true);return}
-      await neu.callTool('x','batch_clear_values',{ranges:Object.keys(vr.rows||{}).map(function(k){return"'"+k.replace(/'/g,"''")+"'!A1:ZZ"})});
-    }
     var meta=payloadOf(await oc('get_spreadsheet',{}));
     var titles=((meta&&meta.sheets)||[]).map(function(s){return s.properties&&s.properties.title}).filter(Boolean);
     if(!titles.length){migrasiMsg('Google Sheets lama tidak berisi sheet.',true);return}
@@ -56,12 +50,23 @@ async function migrasiData(){
         more=part.length>=5000;start+=5000;
         migrasiMsg('Membaca '+(i+1)+' dari '+titles.length+': '+t+' ('+nf.format(rows.length)+' baris)…');await tickUI();
       }
-      await neu.callTool('x','update_spreadsheet',{requests:[{addSheet:{properties:{title:t}}}]});
-      for(var k=0;k<rows.length;k+=1000){
-        migrasiMsg('Menyimpan '+(i+1)+' dari '+titles.length+': '+t+' ('+nf.format(Math.min(k+1000,rows.length))+' dari '+nf.format(rows.length)+' baris)…');
-        await neu.callTool('x','append_values',{range:q+'!A',values:rows.slice(k,k+1000)});await tickUI();
+      salinan.push({t:t,q:q,rows:rows});
+    }
+    /* Semua data master sudah terbaca utuh; baru sekarang isi Supabase diganti (bila perlu), sehingga kegagalan membaca tidak menghapus apa pun. */
+    if(terisi.length){
+      if(!confirm('Supabase sudah berisi data ('+terisi.slice(0,4).join(', ')+(terisi.length>4?', …':'')+').\n\nLanjut akan MENGGANTI seluruh isi Supabase dengan data dari Spreadsheet master. Cadangan dibuat otomatis lebih dulu dan bisa dipulihkan dari Backup dan Reset.\n\nGanti sekarang?')){migrasiMsg('Penyalinan dibatalkan.',true);return}
+      migrasiMsg('Membuat cadangan Supabase sebelum diganti…');
+      try{await neu.callTool('x','cadangan_buat',{})}catch(ce){migrasiMsg('Gagal membuat cadangan, penyalinan dibatalkan: '+shortMsg(ce&&ce.message||ce),true);return}
+      await neu.callTool('x','batch_clear_values',{ranges:Object.keys(vr.rows||{}).map(function(k){return"'"+k.replace(/'/g,"''")+"'!A1:ZZ"})});
+    }
+    for(var i2=0;i2<salinan.length;i2++){
+      var it=salinan[i2],rows2=it.rows;
+      await neu.callTool('x','update_spreadsheet',{requests:[{addSheet:{properties:{title:it.t}}}]});
+      for(var k=0;k<rows2.length;k+=1000){
+        migrasiMsg('Menyimpan '+(i2+1)+' dari '+salinan.length+': '+it.t+' ('+nf.format(Math.min(k+1000,rows2.length))+' dari '+nf.format(rows2.length)+' baris)…');
+        await neu.callTool('x','append_values',{range:it.q+'!A',values:rows2.slice(k,k+1000)});await tickUI();
       }
-      total+=Math.max(rows.length-1,0);sheets++;
+      total+=Math.max(rows2.length-1,0);sheets++;
     }
     S.busy=false;
     S.token=tok0;

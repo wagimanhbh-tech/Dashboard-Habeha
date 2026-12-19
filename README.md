@@ -289,3 +289,6 @@ Muat penuh kini bertahap: tahap pertama 3.000 baris per sheet, sheet yang masih 
 
 ### Menyalin dari Spreadsheet master (Apps Script) ke Supabase
 Tombol **Salin data dari Spreadsheet master** (Pengaturan > Database, dan di layar masuk bila Supabase kosong) meminta tautan Apps Script (…/exec) master, membaca semua sheet per 5.000 baris, lalu menyimpannya per 1.000 baris sambil menampilkan kemajuan. Jika Supabase sudah berisi data, dasbor meminta konfirmasi, membuat cadangan otomatis, mengosongkan isi lama, lalu menyalin; isi lama dapat dipulihkan dari Backup dan Reset.
+
+### Layar masuk
+Tampilan masuk dirancang ulang: panel kiri berisi ringkasan fitur dan jaminan keamanan, panel kanan berupa kartu masuk dengan ikon di kolom isian, tombol bergradasi, penanda status koneksi, dan kotak pemberitahuan khusus saat penyimpanan masih kosong (salin dari Spreadsheet master atau mulai dari nol). Penyalinan dari master kini membaca semua data lebih dulu, baru mengganti isi Supabase, sehingga gagal baca tidak menghapus data.
