@@ -658,16 +658,16 @@ function renderNotif(){
 /* ===== Akses menu dan sub menu ===== */
 var TSUB={
  umum:[['Penjualan',['penjualan','invoice','pelanggan','crm','inputcepat','returjual']],['Rekap',['jualbrand','jualpic','pkkirim']]],
- marketplace:[['Pesanan',['mpsemua','mpshopee','mptiktok','mplazada']],['Keuangan',['mpcair','mpmutasi','mprekon']]],
+ marketplace:[['Integrasi',['mphub']],['Pesanan',['mpsemua','mpshopee','mptiktok','mplazada']],['Keuangan',['mpcair','mpmutasi','mprekon']]],
  finance:[['Kas dan Bank',['kas','buktikas','saldobank','kasbank','pindahkas']],['Piutang',['piutang','penagihan','rekoncod','rekonnon']],['Hutang',['hutang']],['Anggaran dan Proyeksi',['anggaran','budgetdiv','proyeksi','kasskenario']],['Kurir COD',['pkcair','pksaldo']]],
- accounting:[['Pembukuan',['jurnal','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun dan Stok',['akun','stok']],['Tutup Buku',['tutupbuku']]],
+ accounting:[['Pembukuan',['jurnal','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonperiode','rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun dan Stok',['akun','stok']],['Tutup Buku',['tutupbuku']]],
  warehouse:[['Stok',['gudang','stokgudang','kartu','reorder']],['Barang Masuk dan Keluar',['terima','terimaretur','keluar','transfer']],['Stok Opname',['opname','opnjadwal']],['Laporan',['gudanglap']]],
  purchasing:[['Ringkasan',['beli']],['Pesanan',['po','terimapo','matchpo']],['Pemasok',['pemasok','returbeli']],['Perencanaan',['prakiraan','rekom']]],
  paket:[['Ringkasan',['pkdash']],['Paket',['pkpeta','pkdaftar','pkclaim','pklacak']],['Analisis',['pkretur','pkongkir','pkkurir','pkplg']]],
  marketing:[['Ringkasan',['mkdash']],['Iklan',['mkiklan','saldoiklan','mkkinerja']],['Brand dan Target',['mktarget','mkbrand']]],
  ga:[['Stok',['gastok']],['Barang Masuk dan Keluar',['gamasuk','gakeluar','gaminta']],['Riwayat dan Jatah',['gariwayat','gajatah']]],
  sdm:[['Data',['karyawan','kryimport']],['Inventaris',['kryserah']]],
- mgtarget:[['Kalkulator',['kalbisnis']],['Target',['mgtarget','mgtpic']]],
+ mgtarget:[['Target',['mgtarget','mgtpic']]],
  pajak:[['Pajak Masa',['ppn','pph','faktur']],['Tahunan dan Fiskal',['spt','asetfiskal']],['Kalender',['kalender']]],
  pengaturan:[['Profil Usaha',['setperusahaan','setpengesahan','setumum','setpajak','settoko','setkurir','setpsak']],['Sistem',['setdb','alur','setlog','setbackup','setlaporan']]]
 };

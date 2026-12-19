@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#rekonperiode'});
+await pg.waitForTimeout(700);
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+const v=()=>pg.evaluate(()=>document.getElementById('view').innerText);
+let t=await v();console.log(t.slice(0,1800));
+chk('halaman tampil',/Hasil pencocokan/.test(t));chk('ada Jurnal seimbang',/Jurnal seimbang/.test(t));
+await pg.selectOption('#rkpMode','tahun');await pg.waitForTimeout(400);t=await v();chk('mode tahunan: matriks',/Matriks bulanan/.test(t));
+await pg.evaluate(()=>{document.querySelector('[data-rkp-act="sign"]').click()});await pg.waitForTimeout(800);
+t=await v();chk('pengesahan tersimpan',/Sudah disahkan/.test(t));
+const rep=await pg.evaluate(()=>{const r=window.__T.buildReport('rekonperiode',window.__T.S.data,{from:null,to:new Date()});return r.sections.length+'|'+r.title});chk('laporan dibuat '+rep,/^2\|/.test(rep));
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

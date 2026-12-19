@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.data.mpp=[];S.data.mpc=[];S.data.mpm=[];S.data.toko=[{plat:'Shopee',alias:'Toko A',status:'Aktif'}];
+const d=new Date(Date.now()-20*864e5).toISOString().slice(0,10);S.data.mpp.push({ch:'Shopee',toko:'Toko A',no:'S1',waktu:d,total:100000,status:'Selesai',imp:'2026-12-01T10:00'});S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#mphub'});
+await pg.waitForTimeout(700);
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+const t=await pg.evaluate(()=>document.getElementById('view').innerText);
+chk('hub tampil',/Cara kerja integrasi/.test(t));chk('3 platform',/Shopee/.test(t)&&/TikTok Shop dan Tokopedia/.test(t)&&/Lazada/.test(t));
+chk('belum cair terdeteksi',/1 pesanan \(Rp 100\.000\)/.test(t));chk('toko terdaftar',/Toko A/.test(t));
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

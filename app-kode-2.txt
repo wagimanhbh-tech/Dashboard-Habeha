@@ -1,4 +1,10 @@
-jualan. Form input dan impor massal selalu ada di bagian atas halaman, tabelnya di bawah.',
+n;margin-top:40px;text-align:center}.sjt div{width:30%}');
+}
+/* ---------- Tur pengguna baru ---------- */
+var TOUR_HINT={
+ executive:'Ikhtisar kesehatan usaha: skor, tren 6 bulan, target bulan ini, dan wawasan otomatis. Klik grafik untuk detail.',
+ agenda:'Agenda Saya dan Pusat Pengingat mengumpulkan hal yang perlu ditindaklanjuti hari ini.',
+ umum:'Catat penjualan di Penjualan. Form input dan impor massal selalu ada di bagian atas halaman, tabelnya di bawah.',
  marketplace:'Pesanan Shopee, TikTok, dan Lazada, pencairan dana, serta rekonsiliasi pencairan.',
  fulfillment:'Daftar pesanan yang harus dikemas, proses paket (nomor resi, kirim), dan cetak manifes.',
  warehouse:'Stok per gudang, penerimaan, pengeluaran, transfer, dan opname. Pilih barang bisa dengan tombol pindai barcode.',
@@ -8,7 +14,9 @@ jualan. Form input dan impor massal selalu ada di bagian atas halaman, tabelnya 
  ga:'Stok ATK dan seragam, barang masuk, pengeluaran, permintaan, dan jatah per karyawan.',
  finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
  sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
- mgtarget:'Kalkulator bisnis dan form target bulanan berdasarkan data bulan lalu.',
+ mgtarget:'Form target bulanan dan target per PIC berdasarkan data bulan lalu.',
+ kalk:'Hitung pajak (PPN, PPh 21, 23, 4(2), UMKM, Badan) dan kalkulator bisnis (harga jual, titik impas, cicilan, modal kerja).',
+ ai:'Tanya jawab pajak dan masukan otomatis tentang kondisi keuangan serta perpajakan usaha Anda.',
  accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
  pajak:'PPN, PPh, faktur pajak, SPT, dan kalender pajak.',
  audit:'Temuan audit, tindak lanjut, dan jejak aktivitas pengguna.',
@@ -4557,7 +4565,7 @@ async function paPrint(no){
 /* ---------- Pengguna dan hak akses ---------- */
 S.auth={ready:false,isOwner:false,uid:null,email:null,name:'',api:null};
 S.asUser=null;
-var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
+var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',kalk:'Kalkulator',ai:'Konsultan AI',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
 function splitAkses(x){return String(x||'').split(/[,;\s]+/).filter(Boolean)}
 function findUser(uid){
   uid=normUid(uid);if(!uid)return null;
@@ -4577,6 +4585,8 @@ function accessOf(rec,why){
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
+  if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
+  if(g.indexOf('ai')<0&&g.some(function(x){return x==='finance'||x==='accounting'||x==='pajak'||x==='mgtarget'}))g.push('ai');delete part.ai;
   if(g.indexOf('mgtarget')<0&&g.some(function(x){return x==='finance'||x==='marketing'}))g.push('mgtarget');delete part.mgtarget;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');
   var fullA=admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'||rec.peran==='Auditor Internal',aud=rec.peran==='Auditor Internal';
@@ -5277,13 +5287,4 @@ function lkBuild(R){
     var tx=[];tx.push('Pendapatan Q'+q.n+' sebesar '+rp(q.jual)+' dari '+nf.format(q.fak)+' faktur'+(q.qoq!=null?', '+(q.qoq>=0?'naik ':'turun ')+dec(Math.abs(q.qoq)*100)+'% dibanding kuartal sebelumnya':'')+(q.yoy!=null?' dan '+(q.yoy>=0?'naik ':'turun ')+dec(Math.abs(q.yoy)*100)+'% dibanding Q'+q.n+' '+(Y-1):'')+'.');
     if(g)tx.push('Laba bersih '+rp(g.laba)+(g.margin!=null?' (margin '+lkPct(g.margin)+')':'')+'; HPP '+rpShort(g.hpp)+' dan beban operasional '+rpShort(g.beban)+'.');
     if(q.pk.n)tx.push(nf.format(q.pk.n)+' paket dikirim'+(q.pk.rrate!=null?', '+lkPct(q.pk.rate)+' sukses dan '+lkPct(q.pk.rrate)+' retur':'')+'.');
-    tx.push('Arus kas bersih '+rpShort(q.kasIn-q.kasOut)+' (masuk '+rpShort(q.kasIn)+', keluar '+rpShort(q.kasOut)+').');
-    lkBullets(s,270,322,356,tx,{size:9.5,gap:5});
-    var tp=lkTop(q.prod,5),tpl=lkTop(q.pel,5);
-    lkCard2(s,656,76,264,196,'Produk teratas');lkHBars(s,668,114,240,tp.map(function(t,i){return{l:t.l,v:t.v,t:rpShort(t.v).replace('Rp ','')}}),{lw:104,vw:46,rh:30});
-    lkCard2(s,656,284,264,200,'Pelanggan teratas');lkHBars(s,668,322,240,tpl.map(function(t,i){return{l:t.l,v:t.v,t:rpShort(t.v).replace('Rp ',''),c:LK.blue}}),{lw:104,vw:46,rh:30});
-  });
-  // 8. Profitabilitas dan struktur biaya
-  s=add(lkSlide(LK.white));lkChrome(s,'Profitabilitas dan Struktur Biaya '+Y,'Porsi biaya terhadap pendapatan dan margin tiap kuartal',pg());
-  lkCard2(s,40,76,430,408,'Struktur biaya (% dari pendapatan)');
-  if(gl&&gl.pend>0){var cs=[{l:'HPP',v:gl.hpp,c:LK.red},{l:'Gaji',v:gl.gaji,c:LK.gold},{l:'Pemasaran dan iklan',v:gl.mkt,c:LK
+    tx.push('Arus kas bersih '+rpShort(q.kasIn-q.kasOut)+' (masuk '+rpShort(q.kasIn)+', keluar '+rpShort(q.kasOu

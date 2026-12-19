@@ -1,0 +1,61 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (o: unknown, s = 200) =>
+  new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+
+const SISTEM = `Anda adalah konsultan pajak dan keuangan untuk usaha kecil dan menengah di Indonesia, bagian dari aplikasi Dasbor Usaha.
+Aturan:
+- Jawab dalam bahasa Indonesia yang sederhana, singkat, dan langsung ke inti. Pemilik usaha bukan ahli pajak.
+- Untuk pajak: sebutkan dasar aturan secara umum (misalnya PPN, PPh 21, PPh 23, PPh final UMKM) dan tegaskan bahwa tarif atau batas dapat berubah, sehingga perlu dicek ke DJP atau konsultan pajak berlisensi untuk keputusan penting.
+- Jangan mengarang aturan, nomor pasal, atau angka. Bila tidak yakin, katakan tidak yakin.
+- Bila diberi ringkasan data usaha, gunakan hanya angka dari ringkasan itu. Jangan menebak angka lain.
+- Jangan menyarankan penghindaran pajak ilegal. Penghematan harus sah menurut aturan.
+- Beri langkah konkret yang bisa dikerjakan di dasbor bila relevan.
+- Jawaban maksimal sekitar 250 kata.`;
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ ok: false, pesan: "Metode tidak didukung." }, 405);
+  let b: any;
+  try { b = await req.json(); } catch { return json({ ok: false, pesan: "Permintaan tidak valid." }, 400); }
+
+  const key = Deno.env.get("ANTHROPIC_API_KEY");
+  if (b?.cek === true) return json({ ok: true, aktif: !!key });
+  if (!key) return json({ ok: false, belum: true, pesan: "Claude belum diaktifkan. Pemilik perlu memasang kunci API di Supabase." });
+
+  const pesan = String(b?.pesan ?? "").trim().slice(0, 2000);
+  if (!pesan) return json({ ok: false, pesan: "Pertanyaan kosong." }, 400);
+
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const r = await fetch(`${url}/rest/v1/rpc/dasbor_ai_izin`, {
+    method: "POST",
+    headers: { apikey: svc, Authorization: `Bearer ${svc}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ tok: String(b?.token ?? "") }),
+  });
+  const izin = await r.json().catch(() => null);
+  if (!izin?.ok) return json({ ok: false, pesan: izin?.pesan ?? "Tidak diizinkan." }, 403);
+
+  const konteks = String(b?.konteks ?? "").slice(0, 6000);
+  const msgs: { role: string; content: string }[] = [];
+  for (const h of Array.isArray(b?.riwayat) ? b.riwayat.slice(-6) : []) {
+    if ((h?.r === "user" || h?.r === "assistant") && typeof h?.t === "string") msgs.push({ role: h.r, content: h.t.slice(0, 2000) });
+  }
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  msgs.push({ role: "user", content: (konteks ? `Ringkasan data usaha (angka resmi dari dasbor):\n${konteks}\n\n` : "") + `Pertanyaan: ${pesan}` });
+
+  const a = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1000, system: SISTEM, messages: msgs }),
+  });
+  if (!a.ok) return json({ ok: false, pesan: "Claude sedang tidak bisa dihubungi (kode " + a.status + "). Coba lagi nanti." }, 502);
+  const d = await a.json();
+  const teks = (d?.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
+  return json({ ok: true, jawaban: teks || "Tidak ada jawaban.", sisa: izin.sisa });
+});
