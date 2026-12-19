@@ -3,7 +3,7 @@ function ymOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function ymLabel(ym){var m=String(ym).split('-');return pad(+m[1])+'-'+m[0]}
 function closedMap(D){var m={};(D.tutupbuku||[]).forEach(function(x){if(x.periode)m[x.periode]=String(x.status||'').trim().toLowerCase()==='tutup'});return m}
 function isClosed(D,d){return!!(d&&closedMap(D)[ymOf(d)])}
-var LOCK_SHEETS=['Jurnal','Kas','Penjualan','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
+var LOCK_SHEETS=['Jurnal','Kas','Penjualan','PenjualanReseller','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
 /* Mengembalikan periode (yyyy-mm) tertutup pertama yang akan tersentuh oleh perubahan, atau ''. */
 function lockViolation(D,spec){
   var cm=closedMap(D),hit='';
@@ -32,12 +32,12 @@ function periodSummary(D,ym){
   return{n:n,pend:pend,hpp:hpp,beban:beban,laba:pend-hpp-beban,tidakSeimbang:bad,akunTakDikenal:Object.keys(unk)};
 }
 var RESET_GROUPS=[
-  ['trx','Transaksi penjualan dan keuangan',['Penjualan','Piutang','Kas','Pembelian','Jurnal','Pajak','Pesanan','PettyCash'],'Penjualan, Piutang, Kas, Pembelian, Jurnal, Pajak, Pesanan'],
+  ['trx','Transaksi penjualan dan keuangan',['Penjualan','PenjualanReseller','Piutang','Kas','Pembelian','Jurnal','Pajak','Pesanan','PettyCash'],'Penjualan, Penjualan Reseller, Piutang, Kas, Pembelian, Jurnal, Pajak, Pesanan'],
   ['gdg','Gudang dan Purchasing',['Mutasi','PO'],'Mutasi stok dan Purchase Order'],
   ['kirim','Pengiriman dan Paket',['Paket','Lacak','ClaimPaket','Pencairan','SaldoKurir','Pengiriman'],'Paket, pelacakan, pencairan COD, saldo kurir, rekap pengiriman'],
   ['mkt','Spending iklan',['Iklan'],'Data biaya iklan'],
   ['setuju','Persetujuan dan Pengajuan Anggaran',['Persetujuan','Pengajuan','PengajuanItem'],'Riwayat persetujuan dan semua pengajuan'],
-  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset'],'Barang, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
+  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
   ['ga','General Affairs (stok ATK dan seragam)',['GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima'],'Stok, mutasi, permintaan ATK dan seragam, data karyawan, serah terima inventaris'],
   ['tutup','Status tutup buku',['TutupBuku'],'Semua periode kembali terbuka'],
   ['log','Log aktivitas',['Log'],'Riwayat aktivitas pengguna'],
@@ -92,7 +92,7 @@ var GROUPS=[
  {id:'executive',l:'Ringkasan Executive',tabs:[['exec','Ikhtisar Eksekutif'],['cc','Command Center'],['lapkuartal','Laporan Kuartalan'],['ringkasan','Ringkasan Penjualan']]},
  {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya'],['pengingat','Pusat Pengingat'],['aturanalert','Aturan Peringatan']]},
  {id:'audit',l:'Audit Internal',tabs:[['audit','Ringkasan Audit'],['audprogram','Program Audit'],['audtemuan','Temuan dan Tindak Lanjut'],['audsampel','Pengujian Sampel'],['audakses','Review Akses'],['kualdata','Kualitas Data'],['auditlog','Jejak Aktivitas'],['audlaporan','Laporan Audit']]},
- {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['invoice','Invoice'],['pelanggan','Pelanggan'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman'],['crm','Analisis CRM'],['inputcepat','Input Cepat'],['returjual','Retur Penjualan']]},
+ {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['reseller','Penjualan Reseller'],['hargareseller','Harga Reseller'],['resmaster','Data Reseller'],['invoice','Invoice'],['pelanggan','Pelanggan'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman'],['crm','Analisis CRM'],['inputcepat','Input Cepat'],['returjual','Retur Penjualan']]},
  {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mphub','Pusat Integrasi'],['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo'],['mprekon','Rekonsiliasi Pencairan']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['buktikas','Bukti Kas (BKM/BKK)'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['penagihan','Penagihan Piutang'],['rekoncod','Rekonsiliasi COD'],['hutang','Hutang'],['anggaran','Anggaran'],['budgetdiv','Anggaran Divisi'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir'],['kasskenario','Skenario Arus Kas'],['rekonnon','Rekonsiliasi Non COD']]},
@@ -530,7 +530,7 @@ async function commit(fid,spec){
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
   if(!S.demo){
-    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,GaStok:1,GaMutasi:1,GaMinta:1};
+    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,GaStok:1,GaMutasi:1,GaMinta:1};
     spec.appends=spec.appends.filter(function(a){return!OPT[a[0]]||S.idx[a[0]]});
     spec.updates=spec.updates.filter(function(u){return!OPT[u.sheet]||S.idx[u.sheet]});
   }

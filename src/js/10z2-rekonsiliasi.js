@@ -26,10 +26,10 @@ function rkpCompute(D,from,to){
   var dd=0,kk=0;D.jurnal.forEach(function(l){if(inP(l.tgl)){dd+=l.debit;kk+=l.kredit}});
   L.push({id:'seimbang',n:'Jurnal seimbang (debit sama dengan kredit)',a:dd,b:kk,la:'Total debit',lb:'Total kredit',go:'jurnal',h:'Selisih berarti ada jurnal yang tidak lengkap atau salah input.'});
   /* 2 penjualan vs akun 4100 */
-  var sj=0;D.penjualan.forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur'&&!/batal/i.test(x.status||''))sj+=x.total});
+  var sj=0;D.penjualan.concat(D.pnjres||[]).forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur'&&!/batal/i.test(x.status||''))sj+=x.total});
   L.push({id:'jual',n:'Penjualan (faktur) dengan akun Penjualan 4100',a:sj,b:net(gp,'4100','k'),la:'Faktur penjualan',lb:'Kredit akun 4100',go:'penjualan',h:'Retur, jurnal manual, atau faktur yang belum terposting dapat menimbulkan selisih.'});
   /* 3 PPN keluaran */
-  var pk=0;if(pkp)D.penjualan.forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur')pk+=salePpn(x,eff)});
+  var pk=0;if(pkp)D.penjualan.concat(D.pnjres||[]).forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur')pk+=salePpn(x,eff)});
   L.push({id:'ppnk',n:'PPN keluaran faktur dengan akun 2200',a:pk,b:net(gp,'2200','k'),la:'PPN dari faktur',lb:'Kredit akun 2200',go:'ppn',h:pkp?'Cek faktur yang ditandai tanpa PPN dan jurnal PPN manual.':'Perusahaan belum PKP, PPN keluaran seharusnya nol.'});
   /* 4 PPN masukan */
   var pm=0;D.pembelian.forEach(function(x){if(inP(x.tgl))pm+=x.ppn});

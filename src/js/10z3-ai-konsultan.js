@@ -1,7 +1,7 @@
 /* ===== Konsultan AI: tanya jawab pajak (mesin lokal + Claude opsional) dan masukan otomatis dari data ===== */
 S.ai=S.ai||{msgs:[],claude:null,pakai:true,ctx:true,busy:false};
 function aiMonth(y,m){var a=new Date(y,m,1),b=new Date(y,m+1,1);return[a,b]}
-function aiSales(a,b){var t=0;S.data.penjualan.forEach(function(x){if(x.tgl>=a&&x.tgl<b&&x.status!=='Retur'&&!/batal/i.test(x.status||''))t+=x.total});return t}
+function aiSales(a,b){var t=0;S.data.penjualan.concat(S.data.pnjres||[]).forEach(function(x){if(x.tgl>=a&&x.tgl<b&&x.status!=='Retur'&&!/batal/i.test(x.status||''))t+=x.total});return t}
 function aiKas(){
   var b=glBal(S.data.jurnal,null,null),t=0,any=false;
   Object.keys(b).forEach(function(k){if(isCashCode(k)){t+=b[k].d-b[k].k;any=true}});

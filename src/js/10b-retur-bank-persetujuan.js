@@ -58,23 +58,23 @@ function onReturJual(){
 function njPdf(no){
   var x=S.data.returjual.find(function(r){return r.no===no});if(!x)throw new Error('Nota kredit tidak ditemukan');
   var pdf=makePdf(),M=40,CW=pdf.W-2*M,NAVY=[0.08,0.12,0.25],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],WHITE=[1,1,1],FILL=[0.95,0.97,0.98],y=34,val=x.qty*x.harga;
-  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,wrapText(S.company||'',300,12,false)[0]||'',{size:12,bold:true,color:WHITE});
+  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,S.company||'',{size:12,bold:true,color:WHITE,maxW:CW-24-185});
   pdf.text(M+CW-10,y+20,'NOTA KREDIT PENJUALAN',{size:13,bold:true,color:WHITE,align:'r'});pdf.text(M+CW-10,y+34,'No. '+x.no,{size:8.5,color:[0.85,0.9,0.95],align:'r'});
   y+=62;pdf.rect(M,y,CW,50,FILL);
-  pdf.text(M+8,y+13,'Kepada (Pelanggan)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pelanggan,{size:10,bold:true,color:INK});
+  pdf.text(M+8,y+13,'Kepada (Pelanggan)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pelanggan,{size:10,bold:true,color:INK,maxW:CW*.55});
   pdf.text(M+CW*.6,y+13,'Tanggal',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+13,fd(x.tgl),{size:8.5,color:INK});
   pdf.text(M+CW*.6,y+27,'Atas faktur',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+27,x.faktur,{size:8.5,color:INK});
   pdf.text(M+CW*.6,y+41,'Kondisi',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+41,x.kondisi||'-',{size:8.5,color:INK});
   y+=62;pdf.rect(M,y,CW,18,NAVY);
   var xs=[M+6,M+70,M+CW*.55,M+CW*.7,M+CW-6];['Kode','Nama Barang','Qty','Harga','Nilai'].forEach(function(t,i){pdf.text(xs[i],y+12,t,{size:8,bold:true,color:WHITE,align:i>=3?'r':'l'})});
-  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,(wrapText(brgName(x.kode)||'',CW*.4,8.5,false)[0])||'',{size:8.5,color:INK});
+  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,brgName(x.kode)||'',{size:8.5,color:INK,maxW:CW*.45});
   pdf.text(xs[2],y+13,nf.format(x.qty),{size:8.5,color:INK});pdf.text(M+CW*.7+50,y+13,rp(x.harga),{size:8.5,color:INK,align:'r'});pdf.text(xs[4],y+13,rp(val),{size:8.5,color:INK,align:'r'});
   y+=22;pdf.line(M,y,M+CW,y,.5,GRAY);y+=14;
   pdf.text(M+CW-120,y,'Subtotal',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(val),{size:8.5,color:INK,align:'r'});y+=13;
   pdf.text(M+CW-120,y,'PPN keluaran',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(x.ppn),{size:8.5,color:INK,align:'r'});y+=16;
   pdf.rect(M+CW-200,y-11,200,20,NAVY);pdf.text(M+CW-192,y+3,'TOTAL KREDIT',{size:9,bold:true,color:WHITE});pdf.text(xs[4]-4,y+3,rp(val+x.ppn),{size:10,bold:true,color:WHITE,align:'r'});
   y+=30;wrapText('Terbilang: '+terbilang(val+x.ppn),CW,8,false).slice(0,2).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
-  y+=26;if(x.ket)pdf.text(M,y,'Alasan retur: '+x.ket,{size:8,color:INK});
+  y+=26;if(x.ket)wrapText('Alasan retur: '+x.ket,CW,8,false).slice(0,4).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
   y+=14;if(x.settle)pdf.text(M,y,'Penyelesaian: '+x.settle,{size:8,color:INK});
   y+=14;pdf.text(M,y,'Nota ini mengurangi tagihan pelanggan atas faktur di atas.',{size:7.5,color:GRAY});
   return pdf.finish();

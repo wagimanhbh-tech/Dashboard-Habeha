@@ -1287,11 +1287,14 @@ var SCHEMA={
   SaldoKurir:{key:'saldok',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['Keterangan','ket','str'],['Ref','ref','str'],['Kategori','kat','str'],['Nominal','nom','num'],['Status','st','str']]},
   DepositIklan:{key:'depiklan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Deposit','no','str'],['Platform','platform','str'],['Jumlah','jumlah','num'],['Sumber Dana','akun','str'],['Keterangan','ket','str']]},
   Iklan:{key:'iklan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Iklan','no','str'],['Brand','brand','str'],['Platform','platform','str'],['Spending','spend','num'],['Omzet Iklan','omz','num'],['Keterangan','ket','str'],['Sumber','sumber','str','opt']]},
+  Reseller:{key:'reseller',need:'nama',cols:[['Kode','kode','str'],['Nama Reseller','nama','str'],['No HP','hp','str'],['Alamat','alamat','str'],['Kota','kota','str'],['Diskon Persen','diskon','num'],['Status','status','str'],['Catatan','cat','str']]},
+  HargaReseller:{key:'hargares',need:'kode',cols:[['Kode Barang','kode','str'],['Harga Reseller','harga','num'],['Min Qty','minQty','num'],['Keterangan','ket','str']]},
+  PenjualanReseller:{key:'pnjres',need:'tgl',rows:50000,cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Reseller','pelanggan','str'],['Kategori','kategori','str'],['Kode Barang','kode','str'],['Produk','produk','str'],['Qty','qty','num'],['Harga','harga','num'],['Total','total','num'],['Diskon','diskon','num'],['Status','status','str'],['Kena PPN','kenaPpn','str'],['No HP','hp','str'],['Alamat','alamat','str'],['Kota','kota','str'],['Metode','metode','str'],['Gudang','gudang','str'],['Sales','sales','str'],['Catatan','catatan','str']]},
   Pengaturan:{key:'pengaturan',need:'kunci',cols:[['Kunci','kunci','str'],['Nilai','nilai','str']]},
   Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt'],['Akses Edit','aksesEdit','str','opt']]},
   Pajak:{key:'pajak',need:'tgl',cols:[['Tanggal','tgl','date'],['Jenis Pajak','jenis','str'],['Masa Bulan','masaB','num'],['Masa Tahun','masaT','num'],['Dasar Pengenaan','dasar','num'],['Tarif Persen','tarif','num'],['Jumlah','jumlah','num'],['Status','status','str'],['Keterangan','ket','str']]}
 };
-var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Toko','ClaimPaket','PettyCash','GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima','TargetPIC','Agenda','Audit','AuditProgram','Penagihan','ReturBeli','ReturJual','JurnalBerulang','DepositIklan'];
+var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Reseller','HargaReseller','PenjualanReseller','Toko','ClaimPaket','PettyCash','GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima','TargetPIC','Agenda','Audit','AuditProgram','Penagihan','ReturBeli','ReturJual','JurnalBerulang','DepositIklan'];
 function emptyData(){var o={};SHEETS.forEach(function(n){o[SCHEMA[n].key]=[]});return o}
 var TBLCOL=new Intl.Collator('id');
 var ROWCAP=500000;/* batas baca per sheet; sheet Google maksimal 10 juta sel, jadi ini jauh di atas kebutuhan */
@@ -2329,7 +2332,7 @@ function monthKey(d){return d.getFullYear()*12+d.getMonth()}
 function ppnRows(D,o){
   var P=o.tax,eff=ppnEff(P),m={};
   function ent(k){return m[k]||(m[k]={dk:0,pk:0,dm:0,pm:0})}
-  D.penjualan.forEach(function(x){if(x.kenaPpn==='Tidak'||x.status==='Retur')return;if(o.from&&x.tgl<o.from)return;if(o.to&&x.tgl>=o.to)return;var e=ent(monthKey(x.tgl));e.dk+=x.total;e.pk+=Math.round(x.total*eff)});
+  D.penjualan.concat(D.pnjres||[]).forEach(function(x){if(x.kenaPpn==='Tidak'||x.status==='Retur')return;if(o.from&&x.tgl<o.from)return;if(o.to&&x.tgl>=o.to)return;var e=ent(monthKey(x.tgl));e.dk+=x.total;e.pk+=Math.round(x.total*eff)});
   D.pembelian.forEach(function(x){if(o.from&&x.tgl<o.from)return;if(o.to&&x.tgl>=o.to)return;var e=ent(monthKey(x.tgl));e.dm+=x.dpp;e.pm+=x.ppn});
   return Object.keys(m).map(Number).sort(function(a,b){return a-b}).slice(-12).map(function(k){return{key:k,y:Math.floor(k/12),m:k%12,e:m[k]}});
 }
@@ -2436,7 +2439,11 @@ function makePdf(pw,ph){
     addPage:function(){cur=[];pages.push(cur)},
     count:function(){return pages.length},
     use:function(i){cur=pages[i]},
-    text:function(x,y,s,o){o=o||{};var size=o.size||9,bold=!!o.bold,w=tw(s,size,bold),px=o.align==='r'?x-w:o.align==='c'?x-w/2:x,c=o.color||[0,0,0];
+    text:function(x,y,s,o){o=o||{};var size=o.size||9,bold=!!o.bold,al=o.align,c=o.color||[0,0,0];
+      s=latin(s);var w=tw(s,size,bold),room=o.maxW||(al==='r'?x-16:al==='c'?2*Math.min(x-16,W-16-x):W-16-x);
+      if(room>12&&w>room){var k=Math.max(.62,room/w);size=Math.round(size*k*100)/100;w=tw(s,size,bold);
+        if(w>room){var n=s.length;while(n>2&&tw(s.slice(0,n)+'..',size,bold)>room)n--;s=s.slice(0,n)+'..';w=tw(s,size,bold)}}
+      var px=al==='r'?x-w:al==='c'?x-w/2:x;
       cur.push(c.join(' ')+' rg BT /'+(bold?'F2':'F1')+' '+f(size)+' Tf '+f(px)+' '+f(H-y)+' Td ('+pesc(s)+') Tj ET')},
     line:function(x1,y1,x2,y2,w,c){cur.push((c||[0,0,0]).join(' ')+' RG '+f(w||.5)+' w '+f(x1)+' '+f(H-y1)+' m '+f(x2)+' '+f(H-y2)+' l S')},
     rect:function(x,y,w,h,c){cur.push(c.join(' ')+' rg '+f(x)+' '+f(H-y-h)+' '+f(w)+' '+f(h)+' re f')},
@@ -2517,16 +2524,18 @@ function pdfFromReport(rep,meta){
   var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],ACC=[0,0.47,0.44],LINE=[0.72,0.78,0.8],FILL=[0.92,0.95,0.95],HEADF=[0.84,0.92,0.91],GRID=[0.66,0.72,0.74];
   function header(first){
     if(first&&lg)pdf.image(M,24,lw,lh);
-    pdf.text(M+(first&&lg?lw+8:0),46,meta.company||'',{size:first?13:9,bold:true,color:INK});
-    if(first){
-      var dy=0;
-      if(meta.addr&&meta.addr.length){pdf.text(M,58,meta.addr.join('  |  '),{size:8,color:GRAY});dy=8}
-      pdf.text(M,68+dy,rep.title,{size:16,bold:true,color:ACC});
-      pdf.text(M,83+dy,rep.subtitle||'',{size:9,color:GRAY});
-      pdf.line(M,93+dy,W-M,93+dy,.8,LINE);return 108+dy;
-    }
-    pdf.text(W-M,46,rep.title,{size:9,align:'r',color:GRAY});
-    pdf.line(M,54,W-M,54,.5,LINE);return 70;
+    var nx=M+(first&&lg?lw+8:0);
+    if(!first){pdf.text(nx,46,meta.company||'',{size:9,bold:true,color:INK,maxW:CW*.55});pdf.text(W-M,46,rep.title,{size:9,align:'r',color:GRAY,maxW:CW*.4});pdf.line(M,54,W-M,54,.5,LINE);return 70}
+    var cn=wrapText(meta.company||'',W-M-nx,13,true).slice(0,2),y2=46;
+    cn.forEach(function(t,i){pdf.text(nx,y2+i*15,t,{size:13,bold:true,color:INK})});
+    y2+=(cn.length-1)*15;
+    var yy=Math.max(y2+12,lg?24+lh+10:0);
+    if(meta.addr&&meta.addr.length){wrapText(meta.addr.join('  |  '),CW,8,false).slice(0,3).forEach(function(t){pdf.text(M,yy,t,{size:8,color:GRAY});yy+=10})}
+    yy+=8;
+    wrapText(rep.title||'',CW,16,true).slice(0,2).forEach(function(t){pdf.text(M,yy,t,{size:16,bold:true,color:ACC});yy+=19});
+    yy-=3;
+    wrapText(rep.subtitle||'',CW,9,false).slice(0,3).forEach(function(t){pdf.text(M,yy+8,t,{size:9,color:GRAY});yy+=12});
+    yy+=6;pdf.line(M,yy,W-M,yy,.8,LINE);return yy+15;
   }
   pdf.addPage();y=header(true);
   var LH=10,PAD=5;
@@ -3280,7 +3289,7 @@ function ymOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function ymLabel(ym){var m=String(ym).split('-');return pad(+m[1])+'-'+m[0]}
 function closedMap(D){var m={};(D.tutupbuku||[]).forEach(function(x){if(x.periode)m[x.periode]=String(x.status||'').trim().toLowerCase()==='tutup'});return m}
 function isClosed(D,d){return!!(d&&closedMap(D)[ymOf(d)])}
-var LOCK_SHEETS=['Jurnal','Kas','Penjualan','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
+var LOCK_SHEETS=['Jurnal','Kas','Penjualan','PenjualanReseller','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
 /* Mengembalikan periode (yyyy-mm) tertutup pertama yang akan tersentuh oleh perubahan, atau ''. */
 function lockViolation(D,spec){
   var cm=closedMap(D),hit='';
@@ -3309,12 +3318,12 @@ function periodSummary(D,ym){
   return{n:n,pend:pend,hpp:hpp,beban:beban,laba:pend-hpp-beban,tidakSeimbang:bad,akunTakDikenal:Object.keys(unk)};
 }
 var RESET_GROUPS=[
-  ['trx','Transaksi penjualan dan keuangan',['Penjualan','Piutang','Kas','Pembelian','Jurnal','Pajak','Pesanan','PettyCash'],'Penjualan, Piutang, Kas, Pembelian, Jurnal, Pajak, Pesanan'],
+  ['trx','Transaksi penjualan dan keuangan',['Penjualan','PenjualanReseller','Piutang','Kas','Pembelian','Jurnal','Pajak','Pesanan','PettyCash'],'Penjualan, Penjualan Reseller, Piutang, Kas, Pembelian, Jurnal, Pajak, Pesanan'],
   ['gdg','Gudang dan Purchasing',['Mutasi','PO'],'Mutasi stok dan Purchase Order'],
   ['kirim','Pengiriman dan Paket',['Paket','Lacak','ClaimPaket','Pencairan','SaldoKurir','Pengiriman'],'Paket, pelacakan, pencairan COD, saldo kurir, rekap pengiriman'],
   ['mkt','Spending iklan',['Iklan'],'Data biaya iklan'],
   ['setuju','Persetujuan dan Pengajuan Anggaran',['Persetujuan','Pengajuan','PengajuanItem'],'Riwayat persetujuan dan semua pengajuan'],
-  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset'],'Barang, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
+  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
   ['ga','General Affairs (stok ATK dan seragam)',['GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima'],'Stok, mutasi, permintaan ATK dan seragam, data karyawan, serah terima inventaris'],
   ['tutup','Status tutup buku',['TutupBuku'],'Semua periode kembali terbuka'],
   ['log','Log aktivitas',['Log'],'Riwayat aktivitas pengguna'],
@@ -3369,7 +3378,7 @@ var GROUPS=[
  {id:'executive',l:'Ringkasan Executive',tabs:[['exec','Ikhtisar Eksekutif'],['cc','Command Center'],['lapkuartal','Laporan Kuartalan'],['ringkasan','Ringkasan Penjualan']]},
  {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya'],['pengingat','Pusat Pengingat'],['aturanalert','Aturan Peringatan']]},
  {id:'audit',l:'Audit Internal',tabs:[['audit','Ringkasan Audit'],['audprogram','Program Audit'],['audtemuan','Temuan dan Tindak Lanjut'],['audsampel','Pengujian Sampel'],['audakses','Review Akses'],['kualdata','Kualitas Data'],['auditlog','Jejak Aktivitas'],['audlaporan','Laporan Audit']]},
- {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['invoice','Invoice'],['pelanggan','Pelanggan'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman'],['crm','Analisis CRM'],['inputcepat','Input Cepat'],['returjual','Retur Penjualan']]},
+ {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['reseller','Penjualan Reseller'],['hargareseller','Harga Reseller'],['resmaster','Data Reseller'],['invoice','Invoice'],['pelanggan','Pelanggan'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman'],['crm','Analisis CRM'],['inputcepat','Input Cepat'],['returjual','Retur Penjualan']]},
  {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mphub','Pusat Integrasi'],['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo'],['mprekon','Rekonsiliasi Pencairan']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['buktikas','Bukti Kas (BKM/BKK)'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['penagihan','Penagihan Piutang'],['rekoncod','Rekonsiliasi COD'],['hutang','Hutang'],['anggaran','Anggaran'],['budgetdiv','Anggaran Divisi'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir'],['kasskenario','Skenario Arus Kas'],['rekonnon','Rekonsiliasi Non COD']]},
@@ -3807,7 +3816,7 @@ async function commit(fid,spec){
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
   if(!S.demo){
-    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,GaStok:1,GaMutasi:1,GaMinta:1};
+    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,GaStok:1,GaMutasi:1,GaMinta:1};
     spec.appends=spec.appends.filter(function(a){return!OPT[a[0]]||S.idx[a[0]]});
     spec.updates=spec.updates.filter(function(u){return!OPT[u.sheet]||S.idx[u.sheet]});
   }
@@ -5129,7 +5138,7 @@ function renderNotif(){
 }
 /* ===== Akses menu dan sub menu ===== */
 var TSUB={
- umum:[['Penjualan',['penjualan','invoice','pelanggan','crm','inputcepat','returjual']],['Rekap',['jualbrand','jualpic','pkkirim']]],
+ umum:[['Penjualan',['penjualan','invoice','pelanggan','crm','inputcepat','returjual']],['Reseller',['reseller','hargareseller','resmaster']],['Rekap',['jualbrand','jualpic','pkkirim']]],
  marketplace:[['Integrasi',['mphub']],['Pesanan',['mpsemua','mpshopee','mptiktok','mplazada']],['Keuangan',['mpcair','mpmutasi','mprekon']]],
  finance:[['Kas dan Bank',['kas','buktikas','saldobank','kasbank','pindahkas']],['Piutang',['piutang','penagihan','rekoncod','rekonnon']],['Hutang',['hutang']],['Anggaran dan Proyeksi',['anggaran','budgetdiv','proyeksi','kasskenario']],['Kurir COD',['pkcair','pksaldo']]],
  accounting:[['Pembukuan',['jurnal','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonperiode','rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun dan Stok',['akun','stok']],['Tutup Buku',['tutupbuku']]],
@@ -9865,7 +9874,7 @@ function notaPdf(faktur){
   var NAVY=[0.08,0.12,0.25],TEAL=[0,0.55,0.5],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],FILL=[0.95,0.97,0.98],BRD=[0.78,0.83,0.86],WHITE=[1,1,1],LIGHT=[0.85,0.9,0.95];
   var sg=signLabels({divisi:'Finance'},meta),printed='Dicetak dari Dasbor Usaha, '+meta.printedAt;
   function box(x,y,w,h,fill){if(fill)pdf.rect(x,y,w,h,fill);pdf.line(x,y,x+w,y,.5,BRD);pdf.line(x,y+h,x+w,y+h,.5,BRD);pdf.line(x,y,x,y+h,.5,BRD);pdf.line(x+w,y,x+w,y+h,.5,BRD)}
-  function cut(t,w,size,bold){var l=wrapText(t,w,size,bold);return l.length?l[0]:''}
+  function cut(t,w,size,bold){t=latin(t==null?'':t);if(tw(t,size,bold)<=w)return t;var n=t.length;while(n>2&&tw(t.slice(0,n)+'..',size,bold)>w)n--;return t.slice(0,n)+'..'}
   var items=N.items,cap=items.length>7?30:7,half=items.length<=7,pages=[];
   for(var i=0;i<items.length;i+=cap)pages.push(items.slice(i,i+cap));
   var fx=[.056,.40,.19,.07,.145,.139];
@@ -9874,9 +9883,8 @@ function notaPdf(faktur){
     pdf.rect(x0,y,CW,42,NAVY);pdf.rect(x0,y+42,CW,2,TEAL);
     var tx=x0+12;
     if(lg){var lh=32,lw=Math.min(60,lg.w/lg.h*lh);lh=lw/(lg.w/lg.h);pdf.rect(x0+6,y+5,lw+6,32,WHITE);pdf.image(x0+9,y+5+(32-lh)/2,lw,lh);tx=x0+6+lw+16}
-    pdf.text(tx,y+15,cut(S.company||'',300,11,true),{size:11,bold:true,color:WHITE});
-    var ad=companyAddr();if(ad[0])pdf.text(tx,y+25,cut(ad[0],330,6.5),{size:6.5,color:LIGHT});
-    if(ad.length>1)pdf.text(tx,y+33,cut(ad.slice(1).join('  |  '),330,6.5),{size:6.5,color:LIGHT});
+    pdf.text(tx,y+15,S.company||'',{size:11,bold:true,color:WHITE,maxW:CW-(tx-x0)-135});
+    wrapText(companyAddr().join('  |  '),CW-(tx-x0)-130,6.5,false).slice(0,2).forEach(function(l,i){pdf.text(tx,y+25+i*8,l,{size:6.5,color:LIGHT})});
     pdf.text(x0+CW-10,y+17,'NOTA PENJUALAN',{size:13,bold:true,color:WHITE,align:'r'});
     pdf.text(x0+CW-10,y+29,'No. '+faktur+(pages.length>1?'  ('+(pi+1)+'/'+pages.length+')':''),{size:8,color:LIGHT,align:'r'});
     y+=50;
@@ -9955,13 +9963,13 @@ function poPdf(no){
   var sup=S.data.pemasok.find(function(x){return x.nama===h.pemasok}),cap=24,pages=[];
   for(var i=0;i<L.length;i+=cap)pages.push(L.slice(i,i+cap));
   var cw=[28,70,CW*.58-98,CW*.08,CW*.16,CW*.18],xs=[M,M+28,M+98,M+CW*.58,M+CW*.66,M+CW*.82];
-  function cut(t,w,size){var l=wrapText(t,w,size,false);return l.length?l[0]:''}
+  function cut(t,w,size,bold){t=latin(t==null?'':t);if(tw(t,size,bold)<=w)return t;var n=t.length;while(n>2&&tw(t.slice(0,n)+'..',size,bold)>w)n--;return t.slice(0,n)+'..'}
   pages.forEach(function(chunk,pi){
     pdf.addPage();var y=30,last=pi===pages.length-1;
     pdf.rect(M,y,CW,46,NAVY);pdf.rect(M,y+46,CW,2,TEAL);var tx=M+12;
     if(lg){var lh=34,lw=Math.min(64,lg.w/lg.h*lh);lh=lw/(lg.w/lg.h);pdf.rect(M+6,y+6,lw+6,34,WHITE);pdf.image(M+9,y+6+(34-lh)/2,lw,lh);tx=M+6+lw+16}
-    pdf.text(tx,y+18,cut(S.company||'',300,12),{size:12,bold:true,color:WHITE});
-    var ad=companyAddr();if(ad[0])pdf.text(tx,y+30,cut(ad[0],320,7),{size:7,color:LIGHT});
+    pdf.text(tx,y+17,S.company||'',{size:12,bold:true,color:WHITE,maxW:CW-(tx-M)-150});
+    wrapText(companyAddr().join('  |  '),CW-(tx-M)-150,7,false).slice(0,3).forEach(function(l,i){pdf.text(tx,y+27+i*8,l,{size:7,color:LIGHT})});
     pdf.text(M+CW-10,y+20,'PURCHASE ORDER',{size:14,bold:true,color:WHITE,align:'r'});
     pdf.text(M+CW-10,y+33,'No. '+no+(pages.length>1?'  ('+(pi+1)+'/'+pages.length+')':''),{size:8.5,color:LIGHT,align:'r'});
     y+=62;
@@ -10141,20 +10149,20 @@ function invoicePdf(faktur){
   var lg=dataUrlJpeg(meta.logo);if(lg)pdf.setImage(lg.bin,lg.w,lg.h);
   var NAVY=[0.08,0.12,0.25],TEAL=[0,0.55,0.5],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],FILL=[0.95,0.97,0.98],BRD=[0.78,0.83,0.86],WHITE=[1,1,1],LIGHT=[0.85,0.9,0.95],RED=[0.75,0.2,0.2],GRN=[0.1,0.55,0.3];
   var sg=signLabels({divisi:'Finance'},meta);
-  function cut(t,w,size,bold){var l=wrapText(t,w,size,bold);return l.length?l[0]:''}
+  function cut(t,w,size,bold){t=latin(t==null?'':t);if(tw(t,size,bold)<=w)return t;var n=t.length;while(n>2&&tw(t.slice(0,n)+'..',size,bold)>w)n--;return t.slice(0,n)+'..'}
   var items=N.items,cap=22,pages=[];for(var i=0;i<items.length;i+=cap)pages.push(items.slice(i,i+cap));
   var fx=[.06,.44,.1,.2,.2],cw=fx.map(function(f){return CW*f}),xs=[],xx=M;cw.forEach(function(w){xs.push(xx);xx+=w});
   pages.forEach(function(chunk,pi2){
     pdf.addPage();var y=36,last=pi2===pages.length-1;
     pdf.rect(M,y,CW,56,NAVY);pdf.rect(M,y+56,CW,2,TEAL);var tx=M+14;
     if(lg){var lh=40,lw=Math.min(76,lg.w/lg.h*lh);lh=lw/(lg.w/lg.h);pdf.rect(M+8,y+8,lw+8,40,WHITE);pdf.image(M+12,y+8+(40-lh)/2,lw,lh);tx=M+8+lw+20}
-    pdf.text(tx,y+20,cut(S.company||'',300,13,true),{size:13,bold:true,color:WHITE});
-    var ad=companyAddr();if(ad[0])pdf.text(tx,y+33,cut(ad[0],310,7.5),{size:7.5,color:LIGHT});if(ad.length>1)pdf.text(tx,y+43,cut(ad.slice(1).join('  |  '),310,7.5),{size:7.5,color:LIGHT});
+    pdf.text(tx,y+19,S.company||'',{size:13,bold:true,color:WHITE,maxW:CW-(tx-M)-125});
+    wrapText(companyAddr().join('  |  '),CW-(tx-M)-130,7,false).slice(0,3).forEach(function(l,i){pdf.text(tx,y+29+i*9,l,{size:7,color:LIGHT})});
     pdf.text(M+CW-12,y+26,'INVOICE',{size:20,bold:true,color:WHITE,align:'r'});
     pdf.text(M+CW-12,y+42,'No. '+faktur+(pages.length>1?'  ('+(pi2+1)+'/'+pages.length+')':''),{size:8.5,color:LIGHT,align:'r'});
     y+=72;
     pdf.rect(M,y,CW/2-6,70,FILL);pdf.text(M+10,y+13,'Ditagihkan kepada',{size:7.5,color:GRAY});
-    pdf.text(M+10,y+27,cut(h.pelanggan||'-',CW/2-30,10.5,true),{size:10.5,bold:true,color:INK});
+    pdf.text(M+10,y+27,h.pelanggan||'-',{size:10.5,bold:true,color:INK,maxW:CW/2-30});
     var al=wrapText([h.alamat,h.kec,h.kota,h.prov,h.kodepos].filter(Boolean).join(', ')||'-',CW/2-30,8,false);al.slice(0,2).forEach(function(l,i){pdf.text(M+10,y+40+i*10,l,{size:8,color:INK})});
     if(h.hp)pdf.text(M+10,y+64,'Telp '+h.hp,{size:8,color:INK});
     var rx=M+CW/2+6,rw=CW/2-6;pdf.rect(rx,y,rw,70,FILL);
@@ -10169,7 +10177,7 @@ function invoicePdf(faktur){
     chunk.forEach(function(x,i){
       if(i%2===1)pdf.rect(M,y,CW,18,FILL);
       pdf.text(xs[0]+cw[0]/2,y+12.5,String(pi2*cap+i+1),{size:8.5,color:INK,align:'c'});
-      pdf.text(xs[1]+8,y+12.5,cut(x.produk||'-',cw[1]-16,8.5,true),{size:8.5,bold:true,color:INK});
+      var nm=x.produk||'-';if(wrapText(nm,cw[1]-16,8.5,true).length<=1)pdf.text(xs[1]+8,y+12.5,nm,{size:8.5,bold:true,color:INK});else wrapText(nm,cw[1]-16,6.6,true).slice(0,2).forEach(function(l,li){pdf.text(xs[1]+8,y+8+li*7.5,l,{size:6.6,bold:true,color:INK,maxW:cw[1]-16})});
       pdf.text(xs[2]+cw[2]-8,y+12.5,nf.format(x.qty),{size:8.5,color:INK,align:'r'});
       pdf.text(xs[3]+cw[3]-8,y+12.5,rp(x.harga),{size:8.5,color:INK,align:'r'});
       pdf.text(xs[4]+cw[4]-8,y+12.5,rp(x.qty*x.harga),{size:8.5,color:INK,align:'r'});
@@ -10647,23 +10655,23 @@ function onReturBeli(){
 function nkPdf(no){
   var x=S.data.returbeli.find(function(r){return r.no===no});if(!x)throw new Error('Nota kredit tidak ditemukan');
   var pdf=makePdf(),M=40,CW=pdf.W-2*M,NAVY=[0.08,0.12,0.25],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],WHITE=[1,1,1],FILL=[0.95,0.97,0.98],y=34;
-  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,wrapText(S.company||'',300,12,false)[0]||'',{size:12,bold:true,color:WHITE});
+  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,S.company||'',{size:12,bold:true,color:WHITE,maxW:CW-24-185});
   pdf.text(M+CW-10,y+20,'NOTA KREDIT PEMBELIAN',{size:13,bold:true,color:WHITE,align:'r'});pdf.text(M+CW-10,y+34,'No. '+x.no,{size:8.5,color:[0.85,0.9,0.95],align:'r'});
   y+=62;pdf.rect(M,y,CW,50,FILL);
-  pdf.text(M+8,y+13,'Kepada (Pemasok)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pemasok,{size:10,bold:true,color:INK});
+  pdf.text(M+8,y+13,'Kepada (Pemasok)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pemasok,{size:10,bold:true,color:INK,maxW:CW*.55});
   pdf.text(M+CW*.6,y+13,'Tanggal',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+13,fd(x.tgl),{size:8.5,color:INK});
   pdf.text(M+CW*.6,y+27,'Atas faktur',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+27,x.faktur,{size:8.5,color:INK});
   pdf.text(M+CW*.6,y+41,'Gudang',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+41,x.gudang||'-',{size:8.5,color:INK});
   y+=62;pdf.rect(M,y,CW,18,NAVY);
   var xs=[M+6,M+70,M+CW*.55,M+CW*.7,M+CW-6];['Kode','Nama Barang','Qty','Harga','Nilai'].forEach(function(t,i){pdf.text(xs[i],y+12,t,{size:8,bold:true,color:WHITE,align:i>=3?'r':'l'})});
-  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,(wrapText(brgName(x.kode)||'',CW*.4,8.5,false)[0])||'',{size:8.5,color:INK});
+  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,brgName(x.kode)||'',{size:8.5,color:INK,maxW:CW*.45});
   pdf.text(xs[2],y+13,nf.format(x.qty),{size:8.5,color:INK});pdf.text(M+CW*.7+50,y+13,rp(x.harga),{size:8.5,color:INK,align:'r'});pdf.text(xs[4],y+13,rp(x.qty*x.harga),{size:8.5,color:INK,align:'r'});
   y+=22;pdf.line(M,y,M+CW,y,.5,GRAY);y+=14;
   pdf.text(M+CW-120,y,'Subtotal',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(x.qty*x.harga),{size:8.5,color:INK,align:'r'});y+=13;
   pdf.text(M+CW-120,y,'PPN masukan',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(x.ppn),{size:8.5,color:INK,align:'r'});y+=16;
   pdf.rect(M+CW-200,y-11,200,20,NAVY);pdf.text(M+CW-192,y+3,'TOTAL KREDIT',{size:9,bold:true,color:WHITE});pdf.text(xs[4]-4,y+3,rp(x.qty*x.harga+x.ppn),{size:10,bold:true,color:WHITE,align:'r'});
   y+=30;wrapText('Terbilang: '+terbilang(x.qty*x.harga+x.ppn),CW,8,false).slice(0,2).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
-  y+=26;if(x.ket)pdf.text(M,y,'Alasan retur: '+x.ket,{size:8,color:INK});
+  y+=26;if(x.ket)wrapText('Alasan retur: '+x.ket,CW,8,false).slice(0,4).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
   y+=14;pdf.text(M,y,'Nota ini mengurangi hutang usaha kepada pemasok atas faktur di atas.',{size:7.5,color:GRAY});
   return pdf.finish();
 }
@@ -10710,8 +10718,8 @@ function onDun(){
 function dunPdf(pel){
   var e=pnGroups().find(function(x){return x.pel===pel});if(!e)throw new Error('Tidak ada piutang terbuka untuk '+pel);
   var pdf=makePdf(),M=44,CW=pdf.W-2*M,NAVY=[0.08,0.12,0.25],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],WHITE=[1,1,1],FILL=[0.95,0.97,0.98],y=40;
-  pdf.addPage();pdf.rect(M,y-8,CW,34,NAVY);pdf.text(M+12,y+13,wrapText(S.company||'',360,12,false)[0]||'',{size:12,bold:true,color:WHITE});pdf.text(M+CW-10,y+13,'SURAT PENGINGAT PEMBAYARAN',{size:10,bold:true,color:WHITE,align:'r'});
-  y+=50;pdf.text(M,y,'Tanggal: '+fd(TODAY),{size:9,color:INK});y+=18;pdf.text(M,y,'Kepada Yth.',{size:9,color:GRAY});y+=13;pdf.text(M,y,pel,{size:11,bold:true,color:INK});y+=26;
+  pdf.addPage();pdf.rect(M,y-8,CW,34,NAVY);pdf.text(M+12,y+13,S.company||'',{size:12,bold:true,color:WHITE,maxW:CW-24-185});pdf.text(M+CW-10,y+13,'SURAT PENGINGAT PEMBAYARAN',{size:10,bold:true,color:WHITE,align:'r'});
+  y+=50;pdf.text(M,y,'Tanggal: '+fd(TODAY),{size:9,color:INK});y+=18;pdf.text(M,y,'Kepada Yth.',{size:9,color:GRAY});y+=13;pdf.text(M,y,pel,{size:11,bold:true,color:INK,maxW:CW});y+=26;
   wrapText('Dengan hormat, berdasarkan catatan kami, tagihan berikut belum kami terima pembayarannya. Mohon dapat segera dilakukan pembayaran atau menghubungi kami bila ada hal yang perlu dikonfirmasi.',CW,9.5,false).forEach(function(l){pdf.text(M,y,l,{size:9.5,color:INK});y+=13});
   y+=8;pdf.rect(M,y,CW,18,NAVY);var xs=[M+6,M+110,M+210,M+CW-6];['No Faktur','Tgl Faktur','Jatuh Tempo','Sisa Tagihan'].forEach(function(t,i){pdf.text(xs[i],y+12,t,{size:8,bold:true,color:WHITE,align:i===3?'r':'l'})});
   y+=18;e.list.slice().sort(function(a,b){return late(b)-late(a)}).slice(0,28).forEach(function(p,i){
@@ -11994,23 +12002,23 @@ function onReturJual(){
 function njPdf(no){
   var x=S.data.returjual.find(function(r){return r.no===no});if(!x)throw new Error('Nota kredit tidak ditemukan');
   var pdf=makePdf(),M=40,CW=pdf.W-2*M,NAVY=[0.08,0.12,0.25],INK=[0.07,0.1,0.14],GRAY=[0.42,0.46,0.5],WHITE=[1,1,1],FILL=[0.95,0.97,0.98],y=34,val=x.qty*x.harga;
-  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,wrapText(S.company||'',300,12,false)[0]||'',{size:12,bold:true,color:WHITE});
+  pdf.addPage();pdf.rect(M,y,CW,46,NAVY);pdf.text(M+12,y+20,S.company||'',{size:12,bold:true,color:WHITE,maxW:CW-24-185});
   pdf.text(M+CW-10,y+20,'NOTA KREDIT PENJUALAN',{size:13,bold:true,color:WHITE,align:'r'});pdf.text(M+CW-10,y+34,'No. '+x.no,{size:8.5,color:[0.85,0.9,0.95],align:'r'});
   y+=62;pdf.rect(M,y,CW,50,FILL);
-  pdf.text(M+8,y+13,'Kepada (Pelanggan)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pelanggan,{size:10,bold:true,color:INK});
+  pdf.text(M+8,y+13,'Kepada (Pelanggan)',{size:7.5,color:GRAY});pdf.text(M+8,y+27,x.pelanggan,{size:10,bold:true,color:INK,maxW:CW*.55});
   pdf.text(M+CW*.6,y+13,'Tanggal',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+13,fd(x.tgl),{size:8.5,color:INK});
   pdf.text(M+CW*.6,y+27,'Atas faktur',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+27,x.faktur,{size:8.5,color:INK});
   pdf.text(M+CW*.6,y+41,'Kondisi',{size:7.5,color:GRAY});pdf.text(M+CW*.6+60,y+41,x.kondisi||'-',{size:8.5,color:INK});
   y+=62;pdf.rect(M,y,CW,18,NAVY);
   var xs=[M+6,M+70,M+CW*.55,M+CW*.7,M+CW-6];['Kode','Nama Barang','Qty','Harga','Nilai'].forEach(function(t,i){pdf.text(xs[i],y+12,t,{size:8,bold:true,color:WHITE,align:i>=3?'r':'l'})});
-  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,(wrapText(brgName(x.kode)||'',CW*.4,8.5,false)[0])||'',{size:8.5,color:INK});
+  y+=18;pdf.text(xs[0],y+13,x.kode,{size:8.5,color:INK});pdf.text(xs[1],y+13,brgName(x.kode)||'',{size:8.5,color:INK,maxW:CW*.45});
   pdf.text(xs[2],y+13,nf.format(x.qty),{size:8.5,color:INK});pdf.text(M+CW*.7+50,y+13,rp(x.harga),{size:8.5,color:INK,align:'r'});pdf.text(xs[4],y+13,rp(val),{size:8.5,color:INK,align:'r'});
   y+=22;pdf.line(M,y,M+CW,y,.5,GRAY);y+=14;
   pdf.text(M+CW-120,y,'Subtotal',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(val),{size:8.5,color:INK,align:'r'});y+=13;
   pdf.text(M+CW-120,y,'PPN keluaran',{size:8.5,color:GRAY});pdf.text(xs[4],y,rp(x.ppn),{size:8.5,color:INK,align:'r'});y+=16;
   pdf.rect(M+CW-200,y-11,200,20,NAVY);pdf.text(M+CW-192,y+3,'TOTAL KREDIT',{size:9,bold:true,color:WHITE});pdf.text(xs[4]-4,y+3,rp(val+x.ppn),{size:10,bold:true,color:WHITE,align:'r'});
   y+=30;wrapText('Terbilang: '+terbilang(val+x.ppn),CW,8,false).slice(0,2).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
-  y+=26;if(x.ket)pdf.text(M,y,'Alasan retur: '+x.ket,{size:8,color:INK});
+  y+=26;if(x.ket)wrapText('Alasan retur: '+x.ket,CW,8,false).slice(0,4).forEach(function(l,i){pdf.text(M,y+i*10,l,{size:8,color:INK})});
   y+=14;if(x.settle)pdf.text(M,y,'Penyelesaian: '+x.settle,{size:8,color:INK});
   y+=14;pdf.text(M,y,'Nota ini mengurangi tagihan pelanggan atas faktur di atas.',{size:7.5,color:GRAY});
   return pdf.finish();
@@ -15158,10 +15166,10 @@ function rkpCompute(D,from,to){
   var dd=0,kk=0;D.jurnal.forEach(function(l){if(inP(l.tgl)){dd+=l.debit;kk+=l.kredit}});
   L.push({id:'seimbang',n:'Jurnal seimbang (debit sama dengan kredit)',a:dd,b:kk,la:'Total debit',lb:'Total kredit',go:'jurnal',h:'Selisih berarti ada jurnal yang tidak lengkap atau salah input.'});
   /* 2 penjualan vs akun 4100 */
-  var sj=0;D.penjualan.forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur'&&!/batal/i.test(x.status||''))sj+=x.total});
+  var sj=0;D.penjualan.concat(D.pnjres||[]).forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur'&&!/batal/i.test(x.status||''))sj+=x.total});
   L.push({id:'jual',n:'Penjualan (faktur) dengan akun Penjualan 4100',a:sj,b:net(gp,'4100','k'),la:'Faktur penjualan',lb:'Kredit akun 4100',go:'penjualan',h:'Retur, jurnal manual, atau faktur yang belum terposting dapat menimbulkan selisih.'});
   /* 3 PPN keluaran */
-  var pk=0;if(pkp)D.penjualan.forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur')pk+=salePpn(x,eff)});
+  var pk=0;if(pkp)D.penjualan.concat(D.pnjres||[]).forEach(function(x){if(inP(x.tgl)&&x.status!=='Retur')pk+=salePpn(x,eff)});
   L.push({id:'ppnk',n:'PPN keluaran faktur dengan akun 2200',a:pk,b:net(gp,'2200','k'),la:'PPN dari faktur',lb:'Kredit akun 2200',go:'ppn',h:pkp?'Cek faktur yang ditandai tanpa PPN dan jurnal PPN manual.':'Perusahaan belum PKP, PPN keluaran seharusnya nol.'});
   /* 4 PPN masukan */
   var pm=0;D.pembelian.forEach(function(x){if(inP(x.tgl))pm+=x.ppn});
@@ -15273,7 +15281,7 @@ document.addEventListener('click',function(e){
 /* ===== Konsultan AI: tanya jawab pajak (mesin lokal + Claude opsional) dan masukan otomatis dari data ===== */
 S.ai=S.ai||{msgs:[],claude:null,pakai:true,ctx:true,busy:false};
 function aiMonth(y,m){var a=new Date(y,m,1),b=new Date(y,m+1,1);return[a,b]}
-function aiSales(a,b){var t=0;S.data.penjualan.forEach(function(x){if(x.tgl>=a&&x.tgl<b&&x.status!=='Retur'&&!/batal/i.test(x.status||''))t+=x.total});return t}
+function aiSales(a,b){var t=0;S.data.penjualan.concat(S.data.pnjres||[]).forEach(function(x){if(x.tgl>=a&&x.tgl<b&&x.status!=='Retur'&&!/batal/i.test(x.status||''))t+=x.total});return t}
 function aiKas(){
   var b=glBal(S.data.jurnal,null,null),t=0,any=false;
   Object.keys(b).forEach(function(k){if(isCashCode(k)){t+=b[k].d-b[k].k;any=true}});
@@ -15503,6 +15511,178 @@ function viewMpHub(){
   return'<div class="grid">'+mpBanner()+kp+MPH.map(mphCard).join('')+info+'</div>';
 }
 VIEWS.mphub=viewMpHub;
+/* ===== Penjualan Reseller: harga reseller, data reseller, dan database penjualan terpisah (sheet PenjualanReseller) ===== */
+['reseller','hargareseller','resmaster'].forEach(function(t){TF[t]=''});
+var RES_ROWS=10;
+function resD(k){return S.data[k]||(S.data[k]=[])}
+function resMissing(names){return!S.demo&&names.some(function(n){return!S.idx[n]})}
+function resAktif(){return resD('reseller').filter(function(r){return String(r.status||'Aktif').toLowerCase()!=='nonaktif'})}
+function resFind(nama){var n=String(nama||'').trim().toLowerCase();return resD('reseller').find(function(r){return String(r.nama).trim().toLowerCase()===n})||null}
+/* Harga reseller: baris dengan Min Qty terbesar yang tidak melebihi qty; bila sama, baris terbawah (terbaru) yang dipakai. */
+function resHarga(kode,qty){
+  var best=null;resD('hargares').forEach(function(h){
+    if(h.kode!==kode)return;var mq=h.minQty>0?h.minQty:1;if(qty<mq)return;
+    if(!best||mq>=best.mq)best={mq:mq,harga:h.harga}});
+  return best?best.harga:null;
+}
+function resPrice(kode,qty){var h=resHarga(kode,qty||1);if(h!=null)return{harga:h,ada:true};var s=stokOf(kode);return{harga:s?s.hjual||0:0,ada:false}}
+function resInvList(){
+  var seen={},out=[],r=range();
+  resD('pnjres').forEach(function(x){
+    if(!x.faktur||seen[x.faktur]||!inR(x.tgl,r)||!qmatch(x.faktur,x.pelanggan))return;
+    seen[x.faktur]=1;
+    var N=notaData(x.faktur),pi=S.data.piutang.find(function(z){return z.faktur===x.faktur}),sisa=pi?Math.max(0,pi.jumlah-pi.dibayar):0;
+    out.push({faktur:x.faktur,tgl:x.tgl,pelanggan:x.pelanggan,n:N?N.items.length:0,total:N?N.total:0,sisa:sisa,status:sisa>0.5?'Belum Lunas':'Lunas'});
+  });
+  return out.sort(function(a,b){return b.tgl-a.tgl||(a.faktur<b.faktur?1:-1)});
+}
+/* notaData dan invoicePdf membaca sheet Penjualan; untuk faktur RSL- dibacakan dari PenjualanReseller. */
+var notaDataAsliRes=notaData;
+notaData=function(f){
+  var r=notaDataAsliRes(f);if(r||!/^RSL-/.test(String(f)))return r;
+  var keep=S.data.penjualan;S.data.penjualan=resD('pnjres');
+  try{r=notaDataAsliRes(f)}finally{S.data.penjualan=keep}
+  return r;
+};
+function resRowsHtml(){
+  var opts='<option value="">- pilih barang -</option>'+S.data.stok.map(function(s){return'<option value="'+esc(s.kode)+'">'+esc(s.nama)+' (stok '+nf.format(s.stok)+')</option>'}).join(''),h='';
+  for(var i=0;i<RES_ROWS;i++)h+='<div class="wide" style="display:grid;grid-template-columns:3fr 1fr 1.4fr;gap:8px"><select class="rsk" data-i="'+i+'" aria-label="Barang '+(i+1)+'">'+opts+'</select><input class="rsq" data-i="'+i+'" type="number" min="1" step="1" placeholder="Qty" aria-label="Qty '+(i+1)+'"><input class="rsh" data-i="'+i+'" type="number" min="0" step="1" placeholder="Harga reseller (Rp)" aria-label="Harga '+(i+1)+'"></div>';
+  return h;
+}
+function resTotals(){
+  var ks=[].slice.call(document.querySelectorAll('.rsk')),qs=[].slice.call(document.querySelectorAll('.rsq')),hs=[].slice.call(document.querySelectorAll('.rsh')),sub=0,n=0;
+  ks.forEach(function(k,i){var q=Math.floor(+qs[i].value),h=Math.round(+hs[i].value);if(k.value&&q>0&&h>=0){sub+=q*h;n++}});
+  var dp=Math.max(0,Math.min(100,parseFloat(v('rsDis'))||0)),dis=Math.round(sub*dp/100),dpp=sub-dis,noPpn=v('rsPpn')==='Tidak'||!isPkp(),ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax));
+  return{n:n,sub:sub,dis:dis,dpp:dpp,ppn:ppn,gross:dpp+ppn};
+}
+function resShowTot(){var o=$('rsTot');if(!o)return;var t=resTotals();o.innerHTML=t.n?'Subtotal <b>'+rp(t.sub)+'</b>'+(t.dis?' | Diskon <b>- '+rp(t.dis)+'</b>':'')+(t.ppn?' | PPN <b>'+rp(t.ppn)+'</b>':'')+' | Total <b>'+rp(t.gross)+'</b>':'<span class="dim">Pilih barang dan isi qty. Harga reseller terisi otomatis.</span>'}
+function viewReseller(){
+  var ban=resMissing(['Reseller','HargaReseller','PenjualanReseller'])?'<section class="card s12"><h2>Sheet Reseller belum ada</h2><p class="hint">Data reseller disimpan terpisah dari penjualan biasa di sheet <b>Reseller</b>, <b>HargaReseller</b>, dan <b>PenjualanReseller</b>. Sheet lain tidak diubah.</p><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="Reseller,HargaReseller,PenjualanReseller"'+(S.busy?' disabled':'')+'>Buat sheet Reseller</button></div></section>':'';
+  var list=resInvList(),m0=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),bulan=0;
+  resD('pnjres').forEach(function(x){if(x.tgl>=m0&&x.status!=='Retur')bulan+=x.total});
+  var piut=0;S.data.piutang.forEach(function(p){if(/^RSL-/.test(p.faktur))piut+=sisaPiut(p)});
+  var kp='<div class="s12"><div class="kpis">'+kpi('Reseller aktif',String(resAktif().length),'<span>Data Reseller</span>')+kpi('Penjualan reseller bulan ini',rp(bulan),'<span>Sebelum PPN</span>')+kpi('Piutang reseller',rp(piut),'<span>Belum dibayar</span>',piut>0)+kpi('Faktur reseller',String(list.length),'<span>Periode terpilih</span>')+'</div></div>';
+  var dl=resAktif().map(function(r){return'<option value="'+esc(r.nama)+'">'}).join('');
+  var form=formCard('resForm','Penjualan reseller (harga dan database terpisah)',
+    '<label for="rsPel" class="wide">Reseller<input id="rsPel" list="rsPelList" required autocomplete="off" placeholder="Ketik atau pilih nama reseller"><datalist id="rsPelList">'+dl+'</datalist></label>'+
+    inp('rsHp','No HP','autocomplete="off"')+inp('rsTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+inp('rsAlamat','Alamat','autocomplete="off"','wide')+inp('rsKota','Kota','autocomplete="off"')+
+    sel('rsGud','Gudang',gudangList(S.data).map(function(g){return'<option>'+esc(g)+'</option>'}).join(''))+
+    sel('rsMet','Pembayaran','<option value="tempo">Tempo 30 hari (piutang)</option><option value="lunas">Lunas / tunai</option>')+
+    sel('rsAkun','Diterima di (bila lunas)',cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.nama)+'</option>'}).join(''))+
+    inp('rsDis','Diskon tambahan (%)','type="number" min="0" max="100" step="0.5" value="0"')+
+    sel('rsPpn','PPN','<option value="Ya">Kena PPN</option><option value="Tidak"'+(isPkp()?'':' selected')+'>Tanpa PPN</option>')+
+    '<p class="hint wide" style="margin:6px 0 0">Rincian barang. Harga reseller mengikuti menu Harga Reseller dan berubah otomatis menurut jumlah (harga grosir). Harga masih bisa diubah manual.</p>'+resRowsHtml()+
+    '<div class="wide sumline" id="rsTot"></div>',
+    'Simpan penjualan reseller','Tercatat di sheet PenjualanReseller (terpisah dari penjualan biasa). Stok berkurang, HPP dan penjualan masuk jurnal (1300 atau kas, 4100, 2200, 5100, 1400), dan piutang tercatat bila tempo. Faktur berawalan RSL-. Retur reseller belum tersedia.','s12');
+  var cols=[{k:'f',l:'No Faktur',v:function(x){return x.faktur},nw:1},{k:'t',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'p',l:'Reseller',v:function(x){return x.pelanggan}},{k:'n',l:'Barang',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'tt',l:'Total Tagihan',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},{k:'s',l:'Sisa',al:'r',n:1,v:function(x){return x.sisa},f:function(x){return x.sisa>0.5?rp(x.sisa):'<span class="dim">-</span>'}},
+    {k:'st',l:'Status',v:function(x){return x.status},f:function(x){return chip(x.status,x.status==='Lunas'?'ok':'warn')}},
+    {k:'a',l:'',ns:1,v:function(){return 0},f:function(x){return'<button type="button" class="btn sm primary" data-act="inv-print" data-f="'+esc(x.faktur)+'">Buat Invoice</button>'}}];
+  setTimeout(resShowTot,0);
+  return'<div class="grid">'+ban+kp+form+'<section class="card s12"><h2>Daftar penjualan reseller</h2>'+table('reslist',cols,list,{empty:'Belum ada penjualan reseller pada periode ini.'})+'<p class="hint" style="margin-top:8px">Pelunasan dicatat di menu Piutang seperti biasa. Tombol Buat Invoice mengunduh invoice PDF.</p></section></div>';
+}
+function onReseller(){
+  var nama=v('rsPel').trim(),tgl=pdate(v('rsTgl'));
+  if(!nama||!tgl)return fail('resForm','Isi nama reseller dan tanggal.');
+  if(!mkReady('resForm',['PenjualanReseller']))return;
+  var ks=[].slice.call(document.querySelectorAll('.rsk')),qs=[].slice.call(document.querySelectorAll('.rsq')),hs=[].slice.call(document.querySelectorAll('.rsh')),items=[];
+  for(var i=0;i<ks.length;i++){
+    if(!ks[i].value&&!qs[i].value)continue;
+    var q=Math.floor(+qs[i].value),h=Math.round(+hs[i].value);
+    if(!ks[i].value)return fail('resForm','Pilih barang pada baris '+(i+1)+'.');
+    if(!(q>0))return fail('resForm','Qty baris '+(i+1)+' harus lebih dari 0.');
+    if(!(h>=0)||!hs[i].value)return fail('resForm','Harga baris '+(i+1)+' tidak valid.');
+    items.push({kode:ks[i].value,qty:q,harga:h});
+  }
+  if(!items.length)return fail('resForm','Isi minimal satu barang.');
+  var sub=sum(items,function(x){return x.qty*x.harga}),dp=Math.max(0,Math.min(100,parseFloat(v('rsDis'))||0)),si=salesInfo();
+  var o={tgl:tgl,pel:nama,hp:v('rsHp').trim(),prov:'',kota:v('rsKota').trim(),kec:'',pos:'',alamat:v('rsAlamat').trim(),cat:'Reseller',met:v('rsMet'),eksp:'',ong:0,fee:0,bul:0,dis:Math.round(sub*dp/100),noPpn:v('rsPpn')==='Tidak',ak:v('rsAkun')||'1100',gud:v('rsGud')||GUDANG0,items:items,sales:si.nama||'',divisi:si.divisi||''};
+  var sp=saleSpec(o);if(sp.err)return fail('resForm',sp.err);
+  var nf0=nextNo(resD('pnjres'),'faktur','RSL-'+TODAY.getFullYear()+'-',4),old=sp.faktur,apps=[];
+  sp.apps.forEach(function(a){
+    var rows=a[1];
+    if(a[0]==='Penjualan'){
+      apps.push(['PenjualanReseller',rows.map(function(r,i){return{tgl:r.tgl,faktur:nf0,pelanggan:r.pelanggan,kategori:r.kategori,kode:items[i]?items[i].kode:'',produk:r.produk,qty:r.qty,harga:r.harga,total:r.total,diskon:r.diskon,status:r.status,kenaPpn:r.kenaPpn,hp:r.hp,alamat:r.alamat,kota:r.kota,metode:o.met==='lunas'?'Lunas':'Tempo',gudang:o.gud,sales:r.sales,catatan:'Reseller'}})]);return;
+    }
+    rows.forEach(function(r){['faktur','ket','no'].forEach(function(f){if(typeof r[f]==='string')r[f]=r[f].split(old).join(nf0)})});
+    apps.push(a);
+  });
+  var ex=resFind(nama),extra=[];
+  if(!ex&&!S.demo&&!S.idx.Reseller){}else if(!ex){extra.push(['Reseller',[{kode:nextNo(resD('reseller'),'kode','RS-',3),nama:nama,hp:o.hp,alamat:o.alamat,kota:o.kota,diskon:dp,status:'Aktif',cat:'Ditambahkan dari penjualan'}]])}
+  commit('resForm',{appends:apps.concat(extra),updates:sp.ups,ok:'Penjualan reseller '+nf0+' tersimpan (total '+rp(sp.T.gross)+').',after:function(){renderView()}});
+}
+/* harga otomatis saat memilih barang, mengubah qty, atau memilih reseller */
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||!t.classList&&t.id!=='rsPel')return;
+  if(t.id==='rsPel'){var r=resFind(t.value);if(r){var set=function(id,val){var el=$(id);if(el&&!el.value)el.value=val};set('rsHp',r.hp||'');set('rsAlamat',r.alamat||'');set('rsKota',r.kota||'');if($('rsDis'))$('rsDis').value=r.diskon||0;resShowTot()}return}
+  if(t.classList.contains('rsk')||t.classList.contains('rsq'))resAuto(t.getAttribute('data-i'));
+});
+document.addEventListener('input',function(e){
+  var t=e.target;if(!t||!t.classList)return;
+  if(t.classList.contains('rsq'))resAuto(t.getAttribute('data-i'));
+  else if(t.classList.contains('rsh')){t.setAttribute('data-man','1');resShowTot()}
+  else if(t.id==='rsDis')resShowTot();
+});
+function resAuto(i){
+  var k=document.querySelector('.rsk[data-i="'+i+'"]'),q=document.querySelector('.rsq[data-i="'+i+'"]'),h=document.querySelector('.rsh[data-i="'+i+'"]');
+  if(k&&k.value&&h&&!h.getAttribute('data-man')){var p=resPrice(k.value,Math.floor(+q.value)||1);h.value=p.harga;h.title=p.ada?'Harga reseller':'Belum ada harga reseller, memakai harga eceran'}
+  if(k&&!k.value&&h){h.value='';h.removeAttribute('data-man')}
+  resShowTot();
+}
+/* ---------- Harga Reseller ---------- */
+function viewHargaReseller(){
+  var ban=resMissing(['HargaReseller'])?'<section class="card s12"><h2>Sheet HargaReseller belum ada</h2><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="Reseller,HargaReseller,PenjualanReseller"'+(S.busy?' disabled':'')+'>Buat sheet Reseller</button></div></section>':'';
+  var rows=[];S.data.stok.forEach(function(s){
+    var tiers=resD('hargares').filter(function(h){return h.kode===s.kode}).sort(function(a,b){return(a.minQty||1)-(b.minQty||1)});
+    rows.push({s:s,tiers:tiers,h:tiers.length?tiers[0].harga:null});
+  });
+  var cols=[{k:'k',l:'Kode',v:function(r){return r.s.kode},nw:1},{k:'n',l:'Barang',v:function(r){return r.s.nama}},
+    {k:'hpp',l:'HPP',al:'r',n:1,v:function(r){return r.s.hpp},f:function(r){return rp(r.s.hpp)}},
+    {k:'ec',l:'Harga eceran',al:'r',n:1,v:function(r){return r.s.hjual||0},f:function(r){return rp(r.s.hjual||0)}},
+    {k:'rs',l:'Harga reseller',al:'r',n:1,v:function(r){return r.h||0},f:function(r){return r.tiers.length?r.tiers.map(function(t){return(t.minQty>1?'mulai '+nf.format(t.minQty)+': ':'')+'<b>'+rp(t.harga)+'</b>'}).join('<br>'):'<span class="dim">belum diatur</span>'}},
+    {k:'mg',l:'Margin reseller',al:'r',n:1,v:function(r){return r.h?(r.h-r.s.hpp)/r.h:-1},f:function(r){if(!r.tiers.length)return'-';return r.tiers.map(function(t){var m=t.harga?(t.harga-r.s.hpp)/t.harga*100:0;return'<span style="'+(m<5?'color:var(--crit)':'')+'">'+dec(m)+'%</span>'}).join('<br>')}}];
+  var form=formCard('resHrgForm','Atur harga reseller',
+    sel('rhKode','Barang',S.data.stok.map(function(s){return'<option value="'+esc(s.kode)+'">'+esc(s.nama)+' (eceran '+rp(s.hjual||0)+')</option>'}).join(''),'wide')+
+    inp('rhHarga','Harga reseller (Rp)','type="number" min="0" step="1" required')+inp('rhMin','Berlaku mulai qty','type="number" min="1" step="1" value="1"')+inp('rhKet','Keterangan','autocomplete="off"'),
+    'Simpan harga','Boleh membuat beberapa tingkat untuk satu barang, misalnya qty 1 dan qty 12 dengan harga lebih murah. Menyimpan harga yang sama (barang dan qty awal) menggantikan harga lama.','s12');
+  return'<div class="grid">'+ban+form+'<section class="card s12"><h2>Daftar harga reseller</h2>'+table('hargares',cols,rows,{empty:'Belum ada barang di sheet Stok.'})+'</section></div>';
+}
+function onResHarga(){
+  var k=v('rhKode'),h=Math.round(num(v('rhHarga'))),mq=Math.max(1,Math.floor(+v('rhMin')||1));
+  if(!k||!(h>=0)||!v('rhHarga'))return fail('resHrgForm','Pilih barang dan isi harga.');
+  if(!mkReady('resHrgForm',['HargaReseller']))return;
+  var ex=resD('hargares').find(function(x){return x.kode===k&&(x.minQty||1)===mq});
+  if(ex)return commit('resHrgForm',{updates:[{sheet:'HargaReseller',obj:ex,field:'harga',value:h},{sheet:'HargaReseller',obj:ex,field:'ket',value:v('rhKet').trim()}],ok:'Harga reseller diperbarui.'});
+  commit('resHrgForm',{appends:[['HargaReseller',[{kode:k,harga:h,minQty:mq,ket:v('rhKet').trim()}]]],ok:'Harga reseller tersimpan.'});
+}
+/* ---------- Data Reseller ---------- */
+function viewResMaster(){
+  var ban=resMissing(['Reseller'])?'<section class="card s12"><h2>Sheet Reseller belum ada</h2><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="Reseller,HargaReseller,PenjualanReseller"'+(S.busy?' disabled':'')+'>Buat sheet Reseller</button></div></section>':'';
+  var tot={};resD('pnjres').forEach(function(x){if(x.status!=='Retur'){var k=String(x.pelanggan).toLowerCase();tot[k]=(tot[k]||0)+x.total}});
+  var rows=resD('reseller').slice();
+  var cols=[{k:'k',l:'Kode',v:function(r){return r.kode},nw:1},{k:'n',l:'Reseller',v:function(r){return r.nama},f:function(r){return'<b>'+esc(r.nama)+'</b>'}},{k:'h',l:'HP',v:function(r){return r.hp}},{k:'c',l:'Kota',v:function(r){return r.kota}},
+    {k:'d',l:'Diskon',al:'r',n:1,v:function(r){return r.diskon||0},f:function(r){return dec(r.diskon||0)+'%'}},
+    {k:'t',l:'Total pembelian',al:'r',n:1,v:function(r){return tot[String(r.nama).toLowerCase()]||0},f:function(r){return rp(tot[String(r.nama).toLowerCase()]||0)}},
+    {k:'s',l:'Status',v:function(r){return r.status},f:function(r){return chip(r.status||'Aktif',String(r.status||'Aktif').toLowerCase()==='nonaktif'?'warn':'ok')}}];
+  var form=formCard('resMstForm','Tambah reseller',inp('rmNama','Nama reseller','required autocomplete="off"','wide')+inp('rmHp','No HP','autocomplete="off"')+inp('rmKota','Kota','autocomplete="off"')+inp('rmAlamat','Alamat','autocomplete="off"','wide')+inp('rmDis','Diskon tetap (%)','type="number" min="0" max="100" step="0.5" value="0"')+inp('rmCat','Catatan','autocomplete="off"'),'Simpan reseller','Diskon tetap otomatis terisi saat reseller dipilih di form penjualan.','s12');
+  return'<div class="grid">'+ban+form+'<section class="card s12"><h2>Daftar reseller</h2>'+table('resmst',cols,rows,{empty:'Belum ada reseller. Tambahkan di atas atau langsung dari form penjualan reseller.'})+'</section></div>';
+}
+function onResMaster(){
+  var nama=v('rmNama').trim();if(!nama)return fail('resMstForm','Isi nama reseller.');
+  if(!mkReady('resMstForm',['Reseller']))return;
+  if(resFind(nama))return fail('resMstForm','Reseller dengan nama itu sudah ada.');
+  commit('resMstForm',{appends:[['Reseller',[{kode:nextNo(resD('reseller'),'kode','RS-',3),nama:nama,hp:v('rmHp').trim(),alamat:v('rmAlamat').trim(),kota:v('rmKota').trim(),diskon:Math.max(0,Math.min(100,parseFloat(v('rmDis'))||0)),status:'Aktif',cat:v('rmCat').trim()}]]],ok:'Reseller '+nama+' tersimpan.'});
+}
+VIEWS.reseller=viewReseller;VIEWS.hargareseller=viewHargaReseller;VIEWS.resmaster=viewResMaster;
+/* data contoh untuk mode demo */
+var genDataAsliRes=genData;
+genData=function(){
+  var d=genDataAsliRes.apply(this,arguments);
+  d.reseller=[{kode:'RS-001',nama:'Toko Maju Jaya',hp:'081234567890',alamat:'Jl. Pasar Baru 12',kota:'Semarang',diskon:0,status:'Aktif',cat:''},{kode:'RS-002',nama:'Berkah Online Shop',hp:'081298765432',alamat:'Jl. Melati 5',kota:'Yogyakarta',diskon:2,status:'Aktif',cat:''}];
+  d.hargares=[];(d.stok||[]).forEach(function(s){var hj=s.hjual||Math.round(s.hpp*1.3);d.hargares.push({kode:s.kode,harga:Math.round(hj*0.85/100)*100,minQty:1,ket:''});d.hargares.push({kode:s.kode,harga:Math.round(hj*0.8/100)*100,minQty:12,ket:'Grosir'})});
+  d.pnjres=[];
+  return d;
+};
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -15857,7 +16037,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
