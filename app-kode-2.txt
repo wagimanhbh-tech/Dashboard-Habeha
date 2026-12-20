@@ -1,4 +1,5 @@
-s));return;
+ong.',true);return}
+    await saveFile('daftar-akun-'+d+'.csv',rowsToCsv(rows));return;
   }
   var X=acxJurnal();if(!X.n){toast('Tidak ada jurnal pada rentang ini.',true);return}
   await saveFile('jurnal-'+s.fmt+'-'+s.from+'_'+s.to+'.csv',rowsToCsv(X.rows));
@@ -5292,5 +5293,4 @@ function lkBuild(R){
   // 2. Ringkasan eksekutif
   var s=add(lkSlide(LK.white));lkChrome(s,'Ringkasan Eksekutif '+Y,fy.running?'Tahun berjalan sampai '+fd(TODAY):'Satu tahun penuh, 1 Januari sampai 31 Desember',pg());
   var K=[['Pendapatan',rpShort(fy.jual),fy.yoy!=null?lkDtxt(fy.yoy)+(fy.running?' vs periode sama tahun lalu':' vs tahun lalu'):nf.format(fy.fak)+' faktur',LK.teal,fy.yoy!=null?(fy.yoy>=0?LK.green:LK.red):LK.mut],
-    ['Laba bersih',gl?rpShort(gl.laba):'-',gl?(gl.laba>=0?'Setelah HPP dan seluruh beban':'Rugi bersih'):'Belum ada data jurnal',LK.blue,gl&&gl.laba<0?LK.red:LK.mut],
-    ['Margin laba bersih',gl&&gl.margin!=null?lkPct(gl.margin):'-',gl&&g
+    ['Laba bersih',gl?rpShort(gl.laba):'-',gl?(gl.laba>=0?'Setelah HPP dan seluruh beban':'Rugi bersih'):'Belum ada data jurnal',LK.blue,gl&&gl.laba<0?LK.red:LK.mu

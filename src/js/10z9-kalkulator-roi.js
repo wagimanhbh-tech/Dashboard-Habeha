@@ -57,16 +57,17 @@ var KC_ROI=[
 KC_LIST=KC_LIST.concat(KC_ROI);
 
 /* analisis dari data usaha sendiri */
-function roiMargin(){var m=margin(S.data.penjualan);return m!=null&&m>0&&m<1?m:null}
-function roiAnalisis(){
-  var r=range(),mg=roiMargin(),mm=mg==null?0.3:mg,rows=[],per={};
-  S.data.iklan.filter(function(x){return inR(x.tgl,r)}).forEach(function(x){var k=x.platform||'Lainnya',o=per[k]||(per[k]={s:0,o:0});o.s+=x.spend;o.o+=x.omz});
+function roiMargin(D){var m=margin((D||S.data).penjualan);return m!=null&&m>0&&m<1?m:null}
+function roiAnalisis(D,r){
+  D=D||S.data;r=r||range();
+  var mg=roiMargin(D),mm=mg==null?0.3:mg,rows=[],per={};
+  D.iklan.filter(function(x){return inR(x.tgl,r)}).forEach(function(x){var k=x.platform||'Lainnya',o=per[k]||(per[k]={s:0,o:0});o.s+=x.spend;o.o+=x.omz});
   Object.keys(per).forEach(function(k){var o=per[k];if(!(o.s>0))return;var laba=o.o*mm-o.s;rows.push({grp:'Iklan',nama:k,biaya:o.s,omzet:o.o,laba:laba,roi:laba/o.s,roas:o.o/o.s,bep:1/mm})});
-  var kamp=kD('kolkamp').filter(function(x){return x.tgl&&(!r[0]||x.tgl>=r[0])&&(!r[1]||x.tgl<r[1])&&x.omzet>0}),kp={};
+  var kamp=(D.kolkamp||[]).filter(function(x){return x.tgl&&(!r[0]||x.tgl>=r[0])&&(!r[1]||x.tgl<r[1])&&x.omzet>0}),kp={};
   kamp.forEach(function(x){var b=x.fee+x.sampel+x.omzet*x.komisi/100,o=kp[x.nama]||(kp[x.nama]={b:0,o:0});o.b+=b;o.o+=x.omzet});
   Object.keys(kp).forEach(function(k){var o=kp[k];if(!(o.b>0))return;var laba=o.o*mm-o.b;rows.push({grp:'KOL',nama:k,biaya:o.b,omzet:o.o,laba:laba,roi:laba/o.b,roas:o.o/o.b,bep:1/mm})});
   var aff=0,affOm=0;
-  S.data.mpc.filter(function(x){var d=pdate(x.tgl);return d&&(!r[0]||d>=r[0])&&(!r[1]||d<r[1])&&(x.aff||0)>0}).forEach(function(x){affOm+=x.omzet;aff+=x.aff});
+  D.mpc.filter(function(x){var d=pdate(x.tgl);return d&&(!r[0]||d>=r[0])&&(!r[1]||d<r[1])&&(x.aff||0)>0}).forEach(function(x){affOm+=x.omzet;aff+=x.aff});
   if(aff>0&&affOm>0){var lb=affOm*mm-aff;rows.push({grp:'Affiliate',nama:'Komisi affiliate marketplace',biaya:aff,omzet:affOm,laba:lb,roi:lb/aff,roas:affOm/aff,bep:1/mm})}
   rows.sort(function(a,b){return b.roi-a.roi});
   return{rows:rows,mg:mg,mm:mm};

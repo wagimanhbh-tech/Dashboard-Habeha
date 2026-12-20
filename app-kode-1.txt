@@ -1197,6 +1197,7 @@ function buildReport(kind,D,o){
     case'bukubesar':return rBuku(D,o);case'piutang':return rAging('piutang',D,o);case'hutang':return rAging('hutang',D,o);
     case'anggaran':return rAnggaran(D,o);case'rekonperiode':return rRekonPeriode(D,o);case'taxplan':return rTaxPlan(D,o);case'taxkepatuhan':return rTaxKep(D,o);case'taxmasa':return rTaxMasa(D,o);case'audlap':return rAudLap(D,o);case'audprog':return rAudProg(D,o);case'audkontrol':return rAudKontrol(D,o);case'audtemuanrpt':return rAudTemuan(D,o);case'audtl':return rAudTl(D,o);case'karyawan':return rKaryawan(D,o);case'kryinv':return rKryInv(D,o);case'audrisiko':return rAudRisiko(D,o);case'audakses':return rAudAkses(D,o);case'audjejak':return rAudJejak(D,o);case'audsampel':return rAudSampel(D,o);case'aset':return rAset(D,o);case'asetdata':return rAsetData(D,o);case'asetfiskal':return rAsetFiskal(D,o);case'ppn':return rPpn(D,o);case'pajak':return rPajak(D,o);case'spt':return rSpt(D,o);case'gudanglap':return rGudangLap(D,o);case'retur':return rRetur(D,o);case'ppnkeluar':return rPpnKeluaran(D,o);case'ppnmasuk':return rPpnMasukan(D,o);case'ppnrekon':return rPpnRekon(D,o);case'fakjualspt':return lpSptJual(D,o);case'fakbelispt':return lpSptBeli(D,o);case'bpbeli':return rBpBeli(D,o);case'bpjual':return rBpJual(D,o);case'fakpenjual':return rFakPenjual(D,o);case'fakbrand':return rFakBrand(D,o);case'fakhari':return rFakHari(D,o);case'jualbulan':return rJualBulan(D,o);case'rinciretur':return rRincianRetur(D,o);case'jualpic':return rJualPic(D,o);case'lapdivisi':return rLapDivisi(D,o);case'grafiklaba':return rGrafikLaba(D,o);case'kalbisnis':return rKalBisnis(D,o);case'petty':return rPetty(D,o);case'claim':return rClaim(D,o);case'stokgudang':return rStokGudang(D,o);case'mutasi':return rMutasi(D,o);case'kartustok':return rKartu(D,o);case'reorder':return rReorder(D,o);case'po':return rPO(D,o);case'pemasok':return rPemasok(D,o);
   }
+  if(typeof RPT_EXT!=='undefined'&&RPT_EXT[kind])return RPT_EXT[kind](D,o);
   return R(kind,'Laporan','');
 }
 function csvCell(s){
@@ -6072,5 +6073,4 @@ async function acxExport(k){
   var d=iso(TODAY),s=acxState();
   if(k==='akun'){
     var rows=[['Kode Akun','Nama Akun','Tipe','Saldo Normal']].concat(S.data.akun.map(function(a){return[String(a.kode),a.nama,a.tipe,a.normal]}));
-    if(rows.length<2){toast('Daftar akun masih kosong.',true);return}
-    await saveFile('daftar-akun-'+d+'.csv',rowsToCsv(row
+    if(rows.length<2){toast('Daftar akun masih kos
