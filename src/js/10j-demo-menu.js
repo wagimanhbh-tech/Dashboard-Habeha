@@ -62,6 +62,7 @@ var DEMO_DESC={
  kalbisnis:'Kalkulator rasio dan batas aman anggaran untuk menyusun target.',
  mgtarget:'Form target bulanan berdasarkan data bulan lalu.',
  kalpajak:'Hitung PPN, PPh 21, PPh 23, PPh 4(2), PPh final UMKM, PPh Badan, dan denda.',
+ kalroi:'Hitung ROI investasi, iklan, KOL, dan persediaan beserta analisis dari data usaha.',
  kalusaha:'Hitung harga jual, titik impas, balik modal, cicilan, modal kerja, dan dampak promo.',
  aikonsul:'Tanya jawab ringan soal pajak, bisa dengan Claude.',
  aimasukan:'Masukan otomatis dari data keuangan dan pajak Anda.',

@@ -99,7 +99,7 @@ var GROUPS=[
  {id:'ga',l:'General Affairs (GA)',tabs:[['gastok','Stok ATK dan Seragam'],['gamasuk','Barang Masuk'],['gakeluar','Pengeluaran / Pembagian'],['gariwayat','Riwayat dan Ringkasan'],['gaminta','Permintaan Barang'],['gajatah','Jatah Seragam']]},
  {id:'sdm',l:'Karyawan',tabs:[['karyawan','Data Karyawan'],['kryimport','Import Massal'],['kryserah','Serah Terima Inventaris']]},
  {id:'mgtarget',l:'Management Target',tabs:[['mgtarget','Form Target Bulanan'],['mgtpic','Target per PIC dan Marketplace']]},
- {id:'kalk',l:'Kalkulator',tabs:[['kalpajak','Kalkulator Pajak'],['kalusaha','Kalkulator Bisnis'],['kalbisnis','Batas Aman Anggaran']]},
+ {id:'kalk',l:'Kalkulator',tabs:[['kalpajak','Kalkulator Pajak'],['kalusaha','Kalkulator Bisnis'],['kalroi','Kalkulator ROI'],['kalbisnis','Batas Aman Anggaran']]},
  {id:'ai',l:'Konsultan AI',tabs:[['aikonsul','Konsultan Pajak AI'],['aimasukan','Masukan Keuangan dan Pajak']]},
  {id:'kol',l:'KOL dan Affiliate',tabs:[['koldash','Ringkasan'],['koldata','Data KOL dan Affiliate'],['kolkamp','Kampanye dan Kontrak'],['kolbiaya','Biaya dan Pembayaran'],['kolmp','Komisi dari Marketplace']]},
  {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['jurnalbalik','Jurnal Pembalik'],['rekonperiode','Rekonsiliasi Bulanan dan Tahunan'],['rekonbank','Rekonsiliasi Bank'],['jurnalberulang','Jurnal Berulang'],['bandingan','Laba Rugi dan Neraca Bandingan'],['margin','Margin SKU dan Platform'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku'],['labapesanan','Laba per Pesanan dan SKU']]},

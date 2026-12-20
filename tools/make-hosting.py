@@ -14,7 +14,7 @@ _PARTS = [_rd(n) for n in _names]
 _ver = hashlib.sha1(''.join(_PARTS).encode('utf-8')).hexdigest()[:8]
 INDEX_HOSTING = _rd('index.html')
 SW_HOSTING = _rd('sw.js').replace("'index.html',", "'index.html', " + ', '.join("'%s?v=%s'" % (n, _ver) for n in _names) + ",").replace("'dasbor-v1'", "'dasbor-h-" + _ver + "'")
-FILES = ['manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
+FILES = ['versi.txt', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
 GENERATED = {'index.html': INDEX_HOSTING, 'sw.js': SW_HOSTING}
 GENERATED.update(dict(zip(_names, _PARTS)))
 HTACCESS = """# Dasbor Usaha: pengaturan Apache untuk hosting biasa
@@ -33,7 +33,7 @@ AddOutputFilterByType DEFLATE text/html text/css application/javascript applicat
 </IfModule>
 <IfModule mod_headers.c>
 # Halaman dan service worker selalu dicek ulang agar pembaruan langsung terlihat
-<FilesMatch "^(index\\.html|sw\\.js|manifest\\.webmanifest)$">
+<FilesMatch "^(index\\.html|sw\\.js|manifest\\.webmanifest|versi\\.txt)$">
 Header set Cache-Control "no-cache, must-revalidate"
 </FilesMatch>
 <FilesMatch "\\.(png|svg)$">

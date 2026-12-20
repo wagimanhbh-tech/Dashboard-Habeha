@@ -13,6 +13,9 @@ jobs:
     env:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
+      - name: Pengingat bila secrets FTP belum diisi
+        if: env.FTP_SERVER == ''
+        run: echo "::warning title=Hosting belum otomatis::Isi secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (Settings > Secrets and variables > Actions) agar hosting ikut diperbarui otomatis."
       - uses: actions/checkout@v4
         if: env.FTP_SERVER != ''
       - name: Siapkan berkas

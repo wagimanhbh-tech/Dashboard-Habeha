@@ -17,7 +17,7 @@ PART = 600000
 parts = [js[i:i + PART] for i in range(0, len(js), PART)]
 names = ['app-kode-%d.txt' % (i + 1) for i in range(len(parts))]
 ver = hashlib.sha1(js.encode('utf-8')).hexdigest()[:8]
-loader = ("(function(){var N=" + repr(names).replace('"', "'") + ";Promise.all(N.map(function(n){return fetch(n+'?v=" + ver +
+loader = ("window.DASBOR_VER='" + ver + "';(function(){var N=" + repr(names).replace('"', "'") + ";Promise.all(N.map(function(n){return fetch(n+'?v=" + ver +
   "').then(function(r){if(!r.ok)throw new Error(n);return r.text()})}))"
   ".then(function(a){var e=document.createElement('script');e.text=a.join('');document.body.appendChild(e)})"
   ".catch(function(){document.body.insertAdjacentHTML('afterbegin','<p style=padding:24px>Gagal memuat aplikasi. Pastikan semua berkas app-kode-*.txt ada di folder yang sama dengan index.html, lalu muat ulang (Ctrl+F5).</p>')})})();")
@@ -26,6 +26,7 @@ outs = {
     'dasbor-lengkap.html': tpl.replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js),
 }
 outs.update(dict(zip(names, parts)))
+outs['versi.txt'] = ver + '\n'
 if '--check' in sys.argv:
     bad = [n for n, c in outs.items() if not os.path.exists(os.path.join(R, n)) or rd(n) != c]
     old = [os.path.basename(x) for x in glob.glob(os.path.join(R, 'app-kode-*.txt')) if os.path.basename(x) not in names]
