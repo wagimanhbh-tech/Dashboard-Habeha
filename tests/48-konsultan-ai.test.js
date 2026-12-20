@@ -13,7 +13,7 @@ let t=await tanya('Kapan wajib jadi PKP?');chk('jawab PKP 4,8 miliar',/Rp4,8 mil
 t=await tanya('berapa penjualan bulan ini');chk('jawab data penjualan',/Penjualan bulan ini Rp/.test(t));
 t=await tanya('apa sanksi telat lapor SPT');chk('jawab sanksi',/Rp100\.000/.test(t));
 t=await tanya('xyzabc');chk('fallback',/belum punya jawaban/.test(t));
-chk('tanpa Claude: petunjuk aktivasi',/ANTHROPIC_API_KEY/.test(await v()));
+chk('tanpa AI: petunjuk aktivasi',/GEMINI_API_KEY/.test(await v()));
 await pg.evaluate(()=>{location.hash='#aimasukan'});await pg.waitForTimeout(600);t=await v();
 chk('masukan keuangan & perpajakan',/Masukan keuangan/.test(t)&&/Masukan perpajakan/.test(t));
 const n=await pg.evaluate(()=>window.__ai.insights().length);chk('insight dihitung ('+n+')',n>=4);

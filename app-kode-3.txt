@@ -2866,7 +2866,7 @@ function aiBase(){return isSupabase()?S.apps.url.replace(/\/+$/,''):''}
 async function aiCek(){
   if(S.ai.claude!==null)return;
   if(!isSupabase()||S.demo){S.ai.claude=false;return}
-  try{var r=await fetch(aiBase()+'/functions/v1/konsultan-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:S.apps.key||''},body:JSON.stringify({cek:true})});var d=await r.json();S.ai.claude=!!(d&&d.aktif)}catch(e){S.ai.claude=false}
+  try{var r=await fetch(aiBase()+'/functions/v1/konsultan-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:S.apps.key||''},body:JSON.stringify({cek:true})});var d=await r.json();S.ai.claude=!!(d&&d.aktif);S.ai.mesin=(d&&d.mesin)||''}catch(e){S.ai.claude=false}
   if(S.tab==='aikonsul')renderView();
 }
 async function aiClaude(q){
@@ -2880,23 +2880,23 @@ async function aiKirim(q){
   A.msgs.push({r:'user',t:q});A.busy=true;aiRefresh();
   var ans=null,src='';
   if(A.pakai&&A.claude){
-    try{var d=await aiClaude(q);if(d&&d.ok){ans=d.jawaban;src='Dijawab Claude'+(d.sisa!=null?' ('+d.sisa+' pertanyaan tersisa hari ini)':'')+'. Bukan nasihat pajak resmi.'}else if(d&&d.pesan){src=d.pesan}}catch(e){src='Claude tidak terjangkau, memakai jawaban lokal.'}
+    try{var d=await aiClaude(q);if(d&&d.ok){ans=d.jawaban;src='Dijawab '+(d.mesin||'AI')+(d.sisa!=null?' ('+d.sisa+' pertanyaan tersisa hari ini)':'')+'. Bukan nasihat pajak resmi.'}else if(d&&d.pesan){src=d.pesan}}catch(e){src='AI tidak terjangkau, memakai jawaban lokal.'}
   }
   if(!ans){var l=aiLocal(q);if(l){ans=l;src=(src?src+' ':'')+'Jawaban dari panduan bawaan dasbor. Aturan bisa berubah, cek DJP untuk keputusan penting.'}}
-  if(!ans){ans='Saya belum punya jawaban pasti untuk pertanyaan itu. Coba tulis dengan kata kunci seperti PPN, PPh 21, PPh 23, PKP, UMKM, SPT, denda, atau tanyakan angka usaha seperti penjualan, laba, piutang.'+(A.claude?'':' Untuk pertanyaan bebas, aktifkan Claude (lihat petunjuk di bawah).');src=src||''}
+  if(!ans){ans='Saya belum punya jawaban pasti untuk pertanyaan itu. Coba tulis dengan kata kunci seperti PPN, PPh 21, PPh 23, PKP, UMKM, SPT, denda, atau tanyakan angka usaha seperti penjualan, laba, piutang.'+(A.claude?'':' Untuk pertanyaan bebas, aktifkan AI (lihat petunjuk di bawah).');src=src||''}
   A.msgs.push({r:'ai',t:ans,src:src});A.busy=false;aiRefresh();
 }
 function viewAiKonsul(){
-  aiCek();var A=S.ai,st=A.claude===null?'Memeriksa...':A.claude?'Claude aktif':'Claude belum aktif';
+  aiCek();var A=S.ai,st=A.claude===null?'Memeriksa...':A.claude?(A.mesin||'AI')+' aktif':'AI belum aktif';
   var chips=AI_CONTOH.map(function(c){return'<button type="button" class="btn sm" data-ai-q="'+esc(c)+'">'+esc(c)+'</button>'}).join(' ');
-  var setup=A.claude?'':'<section class="card s12"><h2>Mengaktifkan Claude (opsional)</h2><p class="hint">Tanpa Claude, konsultan menjawab dari panduan pajak bawaan dan dari data Anda, gratis dan tanpa internet tambahan. Agar bisa menjawab pertanyaan bebas, pemilik perlu memasang kunci API Anthropic di Supabase: buka Supabase > Edge Functions > Secrets, tambahkan secret bernama <b>ANTHROPIC_API_KEY</b>, isi dengan kunci Anda sendiri, lalu simpan. Jangan kirim kunci itu ke siapa pun, termasuk lewat chat. Fitur ini juga mensyaratkan Penyimpanan Supabase dengan login server aktif, dan setiap pengguna dibatasi 30 pertanyaan per hari.</p></section>';
+  var setup=A.claude?'':'<section class="card s12"><h2>Mengaktifkan AI (opsional)</h2><p class="hint">Tanpa AI, konsultan menjawab dari panduan pajak bawaan dan dari data Anda, gratis dan tanpa internet tambahan. Agar bisa menjawab pertanyaan bebas, pemilik perlu memasang kunci API di Supabase: buka Supabase > Edge Functions > Secrets, tambahkan secret bernama <b>GEMINI_API_KEY</b> (gratis dari Google AI Studio, aistudio.google.com/apikey) atau <b>ANTHROPIC_API_KEY</b> (berbayar), isi dengan kunci Anda sendiri, lalu simpan. Jangan kirim kunci itu ke siapa pun, termasuk lewat chat. Fitur ini juga mensyaratkan Penyimpanan Supabase dengan login server aktif, dan setiap pengguna dibatasi 30 pertanyaan per hari.</p></section>';
   return'<div class="grid"><section class="card s12"><div class="cardhead ctl"><h2>Konsultan Pajak AI</h2><span class="chip '+(A.claude?'ok':'')+'">'+st+'</span></div>'+
    '<p class="hint">Konsultasi ringan soal pajak dan keuangan usaha. Jawaban bersifat panduan umum, bukan pengganti konsultan pajak berlisensi.</p>'+
    '<div id="aiChat" style="min-height:160px;max-height:420px;overflow:auto;margin:10px 0">'+aiChatHtml()+'</div>'+
    '<div class="actions" style="margin-bottom:8px">'+chips+'</div>'+
    '<div class="form-grid"><label for="aiQ" style="grid-column:1/-1">Pertanyaan Anda<input id="aiQ" type="text" placeholder="Contoh: apakah usaha saya wajib PKP?" autocomplete="off"></label></div>'+
    '<div class="actions" style="margin-top:8px"><button type="button" class="btn primary" data-ai-act="kirim">Kirim</button><button type="button" class="btn" data-ai-act="hapus">Hapus percakapan</button></div>'+
-   (A.claude?'<div style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiPakai"'+(A.pakai?' checked':'')+'> Gunakan Claude</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiCtx"'+(A.ctx?' checked':'')+'> Sertakan ringkasan angka usaha (total saja, tanpa nama pelanggan)</label></div>':'')+
+   (A.claude?'<div style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiPakai"'+(A.pakai?' checked':'')+'> Gunakan AI</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiCtx"'+(A.ctx?' checked':'')+'> Sertakan ringkasan angka usaha (total saja, tanpa nama pelanggan)</label></div>':'')+
    '</section>'+setup+'</div>';
 }
 function viewAiMasukan(){
@@ -2906,7 +2906,7 @@ function viewAiMasukan(){
     var it=L.filter(function(x){return x.area===ar});
     return'<section class="card s6"><h2>Masukan '+(ar==='Keuangan'?'keuangan':'perpajakan')+'</h2>'+(it.length?it.map(function(x){return'<div style="padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)"><div>'+chip(x.lvl==='ok'?'Aman':x.lvl==='warn'?'Perhatian':'Segera',x.lvl==='ok'?'ok':x.lvl==='warn'?'warn':'crit')+' <b>'+esc(x.judul)+'</b></div><div style="margin-top:4px">'+esc(x.isi)+'</div><div class="hint" style="margin-top:4px">'+esc(x.saran)+(x.go&&TABS.indexOf(x.go)>=0&&canTab(x.go)?' <a href="#'+x.go+'">Buka menu</a>':'')+'</div></div>'}).join(''):'<p class="hint">Belum ada masukan.</p>')+'</section>';
   }).join('');
-  var cl='<section class="card s12"><h2>Analisis lebih dalam dengan Claude</h2>'+(S.ai.claude?'<p class="hint">Claude membaca ringkasan angka usaha (total saja) dan masukan di atas, lalu memberi prioritas tindakan.</p><div class="actions"><button type="button" class="btn primary" data-ai-act="analisis"'+(S.ai.busy?' disabled':'')+'>Minta analisis Claude</button></div><div id="aiAnalisis" style="margin-top:10px">'+(S.ai.analisis?aiRich(S.ai.analisis):'')+'</div>':'<p class="hint">Belum aktif. Lihat petunjuk di menu Konsultan Pajak AI. Masukan di atas tetap dihitung otomatis dari data Anda tanpa Claude.</p>')+'</section>';
+  var cl='<section class="card s12"><h2>Analisis lebih dalam dengan AI</h2>'+(S.ai.claude?'<p class="hint">AI membaca ringkasan angka usaha (total saja) dan masukan di atas, lalu memberi prioritas tindakan.</p><div class="actions"><button type="button" class="btn primary" data-ai-act="analisis"'+(S.ai.busy?' disabled':'')+'>Minta analisis AI</button></div><div id="aiAnalisis" style="margin-top:10px">'+(S.ai.analisis?aiRich(S.ai.analisis):'')+'</div>':'<p class="hint">Belum aktif. Lihat petunjuk di menu Konsultan Pajak AI. Masukan di atas tetap dihitung otomatis dari data Anda tanpa AI.</p>')+'</section>';
   return'<div class="grid">'+kp+cards+cl+'</div>';
 }
 VIEWS.aikonsul=viewAiKonsul;VIEWS.aimasukan=viewAiMasukan;

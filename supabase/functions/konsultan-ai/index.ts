@@ -24,9 +24,10 @@ Deno.serve(async (req: Request) => {
   let b: any;
   try { b = await req.json(); } catch { return json({ ok: false, pesan: "Permintaan tidak valid." }, 400); }
 
+  const gkey = Deno.env.get("GEMINI_API_KEY");
   const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (b?.cek === true) return json({ ok: true, aktif: !!key });
-  if (!key) return json({ ok: false, belum: true, pesan: "Claude belum diaktifkan. Pemilik perlu memasang kunci API di Supabase." });
+  if (b?.cek === true) return json({ ok: true, aktif: !!(gkey || key), mesin: gkey ? "Gemini" : key ? "Claude" : "" });
+  if (!gkey && !key) return json({ ok: false, belum: true, pesan: "AI belum diaktifkan. Pemilik perlu memasang kunci API (GEMINI_API_KEY atau ANTHROPIC_API_KEY) di Supabase." });
 
   const pesan = String(b?.pesan ?? "").trim().slice(0, 2000);
   if (!pesan) return json({ ok: false, pesan: "Pertanyaan kosong." }, 400);
@@ -49,13 +50,36 @@ Deno.serve(async (req: Request) => {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   msgs.push({ role: "user", content: (konteks ? `Ringkasan data usaha (angka resmi dari dasbor):\n${konteks}\n\n` : "") + `Pertanyaan: ${pesan}` });
 
+  // Gemini (gratis) dipakai lebih dulu bila kuncinya ada; Claude menjadi cadangan.
+  let gagal = "";
+  if (gkey) {
+    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": gkey, "content-type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SISTEM }] },
+        contents: msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 3000, temperature: 0.4 },
+      }),
+    }).catch(() => null);
+    if (g && g.ok) {
+      const d = await g.json().catch(() => null);
+      const teks = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? "").join("\n").trim();
+      if (teks) return json({ ok: true, jawaban: teks, sisa: izin.sisa, mesin: "Gemini" });
+      gagal = "Gemini tidak memberi jawaban.";
+    } else {
+      gagal = "Gemini sedang tidak bisa dihubungi" + (g ? " (kode " + g.status + (g.status === 429 ? ", batas gratis harian/menit tercapai" : "") + ")" : "") + ".";
+    }
+    if (!key) return json({ ok: false, pesan: gagal + " Coba lagi nanti." }, 502);
+  }
   const a = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    headers: { "x-api-key": key!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1000, system: SISTEM, messages: msgs }),
   });
-  if (!a.ok) return json({ ok: false, pesan: "Claude sedang tidak bisa dihubungi (kode " + a.status + "). Coba lagi nanti." }, 502);
+  if (!a.ok) return json({ ok: false, pesan: (gagal ? gagal + " " : "") + "Claude sedang tidak bisa dihubungi (kode " + a.status + "). Coba lagi nanti." }, 502);
   const d = await a.json();
   const teks = (d?.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
-  return json({ ok: true, jawaban: teks || "Tidak ada jawaban.", sisa: izin.sisa });
+  return json({ ok: true, jawaban: teks || "Tidak ada jawaban.", sisa: izin.sisa, mesin: "Claude" });
 });
