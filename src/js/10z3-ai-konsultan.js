@@ -132,15 +132,50 @@ async function aiClaude(q){
   var r=await fetch(aiBase()+'/functions/v1/konsultan-ai',{method:'POST',headers:hd,body:JSON.stringify({token:S.token||'',pesan:q,konteks:A.ctx?aiSummaryText():'',riwayat:rw})});
   return await r.json();
 }
+/* Mengambil jawaban AI secara bertahap (streaming): onT dipanggil setiap ada potongan teks. */
+async function aiStream(q,onT){
+  var A=S.ai,hd={'Content-Type':'application/json',apikey:S.apps.key||''};
+  var rw=A.msgs.slice(-7,-1).map(function(m){return{r:m.r==='user'?'user':'assistant',t:m.t}});
+  var ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},40000):0;
+  try{
+    var r=await fetch(aiBase()+'/functions/v1/konsultan-ai',{method:'POST',headers:hd,signal:ac?ac.signal:undefined,body:JSON.stringify({token:S.token||'',pesan:q,konteks:A.ctx?aiSummaryText():'',riwayat:rw,stream:true})});
+    var ct=String(r.headers.get('content-type')||'');
+    if(ct.indexOf('text/event-stream')<0||!r.body||!r.body.getReader){var d=await r.json();return d&&d.ok?{ok:true,teks:d.jawaban,mesin:d.mesin,sisa:d.sisa,utuh:true}:{ok:false,pesan:(d&&d.pesan)||'AI tidak bisa menjawab.'}}
+    var rd=r.body.getReader(),dec=new TextDecoder(),buf='',all='',fin=null,err='';
+    for(;;){
+      var x=await rd.read();if(x.done)break;
+      buf+=dec.decode(x.value,{stream:true});
+      var i;while((i=buf.indexOf('\n'))>=0){
+        var ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(ln.indexOf('data:')!==0)continue;
+        try{var o=JSON.parse(ln.slice(5));if(o.t){all+=o.t;onT(all)}else if(o.done)fin=o;else if(o.err)err=o.err}catch(e){}
+      }
+    }
+    if(all)return{ok:true,teks:all,mesin:fin&&fin.mesin,sisa:fin&&fin.sisa};
+    return{ok:false,pesan:err||'AI tidak memberi jawaban.'};
+  }finally{if(tm)clearTimeout(tm)}
+}
 async function aiKirim(q){
   var A=S.ai;q=String(q||'').trim();if(!q||A.busy)return;
-  A.msgs.push({r:'user',t:q});A.busy=true;aiRefresh();
-  var ans=null,src='';
+  A.msgs.push({r:'user',t:q});A.busy=true;
+  var l=aiLocal(q),LS='Jawaban dari panduan bawaan dasbor. Aturan bisa berubah, cek DJP untuk keputusan penting.';
   if(A.pakai&&A.claude){
-    try{var d=await aiClaude(q);if(d&&d.ok){ans=d.jawaban;src='Dijawab '+(d.mesin||'AI')+(d.sisa!=null?' ('+d.sisa+' pertanyaan tersisa hari ini)':'')+'. Bukan nasihat pajak resmi.'}else if(d&&d.pesan){src=d.pesan}}catch(e){src='AI tidak terjangkau, memakai jawaban lokal.'}
+    /* jawaban cepat dari panduan bawaan langsung tampil, lalu diganti jawaban AI begitu teks pertama tiba */
+    var m={r:'ai',t:l||'Sedang menjawab…',src:l?'Jawaban cepat dari panduan bawaan. AI sedang menyusun jawaban yang lebih lengkap…':'Menghubungi AI…',wait:true};
+    A.msgs.push(m);aiRefresh();
+    try{
+      var h=await aiStream(q,function(t){m.t=t;m.wait=false;m.src='AI sedang menulis…';aiRefresh()});
+      if(h.ok){m.t=h.teks;m.src='Dijawab '+(h.mesin||'AI')+(h.sisa!=null?' ('+h.sisa+' pertanyaan tersisa hari ini)':'')+'. Bukan nasihat pajak resmi.'}
+      else if(l){m.src=(h.pesan?h.pesan+' ':'')+LS}
+      else{m.t='Maaf, AI belum bisa menjawab sekarang. '+(h.pesan||'')+' Coba lagi sebentar.';m.src=''}
+    }catch(e){
+      if(l)m.src=(e&&e.name==='AbortError'?'AI terlalu lama menjawab. ':'AI tidak terjangkau. ')+LS;
+      else{m.t='AI tidak terjangkau atau terlalu lama menjawab. Coba lagi sebentar.';m.src=''}
+    }
+    delete m.wait;A.busy=false;aiRefresh();return;
   }
-  if(!ans){var l=aiLocal(q);if(l){ans=l;src=(src?src+' ':'')+'Jawaban dari panduan bawaan dasbor. Aturan bisa berubah, cek DJP untuk keputusan penting.'}}
-  if(!ans){ans='Saya belum punya jawaban pasti untuk pertanyaan itu. Coba tulis dengan kata kunci seperti PPN, PPh 21, PPh 23, PKP, UMKM, SPT, denda, atau tanyakan angka usaha seperti penjualan, laba, piutang.'+(A.claude?'':' Untuk pertanyaan bebas, aktifkan AI (lihat petunjuk di bawah).');src=src||''}
+  var ans=null,src='';
+  if(l){ans=l;src=LS}
+  if(!ans){ans='Saya belum punya jawaban pasti untuk pertanyaan itu. Coba tulis dengan kata kunci seperti PPN, PPh 21, PPh 23, PKP, UMKM, SPT, denda, atau tanyakan angka usaha seperti penjualan, laba, piutang.'+(A.claude?'':' Untuk pertanyaan bebas, aktifkan AI (lihat petunjuk di bawah).')}
   A.msgs.push({r:'ai',t:ans,src:src});A.busy=false;aiRefresh();
 }
 function viewAiKonsul(){

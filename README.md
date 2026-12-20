@@ -322,3 +322,7 @@ Tampilan masuk dirancang ulang: panel kiri berisi ringkasan fitur dan jaminan ke
 ## Laporan baru di menu Laporan
 
 Delapan laporan ditambahkan (bisa dilihat, diunduh PDF dan CSV): *Rekap Biaya KOL dan Affiliate*, *Kinerja Kampanye KOL (ROI)*, *Hutang Fee dan Komisi KOL* (kelompok KOL dan Affiliate), *Rincian Biaya Marketplace per Saluran*, *Status Jurnal Marketplace dan Saldo 1280*, *Analisis ROI Promosi* (kelompok Marketing), *Daftar Jurnal Penyesuaian dan Pembalik* (Accounting), dan *Penjualan Reseller per Reseller* (Penjualan). Laporan terdaftar lewat `rxAdd()` di `src/js/10zb-laporan-baru.js` (`RPT_EXT`, dipanggil dari `buildReport`). Tes 56.
+
+## Konsultan AI lebih responsif (streaming)
+
+Edge Function `konsultan-ai` mengirim jawaban bertahap (Server-Sent Events, `stream:true`), memakai pengaturan pikir-singkat Gemini (`thinkingLevel: minimal`, otomatis diulang tanpa pengaturan bila ditolak), dan tidak lagi memanggil daftar model di setiap pertanyaan (model yang terakhir berhasil diingat, daftar baru diambil hanya bila model ditolak 404). Di dasbor, jawaban cepat dari panduan bawaan langsung tampil lalu diganti teks AI begitu potongan pertama tiba; bila AI gagal atau lebih dari 40 detik, jawaban panduan tetap dipakai. Tes 57.

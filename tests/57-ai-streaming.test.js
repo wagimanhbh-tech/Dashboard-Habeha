@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#aikonsul'});
+await pg.waitForTimeout(700);
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+let mode='ok';
+await pg.route('**/functions/v1/konsultan-ai',async r=>{
+ if(mode==='ok')return r.fulfill({status:200,contentType:'text/event-stream',body:'data: {"t":"Wajib PKP bila omzet "}\n\ndata: {"t":"lebih dari Rp4,8 miliar."}\n\ndata: {"done":true,"sisa":28,"mesin":"Gemini"}\n\n'});
+ if(mode==='err')return r.fulfill({status:200,contentType:'text/event-stream',body:'data: {"err":"Gemini sedang tidak bisa dihubungi (kode 429)."}\n\n'});
+ return r.fulfill({status:403,contentType:'application/json',body:JSON.stringify({ok:false,pesan:'Batas harian tercapai.'})})});
+await pg.evaluate(()=>{const S=window.__T.S;S.apps={url:'https://abc.supabase.co',key:'k'};S.ai.claude=true;S.ai.mesin='Gemini';S.ai.pakai=true;location.hash='#aikonsul'});
+await pg.waitForTimeout(600);
+const tanya=async(q,w)=>{await pg.fill('#aiQ',q);await pg.keyboard.press('Enter');await pg.waitForTimeout(w||700);return pg.evaluate(()=>document.getElementById('aiChat').innerText)};
+let t=await tanya('Kapan wajib jadi PKP?');
+chk('AI streaming tampil lengkap',/Wajib PKP bila omzet lebih dari Rp4,8 miliar\./.test(t));
+chk('keterangan Dijawab Gemini + sisa',/Dijawab Gemini \(28 pertanyaan tersisa/.test(t));
+chk('tidak ada sisa teks "menghubungi"',!/AI sedang menulis|Menghubungi AI/.test(t));
+mode='err';t=await tanya('apa sanksi telat lapor SPT');
+chk('galat AI: jawaban panduan bawaan tetap ada',/Rp100\.000/.test(t)&&/kode 429/.test(t));
+mode='403';t=await tanya('apa itu pph final umkm');
+chk('ditolak 403: pesan tampil, tidak menggantung',/Batas harian tercapai/.test(t));
+chk('tombol kirim tidak terkunci',await pg.evaluate(()=>!window.__T.S.ai.busy));
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();
