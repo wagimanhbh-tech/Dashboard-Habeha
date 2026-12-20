@@ -18,6 +18,42 @@ Aturan:
 - Beri langkah konkret yang bisa dikerjakan di dasbor bila relevan.
 - Jawaban maksimal sekitar 250 kata.`;
 
+// Daftar model Gemini diambil dari Google supaya tidak rusak ketika model lama dihapus.
+let MODEL_OK = "";
+let DAFTAR: string[] = [];
+let DAFTAR_T = 0;
+const CADANGAN = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+const ver = (n: string) => (n.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? "0").split(".").map(Number);
+async function modelGemini(gkey: string): Promise<string[]> {
+  const pilih = Deno.env.get("GEMINI_MODEL");
+  const out: string[] = [];
+  if (pilih) out.push(pilih);
+  if (MODEL_OK) out.push(MODEL_OK);
+  if (Date.now() - DAFTAR_T > 6 * 3600 * 1000) {
+    DAFTAR_T = Date.now();
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": gkey } });
+      if (r.ok) {
+        const d = await r.json();
+        const L = (d?.models ?? [])
+          .filter((m: any) => (m.supportedGenerationMethods ?? []).includes("generateContent"))
+          .map((m: any) => String(m.name ?? "").replace("models/", ""))
+          .filter((n: string) => /^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n));
+        L.sort((a: string, b: string) => {
+          const la = Number(a.endsWith("-lite")), lb = Number(b.endsWith("-lite"));
+          if (la !== lb) return la - lb; // model biasa dulu, lite belakangan
+          const va = ver(a), vb = ver(b);
+          for (let i = 0; i < 2; i++) if ((va[i] ?? 0) !== (vb[i] ?? 0)) return (vb[i] ?? 0) - (va[i] ?? 0);
+          return 0;
+        });
+        if (L.length) DAFTAR = L;
+      }
+    } catch { /* pakai cadangan */ }
+  }
+  for (const n of [...DAFTAR, ...CADANGAN]) if (!out.includes(n)) out.push(n);
+  return out;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ ok: false, pesan: "Metode tidak didukung." }, 405);
@@ -53,24 +89,29 @@ Deno.serve(async (req: Request) => {
   // Gemini (gratis) dipakai lebih dulu bila kuncinya ada; Claude menjadi cadangan.
   let gagal = "";
   if (gkey) {
-    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
-    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": gkey, "content-type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SISTEM }] },
-        contents: msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: 3000, temperature: 0.4 },
-      }),
-    }).catch(() => null);
-    if (g && g.ok) {
-      const d = await g.json().catch(() => null);
-      const teks = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? "").join("\n").trim();
-      if (teks) return json({ ok: true, jawaban: teks, sisa: izin.sisa, mesin: "Gemini" });
-      gagal = "Gemini tidak memberi jawaban.";
-    } else {
-      gagal = "Gemini sedang tidak bisa dihubungi" + (g ? " (kode " + g.status + (g.status === 429 ? ", batas gratis harian/menit tercapai" : "") + ")" : "") + ".";
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: SISTEM }] },
+      contents: msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+      generationConfig: { maxOutputTokens: 3000, temperature: 0.4 },
+    });
+    let dicoba = 0, kode = 0;
+    for (const model of await modelGemini(gkey)) {
+      if (dicoba++ >= 4) break;
+      const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "x-goog-api-key": gkey, "content-type": "application/json" }, body,
+      }).catch(() => null);
+      if (!g) { kode = 0; continue; }
+      kode = g.status;
+      if (g.ok) {
+        const d = await g.json().catch(() => null);
+        const teks = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? "").join("\n").trim();
+        if (teks) { MODEL_OK = model; return json({ ok: true, jawaban: teks, sisa: izin.sisa, mesin: "Gemini" }); }
+        continue;
+      }
+      if (g.status === 404 || g.status >= 500) { if (model === MODEL_OK) MODEL_OK = ""; continue; } // model dihapus atau sedang gangguan: coba berikutnya
+      break; // 400/401/403/429: ganti model tidak membantu
     }
+    gagal = "Gemini sedang tidak bisa dihubungi" + (kode ? " (kode " + kode + (kode === 429 ? ", batas gratis harian/menit tercapai" : kode === 400 || kode === 403 ? ", periksa kunci GEMINI_API_KEY" : "") + ")" : "") + ".";
     if (!key) return json({ ok: false, pesan: gagal + " Coba lagi nanti." }, 502);
   }
   const a = await fetch("https://api.anthropic.com/v1/messages", {
