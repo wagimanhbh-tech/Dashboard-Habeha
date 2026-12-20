@@ -1,4 +1,30 @@
-April sampai Juni','Juli sampai September','Oktober sampai Desember'];
+'+lkPct(gl.gross):'',LK.gold,LK.mut],
+    ['EBITDA',gl?rpShort(gl.ebitda):'-','Laba bersih + penyusutan',LK.teal,LK.mut],
+    ['Capaian target',fy.cap!=null?lkPct(fy.cap):'-',fy.target!=null?'Target '+rpShort(fy.target):'Belum ada Management Target',LK.blue,fy.cap!=null?(fy.cap>=1?LK.green:LK.red):LK.mut],
+    ['Pelanggan aktif',nf.format(fy.plg),nf.format(fy.baru)+' pelanggan baru, rata-rata '+rpShort(fy.avg)+'/faktur',LK.gold,LK.mut]];
+  K.forEach(function(k,i){lkKpi(s,40+(i%3)*300,80+Math.floor(i/3)*92,280,80,k[0],k[1],k[2],k[3],k[4])});
+  lkCard2(s,40,270,560,214,'Sorotan utama');lkBullets(s,56,312,528,lkInsights(R).slice(0,5),{size:11,gap:9});
+  lkCard2(s,620,270,300,214,'Posisi per '+fd(TODAY));
+  [['Kas dan bank',rpShort(R.pos.kas)],['Piutang beredar',rpShort(R.pos.piut)],['Hutang usaha',rpShort(R.pos.hut)],['Nilai persediaan',rpShort(R.pos.inv)],['Piutang lewat jatuh tempo',rpShort(R.pos.piutOd)]].forEach(function(r,i){lkTxt(s,636,314+i*32,170,r[0],{size:9.5,color:LK.mut,nowrap:true});lkTxt(s,780,313+i*32,124,r[1],{size:11.5,bold:true,color:LK.navy,align:'r',nowrap:true});lkLine(s,636,334+i*32,904,334+i*32,LK.line,.5)});
+  // 3. Kinerja per kuartal
+  s=add(lkSlide(LK.white));lkChrome(s,'Kinerja per Kuartal '+Y,'Pendapatan, target, laba bersih, dan margin',pg());
+  var QN=['Q1','Q2','Q3','Q4'],hasT=R.q.some(function(q){return q.target!=null});
+  lkCard2(s,40,76,430,196,hasT?'Pendapatan vs target':'Pendapatan per kuartal');
+  lkVBars(s,52,112,406,152,QN,[{v:R.q.map(function(q){return q.start?q.jual:null}),color:LK.teal}].concat(hasT?[{v:R.q.map(function(q){return q.target}),color:'#B7C3CE'}]:[]),{});
+  lkCard2(s,490,76,430,196,'Laba bersih per kuartal');
+  if(R.hasGL)lkVBars(s,502,112,406,152,QN,[{v:R.q.map(function(q){return q.start&&q.gl?q.gl.laba:null}),cols:R.q.map(function(q){return q.gl&&q.gl.laba<0?LK.red:LK.blue})}],{});
+  else lkTxt(s,510,170,400,'Belum ada data jurnal untuk menghitung laba.',{size:10,color:LK.mut,align:'c'});
+  var col=[{h:'Indikator',w:200},{h:'Q1',w:140,a:'r'},{h:'Q2',w:140,a:'r'},{h:'Q3',w:140,a:'r'},{h:'Q4',w:140,a:'r'},{h:'Tahun',w:120,a:'r'}];
+  function row(lbl,f,ff){var r=[lbl];R.q.forEach(function(q){r.push(q.start?f(q):'-')});r.push(ff(fy));return{c:r}}
+  lkTable(s,40,286,col,[row('Pendapatan',function(q){return rpShort(q.jual)},function(a){return rpShort(a.jual)}),
+    row('Target',function(q){return q.target!=null?rpShort(q.target):'-'},function(a){return a.target!=null?rpShort(a.target):'-'}),
+    row('Capaian target',function(q){return q.cap!=null?lkPct(q.cap):'-'},function(a){return a.cap!=null?lkPct(a.cap):'-'}),
+    row('Laba bersih',function(q){return q.gl?rpShort(q.gl.laba):'-'},function(a){return a.gl?rpShort(a.gl.laba):'-'}),
+    row('Margin laba bersih',function(q){return q.gl&&q.gl.margin!=null?lkPct(q.gl.margin):'-'},function(a){return a.gl&&a.gl.margin!=null?lkPct(a.gl.margin):'-'}),
+    row('Naik/turun vs kuartal lalu',function(q){return lkDtxt(q.qoq)},function(){return '-'}),
+    row('Naik/turun vs tahun lalu',function(q){return lkDtxt(q.yoy)},function(a){return lkDtxt(a.yoy)})],{rh:21,hh:23});
+  // 4-7 per kuartal
+  var RG=['Januari sampai Maret','April sampai Juni','Juli sampai September','Oktober sampai Desember'];
   R.q.forEach(function(q,qi){
     var s=add(lkSlide(LK.white));lkChrome(s,'Kuartal '+q.n+' '+Y,RG[qi]+(q.start&&!q.done?'  |  sedang berjalan':''),pg());
     if(!q.start){lkCard(s,40,90,880,380);lkTxt(s,40,260,880,'Kuartal ini belum berjalan.',{size:16,bold:true,color:LK.mut,align:'c',nowrap:true});return}
@@ -3118,6 +3144,293 @@ genData=function(){
   d.pnjres=[];
   return d;
 };
+/* ===== KOL, Influencer, dan Affiliate: data, kampanye, biaya, pembayaran, dan komisi dari marketplace ===== */
+BN_ICON.kol='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1M19 4v4M17 6h4';
+TSUB.kol=[['Ringkasan',['koldash']],['Data',['koldata','kolkamp']],['Biaya',['kolbiaya','kolmp']]];
+TF.koldash='p';TF.kolbiaya='p';TF.kolmp='p';TF.koldata='';TF.kolkamp='';
+var KOL_TIPE=['KOL / Influencer','Affiliate','Live Host','Brand Ambassador','Endorser Lainnya'],KOL_PLAT=['TikTok','Instagram','YouTube','Shopee','Lazada','Facebook','Lainnya'];
+var KOL_JENIS={'Fee Tetap':'6830','Komisi Penjualan':'6840','Bonus / Insentif':'6830','Sampel / Endorse Barang':'6850','Biaya Lain':'6830'};
+var KOL_SHEETS=['KolData','KolKampanye','KolBiaya'];
+function kD(k){return S.data[k]||(S.data[k]=[])}
+/* Menambahkan akun baru (bagan akun bawaan) ke sheet Akun bila belum ada, agar laporan keuangan menggolongkan dengan benar. */
+function akunBaruRows(kodes){
+  if(!S.data.akun||!S.data.akun.length)return[];
+  var have=acctMap(S.data.akun),out=[];
+  kodes.forEach(function(k){if(have[k])return;var c=COA.find(function(x){return x[0]===k});if(c)out.push({kode:c[0],nama:c[1],tipe:c[2],normal:c[3]})});
+  return out.length?[['Akun',out]]:[];
+}
+function kolMissingBanner(){
+  return nxMissing(KOL_SHEETS)?'<section class="card s12"><h2>Sheet KOL dan Affiliate belum ada</h2><p class="hint">Datanya disimpan di sheet <b>KolData</b>, <b>KolKampanye</b>, dan <b>KolBiaya</b>. Sheet lain tidak diubah.</p><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="'+KOL_SHEETS.join(',')+'"'+(S.busy?' disabled':'')+'>Buat sheet KOL</button></div></section>':'';
+}
+function kolAktif(){return kD('koldata').filter(function(x){return String(x.status||'Aktif').toLowerCase()!=='nonaktif'})}
+function kolBy(kode){return kD('koldata').find(function(x){return x.kode===kode})}
+function kolSisa(b){return Math.max(0,b.jumlah-(b.pphJml||0)-(b.dibayar||0))}
+function kolMpAgg(from,to){
+  var by={},tot={omzet:0,admin:0,lain:0,aff:0,cair:0,n:0,belum:0};
+  (S.data.mpc||[]).forEach(function(x){
+    var d=pdate(x.tgl);if(!d||(from&&d<from)||(to&&d>=to))return;
+    var k=x.ch+'|'+(x.toko||''),o=by[k]||(by[k]={ch:x.ch,toko:x.toko||'',omzet:0,admin:0,lay:0,aff:0,cair:0,n:0,belum:0});
+    var af=x.aff||0;o.omzet+=x.omzet;o.admin+=x.admin;o.lay+=x.lain-af;o.aff+=af;o.cair+=x.cair;o.n++;if(!x.jr)o.belum++;
+    tot.omzet+=x.omzet;tot.admin+=x.admin;tot.lain+=x.lain-af;tot.aff+=af;tot.cair+=x.cair;tot.n++;if(!x.jr)tot.belum++;
+  });
+  return{rows:Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.aff-a.aff}),tot:tot};
+}
+function kolBiayaIn(from,to){return kD('kolbiaya').filter(function(b){return(!from||b.tgl>=from)&&(!to||b.tgl<to)})}
+/* ---------- Ringkasan ---------- */
+function viewKolDash(){
+  var r=range(),B=kolBiayaIn(r[0],r[1]),M=kolMpAgg(r[0],r[1]),manual=sum(B,function(b){return b.jumlah}),aff=M.tot.aff,hut=sum(kD('kolbiaya'),kolSisa);
+  var kamp=kD('kolkamp').filter(function(k){return k.tgl&&(!r[0]||k.tgl>=r[0])&&(!r[1]||k.tgl<r[1])}),om=sum(kamp,function(k){return k.omzet}),bk=sum(kamp,function(k){return k.fee+k.sampel});
+  var kp='<div class="s12"><div class="kpis">'+kpi('Biaya KOL dan affiliate',rp(manual+aff),'<span>'+periodName()+'</span>')+kpi('Dicatat manual',rp(manual),'<span>Fee, komisi, sampel</span>')+kpi('Komisi affiliate marketplace',rp(aff),'<span>Dari import pencairan</span>')+kpi('Belum dibayar',rp(hut),'<span>Hutang ke KOL (akun 2700)</span>',hut>0)+kpi('ROI kampanye',bk>0?dec(om/bk)+'x':'-','<span>Omzet hasil '+rpShort(om)+' dari biaya '+rpShort(bk)+'</span>')+'</div></div>';
+  var by={};B.forEach(function(b){var o=by[b.kode]||(by[b.kode]={kode:b.kode,nama:b.nama,biaya:0,sisa:0,n:0,omzet:0});o.biaya+=b.jumlah;o.sisa+=kolSisa(b);o.n++});
+  kD('kolkamp').forEach(function(k){if(by[k.kode]&&k.tgl&&(!r[0]||k.tgl>=r[0])&&(!r[1]||k.tgl<r[1]))by[k.kode].omzet+=k.omzet});
+  var rows=Object.keys(by).map(function(k){return by[k]});
+  var cols=[{k:'n',l:'KOL / Affiliate',v:function(x){return x.nama},f:function(x){return'<b>'+esc(x.nama)+'</b><br><small class="dim">'+esc(x.kode)+'</small>'}},{k:'c',l:'Transaksi',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'b',l:'Total biaya',al:'r',n:1,v:function(x){return x.biaya},f:function(x){return rp(x.biaya)}},{k:'s',l:'Belum dibayar',al:'r',n:1,v:function(x){return x.sisa},f:function(x){return x.sisa>0?'<b style="color:var(--warn)">'+rp(x.sisa)+'</b>':'-'}},
+    {k:'o',l:'Omzet hasil kampanye',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return x.omzet?rp(x.omzet):'-'}},{k:'r',l:'ROI',al:'r',n:1,v:function(x){return x.biaya?x.omzet/x.biaya:0},f:function(x){return x.omzet&&x.biaya?dec(x.omzet/x.biaya)+'x':'-'}}];
+  return'<div class="grid">'+kolMissingBanner()+kp+'<section class="card s12"><h2>Biaya per KOL dan affiliate</h2>'+table('koldash',cols,rows,{empty:'Belum ada biaya pada periode ini. Catat di Biaya dan Pembayaran.'})+'<p class="hint" style="margin-top:8px">Biaya manual dijurnal ke akun 6830, 6840, atau 6850 dan masuk Laba Rugi. Komisi affiliate dari import marketplace dijurnal lewat menu Penjualan Marketplace > Jurnal Marketplace (akun 6840).</p></section></div>';
+}
+/* ---------- Data KOL ---------- */
+function viewKolData(){
+  var opt=function(a){return a.map(function(x){return'<option>'+esc(x)+'</option>'}).join('')};
+  var form=formCard('kolDataForm','Tambah KOL atau affiliate',
+    inp('kdNama','Nama','required autocomplete="off"','wide')+sel('kdTipe','Tipe',opt(KOL_TIPE))+sel('kdPlat','Platform utama',opt(KOL_PLAT))+inp('kdAkun','Akun sosmed / username','autocomplete="off"')+inp('kdHp','No HP / WhatsApp','autocomplete="off"')+
+    inp('kdRek','Rekening (bank, nomor, atas nama)','autocomplete="off"','wide')+inp('kdNpwp','NPWP (bila ada)','autocomplete="off"')+inp('kdFee','Tarif fee standar (Rp)','type="number" min="0" step="1" value="0"')+inp('kdKom','Komisi (% dari penjualan)','type="number" min="0" step="0.1" value="0"')+inp('kdRef','Kode referral / voucher','autocomplete="off"')+inp('kdCat','Catatan','autocomplete="off"','wide'),
+    'Simpan','Tarif dan komisi hanya sebagai acuan; nilai sebenarnya diisi per kampanye dan per biaya.','s12');
+  var cols=[{k:'k',l:'Kode',v:function(x){return x.kode},nw:1},{k:'n',l:'Nama',v:function(x){return x.nama},f:function(x){return'<b>'+esc(x.nama)+'</b><br><small class="dim">'+esc(x.akun||'')+'</small>'}},{k:'t',l:'Tipe',v:function(x){return x.tipe}},{k:'p',l:'Platform',v:function(x){return x.platform}},
+    {k:'f',l:'Tarif fee',al:'r',n:1,v:function(x){return x.tarifFee},f:function(x){return rp(x.tarifFee||0)}},{k:'km',l:'Komisi',al:'r',n:1,v:function(x){return x.komisi},f:function(x){return dec(x.komisi||0)+'%'}},{k:'r',l:'Kode referral',v:function(x){return x.ref}},
+    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return chip(x.status||'Aktif',String(x.status||'Aktif').toLowerCase()==='nonaktif'?'warn':'ok')}}];
+  return'<div class="grid">'+kolMissingBanner()+form+'<section class="card s12"><h2>Daftar KOL dan affiliate</h2>'+table('koldata',cols,kD('koldata'),{empty:'Belum ada data.'})+'</section></div>';
+}
+function onKolData(){
+  var nama=v('kdNama').trim();if(!nama)return fail('kolDataForm','Isi nama.');
+  if(!mkReady('kolDataForm',['KolData']))return;
+  if(kD('koldata').some(function(x){return String(x.nama).toLowerCase()===nama.toLowerCase()}))return fail('kolDataForm','Nama itu sudah ada.');
+  commit('kolDataForm',{appends:[['KolData',[{kode:nextNo(kD('koldata'),'kode','KOL-',3),nama:nama,tipe:v('kdTipe'),platform:v('kdPlat'),akun:v('kdAkun').trim(),hp:v('kdHp').trim(),rek:v('kdRek').trim(),npwp:v('kdNpwp').trim(),tarifFee:Math.max(0,Math.round(num(v('kdFee')))),komisi:Math.max(0,parseFloat(v('kdKom'))||0),ref:v('kdRef').trim(),status:'Aktif',cat:v('kdCat').trim()}]]],ok:nama+' tersimpan.'});
+}
+/* ---------- Kampanye ---------- */
+var KOL_ST=['Rencana','Berjalan','Selesai','Batal'];
+function kolOpts(){return kolAktif().map(function(k){return'<option value="'+esc(k.kode)+'">'+esc(k.nama)+' ('+esc(k.tipe||'')+')</option>'}).join('')}
+function viewKolKamp(){
+  var br=(S.data.brand||[]).map(function(b){return'<option value="'+esc(b.nama)+'">'}).join('');
+  var form=formCard('kolKampForm','Buat kampanye atau kontrak',
+    sel('kkKol','KOL / affiliate',kolOpts(),'wide')+inp('kkNama','Nama kampanye','required autocomplete="off"','wide')+inp('kkMulai','Mulai','type="date" required value="'+iso(TODAY)+'"')+inp('kkSelesai','Selesai','type="date"')+
+    '<label for="kkBrand">Brand<input id="kkBrand" list="kkBrandL" autocomplete="off"><datalist id="kkBrandL">'+br+'</datalist></label>'+inp('kkDeliv','Deliverable (mis. 3 video, 5 story)','autocomplete="off"')+
+    inp('kkFee','Fee tetap (Rp)','type="number" min="0" step="1" value="0"')+inp('kkKom','Komisi (%)','type="number" min="0" step="0.1" value="0"')+inp('kkSampel','Nilai sampel produk (Rp)','type="number" min="0" step="1" value="0"')+inp('kkLink','Link konten / brief','autocomplete="off"','wide'),
+    'Simpan kampanye','Kontrak hanya mencatat kesepakatan. Biaya baru masuk jurnal setelah dicatat di Biaya dan Pembayaran.','s12');
+  var upd=formCard('kolKampUpd','Perbarui hasil kampanye',
+    sel('kuNo','Kampanye',kD('kolkamp').map(function(k){return'<option value="'+esc(k.no)+'">'+esc(k.no)+' - '+esc(k.kampanye)+' ('+esc(k.nama)+')</option>'}).join(''),'wide')+sel('kuSt','Status',KOL_ST.map(function(s){return'<option>'+s+'</option>'}).join(''))+inp('kuOm','Omzet hasil (Rp)','type="number" min="0" step="1"'),
+    'Perbarui','Omzet hasil dipakai menghitung ROI kampanye di Ringkasan.','s12');
+  var cols=[{k:'no',l:'No',v:function(x){return x.no},nw:1},{k:'k',l:'Kampanye',v:function(x){return x.kampanye},f:function(x){return'<b>'+esc(x.kampanye)+'</b><br><small class="dim">'+esc(x.nama)+(x.brand?' | '+esc(x.brand):'')+'</small>'}},{k:'t',l:'Periode',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))+(x.selesai?' s.d. '+esc(fd(x.selesai)):'')}},
+    {k:'f',l:'Fee',al:'r',n:1,v:function(x){return x.fee},f:function(x){return rp(x.fee)}},{k:'km',l:'Komisi',al:'r',n:1,v:function(x){return x.komisi},f:function(x){return dec(x.komisi||0)+'%'}},{k:'o',l:'Omzet hasil',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return x.omzet?rp(x.omzet):'-'}},
+    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return chip(x.status||'Rencana',x.status==='Selesai'?'ok':x.status==='Batal'?'crit':'warn')}}];
+  return'<div class="grid">'+kolMissingBanner()+form+upd+'<section class="card s12"><h2>Daftar kampanye</h2>'+table('kolkamp',cols,kD('kolkamp').slice().sort(function(a,b){return b.tgl-a.tgl}),{empty:'Belum ada kampanye.'})+'</section></div>';
+}
+function onKolKamp(){
+  var kode=v('kkKol'),k=kolBy(kode),nama=v('kkNama').trim(),tgl=pdate(v('kkMulai'));
+  if(!k||!nama||!tgl)return fail('kolKampForm','Pilih KOL dan isi nama kampanye serta tanggal mulai.');
+  if(!mkReady('kolKampForm',['KolKampanye']))return;
+  commit('kolKampForm',{appends:[['KolKampanye',[{no:nextNo(kD('kolkamp'),'no','KMP-'+TODAY.getFullYear()+'-',3),tgl:tgl,selesai:pdate(v('kkSelesai')),kode:kode,nama:k.nama,brand:v('kkBrand').trim(),kampanye:nama,deliv:v('kkDeliv').trim(),fee:Math.max(0,Math.round(num(v('kkFee')))),komisi:Math.max(0,parseFloat(v('kkKom'))||0),sampel:Math.max(0,Math.round(num(v('kkSampel')))),omzet:0,status:'Rencana',link:v('kkLink').trim(),cat:''}]]],ok:'Kampanye tersimpan.'});
+}
+function onKolKampUpd(){
+  var k=kD('kolkamp').find(function(x){return x.no===v('kuNo')});if(!k)return fail('kolKampUpd','Pilih kampanye.');
+  if(!mkReady('kolKampUpd',['KolKampanye']))return;
+  var ups=[{sheet:'KolKampanye',obj:k,field:'status',value:v('kuSt')}];if(v('kuOm')!=='')ups.push({sheet:'KolKampanye',obj:k,field:'omzet',value:Math.max(0,Math.round(num(v('kuOm'))))});
+  commit('kolKampUpd',{updates:ups,ok:'Kampanye '+k.no+' diperbarui.'});
+}
+/* ---------- Biaya dan pembayaran ---------- */
+function kolPphSaran(){
+  var j=v('kbPph'),bruto=Math.round(num(v('kbJml')));
+  var p=j==='PPh 23'?0.02:j==='PPh 21'?0.025:0;
+  var el=$('kbPphJml');if(el)el.value=p?Math.round(bruto*p):0;
+}
+function viewKolBiaya(){
+  var r=range(),B=kolBiayaIn(r[0],r[1]).slice().sort(function(a,b){return b.tgl-a.tgl||(a.no<b.no?1:-1)});
+  var gud=gudangList(S.data);
+  var form=formCard('kolBiayaForm','Catat biaya KOL atau affiliate',
+    sel('kbKol','KOL / affiliate',kolOpts(),'wide')+inp('kbTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+
+    sel('kbKamp','Kampanye (opsional)','<option value="">-</option>'+kD('kolkamp').map(function(k){return'<option value="'+esc(k.no)+'">'+esc(k.no)+' - '+esc(k.kampanye)+'</option>'}).join(''))+
+    sel('kbJenis','Jenis biaya',Object.keys(KOL_JENIS).map(function(j){return'<option>'+j+'</option>'}).join(''))+inp('kbJml','Jumlah bruto (Rp)','type="number" min="0" step="1"')+
+    sel('kbPph','Pemotongan pajak','<option value="">Tidak ada</option><option>PPh 23</option><option>PPh 21</option>')+inp('kbPphJml','PPh dipotong (Rp)','type="number" min="0" step="1" value="0"')+
+    sel('kbBrg','Barang sampel (khusus jenis Sampel)','<option value="">-</option>'+S.data.stok.map(function(s){return'<option value="'+esc(s.kode)+'">'+esc(s.nama)+' (stok '+nf.format(s.stok)+')</option>'}).join(''),'wide')+
+    inp('kbQty','Qty sampel','type="number" min="1" step="1" value="1"')+sel('kbGud','Gudang sampel',gud.map(function(g){return'<option>'+esc(g)+'</option>'}).join(''))+inp('kbKet','Keterangan','autocomplete="off"','wide'),
+    'Simpan biaya','Fee dan komisi: beban (6830 atau 6840) didebit, PPh yang dipotong dan hutang ke KOL (2700) dikredit. Sampel: beban 6850 didebit sebesar HPP, persediaan (1400) dikredit, stok berkurang. Saran PPh hanya perkiraan: PPh 23 sebesar 2%, PPh 21 sebesar 2,5% dari bruto (5% atas 50% penghasilan); sesuaikan dengan ketentuan yang berlaku.','s12');
+  var out=kD('kolbiaya').filter(function(b){return kolSisa(b)>0.5});
+  var pay=formCard('kolBayarForm','Bayar KOL atau affiliate',
+    sel('kyNo','Biaya yang dibayar',out.map(function(b){return'<option value="'+esc(b.no)+'">'+esc(b.no)+' - '+esc(b.nama)+' - sisa '+rp(kolSisa(b))+'</option>'}).join(''),'wide')+inp('kyTgl','Tanggal bayar','type="date" required value="'+iso(TODAY)+'"')+inp('kyJml','Jumlah dibayar (Rp, kosong = seluruh sisa)','type="number" min="0" step="1"')+
+    sel('kyAkun','Dibayar dari',cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.nama)+'</option>'}).join('')),
+    'Catat pembayaran','Hutang KOL (2700) didebit, kas atau bank dikredit, dan kas keluar tercatat.','s12');
+  var cols=[{k:'t',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'no',l:'No',v:function(x){return x.no},nw:1},{k:'n',l:'KOL / affiliate',v:function(x){return x.nama},f:function(x){return'<b>'+esc(x.nama)+'</b>'+(x.kampanye?'<br><small class="dim">'+esc(x.kampanye)+'</small>':'')}},
+    {k:'j',l:'Jenis',v:function(x){return x.jenis}},{k:'b',l:'Bruto',al:'r',n:1,v:function(x){return x.jumlah},f:function(x){return rp(x.jumlah)}},{k:'p',l:'PPh',al:'r',n:1,v:function(x){return x.pphJml},f:function(x){return x.pphJml?rp(x.pphJml)+'<br><small class="dim">'+esc(x.pph)+'</small>':'-'}},
+    {k:'d',l:'Dibayar',al:'r',n:1,v:function(x){return x.dibayar},f:function(x){return rp(x.dibayar||0)}},{k:'s',l:'Sisa',al:'r',n:1,v:function(x){return kolSisa(x)},f:function(x){return kolSisa(x)>0.5?'<b style="color:var(--warn)">'+rp(kolSisa(x))+'</b>':chip('Lunas','ok')}},{k:'jr',l:'Jurnal',v:function(x){return x.jr},nw:1}];
+  return'<div class="grid">'+kolMissingBanner()+form+pay+'<section class="card s12"><h2>Riwayat biaya ('+periodName()+')</h2>'+table('kolbiaya',cols,B,{empty:'Belum ada biaya pada periode ini.'})+'</section></div>';
+}
+function onKolBiaya(){
+  var k=kolBy(v('kbKol')),tgl=pdate(v('kbTgl')),jenis=v('kbJenis'),ket=v('kbKet').trim();
+  if(!k||!tgl)return fail('kolBiayaForm','Pilih KOL dan isi tanggal.');
+  if(!mkReady('kolBiayaForm',['KolBiaya']))return;
+  var no=nextNo(kD('kolbiaya'),'no','KB-'+TODAY.getFullYear()+'-',4),ups=[],apps=[],bruto,akunB=KOL_JENIS[jenis]||'6830',lines,ketJ='Biaya '+jenis+' '+k.nama+' ('+no+')'+(ket?' - '+ket:'');
+  if(jenis==='Sampel / Endorse Barang'){
+    var s=stokOf(v('kbBrg')),q=Math.floor(+v('kbQty')||0),g=v('kbGud')||GUDANG0;
+    if(!s)return fail('kolBiayaForm','Pilih barang sampel.');if(!(q>0))return fail('kolBiayaForm','Qty sampel harus lebih dari 0.');
+    if(q>s.stok)return fail('kolBiayaForm','Stok '+s.nama+' hanya '+nf.format(s.stok)+'.');
+    if(q>stokDi(s.kode,g))return fail('kolBiayaForm','Stok '+s.nama+' di '+g+' hanya '+nf.format(stokDi(s.kode,g))+'.');
+    bruto=Math.round(q*s.hpp);if(!(bruto>0))return fail('kolBiayaForm','HPP barang belum terisi.');
+    ups.push({sheet:'Stok',obj:s,field:'stok',value:s.stok-q});apps.push(['Mutasi',[mutObj(no,'Pengeluaran',s.kode,g,-q,'Sampel KOL '+k.nama+' ('+no+')',tgl)]]);
+    lines=[['6850',bruto,0],['1400',0,bruto]];ket=(ket?ket+' | ':'')+s.nama+' x'+q;
+    apps.push(['KolBiaya',[{tgl:tgl,no:no,kode:k.kode,nama:k.nama,kampanye:v('kbKamp'),jenis:jenis,jumlah:bruto,pph:'',pphJml:0,dibayar:bruto,sumber:'Manual',ket:ket,jr:''}]]);
+  }else{
+    bruto=Math.round(num(v('kbJml')));if(!(bruto>0))return fail('kolBiayaForm','Isi jumlah biaya.');
+    var pj=v('kbPph'),pp=Math.max(0,Math.min(bruto,Math.round(num(v('kbPphJml'))))),ak=pj==='PPh 21'?'2300':'2400';
+    if(!pj)pp=0;
+    lines=[[akunB,bruto,0],[ak,0,pp],['2700',0,bruto-pp]];
+    apps.push(['KolBiaya',[{tgl:tgl,no:no,kode:k.kode,nama:k.nama,kampanye:v('kbKamp'),jenis:jenis,jumlah:bruto,pph:pj,pphJml:pp,dibayar:0,sumber:'Manual',ket:ket,jr:''}]]);
+  }
+  var jl=jLines(tgl,ketJ,lines);apps.push(['Jurnal',jl]);
+  apps.find(function(a){return a[0]==='KolBiaya'})[1][0].jr=jl[0]?jl[0].no:'';
+  commit('kolBiayaForm',{appends:akunBaruRows([akunB,'2700']).concat(apps),updates:ups,ok:'Biaya '+no+' ('+rp(bruto)+') tercatat dan dijurnal.'});
+}
+function onKolBayar(){
+  var b=kD('kolbiaya').find(function(x){return x.no===v('kyNo')}),tgl=pdate(v('kyTgl')),ak=v('kyAkun');
+  if(!b||!tgl||!ak)return fail('kolBayarForm','Pilih biaya, tanggal, dan sumber dana.');
+  if(!mkReady('kolBayarForm',['KolBiaya']))return;
+  var sisa=kolSisa(b),jm=v('kyJml')===''?sisa:Math.round(num(v('kyJml')));
+  if(!(jm>0)||jm>sisa+0.5)return fail('kolBayarForm','Jumlah harus lebih dari 0 dan paling banyak '+rp(sisa)+'.');
+  var ket='Bayar '+b.nama+' ('+b.no+')';
+  commit('kolBayarForm',{appends:[['Kas',[{tgl:tgl,ket:ket,jenis:'Keluar',akun:accName(ak),jumlah:jm}]],['Jurnal',jLines(tgl,ket,[['2700',jm,0],[ak,0,jm]])]],updates:[{sheet:'KolBiaya',obj:b,field:'dibayar',value:(b.dibayar||0)+jm}],ok:'Pembayaran '+rp(jm)+' tercatat.'});
+}
+document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='kbPph'))kolPphSaran()});
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='kbJml')kolPphSaran()});
+/* ---------- Komisi dari marketplace ---------- */
+function viewKolMp(){
+  var r=range(),A=kolMpAgg(r[0],r[1]);
+  var ban=nxColBanner('MpCair','Kolom Komisi Affiliate dan No Jurnal diperlukan agar komisi affiliate tercatat terpisah dari biaya lain.');
+  var kp='<div class="s12"><div class="kpis">'+kpi('Komisi affiliate',rp(A.tot.aff),'<span>'+periodName()+'</span>')+kpi('Biaya admin marketplace',rp(A.tot.admin),'<span>Komisi platform</span>')+kpi('Biaya layanan dan lain',rp(A.tot.lain),'<span>Selain affiliate</span>')+kpi('Belum dijurnal',nf.format(A.tot.belum)+' baris','<span>Lihat Jurnal Marketplace</span>',A.tot.belum>0)+'</div></div>';
+  var cols=[{k:'c',l:'Saluran',v:function(x){return x.ch+x.toko},f:function(x){return'<b>'+esc(x.ch)+'</b>'+(x.toko?'<br><small class="dim">'+esc(x.toko)+'</small>':'')}},{k:'n',l:'Pesanan',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'o',l:'Omzet',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return rp(x.omzet)}},{k:'a',l:'Biaya admin',al:'r',n:1,v:function(x){return x.admin},f:function(x){return rp(x.admin)}},{k:'l',l:'Layanan dan lain',al:'r',n:1,v:function(x){return x.lay},f:function(x){return rp(x.lay)}},
+    {k:'f',l:'Komisi affiliate',al:'r',n:1,v:function(x){return x.aff},f:function(x){return x.aff?'<b>'+rp(x.aff)+'</b>':'-'}},{k:'p',l:'% affiliate',al:'r',n:1,v:function(x){return x.omzet?x.aff/x.omzet:0},f:function(x){return x.omzet?dec(x.aff/x.omzet*100)+'%':'-'}},{k:'d',l:'Dana cair',al:'r',n:1,v:function(x){return x.cair},f:function(x){return rp(x.cair)}},{k:'b',l:'Belum dijurnal',al:'r',n:1,v:function(x){return x.belum},f:function(x){return x.belum?chip(nf.format(x.belum),'warn'):chip('Selesai','ok')}}];
+  return'<div class="grid">'+ban+kp+'<section class="card s12"><h2>Rincian potongan marketplace per saluran</h2>'+table('kolmp',cols,A.rows,{empty:'Belum ada data pencairan pada periode ini. Import laporan penghasilan di Penjualan Marketplace > Pencairan Dana.'})+
+    '<p class="hint" style="margin-top:8px">Komisi affiliate dibaca dari kolom komisi afiliasi pada laporan penghasilan Shopee, TikTok Shop, dan Lazada bila tersedia. Bila laporan tidak punya kolom itu, nilainya nol dan biaya masuk ke layanan dan lain. Setelah import, buka Jurnal Marketplace untuk memposting ke akun 6840 (komisi affiliate), 6860 (admin), dan 6870 (layanan).</p></section></div>';
+}
+VIEWS.koldash=viewKolDash;VIEWS.koldata=viewKolData;VIEWS.kolkamp=viewKolKamp;VIEWS.kolbiaya=viewKolBiaya;VIEWS.kolmp=viewKolMp;
+/* ===== Jurnal Marketplace: memposting hasil import pencairan ke jurnal dengan rincian biaya terpisah ===== */
+TF.mpjurnal='p';
+S.mj=S.mj||{mode:'penuh'};
+var MJ_CAP=1500;
+function jrSeq(n){
+  var first=nextNo(S.data.jurnal,'no','JU-',4),m=/^(.*?)(\d+)$/.exec(first),out=[];
+  for(var i=0;i<n;i++)out.push(m[1]+String(+m[2]+i).padStart(m[2].length,'0'));
+  return out;
+}
+/* baris jurnal: nilai negatif otomatis pindah sisi */
+function jrRows(no,tgl,ket,list){
+  var out=[];list.forEach(function(x){var a=x[0],val=Math.round(x[1]),deb=x[2];if(!val)return;var d=(val>0)===!!deb;out.push({tgl:tgl,no:no,ket:ket,akun:a,debit:d?Math.abs(val):0,kredit:d?0:Math.abs(val)})});
+  return out;
+}
+function mjGroups(from,to){
+  var g={},skip=0;
+  (S.data.mpc||[]).forEach(function(x){
+    if(x.jr)return;var d=pdate(x.tgl);if(!d||(from&&d<from)||(to&&d>=to))return;
+    if(isClosed(S.data,d)){skip++;return}
+    var k=x.ch+'|'+(x.toko||'')+'|'+x.tgl,o=g[k]||(g[k]={ch:x.ch,toko:x.toko||'',tgl:x.tgl,d:d,rows:[],omzet:0,admin:0,lay:0,aff:0,cair:0});
+    var af=x.aff||0;o.rows.push(x);o.omzet+=x.omzet;o.admin+=x.admin;o.lay+=x.lain-af;o.aff+=af;o.cair+=x.cair;
+  });
+  var list=Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.ch+a.toko<b.ch+b.toko?-1:1)});
+  return{list:list,skip:skip};
+}
+function viewMpJurnal(){
+  var r=range(),G=mjGroups(r[0],r[1]),m=S.mj;
+  var ban=mpBanner()+nxColBanner('MpCair','Kolom Komisi Affiliate dan No Jurnal diperlukan agar pencairan tidak terposting dua kali.');
+  var gb=glBal(S.data.jurnal,null,null),saldo=gb['1280']?gb['1280'].d-gb['1280'].k:0;
+  var nRows=sum(G.list,function(x){return x.rows.length}),tot={o:sum(G.list,function(x){return x.omzet}),a:sum(G.list,function(x){return x.admin}),l:sum(G.list,function(x){return x.lay}),f:sum(G.list,function(x){return x.aff}),c:sum(G.list,function(x){return x.cair})};
+  var kp='<div class="s12"><div class="kpis">'+kpi('Belum dijurnal',nf.format(nRows)+' baris','<span>'+nf.format(G.list.length)+' jurnal harian, '+periodName()+'</span>',nRows>0)+kpi('Komisi affiliate',rp(tot.f),'<span>Akun 6840</span>')+kpi('Admin dan layanan',rp(tot.a+tot.l),'<span>Akun 6860 dan 6870</span>')+kpi('Saldo marketplace',rp(saldo),'<span>Akun 1280, belum ditarik</span>')+'</div></div>';
+  var cols=[{k:'t',l:'Tanggal',v:function(x){return x.tgl},nw:1},{k:'c',l:'Saluran',v:function(x){return x.ch+x.toko},f:function(x){return'<b>'+esc(x.ch)+'</b>'+(x.toko?'<br><small class="dim">'+esc(x.toko)+'</small>':'')}},{k:'n',l:'Pesanan',al:'r',n:1,v:function(x){return x.rows.length},f:function(x){return nf.format(x.rows.length)}},
+    {k:'o',l:'Omzet',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return rp(x.omzet)}},{k:'a',l:'Admin (6860)',al:'r',n:1,v:function(x){return x.admin},f:function(x){return rp(x.admin)}},{k:'l',l:'Layanan dan lain (6870)',al:'r',n:1,v:function(x){return x.lay},f:function(x){return rp(x.lay)}},
+    {k:'f',l:'Affiliate (6840)',al:'r',n:1,v:function(x){return x.aff},f:function(x){return rp(x.aff)}},{k:'d',l:'Dana cair (1280)',al:'r',n:1,v:function(x){return x.cair},f:function(x){return rp(x.cair)}}];
+  var form=formCard('mpJurnalForm','Posting jurnal pencairan marketplace',
+    sel('mjMode','Cara mencatat penjualan','<option value="penuh"'+(m.mode==='penuh'?' selected':'')+'>Penjualan belum dicatat: kredit Penjualan (4100)</option><option value="piutang"'+(m.mode==='piutang'?' selected':'')+'>Penjualan sudah dicatat sebagai piutang: kredit Piutang (1300)</option>','wide'),
+    nRows?'Posting '+nf.format(Math.min(nRows,MJ_CAP))+' baris':'Tidak ada yang perlu diposting',
+    'Satu jurnal per saluran, toko, dan tanggal cair. Debit: Saldo Marketplace 1280 sebesar dana cair, Biaya Admin 6860, Biaya Layanan dan Lain 6870, Komisi Affiliate 6840. Kredit: Penjualan 4100 atau Piutang 1300 sebesar jumlah seluruhnya. Pilih cara kedua bila penjualan marketplace sudah Anda catat di menu Penjualan agar tidak tercatat dua kali. HPP dan PPN tidak diposting dari sini. Baris yang sudah terposting ditandai di sheet MpCair dan tidak diposting ulang. Periode yang sudah ditutup buku dilewati'+(G.skip?' ('+G.skip+' baris dilewati sekarang)':'')+'. Satu kali posting memuat paling banyak '+nf.format(MJ_CAP)+' baris.','s12');
+  var tarik=formCard('mpTarikForm','Catat penarikan dana ke bank',
+    inp('mtTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+inp('mtJml','Jumlah ditarik (Rp)','type="number" min="1" step="1" required')+sel('mtAkun','Masuk ke rekening',cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.nama)+'</option>'}).join(''))+inp('mtKet','Keterangan (mis. Shopee Toko A)','autocomplete="off"'),
+    'Simpan penarikan','Bank didebit, Saldo Marketplace 1280 dikredit, dan kas masuk tercatat.','s12');
+  return'<div class="grid">'+ban+kp+(G.list.length?form:'<section class="card s12"><h2>Posting jurnal pencairan marketplace</h2><p class="hint">Semua pencairan pada periode ini sudah dijurnal atau belum diimpor. Import laporan penghasilan di Pencairan Dana.</p></section>')+
+    '<section class="card s12"><h2>Pratinjau jurnal yang akan dibuat</h2>'+table('mpjurnal',cols,G.list,{nosort:false,empty:'Tidak ada pencairan yang menunggu.'})+'</section>'+tarik+'</div>';
+}
+function onMpJurnal(){
+  var m=S.mj;m.mode=v('mjMode')||m.mode;
+  if(nxColMissing('MpCair'))return fail('mpJurnalForm','Kolom "No Jurnal" belum ada di sheet MpCair. Tekan "Tambah kolom otomatis" di atas dulu.');
+  var r=range(),G=mjGroups(r[0],r[1]),use=[],cnt=0;
+  for(var i=0;i<G.list.length;i++){if(cnt+G.list[i].rows.length>MJ_CAP&&use.length)break;use.push(G.list[i]);cnt+=G.list[i].rows.length}
+  if(!use.length)return fail('mpJurnalForm','Tidak ada pencairan yang perlu diposting pada periode ini.');
+  var nos=jrSeq(use.length),cr=m.mode==='piutang'?'1300':'4100',jr=[],ups=[];
+  use.forEach(function(g,i){
+    var total=g.cair+g.admin+g.lay+g.aff,ket='Pencairan '+g.ch+(g.toko?' '+g.toko:'')+' '+g.tgl+' ('+g.rows.length+' pesanan)';
+    jr=jr.concat(jrRows(nos[i],g.d,ket,[['1280',g.cair,1],['6860',g.admin,1],['6870',g.lay,1],['6840',g.aff,1],[cr,total,0]]));
+    g.rows.forEach(function(x){ups.push({sheet:'MpCair',obj:x,field:'jr',value:nos[i]})});
+  });
+  commit('mpJurnalForm',{appends:akunBaruRows(['1280','6860','6870','6840']).concat([['Jurnal',jr]]),updates:ups,ok:use.length+' jurnal pencairan diposting ('+cnt+' baris)'+(G.list.length>use.length?'. Masih ada sisa, tekan Posting lagi.':'.'),after:function(){renderView()}});
+}
+function onMpTarik(){
+  var tgl=pdate(v('mtTgl')),jm=Math.round(num(v('mtJml'))),ak=v('mtAkun');
+  if(!tgl||!(jm>0)||!ak)return fail('mpTarikForm','Isi tanggal, jumlah, dan rekening.');
+  var ket='Penarikan dana marketplace'+(v('mtKet').trim()?' - '+v('mtKet').trim():'');
+  commit('mpTarikForm',{appends:akunBaruRows(['1280']).concat([['Kas',[{tgl:tgl,ket:ket,jenis:'Masuk',akun:accName(ak),jumlah:jm}]],['Jurnal',jLines(tgl,ket,[[ak,jm,0],['1280',0,jm]])]]),ok:'Penarikan '+rp(jm)+' tercatat.'});
+}
+VIEWS.mpjurnal=viewMpJurnal;
+/* ===== Jurnal Pembalik (reversing entries) di menu Accounting ===== */
+TF.jurnalbalik='';
+var JP_JENIS=['Beban yang masih harus dibayar','Pendapatan yang masih harus diterima','Pendapatan diterima di muka','Biaya dibayar di muka','Penyesuaian lain'];
+var JP_HINT={'Beban yang masih harus dibayar':'Debit: akun beban (mis. 6xxx). Kredit: akun hutang (mis. 2100).','Pendapatan yang masih harus diterima':'Debit: Piutang (1300). Kredit: Penjualan (4100).','Pendapatan diterima di muka':'Debit: Penjualan (4100). Kredit: akun hutang/pendapatan diterima di muka.','Biaya dibayar di muka':'Debit: akun beban. Kredit: akun biaya dibayar di muka/aset.','Penyesuaian lain':'Isi debit dan kredit sesuai kebutuhan.'};
+function jpBalikOf(no){var k='Pembalik '+no;return S.data.jurnal.some(function(l){return String(l.ket||'').indexOf(k)===0})}
+function jpNextMonth(d){return new Date(d.getFullYear(),d.getMonth()+1,1)}
+function jpAll(){
+  var g={},ord=[];
+  S.data.jurnal.forEach(function(l){var e=g[l.no]||(g[l.no]={no:l.no,tgl:l.tgl,ket:l.ket,d:0,lines:[]});if(!g[l.no].lines.length)ord.push(e);e.lines.push(l);e.d+=l.debit});
+  return ord;
+}
+function viewJurnalBalik(){
+  var all=jpAll(),rev=all.filter(function(e){return/^Pembalik JU-/.test(e.ket||'')||/^Pembalik /.test(e.ket||'')});
+  var asli=all.filter(function(e){return!/^Pembalik /.test(e.ket||'')}).sort(function(a,b){return b.tgl-a.tgl||(a.no<b.no?1:-1)});
+  var belum=asli.filter(function(e){return!jpBalikOf(e.no)}).slice(0,300);
+  var future=rev.filter(function(e){return e.tgl>TODAY});
+  var kp='<div class="s12"><div class="kpis">'+kpi('Jurnal pembalik',nf.format(rev.length),'<span>sudah dibuat</span>')+kpi('Belum berlaku',nf.format(future.length),'<span>tanggalnya masih di depan</span>')+kpi('Jurnal bisa dibalik',nf.format(belum.length),'<span>belum punya pembalik</span>')+'</div></div>';
+  var aOpt=acctOptions('');
+  var buat=formCard('jpForm','Buat jurnal penyesuaian dengan pembalik otomatis',
+    sel('jpJenis','Jenis penyesuaian',JP_JENIS.map(function(j){return'<option>'+esc(j)+'</option>'}).join(''),'wide')+
+    inp('jpTgl','Tanggal penyesuaian (mis. akhir bulan)','type="date" required value="'+iso(new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0))+'"')+
+    inp('jpJml','Jumlah (Rp)','type="number" min="1" step="1" required')+
+    sel('jpDeb','Akun yang didebit','<option value="">Pilih akun</option>'+aOpt)+sel('jpKre','Akun yang dikredit','<option value="">Pilih akun</option>'+aOpt)+
+    inp('jpKet','Keterangan','required autocomplete="off" placeholder="mis. Listrik Desember belum dibayar"','wide')+
+    sel('jpAuto','Pembalik','<option value="1">Buat pembalik otomatis tanggal 1 bulan berikutnya</option><option value="0">Tanpa pembalik (jurnal penyesuaian saja)</option>','wide'),
+    'Simpan penyesuaian','Contoh: biaya listrik Desember Rp1.000.000 belum dibayar. Jurnal penyesuaian tanggal 31 Desember (beban naik, hutang naik), lalu tanggal 1 Januari otomatis dibalik supaya saat tagihan dibayar tidak tercatat dua kali. '+
+    'Petunjuk jenis terpilih: '+esc(JP_HINT[JP_JENIS[0]])+' Semua jenis: beban yang masih harus dibayar = debit beban, kredit hutang; pendapatan yang masih harus diterima = debit piutang, kredit penjualan; pendapatan diterima di muka = debit penjualan, kredit hutang; biaya dibayar di muka = debit beban, kredit aset.','s12');
+  var balik=formCard('jpRevForm','Balik jurnal yang sudah ada',
+    sel('jrNo','Jurnal yang dibalik','<option value="">Pilih jurnal</option>'+belum.map(function(e){return'<option value="'+esc(e.no)+'">'+esc(e.no+' | '+fd(e.tgl)+' | '+String(e.ket||'').slice(0,50)+' | '+rp(e.d))+'</option>'}).join(''),'wide')+
+    inp('jrTgl','Tanggal jurnal pembalik','type="date" required value="'+iso(jpNextMonth(TODAY))+'"'),
+    'Buat jurnal pembalik','Debit dan kredit ditukar, nilainya sama. Satu jurnal hanya bisa dibalik satu kali. Periode yang sudah ditutup buku ditolak.','s12');
+  var cols=[{k:'t',l:'Tanggal',v:function(e){return e.tgl},f:function(e){return esc(fd(e.tgl))},nw:1},{k:'n',l:'No Jurnal',v:function(e){return e.no},nw:1},{k:'k',l:'Keterangan',v:function(e){return e.ket}},{k:'j',l:'Jumlah',al:'r',n:1,v:function(e){return e.d},f:function(e){return rp(e.d)}},{k:'s',l:'Status',v:function(e){return e.tgl>TODAY?'Belum berlaku':'Berlaku'},f:function(e){return e.tgl>TODAY?chip('Belum berlaku','warn'):chip('Berlaku','ok')}}];
+  return'<div class="grid">'+kp+buat+balik+'<section class="card s12"><h2>Daftar jurnal pembalik</h2>'+table('jurnalbalik',cols,rev.sort(function(a,b){return b.tgl-a.tgl}),{empty:'Belum ada jurnal pembalik.'})+'</section></div>';
+}
+function onJpBuat(){
+  var tgl=pdate(v('jpTgl')),jm=Math.round(num(v('jpJml'))),d=v('jpDeb'),k=v('jpKre'),ket=v('jpKet').trim(),jenis=v('jpJenis');
+  if(!tgl||!(jm>0)||!d||!k||!ket)return fail('jpForm','Isi tanggal, jumlah, kedua akun, dan keterangan.');
+  if(d===k)return fail('jpForm','Akun debit dan kredit tidak boleh sama.');
+  var first=nextNo(S.data.jurnal,'no','JU-',4),m=/^(.*?)(\d+)$/.exec(first),no1=first,no2=m[1]+String(+m[2]+1).padStart(m[2].length,'0');
+  var kt='Penyesuaian - '+jenis+': '+ket,rows=jrRowsJp(no1,tgl,kt,[[d,jm,0],[k,0,jm]]),auto=v('jpAuto')==='1',tb=jpNextMonth(tgl);
+  if(auto)rows=rows.concat(jrRowsJp(no2,tb,'Pembalik '+no1+' ('+ket+')',[[d,0,jm],[k,jm,0]]));
+  commit('jpForm',{appends:[['Jurnal',rows]],ok:'Jurnal penyesuaian '+no1+' tersimpan'+(auto?', pembalik '+no2+' tanggal '+fd(tb)+'.':'.'),after:function(){renderView()}});
+}
+function jrRowsJp(no,tgl,ket,l){return l.map(function(x){return{tgl:tgl,no:no,ket:ket,akun:x[0],debit:x[1],kredit:x[2]}})}
+function onJpBalik(){
+  var no=v('jrNo'),tgl=pdate(v('jrTgl'));
+  if(!no||!tgl)return fail('jpRevForm','Pilih jurnal dan tanggal pembalik.');
+  if(jpBalikOf(no))return fail('jpRevForm','Jurnal '+no+' sudah pernah dibalik.');
+  var src=S.data.jurnal.filter(function(l){return l.no===no});
+  if(!src.length)return fail('jpRevForm','Jurnal tidak ditemukan.');
+  var nn=nextNo(S.data.jurnal,'no','JU-',4),ket='Pembalik '+no+' ('+String(src[0].ket||'').slice(0,80)+')';
+  commit('jpRevForm',{appends:[['Jurnal',src.map(function(l){return{tgl:tgl,no:nn,ket:ket,akun:l.akun,debit:l.kredit,kredit:l.debit}})]],ok:'Jurnal pembalik '+nn+' untuk '+no+' tersimpan.',after:function(){renderView()}});
+}
+VIEWS.jurnalbalik=viewJurnalBalik;
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -3472,7 +3785,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});

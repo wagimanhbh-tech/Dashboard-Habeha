@@ -1253,7 +1253,7 @@ var SCHEMA={
   Pesanan:{rows:20000,key:'pesanan',need:'no',cols:[['No Pesanan','no','str'],['Tanggal','tgl','date'],['Sales','sales','str'],['Divisi','divisi','str'],['Pelanggan','pelanggan','str'],['No HP','hp','str'],['Provinsi','prov','str'],['Kota','kota','str'],['Kecamatan','kec','str'],['Kode Pos','kodepos','str','opt'],['Alamat','alamat','str'],['Metode','metode','str'],['Ekspedisi','ekspedisi','str'],['Ongkir','ongkir','num'],['Diskon','diskon','num'],['PPN','ppn','str'],['Akun Kas','akun','str'],['Gudang','gudang','str'],['Item','item','str'],['Status','status','str'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Tgl Kirim','tglKirim','date'],['Catatan','cat','str'],['Fee COD','feeCod','num','opt'],['Pembulatan','bulat','num','opt']]},
   Toko:{rows:2000,key:'toko',need:'alias',cols:[['Platform','plat','str'],['Alias','alias','str'],['Username / ID Asli','user','str'],['Gudang Default','gudang','str'],['Status','status','str']]},
   MpPesanan:{rows:50000,key:'mpp',need:'no',cols:[['Channel','ch','str'],['Toko','toko','str'],['No Pesanan','no','str'],['Waktu','waktu','str'],['Pelanggan','pelanggan','str'],['Kota','kota','str'],['Kurir','kurir','str'],['No Resi','resi','str'],['Item','item','str'],['Total','total','num'],['Status','status','str'],['Diimpor','imp','str'],['Ongkir','ongkir','num'],['Metode Bayar','metode','str'],['Pembayaran','bayar','str']]},
-  MpCair:{rows:50000,key:'mpc',need:'no',cols:[['Channel','ch','str'],['Toko','toko','str'],['No Pesanan','no','str'],['Tgl Cair','tgl','str'],['Omzet','omzet','num'],['Biaya Admin','admin','num'],['Biaya Lain','lain','num'],['Pencairan','cair','num'],['Diimpor','imp','str']]},
+  MpCair:{rows:50000,key:'mpc',need:'no',cols:[['Channel','ch','str'],['Toko','toko','str'],['No Pesanan','no','str'],['Tgl Cair','tgl','str'],['Omzet','omzet','num'],['Biaya Admin','admin','num'],['Biaya Lain','lain','num'],['Pencairan','cair','num'],['Diimpor','imp','str'],['Komisi Affiliate','aff','num','opt'],['No Jurnal','jr','str','opt']]},
   MpMutasi:{rows:50000,key:'mpm',need:'tgl',cols:[['Channel','ch','str'],['Toko','toko','str'],['Tanggal','tgl','str'],['Tipe','tipe','str'],['Keterangan','ket','str'],['No Pesanan','no','str'],['Dana Keluar','keluar','num'],['Dana Masuk','masuk','num'],['Saldo Akhir','saldo','num'],['Diimpor','imp','str']]},
   Log:{rows:50000,key:'log',need:'waktu',cols:[['Waktu','waktu','str'],['User ID','user','str'],['Nama','nama','str'],['Jabatan','peran','str'],['Aksi','aksi','str'],['Rincian','rinci','str']]},
   Pemasok:{key:'pemasok',need:null,cols:[['Kode','kode','str'],['Nama Pemasok','nama','str'],['Kontak','kontak','str'],['Telepon','telp','str'],['Email','email','str'],['Alamat','alamat','str'],['Termin Hari','termin','num']]},
@@ -1287,6 +1287,9 @@ var SCHEMA={
   SaldoKurir:{key:'saldok',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['Keterangan','ket','str'],['Ref','ref','str'],['Kategori','kat','str'],['Nominal','nom','num'],['Status','st','str']]},
   DepositIklan:{key:'depiklan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Deposit','no','str'],['Platform','platform','str'],['Jumlah','jumlah','num'],['Sumber Dana','akun','str'],['Keterangan','ket','str']]},
   Iklan:{key:'iklan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Iklan','no','str'],['Brand','brand','str'],['Platform','platform','str'],['Spending','spend','num'],['Omzet Iklan','omz','num'],['Keterangan','ket','str'],['Sumber','sumber','str','opt']]},
+  KolData:{key:'koldata',need:'nama',cols:[['Kode','kode','str'],['Nama','nama','str'],['Tipe','tipe','str'],['Platform','platform','str'],['Akun Sosmed','akun','str'],['No HP','hp','str'],['Rekening','rek','str'],['NPWP','npwp','str'],['Tarif Fee','tarifFee','num'],['Komisi Persen','komisi','num'],['Kode Referral','ref','str'],['Status','status','str'],['Catatan','cat','str']]},
+  KolKampanye:{key:'kolkamp',need:'no',cols:[['No Kampanye','no','str'],['Tanggal Mulai','tgl','date'],['Tanggal Selesai','selesai','date'],['Kode KOL','kode','str'],['Nama KOL','nama','str'],['Brand','brand','str'],['Nama Kampanye','kampanye','str'],['Deliverable','deliv','str'],['Fee','fee','num'],['Komisi Persen','komisi','num'],['Nilai Sampel','sampel','num'],['Omzet Hasil','omzet','num'],['Status','status','str'],['Link','link','str'],['Catatan','cat','str']]},
+  KolBiaya:{key:'kolbiaya',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['No Biaya','no','str'],['Kode KOL','kode','str'],['Nama KOL','nama','str'],['No Kampanye','kampanye','str'],['Jenis Biaya','jenis','str'],['Jumlah','jumlah','num'],['Jenis PPh','pph','str'],['PPh Dipotong','pphJml','num'],['Dibayar','dibayar','num'],['Sumber','sumber','str'],['Keterangan','ket','str'],['No Jurnal','jr','str']]},
   Reseller:{key:'reseller',need:'nama',cols:[['Kode','kode','str'],['Nama Reseller','nama','str'],['No HP','hp','str'],['Alamat','alamat','str'],['Kota','kota','str'],['Diskon Persen','diskon','num'],['Status','status','str'],['Catatan','cat','str']]},
   HargaReseller:{key:'hargares',need:'kode',cols:[['Kode Barang','kode','str'],['Harga Reseller','harga','num'],['Min Qty','minQty','num'],['Keterangan','ket','str']]},
   PenjualanReseller:{key:'pnjres',need:'tgl',rows:50000,cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Reseller','pelanggan','str'],['Kategori','kategori','str'],['Kode Barang','kode','str'],['Produk','produk','str'],['Qty','qty','num'],['Harga','harga','num'],['Total','total','num'],['Diskon','diskon','num'],['Status','status','str'],['Kena PPN','kenaPpn','str'],['No HP','hp','str'],['Alamat','alamat','str'],['Kota','kota','str'],['Metode','metode','str'],['Gudang','gudang','str'],['Sales','sales','str'],['Catatan','catatan','str']]},
@@ -1294,7 +1297,7 @@ var SCHEMA={
   Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt'],['Akses Edit','aksesEdit','str','opt']]},
   Pajak:{key:'pajak',need:'tgl',cols:[['Tanggal','tgl','date'],['Jenis Pajak','jenis','str'],['Masa Bulan','masaB','num'],['Masa Tahun','masaT','num'],['Dasar Pengenaan','dasar','num'],['Tarif Persen','tarif','num'],['Jumlah','jumlah','num'],['Status','status','str'],['Keterangan','ket','str']]}
 };
-var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Reseller','HargaReseller','PenjualanReseller','Toko','ClaimPaket','PettyCash','GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima','TargetPIC','Agenda','Audit','AuditProgram','Penagihan','ReturBeli','ReturJual','JurnalBerulang','DepositIklan'];
+var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Reseller','HargaReseller','PenjualanReseller','KolData','KolKampanye','KolBiaya','Toko','ClaimPaket','PettyCash','GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima','TargetPIC','Agenda','Audit','AuditProgram','Penagihan','ReturBeli','ReturJual','JurnalBerulang','DepositIklan'];
 function emptyData(){var o={};SHEETS.forEach(function(n){o[SCHEMA[n].key]=[]});return o}
 var TBLCOL=new Intl.Collator('id');
 var ROWCAP=500000;/* batas baca per sheet; sheet Google maksimal 10 juta sel, jadi ini jauh di atas kebutuhan */
@@ -1330,15 +1333,15 @@ function rowsFor(name,objs){
 
 /* ===== Bagan akun bawaan ===== */
 var COA=[
-['1100','Kas Besar','Aset','Debit'],['1200','Bank BCA','Aset','Debit'],['1250','Saldo Kurir','Aset','Debit'],['1260','Kas Kecil (Petty Cash)','Aset','Debit'],['1270','Saldo Iklan (Deposit)','Aset','Debit'],['1300','Piutang Usaha','Aset','Debit'],
+['1100','Kas Besar','Aset','Debit'],['1200','Bank BCA','Aset','Debit'],['1250','Saldo Kurir','Aset','Debit'],['1260','Kas Kecil (Petty Cash)','Aset','Debit'],['1270','Saldo Iklan (Deposit)','Aset','Debit'],['1280','Saldo Marketplace (Belum Ditarik)','Aset','Debit'],['1300','Piutang Usaha','Aset','Debit'],
 ['1400','Persediaan Barang Dagang','Aset','Debit'],['1450','Persediaan ATK dan Seragam','Aset','Debit'],['1500','PPN Masukan','Aset','Debit'],['1600','Uang Muka PPh 25','Aset','Debit'],
 ['1700','Aset Tetap','Aset','Debit'],['1790','Akumulasi Penyusutan','Aset','Kredit'],
 ['2100','Hutang Usaha','Liabilitas','Kredit'],['2150','Barang Diterima Belum Ditagih','Liabilitas','Kredit'],['2200','PPN Keluaran','Liabilitas','Kredit'],['2300','Hutang PPh 21','Liabilitas','Kredit'],
-['2400','Hutang PPh 23','Liabilitas','Kredit'],['2600','Hutang Voucher Loyalty Card','Liabilitas','Kredit'],['2500','Hutang PPh 4(2)','Liabilitas','Kredit'],
+['2400','Hutang PPh 23','Liabilitas','Kredit'],['2600','Hutang Voucher Loyalty Card','Liabilitas','Kredit'],['2700','Hutang Fee dan Komisi KOL Affiliate','Liabilitas','Kredit'],['2500','Hutang PPh 4(2)','Liabilitas','Kredit'],
 ['3100','Modal Disetor','Ekuitas','Kredit'],['3200','Laba Ditahan','Ekuitas','Kredit'],
 ['4100','Penjualan','Pendapatan','Kredit'],['5100','Harga Pokok Penjualan','HPP','Debit'],
 ['6100','Beban Gaji','Beban','Debit'],['6200','Beban Sewa','Beban','Debit'],['6300','Beban Listrik, Air, dan Internet','Beban','Debit'],['6350','Beban ATK dan Seragam','Beban','Debit'],
-['6400','Beban Transportasi','Beban','Debit'],['6500','Beban Penyusutan','Beban','Debit'],['6950','Rugi (Laba) Pelepasan Aset','Beban','Debit'],['6600','Beban Jasa Profesional','Beban','Debit'],['6700','Beban Selisih Persediaan','Beban','Debit'],['6800','Beban Pemasaran dan Iklan','Beban','Debit'],['6810','Beban Promosi Bonus - Penjualan dan Marketing','Beban','Debit'],['6820','Beban Promosi Bonus - Customer Service dan CRM','Beban','Debit'],['6890','Beban Promosi Bonus - Divisi Lain','Beban','Debit'],['4800','Pendapatan Bunga dan Investasi','Pendapatan','Kredit'],['6980','Beban Bunga dan Keuangan','Beban','Debit'],['6990','Beban Pajak Penghasilan','Beban','Debit']];
+['6400','Beban Transportasi','Beban','Debit'],['6500','Beban Penyusutan','Beban','Debit'],['6950','Rugi (Laba) Pelepasan Aset','Beban','Debit'],['6600','Beban Jasa Profesional','Beban','Debit'],['6700','Beban Selisih Persediaan','Beban','Debit'],['6800','Beban Pemasaran dan Iklan','Beban','Debit'],['6810','Beban Promosi Bonus - Penjualan dan Marketing','Beban','Debit'],['6820','Beban Promosi Bonus - Customer Service dan CRM','Beban','Debit'],['6890','Beban Promosi Bonus - Divisi Lain','Beban','Debit'],['6830','Beban KOL dan Influencer','Beban','Debit'],['6840','Beban Komisi Affiliate','Beban','Debit'],['6850','Beban Sampel dan Endorse Barang','Beban','Debit'],['6860','Beban Komisi dan Administrasi Marketplace','Beban','Debit'],['6870','Beban Layanan dan Biaya Lain Marketplace','Beban','Debit'],['4800','Pendapatan Bunga dan Investasi','Pendapatan','Kredit'],['6980','Beban Bunga dan Keuangan','Beban','Debit'],['6990','Beban Pajak Penghasilan','Beban','Debit']];
 function defaultAkun(){return COA.map(function(c){return{kode:c[0],nama:c[1],tipe:c[2],normal:c[3]}})}
 var PAJAK_AKUN={'PPh 21':'2300','PPh 23':'2400','PPh 4(2)':'2500','PPh 25':'1600'};
 
@@ -1393,7 +1396,7 @@ function genData(today,seed){
   return d;
 }
 /* ---------- pengguna dan akses ---------- */
-var GROUP_IDS=['executive','agenda','umum','marketplace','master','finance','accounting','warehouse','fulfillment','purchasing','paket','marketing','ga','sdm','kalk','ai','mgtarget','pengajuan','persetujuan','pajak','audit','laporan'];
+var GROUP_IDS=['executive','agenda','umum','marketplace','master','finance','accounting','warehouse','fulfillment','purchasing','paket','marketing','ga','sdm','kol','kalk','ai','mgtarget','pengajuan','persetujuan','pajak','audit','laporan'];
 var PERAN=['Admin','General Manager','Manager Operasional','Staf Finance','Staf Accounting','Staf Tax','Staf Warehouse','Staf Purchasing','Staf Monitoring Paket','Staf Marketing','Staf GA','Staf Penjualan','Supervisor Sales & Marketing','Head Finance, Accounting & Tax','Admin Warehouse','CS Deal Maker','CRM','CS DL','Auditor Internal'];
 var PRESET={
   'Admin':{akses:GROUP_IDS.concat(['pengguna']),mode:'Edit'},
@@ -1418,7 +1421,7 @@ var PRESET={
 };
 var DIVISI_PERAN={'Auditor Internal':'Audit Internal','Admin':'Admin','General Manager':'Manajemen','Manager Operasional':'Operasional','Staf Finance':'Finance','Staf Accounting':'Accounting','Staf Tax':'Tax','Staf Warehouse':'Warehouse','Staf Purchasing':'Purchasing','Staf Monitoring Paket':'Monitoring Paket','Staf Marketing':'Marketing','Staf GA':'General Affairs','Staf Penjualan':'Penjualan','Supervisor Sales & Marketing':'Sales & Marketing','Head Finance, Accounting & Tax':'Finance, Accounting & Tax','Admin Warehouse':'Warehouse','CS Deal Maker':'Customer Service','CRM':'CRM','CS DL':'Customer Service'};
 function divisiOf(peran){return DIVISI_PERAN[peran]||String(peran||'').replace(/^Staf /,'')}
-var GROUP_DIV={finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Warehouse',marketplace:'Marketing',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',pajak:'Tax',mgtarget:'Finance',ga:'General Affairs',sdm:'General Affairs',audit:'Audit'};
+var GROUP_DIV={finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Warehouse',marketplace:'Marketing',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',kol:'Marketing',pajak:'Tax',mgtarget:'Finance',ga:'General Affairs',sdm:'General Affairs',audit:'Audit'};
 function genPengguna(){
   var N=[['Admin Contoh','Admin'],['Dewi Lestari','General Manager'],['Budi Santoso','Manager Operasional'],['Sari Wulandari','Staf Finance'],['Joko Prasetyo','Staf Accounting'],['Maya Putri','Staf Tax'],['Andi Pratama','Staf Warehouse'],['Rina Marlina','Staf Purchasing'],['Eko Saputra','Staf Monitoring Paket'],['Citra Anggraini','Staf Marketing']];
   return N.map(function(n,i){var pr=PRESET[n[1]];return{nama:n[0],email:n[0].toLowerCase().replace(/ /g,'.')+'@contoh.co.id',uid:'',peran:n[1],akses:pr.akses.join(','),mode:pr.mode,aktif:'Ya',userId:i===0?'admin':n[0].toLowerCase().split(' ')[0],sandi:'demo'}});
@@ -3289,7 +3292,7 @@ function ymOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function ymLabel(ym){var m=String(ym).split('-');return pad(+m[1])+'-'+m[0]}
 function closedMap(D){var m={};(D.tutupbuku||[]).forEach(function(x){if(x.periode)m[x.periode]=String(x.status||'').trim().toLowerCase()==='tutup'});return m}
 function isClosed(D,d){return!!(d&&closedMap(D)[ymOf(d)])}
-var LOCK_SHEETS=['Jurnal','Kas','Penjualan','PenjualanReseller','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
+var LOCK_SHEETS=['Jurnal','Kas','Penjualan','PenjualanReseller','KolBiaya','Pembelian','Piutang','Pajak','Aset','Mutasi','PO'];
 /* Mengembalikan periode (yyyy-mm) tertutup pertama yang akan tersentuh oleh perubahan, atau ''. */
 function lockViolation(D,spec){
   var cm=closedMap(D),hit='';
@@ -3321,9 +3324,9 @@ var RESET_GROUPS=[
   ['trx','Transaksi penjualan dan keuangan',['Penjualan','PenjualanReseller','Piutang','Kas','Pembelian','Jurnal','Pajak','Pesanan','PettyCash'],'Penjualan, Penjualan Reseller, Piutang, Kas, Pembelian, Jurnal, Pajak, Pesanan'],
   ['gdg','Gudang dan Purchasing',['Mutasi','PO'],'Mutasi stok dan Purchase Order'],
   ['kirim','Pengiriman dan Paket',['Paket','Lacak','ClaimPaket','Pencairan','SaldoKurir','Pengiriman'],'Paket, pelacakan, pencairan COD, saldo kurir, rekap pengiriman'],
-  ['mkt','Spending iklan',['Iklan'],'Data biaya iklan'],
+  ['mkt','Spending iklan',['Iklan','KolKampanye','KolBiaya'],'Data biaya iklan, kampanye dan biaya KOL/Affiliate'],
   ['setuju','Persetujuan dan Pengajuan Anggaran',['Persetujuan','Pengajuan','PengajuanItem'],'Riwayat persetujuan dan semua pengajuan'],
-  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
+  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller','KolData'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
   ['ga','General Affairs (stok ATK dan seragam)',['GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima'],'Stok, mutasi, permintaan ATK dan seragam, data karyawan, serah terima inventaris'],
   ['tutup','Status tutup buku',['TutupBuku'],'Semua periode kembali terbuka'],
   ['log','Log aktivitas',['Log'],'Riwayat aktivitas pengguna'],
@@ -3379,7 +3382,7 @@ var GROUPS=[
  {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya'],['pengingat','Pusat Pengingat'],['aturanalert','Aturan Peringatan']]},
  {id:'audit',l:'Audit Internal',tabs:[['audit','Ringkasan Audit'],['audprogram','Program Audit'],['audtemuan','Temuan dan Tindak Lanjut'],['audsampel','Pengujian Sampel'],['audakses','Review Akses'],['kualdata','Kualitas Data'],['auditlog','Jejak Aktivitas'],['audlaporan','Laporan Audit']]},
  {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['reseller','Penjualan Reseller'],['hargareseller','Harga Reseller'],['resmaster','Data Reseller'],['invoice','Invoice'],['pelanggan','Pelanggan'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman'],['crm','Analisis CRM'],['inputcepat','Input Cepat'],['returjual','Retur Penjualan']]},
- {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mphub','Pusat Integrasi'],['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo'],['mprekon','Rekonsiliasi Pencairan']]},
+ {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mphub','Pusat Integrasi'],['mpjurnal','Jurnal Marketplace'],['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo'],['mprekon','Rekonsiliasi Pencairan']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['buktikas','Bukti Kas (BKM/BKK)'],['saldobank','Rincian Saldo Bank'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['penagihan','Penagihan Piutang'],['rekoncod','Rekonsiliasi COD'],['hutang','Hutang'],['anggaran','Anggaran'],['budgetdiv','Anggaran Divisi'],['proyeksi','Proyeksi Kas'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir'],['kasskenario','Skenario Arus Kas'],['rekonnon','Rekonsiliasi Non COD']]},
  {id:'ga',l:'General Affairs (GA)',tabs:[['gastok','Stok ATK dan Seragam'],['gamasuk','Barang Masuk'],['gakeluar','Pengeluaran / Pembagian'],['gariwayat','Riwayat dan Ringkasan'],['gaminta','Permintaan Barang'],['gajatah','Jatah Seragam']]},
@@ -3387,7 +3390,8 @@ var GROUPS=[
  {id:'mgtarget',l:'Management Target',tabs:[['mgtarget','Form Target Bulanan'],['mgtpic','Target per PIC dan Marketplace']]},
  {id:'kalk',l:'Kalkulator',tabs:[['kalpajak','Kalkulator Pajak'],['kalusaha','Kalkulator Bisnis'],['kalbisnis','Batas Aman Anggaran']]},
  {id:'ai',l:'Konsultan AI',tabs:[['aikonsul','Konsultan Pajak AI'],['aimasukan','Masukan Keuangan dan Pajak']]},
- {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['rekonperiode','Rekonsiliasi Bulanan dan Tahunan'],['rekonbank','Rekonsiliasi Bank'],['jurnalberulang','Jurnal Berulang'],['bandingan','Laba Rugi dan Neraca Bandingan'],['margin','Margin SKU dan Platform'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku'],['labapesanan','Laba per Pesanan dan SKU']]},
+ {id:'kol',l:'KOL dan Affiliate',tabs:[['koldash','Ringkasan'],['koldata','Data KOL dan Affiliate'],['kolkamp','Kampanye dan Kontrak'],['kolbiaya','Biaya dan Pembayaran'],['kolmp','Komisi dari Marketplace']]},
+ {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['jurnalbalik','Jurnal Pembalik'],['rekonperiode','Rekonsiliasi Bulanan dan Tahunan'],['rekonbank','Rekonsiliasi Bank'],['jurnalberulang','Jurnal Berulang'],['bandingan','Laba Rugi dan Neraca Bandingan'],['margin','Margin SKU dan Platform'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku'],['labapesanan','Laba per Pesanan dan SKU']]},
  {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['terimaretur','Penerimaan Retur'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['opnjadwal','Jadwal Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan'],['gudanglap','Laporan Warehouse']]},
  {id:'fulfillment',l:'Fulfillment',tabs:[['fpdaftar','Daftar Pesanan'],['fpproses','Proses Paket'],['fpcetak','Cetak Manifes']]},
  {id:'purchasing',l:'Purchasing',tabs:[['beli','Ringkasan'],['po','Purchase Order'],['terimapo','Penerimaan dan Faktur'],['matchpo','Pencocokan PO'],['prakiraan','Prakiraan Stok'],['pemasok','Pemasok'],['returbeli','Retur ke Pemasok'],['rekom','Rekomendasi Pesan']]},
@@ -3816,7 +3820,7 @@ async function commit(fid,spec){
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
   if(!S.demo){
-    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,GaStok:1,GaMutasi:1,GaMinta:1};
+    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,KolData:1,KolKampanye:1,KolBiaya:1,GaStok:1,GaMutasi:1,GaMinta:1};
     spec.appends=spec.appends.filter(function(a){return!OPT[a[0]]||S.idx[a[0]]});
     spec.updates=spec.updates.filter(function(u){return!OPT[u.sheet]||S.idx[u.sheet]});
   }
@@ -4096,7 +4100,7 @@ var TETAP=SHEET_TETAP||APPS_URL;
 /* ---------- Tampilan aplikasi HP ---------- */
 var BN_PRI=['executive','umum','finance','pengajuan','persetujuan','accounting','warehouse','purchasing','paket','marketing','pajak','laporan'];
 var BN_ICON={sdm:'M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15 5.2a3 3 0 0 1 0 5.6',ga:'M4 20V8l8-5 8 5v12zM9 20v-6h6v6M8 11h2M14 11h2',mgtarget:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z',audit:'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5',executive:'M3 3h8v10H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 16h8v5H3z',agenda:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17.5h2',marketplace:'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.7 1.3 2.5 2.7 2.5S9.3 10.7 9.3 9c0 1.7 1.3 2.5 2.7 2.5s2.7-.8 2.7-2.5c0 1.7 1.3 2.5 2.7 2.5S20 10.7 20 9M9.5 20v-5h5v5',fulfillment:'M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 13l2 2 4-4M9 18h6',master:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',accounting:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6',warehouse:'M3 21V9l9-5 9 5v12M7 21v-7h10v7M7 17.5h10',purchasing:'M3 4h2l2.5 11h10l2-8H7M9 20.2v.01M17 20.2v.01',paket:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',marketing:'M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6',pajak:'M19 5L5 19M7 8v.01M17 16v.01',pengguna:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5 6.5-5s6 1.5 6.5 5M17 5.5a3 3 0 0 1 0 5.5M18 15c2 .4 3.3 1.8 3.5 4',pengaturan:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',laporan:'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3',umum:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',finance:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12v3M16 13.5h2',pengajuan:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',persetujuan:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',menu:'M4 6h16M4 12h16M4 18h16',x:'M5 5l14 14M19 5L5 19',def:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
-var SB_SEC=[['Menu utama',['executive','agenda','umum']],['Operasional',['marketplace','fulfillment','warehouse','purchasing','paket','marketing','ga','sdm']],['Keuangan dan administrasi',['finance','kalk','ai','mgtarget','accounting','pajak','audit','pengajuan','persetujuan','laporan']],['Sistem',['master','pengguna','pengaturan']]];
+var SB_SEC=[['Menu utama',['executive','agenda','umum']],['Operasional',['marketplace','fulfillment','warehouse','purchasing','paket','marketing','ga','sdm']],['Keuangan dan administrasi',['finance','kol','kalk','ai','mgtarget','accounting','pajak','audit','pengajuan','persetujuan','laporan']],['Sistem',['master','pengguna','pengaturan']]];
 function sbHtml(VG,g,plain){
   var out='',used={};
   SB_SEC.forEach(function(sec){
@@ -5139,9 +5143,9 @@ function renderNotif(){
 /* ===== Akses menu dan sub menu ===== */
 var TSUB={
  umum:[['Penjualan',['penjualan','invoice','pelanggan','crm','inputcepat','returjual']],['Reseller',['reseller','hargareseller','resmaster']],['Rekap',['jualbrand','jualpic','pkkirim']]],
- marketplace:[['Integrasi',['mphub']],['Pesanan',['mpsemua','mpshopee','mptiktok','mplazada']],['Keuangan',['mpcair','mpmutasi','mprekon']]],
+ marketplace:[['Integrasi',['mphub']],['Pesanan',['mpsemua','mpshopee','mptiktok','mplazada']],['Keuangan',['mpcair','mpmutasi','mprekon','mpjurnal']]],
  finance:[['Kas dan Bank',['kas','buktikas','saldobank','kasbank','pindahkas']],['Piutang',['piutang','penagihan','rekoncod','rekonnon']],['Hutang',['hutang']],['Anggaran dan Proyeksi',['anggaran','budgetdiv','proyeksi','kasskenario']],['Kurir COD',['pkcair','pksaldo']]],
- accounting:[['Pembukuan',['jurnal','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonperiode','rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun dan Stok',['akun','stok']],['Tutup Buku',['tutupbuku']]],
+ accounting:[['Pembukuan',['jurnal','jurnalbalik','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonperiode','rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun dan Stok',['akun','stok']],['Tutup Buku',['tutupbuku']]],
  warehouse:[['Stok',['gudang','stokgudang','kartu','reorder']],['Barang Masuk dan Keluar',['terima','terimaretur','keluar','transfer']],['Stok Opname',['opname','opnjadwal']],['Laporan',['gudanglap']]],
  purchasing:[['Ringkasan',['beli']],['Pesanan',['po','terimapo','matchpo']],['Pemasok',['pemasok','returbeli']],['Perencanaan',['prakiraan','rekom']]],
  paket:[['Ringkasan',['pkdash']],['Paket',['pkpeta','pkdaftar','pkclaim','pklacak']],['Analisis',['pkretur','pkongkir','pkkurir','pkplg']]],
@@ -5613,7 +5617,7 @@ function mpParseOrders(sheets,ch,toko){
 }
 var MP_CAIR={no:['idpesananpenyesuaian','nopesanan','orderid','ordernumber','noinvoice','nomorpesanan'],tgl:['waktupembayaranpesanan','transactiondate','tanggaldanadilepaskan','tanggalpencairan','settlementtime','tanggaldanadicairkan','tanggalpenyelesaian','payouttime'],
   omzet:['totalpendapatan','hargaaslitproduk','hargaasliproduk','totalhargaproduk','totalrevenue','subtotalsebelumdiskon','subtotalbeforediscounts','omzet','gmv'],admin:['biayakomisiplatform','biayaadministrasi','biayaadmin','totalfees','totalbiayaadmin','transactionfee'],
-  lain:['biayalayanan','biayaprosespesanan','biayalainnya','biayalain','otherfees'],cair:['jumlahpenyelesaianpembayaran','jumlahdilepaskan','totalpenghasilan','totalsettlementamount','settlementamount','pencairandana','jumlahpencairan','penghasilan']};
+  lain:['biayalayanan','biayaprosespesanan','biayalainnya','biayalain','otherfees'],aff:['biayakomisiams','komisiams','biayakomisiafiliasi','komisiafiliasi','komisiaffiliate','biayakomisiaffiliate','affiliatecommission','affiliatepartnercommission','komisimitra','komisiafiliator'],cair:['jumlahpenyelesaianpembayaran','jumlahdilepaskan','totalpenghasilan','totalsettlementamount','settlementamount','pencairandana','jumlahpencairan','penghasilan']};
 function mpParseCair(sheets,ch,toko){
   for(var s0=0;s0<sheets.length;s0++){
     var R0=sheets[s0],h0=mpFind(R0,[['tanggaltransaksi'],['tipetransaksi'],['saldoakhir'],['nopesanan']]);if(h0<0)continue;
@@ -5632,9 +5636,12 @@ function mpParseCair(sheets,ch,toko){
     var c=mpCols(rows[hi],MP_CAIR),out=[];
     for(var i=hi+1;i<rows.length;i++){
       var r=rows[i]||[],no=String(r[c.no]==null?'':r[c.no]).trim();if(!no)continue;
-      var om=c.omzet>=0?mpNum(r[c.omzet]):0,ad=c.admin>=0?Math.abs(mpNum(r[c.admin])):0,ln=c.lain>=0?Math.abs(mpNum(r[c.lain])):0,cr=c.cair>=0?mpNum(r[c.cair]):0;
+      var om=c.omzet>=0?mpNum(r[c.omzet]):0,ad=c.admin>=0?Math.abs(mpNum(r[c.admin])):0,ln=c.lain>=0?Math.abs(mpNum(r[c.lain])):0,cr=c.cair>=0?mpNum(r[c.cair]):0,af=c.aff>=0?Math.abs(mpNum(r[c.aff])):0;
+      /* lain = seluruh potongan selain admin (termasuk komisi affiliate); aff = bagian komisi affiliate saja */
+      if(c.lain>=0)ln+=af;
       if(c.cair<0)cr=om-ad-ln;else if(c.lain<0&&om)ln=Math.max(0,om-ad-cr);
-      out.push({ch:ch,toko:toko,no:no,tgl:mpDate(c.tgl>=0?r[c.tgl]:'').slice(0,10),omzet:om,admin:ad,lain:ln,cair:cr,imp:iso(TODAY)});
+      if(af>ln)ln=af;
+      out.push({ch:ch,toko:toko,no:no,tgl:mpDate(c.tgl>=0?r[c.tgl]:'').slice(0,10),omzet:om,admin:ad,lain:ln,aff:af,cair:cr,imp:iso(TODAY)});
     }
     return out;
   }
@@ -5719,7 +5726,7 @@ function viewMpCair(){
   var rows=S.data.mpc.filter(function(x){return mpChOk(m.chC,x.ch)&&mpInRange(x.tgl)&&(!m.toko||x.toko===m.toko)&&(!q||String(x.no).toLowerCase().indexOf(q)>=0)});
   var cols=[{k:'t',l:'Tanggal Pencairan',v:function(x){return x.tgl},f:function(x){return esc(x.tgl)}},{k:'c',l:'Saluran',v:function(x){return x.ch+x.toko},f:function(x){return esc(x.ch)+(x.toko?'<br><small class="dim">'+esc(x.toko)+'</small>':'')}},{k:'n',l:'No. Pesanan',v:function(x){return x.no},f:function(x){return'<span class="mono">'+esc(x.no)+'</span>'}},
     {k:'o',l:'Omzet (GMV)',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return rp(x.omzet)}},{k:'a',l:'Biaya Admin',al:'r',n:1,v:function(x){return x.admin},f:function(x){return'<span style="color:var(--crit)">'+rp(x.admin)+'</span>'}},
-    {k:'l',l:'Biaya Lainnya',al:'r',n:1,v:function(x){return x.lain},f:function(x){return'<span style="color:var(--warn)">'+rp(x.lain)+'</span>'}},{k:'d',l:'Pencairan Dana',al:'r',n:1,v:function(x){return x.cair},f:function(x){return'<b>'+rp(x.cair)+'</b>'}}];
+    {k:'l',l:'Biaya Layanan dan Lain',al:'r',n:1,v:function(x){return x.lain-(x.aff||0)},f:function(x){return'<span style="color:var(--warn)">'+rp(x.lain-(x.aff||0))+'</span>'}},{k:'af',l:'Komisi Affiliate',al:'r',n:1,v:function(x){return x.aff||0},f:function(x){return x.aff?'<span style="color:var(--crit)">'+rp(x.aff)+'</span>':'<span class="dim">-</span>'}},{k:'d',l:'Pencairan Dana',al:'r',n:1,v:function(x){return x.cair},f:function(x){return'<b>'+rp(x.cair)+'</b>'}}];
   var impBtn='<button type="button" class="btn" data-act="mp-sync">Sinkronisasi Status</button><button type="button" class="btn primary" data-act="mp-open" data-k="cair">Import Penghasilan</button>';
   return'<div class="grid">'+mpBanner()+'<section class="card s12 mpcard">'+mpHead('mp-bl',MP_ICO.cair,'Pencairan Dana','<span class="chip acc">FINANCE</span> Rekonsiliasi omzet dan biaya admin dari Marketplace.',impBtn)+mpChTabs('mp-chc',m.chC)+mpToolbar('Cari No. Pesanan...',mpTokoSel())+'</section>'+mpImportCard('cair',['Shopee','TikTok','Tokopedia','Lazada'],'Penghasilan / Income Released')+
     '<section class="card s12">'+table('mpcair',cols,rows,{empty:'Belum ada data pencairan pada periode ini.'})+'<div class="sumline" style="margin-top:10px"><span><b>'+rows.length+'</b> pesanan</span><span>Omzet <b>'+rp(sum(rows,function(x){return x.omzet}))+'</b></span><span>Biaya admin <b>'+rp(sum(rows,function(x){return x.admin}))+'</b></span><span>Biaya lain <b>'+rp(sum(rows,function(x){return x.lain}))+'</b></span><span>Pencairan <b>'+rp(sum(rows,function(x){return x.cair}))+'</b></span></div></section></div>';
@@ -7308,6 +7315,7 @@ var TOUR_HINT={
  finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
  sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
  mgtarget:'Form target bulanan dan target per PIC berdasarkan data bulan lalu.',
+ kol:'Data KOL dan affiliate, kampanye, biaya, pembayaran, dan komisi affiliate dari marketplace dengan jurnal otomatis.',
  kalk:'Hitung pajak (PPN, PPh 21, 23, 4(2), UMKM, Badan) dan kalkulator bisnis (harga jual, titik impas, cicilan, modal kerja).',
  ai:'Tanya jawab pajak dan masukan otomatis tentang kondisi keuangan serta perpajakan usaha Anda.',
  accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
@@ -11857,7 +11865,7 @@ async function paPrint(no){
 /* ---------- Pengguna dan hak akses ---------- */
 S.auth={ready:false,isOwner:false,uid:null,email:null,name:'',api:null};
 S.asUser=null;
-var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',kalk:'Kalkulator',ai:'Konsultan AI',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
+var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',kalk:'Kalkulator',ai:'Konsultan AI',kol:'KOL dan Affiliate',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
 function splitAkses(x){return String(x||'').split(/[,;\s]+/).filter(Boolean)}
 function findUser(uid){
   uid=normUid(uid);if(!uid)return null;
@@ -11878,6 +11886,7 @@ function accessOf(rec,why){
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
   if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
+  if(g.indexOf('kol')<0&&g.some(function(x){return x==='marketing'||x==='finance'||x==='accounting'||x==='marketplace'}))g.push('kol');delete part.kol;
   if(g.indexOf('ai')<0&&g.some(function(x){return x==='finance'||x==='accounting'||x==='pajak'||x==='mgtarget'}))g.push('ai');delete part.ai;
   if(g.indexOf('mgtarget')<0&&g.some(function(x){return x==='finance'||x==='marketing'}))g.push('mgtarget');delete part.mgtarget;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');
@@ -15683,6 +15692,293 @@ genData=function(){
   d.pnjres=[];
   return d;
 };
+/* ===== KOL, Influencer, dan Affiliate: data, kampanye, biaya, pembayaran, dan komisi dari marketplace ===== */
+BN_ICON.kol='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1M19 4v4M17 6h4';
+TSUB.kol=[['Ringkasan',['koldash']],['Data',['koldata','kolkamp']],['Biaya',['kolbiaya','kolmp']]];
+TF.koldash='p';TF.kolbiaya='p';TF.kolmp='p';TF.koldata='';TF.kolkamp='';
+var KOL_TIPE=['KOL / Influencer','Affiliate','Live Host','Brand Ambassador','Endorser Lainnya'],KOL_PLAT=['TikTok','Instagram','YouTube','Shopee','Lazada','Facebook','Lainnya'];
+var KOL_JENIS={'Fee Tetap':'6830','Komisi Penjualan':'6840','Bonus / Insentif':'6830','Sampel / Endorse Barang':'6850','Biaya Lain':'6830'};
+var KOL_SHEETS=['KolData','KolKampanye','KolBiaya'];
+function kD(k){return S.data[k]||(S.data[k]=[])}
+/* Menambahkan akun baru (bagan akun bawaan) ke sheet Akun bila belum ada, agar laporan keuangan menggolongkan dengan benar. */
+function akunBaruRows(kodes){
+  if(!S.data.akun||!S.data.akun.length)return[];
+  var have=acctMap(S.data.akun),out=[];
+  kodes.forEach(function(k){if(have[k])return;var c=COA.find(function(x){return x[0]===k});if(c)out.push({kode:c[0],nama:c[1],tipe:c[2],normal:c[3]})});
+  return out.length?[['Akun',out]]:[];
+}
+function kolMissingBanner(){
+  return nxMissing(KOL_SHEETS)?'<section class="card s12"><h2>Sheet KOL dan Affiliate belum ada</h2><p class="hint">Datanya disimpan di sheet <b>KolData</b>, <b>KolKampanye</b>, dan <b>KolBiaya</b>. Sheet lain tidak diubah.</p><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="'+KOL_SHEETS.join(',')+'"'+(S.busy?' disabled':'')+'>Buat sheet KOL</button></div></section>':'';
+}
+function kolAktif(){return kD('koldata').filter(function(x){return String(x.status||'Aktif').toLowerCase()!=='nonaktif'})}
+function kolBy(kode){return kD('koldata').find(function(x){return x.kode===kode})}
+function kolSisa(b){return Math.max(0,b.jumlah-(b.pphJml||0)-(b.dibayar||0))}
+function kolMpAgg(from,to){
+  var by={},tot={omzet:0,admin:0,lain:0,aff:0,cair:0,n:0,belum:0};
+  (S.data.mpc||[]).forEach(function(x){
+    var d=pdate(x.tgl);if(!d||(from&&d<from)||(to&&d>=to))return;
+    var k=x.ch+'|'+(x.toko||''),o=by[k]||(by[k]={ch:x.ch,toko:x.toko||'',omzet:0,admin:0,lay:0,aff:0,cair:0,n:0,belum:0});
+    var af=x.aff||0;o.omzet+=x.omzet;o.admin+=x.admin;o.lay+=x.lain-af;o.aff+=af;o.cair+=x.cair;o.n++;if(!x.jr)o.belum++;
+    tot.omzet+=x.omzet;tot.admin+=x.admin;tot.lain+=x.lain-af;tot.aff+=af;tot.cair+=x.cair;tot.n++;if(!x.jr)tot.belum++;
+  });
+  return{rows:Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.aff-a.aff}),tot:tot};
+}
+function kolBiayaIn(from,to){return kD('kolbiaya').filter(function(b){return(!from||b.tgl>=from)&&(!to||b.tgl<to)})}
+/* ---------- Ringkasan ---------- */
+function viewKolDash(){
+  var r=range(),B=kolBiayaIn(r[0],r[1]),M=kolMpAgg(r[0],r[1]),manual=sum(B,function(b){return b.jumlah}),aff=M.tot.aff,hut=sum(kD('kolbiaya'),kolSisa);
+  var kamp=kD('kolkamp').filter(function(k){return k.tgl&&(!r[0]||k.tgl>=r[0])&&(!r[1]||k.tgl<r[1])}),om=sum(kamp,function(k){return k.omzet}),bk=sum(kamp,function(k){return k.fee+k.sampel});
+  var kp='<div class="s12"><div class="kpis">'+kpi('Biaya KOL dan affiliate',rp(manual+aff),'<span>'+periodName()+'</span>')+kpi('Dicatat manual',rp(manual),'<span>Fee, komisi, sampel</span>')+kpi('Komisi affiliate marketplace',rp(aff),'<span>Dari import pencairan</span>')+kpi('Belum dibayar',rp(hut),'<span>Hutang ke KOL (akun 2700)</span>',hut>0)+kpi('ROI kampanye',bk>0?dec(om/bk)+'x':'-','<span>Omzet hasil '+rpShort(om)+' dari biaya '+rpShort(bk)+'</span>')+'</div></div>';
+  var by={};B.forEach(function(b){var o=by[b.kode]||(by[b.kode]={kode:b.kode,nama:b.nama,biaya:0,sisa:0,n:0,omzet:0});o.biaya+=b.jumlah;o.sisa+=kolSisa(b);o.n++});
+  kD('kolkamp').forEach(function(k){if(by[k.kode]&&k.tgl&&(!r[0]||k.tgl>=r[0])&&(!r[1]||k.tgl<r[1]))by[k.kode].omzet+=k.omzet});
+  var rows=Object.keys(by).map(function(k){return by[k]});
+  var cols=[{k:'n',l:'KOL / Affiliate',v:function(x){return x.nama},f:function(x){return'<b>'+esc(x.nama)+'</b><br><small class="dim">'+esc(x.kode)+'</small>'}},{k:'c',l:'Transaksi',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'b',l:'Total biaya',al:'r',n:1,v:function(x){return x.biaya},f:function(x){return rp(x.biaya)}},{k:'s',l:'Belum dibayar',al:'r',n:1,v:function(x){return x.sisa},f:function(x){return x.sisa>0?'<b style="color:var(--warn)">'+rp(x.sisa)+'</b>':'-'}},
+    {k:'o',l:'Omzet hasil kampanye',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return x.omzet?rp(x.omzet):'-'}},{k:'r',l:'ROI',al:'r',n:1,v:function(x){return x.biaya?x.omzet/x.biaya:0},f:function(x){return x.omzet&&x.biaya?dec(x.omzet/x.biaya)+'x':'-'}}];
+  return'<div class="grid">'+kolMissingBanner()+kp+'<section class="card s12"><h2>Biaya per KOL dan affiliate</h2>'+table('koldash',cols,rows,{empty:'Belum ada biaya pada periode ini. Catat di Biaya dan Pembayaran.'})+'<p class="hint" style="margin-top:8px">Biaya manual dijurnal ke akun 6830, 6840, atau 6850 dan masuk Laba Rugi. Komisi affiliate dari import marketplace dijurnal lewat menu Penjualan Marketplace > Jurnal Marketplace (akun 6840).</p></section></div>';
+}
+/* ---------- Data KOL ---------- */
+function viewKolData(){
+  var opt=function(a){return a.map(function(x){return'<option>'+esc(x)+'</option>'}).join('')};
+  var form=formCard('kolDataForm','Tambah KOL atau affiliate',
+    inp('kdNama','Nama','required autocomplete="off"','wide')+sel('kdTipe','Tipe',opt(KOL_TIPE))+sel('kdPlat','Platform utama',opt(KOL_PLAT))+inp('kdAkun','Akun sosmed / username','autocomplete="off"')+inp('kdHp','No HP / WhatsApp','autocomplete="off"')+
+    inp('kdRek','Rekening (bank, nomor, atas nama)','autocomplete="off"','wide')+inp('kdNpwp','NPWP (bila ada)','autocomplete="off"')+inp('kdFee','Tarif fee standar (Rp)','type="number" min="0" step="1" value="0"')+inp('kdKom','Komisi (% dari penjualan)','type="number" min="0" step="0.1" value="0"')+inp('kdRef','Kode referral / voucher','autocomplete="off"')+inp('kdCat','Catatan','autocomplete="off"','wide'),
+    'Simpan','Tarif dan komisi hanya sebagai acuan; nilai sebenarnya diisi per kampanye dan per biaya.','s12');
+  var cols=[{k:'k',l:'Kode',v:function(x){return x.kode},nw:1},{k:'n',l:'Nama',v:function(x){return x.nama},f:function(x){return'<b>'+esc(x.nama)+'</b><br><small class="dim">'+esc(x.akun||'')+'</small>'}},{k:'t',l:'Tipe',v:function(x){return x.tipe}},{k:'p',l:'Platform',v:function(x){return x.platform}},
+    {k:'f',l:'Tarif fee',al:'r',n:1,v:function(x){return x.tarifFee},f:function(x){return rp(x.tarifFee||0)}},{k:'km',l:'Komisi',al:'r',n:1,v:function(x){return x.komisi},f:function(x){return dec(x.komisi||0)+'%'}},{k:'r',l:'Kode referral',v:function(x){return x.ref}},
+    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return chip(x.status||'Aktif',String(x.status||'Aktif').toLowerCase()==='nonaktif'?'warn':'ok')}}];
+  return'<div class="grid">'+kolMissingBanner()+form+'<section class="card s12"><h2>Daftar KOL dan affiliate</h2>'+table('koldata',cols,kD('koldata'),{empty:'Belum ada data.'})+'</section></div>';
+}
+function onKolData(){
+  var nama=v('kdNama').trim();if(!nama)return fail('kolDataForm','Isi nama.');
+  if(!mkReady('kolDataForm',['KolData']))return;
+  if(kD('koldata').some(function(x){return String(x.nama).toLowerCase()===nama.toLowerCase()}))return fail('kolDataForm','Nama itu sudah ada.');
+  commit('kolDataForm',{appends:[['KolData',[{kode:nextNo(kD('koldata'),'kode','KOL-',3),nama:nama,tipe:v('kdTipe'),platform:v('kdPlat'),akun:v('kdAkun').trim(),hp:v('kdHp').trim(),rek:v('kdRek').trim(),npwp:v('kdNpwp').trim(),tarifFee:Math.max(0,Math.round(num(v('kdFee')))),komisi:Math.max(0,parseFloat(v('kdKom'))||0),ref:v('kdRef').trim(),status:'Aktif',cat:v('kdCat').trim()}]]],ok:nama+' tersimpan.'});
+}
+/* ---------- Kampanye ---------- */
+var KOL_ST=['Rencana','Berjalan','Selesai','Batal'];
+function kolOpts(){return kolAktif().map(function(k){return'<option value="'+esc(k.kode)+'">'+esc(k.nama)+' ('+esc(k.tipe||'')+')</option>'}).join('')}
+function viewKolKamp(){
+  var br=(S.data.brand||[]).map(function(b){return'<option value="'+esc(b.nama)+'">'}).join('');
+  var form=formCard('kolKampForm','Buat kampanye atau kontrak',
+    sel('kkKol','KOL / affiliate',kolOpts(),'wide')+inp('kkNama','Nama kampanye','required autocomplete="off"','wide')+inp('kkMulai','Mulai','type="date" required value="'+iso(TODAY)+'"')+inp('kkSelesai','Selesai','type="date"')+
+    '<label for="kkBrand">Brand<input id="kkBrand" list="kkBrandL" autocomplete="off"><datalist id="kkBrandL">'+br+'</datalist></label>'+inp('kkDeliv','Deliverable (mis. 3 video, 5 story)','autocomplete="off"')+
+    inp('kkFee','Fee tetap (Rp)','type="number" min="0" step="1" value="0"')+inp('kkKom','Komisi (%)','type="number" min="0" step="0.1" value="0"')+inp('kkSampel','Nilai sampel produk (Rp)','type="number" min="0" step="1" value="0"')+inp('kkLink','Link konten / brief','autocomplete="off"','wide'),
+    'Simpan kampanye','Kontrak hanya mencatat kesepakatan. Biaya baru masuk jurnal setelah dicatat di Biaya dan Pembayaran.','s12');
+  var upd=formCard('kolKampUpd','Perbarui hasil kampanye',
+    sel('kuNo','Kampanye',kD('kolkamp').map(function(k){return'<option value="'+esc(k.no)+'">'+esc(k.no)+' - '+esc(k.kampanye)+' ('+esc(k.nama)+')</option>'}).join(''),'wide')+sel('kuSt','Status',KOL_ST.map(function(s){return'<option>'+s+'</option>'}).join(''))+inp('kuOm','Omzet hasil (Rp)','type="number" min="0" step="1"'),
+    'Perbarui','Omzet hasil dipakai menghitung ROI kampanye di Ringkasan.','s12');
+  var cols=[{k:'no',l:'No',v:function(x){return x.no},nw:1},{k:'k',l:'Kampanye',v:function(x){return x.kampanye},f:function(x){return'<b>'+esc(x.kampanye)+'</b><br><small class="dim">'+esc(x.nama)+(x.brand?' | '+esc(x.brand):'')+'</small>'}},{k:'t',l:'Periode',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))+(x.selesai?' s.d. '+esc(fd(x.selesai)):'')}},
+    {k:'f',l:'Fee',al:'r',n:1,v:function(x){return x.fee},f:function(x){return rp(x.fee)}},{k:'km',l:'Komisi',al:'r',n:1,v:function(x){return x.komisi},f:function(x){return dec(x.komisi||0)+'%'}},{k:'o',l:'Omzet hasil',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return x.omzet?rp(x.omzet):'-'}},
+    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return chip(x.status||'Rencana',x.status==='Selesai'?'ok':x.status==='Batal'?'crit':'warn')}}];
+  return'<div class="grid">'+kolMissingBanner()+form+upd+'<section class="card s12"><h2>Daftar kampanye</h2>'+table('kolkamp',cols,kD('kolkamp').slice().sort(function(a,b){return b.tgl-a.tgl}),{empty:'Belum ada kampanye.'})+'</section></div>';
+}
+function onKolKamp(){
+  var kode=v('kkKol'),k=kolBy(kode),nama=v('kkNama').trim(),tgl=pdate(v('kkMulai'));
+  if(!k||!nama||!tgl)return fail('kolKampForm','Pilih KOL dan isi nama kampanye serta tanggal mulai.');
+  if(!mkReady('kolKampForm',['KolKampanye']))return;
+  commit('kolKampForm',{appends:[['KolKampanye',[{no:nextNo(kD('kolkamp'),'no','KMP-'+TODAY.getFullYear()+'-',3),tgl:tgl,selesai:pdate(v('kkSelesai')),kode:kode,nama:k.nama,brand:v('kkBrand').trim(),kampanye:nama,deliv:v('kkDeliv').trim(),fee:Math.max(0,Math.round(num(v('kkFee')))),komisi:Math.max(0,parseFloat(v('kkKom'))||0),sampel:Math.max(0,Math.round(num(v('kkSampel')))),omzet:0,status:'Rencana',link:v('kkLink').trim(),cat:''}]]],ok:'Kampanye tersimpan.'});
+}
+function onKolKampUpd(){
+  var k=kD('kolkamp').find(function(x){return x.no===v('kuNo')});if(!k)return fail('kolKampUpd','Pilih kampanye.');
+  if(!mkReady('kolKampUpd',['KolKampanye']))return;
+  var ups=[{sheet:'KolKampanye',obj:k,field:'status',value:v('kuSt')}];if(v('kuOm')!=='')ups.push({sheet:'KolKampanye',obj:k,field:'omzet',value:Math.max(0,Math.round(num(v('kuOm'))))});
+  commit('kolKampUpd',{updates:ups,ok:'Kampanye '+k.no+' diperbarui.'});
+}
+/* ---------- Biaya dan pembayaran ---------- */
+function kolPphSaran(){
+  var j=v('kbPph'),bruto=Math.round(num(v('kbJml')));
+  var p=j==='PPh 23'?0.02:j==='PPh 21'?0.025:0;
+  var el=$('kbPphJml');if(el)el.value=p?Math.round(bruto*p):0;
+}
+function viewKolBiaya(){
+  var r=range(),B=kolBiayaIn(r[0],r[1]).slice().sort(function(a,b){return b.tgl-a.tgl||(a.no<b.no?1:-1)});
+  var gud=gudangList(S.data);
+  var form=formCard('kolBiayaForm','Catat biaya KOL atau affiliate',
+    sel('kbKol','KOL / affiliate',kolOpts(),'wide')+inp('kbTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+
+    sel('kbKamp','Kampanye (opsional)','<option value="">-</option>'+kD('kolkamp').map(function(k){return'<option value="'+esc(k.no)+'">'+esc(k.no)+' - '+esc(k.kampanye)+'</option>'}).join(''))+
+    sel('kbJenis','Jenis biaya',Object.keys(KOL_JENIS).map(function(j){return'<option>'+j+'</option>'}).join(''))+inp('kbJml','Jumlah bruto (Rp)','type="number" min="0" step="1"')+
+    sel('kbPph','Pemotongan pajak','<option value="">Tidak ada</option><option>PPh 23</option><option>PPh 21</option>')+inp('kbPphJml','PPh dipotong (Rp)','type="number" min="0" step="1" value="0"')+
+    sel('kbBrg','Barang sampel (khusus jenis Sampel)','<option value="">-</option>'+S.data.stok.map(function(s){return'<option value="'+esc(s.kode)+'">'+esc(s.nama)+' (stok '+nf.format(s.stok)+')</option>'}).join(''),'wide')+
+    inp('kbQty','Qty sampel','type="number" min="1" step="1" value="1"')+sel('kbGud','Gudang sampel',gud.map(function(g){return'<option>'+esc(g)+'</option>'}).join(''))+inp('kbKet','Keterangan','autocomplete="off"','wide'),
+    'Simpan biaya','Fee dan komisi: beban (6830 atau 6840) didebit, PPh yang dipotong dan hutang ke KOL (2700) dikredit. Sampel: beban 6850 didebit sebesar HPP, persediaan (1400) dikredit, stok berkurang. Saran PPh hanya perkiraan: PPh 23 sebesar 2%, PPh 21 sebesar 2,5% dari bruto (5% atas 50% penghasilan); sesuaikan dengan ketentuan yang berlaku.','s12');
+  var out=kD('kolbiaya').filter(function(b){return kolSisa(b)>0.5});
+  var pay=formCard('kolBayarForm','Bayar KOL atau affiliate',
+    sel('kyNo','Biaya yang dibayar',out.map(function(b){return'<option value="'+esc(b.no)+'">'+esc(b.no)+' - '+esc(b.nama)+' - sisa '+rp(kolSisa(b))+'</option>'}).join(''),'wide')+inp('kyTgl','Tanggal bayar','type="date" required value="'+iso(TODAY)+'"')+inp('kyJml','Jumlah dibayar (Rp, kosong = seluruh sisa)','type="number" min="0" step="1"')+
+    sel('kyAkun','Dibayar dari',cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.nama)+'</option>'}).join('')),
+    'Catat pembayaran','Hutang KOL (2700) didebit, kas atau bank dikredit, dan kas keluar tercatat.','s12');
+  var cols=[{k:'t',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'no',l:'No',v:function(x){return x.no},nw:1},{k:'n',l:'KOL / affiliate',v:function(x){return x.nama},f:function(x){return'<b>'+esc(x.nama)+'</b>'+(x.kampanye?'<br><small class="dim">'+esc(x.kampanye)+'</small>':'')}},
+    {k:'j',l:'Jenis',v:function(x){return x.jenis}},{k:'b',l:'Bruto',al:'r',n:1,v:function(x){return x.jumlah},f:function(x){return rp(x.jumlah)}},{k:'p',l:'PPh',al:'r',n:1,v:function(x){return x.pphJml},f:function(x){return x.pphJml?rp(x.pphJml)+'<br><small class="dim">'+esc(x.pph)+'</small>':'-'}},
+    {k:'d',l:'Dibayar',al:'r',n:1,v:function(x){return x.dibayar},f:function(x){return rp(x.dibayar||0)}},{k:'s',l:'Sisa',al:'r',n:1,v:function(x){return kolSisa(x)},f:function(x){return kolSisa(x)>0.5?'<b style="color:var(--warn)">'+rp(kolSisa(x))+'</b>':chip('Lunas','ok')}},{k:'jr',l:'Jurnal',v:function(x){return x.jr},nw:1}];
+  return'<div class="grid">'+kolMissingBanner()+form+pay+'<section class="card s12"><h2>Riwayat biaya ('+periodName()+')</h2>'+table('kolbiaya',cols,B,{empty:'Belum ada biaya pada periode ini.'})+'</section></div>';
+}
+function onKolBiaya(){
+  var k=kolBy(v('kbKol')),tgl=pdate(v('kbTgl')),jenis=v('kbJenis'),ket=v('kbKet').trim();
+  if(!k||!tgl)return fail('kolBiayaForm','Pilih KOL dan isi tanggal.');
+  if(!mkReady('kolBiayaForm',['KolBiaya']))return;
+  var no=nextNo(kD('kolbiaya'),'no','KB-'+TODAY.getFullYear()+'-',4),ups=[],apps=[],bruto,akunB=KOL_JENIS[jenis]||'6830',lines,ketJ='Biaya '+jenis+' '+k.nama+' ('+no+')'+(ket?' - '+ket:'');
+  if(jenis==='Sampel / Endorse Barang'){
+    var s=stokOf(v('kbBrg')),q=Math.floor(+v('kbQty')||0),g=v('kbGud')||GUDANG0;
+    if(!s)return fail('kolBiayaForm','Pilih barang sampel.');if(!(q>0))return fail('kolBiayaForm','Qty sampel harus lebih dari 0.');
+    if(q>s.stok)return fail('kolBiayaForm','Stok '+s.nama+' hanya '+nf.format(s.stok)+'.');
+    if(q>stokDi(s.kode,g))return fail('kolBiayaForm','Stok '+s.nama+' di '+g+' hanya '+nf.format(stokDi(s.kode,g))+'.');
+    bruto=Math.round(q*s.hpp);if(!(bruto>0))return fail('kolBiayaForm','HPP barang belum terisi.');
+    ups.push({sheet:'Stok',obj:s,field:'stok',value:s.stok-q});apps.push(['Mutasi',[mutObj(no,'Pengeluaran',s.kode,g,-q,'Sampel KOL '+k.nama+' ('+no+')',tgl)]]);
+    lines=[['6850',bruto,0],['1400',0,bruto]];ket=(ket?ket+' | ':'')+s.nama+' x'+q;
+    apps.push(['KolBiaya',[{tgl:tgl,no:no,kode:k.kode,nama:k.nama,kampanye:v('kbKamp'),jenis:jenis,jumlah:bruto,pph:'',pphJml:0,dibayar:bruto,sumber:'Manual',ket:ket,jr:''}]]);
+  }else{
+    bruto=Math.round(num(v('kbJml')));if(!(bruto>0))return fail('kolBiayaForm','Isi jumlah biaya.');
+    var pj=v('kbPph'),pp=Math.max(0,Math.min(bruto,Math.round(num(v('kbPphJml'))))),ak=pj==='PPh 21'?'2300':'2400';
+    if(!pj)pp=0;
+    lines=[[akunB,bruto,0],[ak,0,pp],['2700',0,bruto-pp]];
+    apps.push(['KolBiaya',[{tgl:tgl,no:no,kode:k.kode,nama:k.nama,kampanye:v('kbKamp'),jenis:jenis,jumlah:bruto,pph:pj,pphJml:pp,dibayar:0,sumber:'Manual',ket:ket,jr:''}]]);
+  }
+  var jl=jLines(tgl,ketJ,lines);apps.push(['Jurnal',jl]);
+  apps.find(function(a){return a[0]==='KolBiaya'})[1][0].jr=jl[0]?jl[0].no:'';
+  commit('kolBiayaForm',{appends:akunBaruRows([akunB,'2700']).concat(apps),updates:ups,ok:'Biaya '+no+' ('+rp(bruto)+') tercatat dan dijurnal.'});
+}
+function onKolBayar(){
+  var b=kD('kolbiaya').find(function(x){return x.no===v('kyNo')}),tgl=pdate(v('kyTgl')),ak=v('kyAkun');
+  if(!b||!tgl||!ak)return fail('kolBayarForm','Pilih biaya, tanggal, dan sumber dana.');
+  if(!mkReady('kolBayarForm',['KolBiaya']))return;
+  var sisa=kolSisa(b),jm=v('kyJml')===''?sisa:Math.round(num(v('kyJml')));
+  if(!(jm>0)||jm>sisa+0.5)return fail('kolBayarForm','Jumlah harus lebih dari 0 dan paling banyak '+rp(sisa)+'.');
+  var ket='Bayar '+b.nama+' ('+b.no+')';
+  commit('kolBayarForm',{appends:[['Kas',[{tgl:tgl,ket:ket,jenis:'Keluar',akun:accName(ak),jumlah:jm}]],['Jurnal',jLines(tgl,ket,[['2700',jm,0],[ak,0,jm]])]],updates:[{sheet:'KolBiaya',obj:b,field:'dibayar',value:(b.dibayar||0)+jm}],ok:'Pembayaran '+rp(jm)+' tercatat.'});
+}
+document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='kbPph'))kolPphSaran()});
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='kbJml')kolPphSaran()});
+/* ---------- Komisi dari marketplace ---------- */
+function viewKolMp(){
+  var r=range(),A=kolMpAgg(r[0],r[1]);
+  var ban=nxColBanner('MpCair','Kolom Komisi Affiliate dan No Jurnal diperlukan agar komisi affiliate tercatat terpisah dari biaya lain.');
+  var kp='<div class="s12"><div class="kpis">'+kpi('Komisi affiliate',rp(A.tot.aff),'<span>'+periodName()+'</span>')+kpi('Biaya admin marketplace',rp(A.tot.admin),'<span>Komisi platform</span>')+kpi('Biaya layanan dan lain',rp(A.tot.lain),'<span>Selain affiliate</span>')+kpi('Belum dijurnal',nf.format(A.tot.belum)+' baris','<span>Lihat Jurnal Marketplace</span>',A.tot.belum>0)+'</div></div>';
+  var cols=[{k:'c',l:'Saluran',v:function(x){return x.ch+x.toko},f:function(x){return'<b>'+esc(x.ch)+'</b>'+(x.toko?'<br><small class="dim">'+esc(x.toko)+'</small>':'')}},{k:'n',l:'Pesanan',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'o',l:'Omzet',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return rp(x.omzet)}},{k:'a',l:'Biaya admin',al:'r',n:1,v:function(x){return x.admin},f:function(x){return rp(x.admin)}},{k:'l',l:'Layanan dan lain',al:'r',n:1,v:function(x){return x.lay},f:function(x){return rp(x.lay)}},
+    {k:'f',l:'Komisi affiliate',al:'r',n:1,v:function(x){return x.aff},f:function(x){return x.aff?'<b>'+rp(x.aff)+'</b>':'-'}},{k:'p',l:'% affiliate',al:'r',n:1,v:function(x){return x.omzet?x.aff/x.omzet:0},f:function(x){return x.omzet?dec(x.aff/x.omzet*100)+'%':'-'}},{k:'d',l:'Dana cair',al:'r',n:1,v:function(x){return x.cair},f:function(x){return rp(x.cair)}},{k:'b',l:'Belum dijurnal',al:'r',n:1,v:function(x){return x.belum},f:function(x){return x.belum?chip(nf.format(x.belum),'warn'):chip('Selesai','ok')}}];
+  return'<div class="grid">'+ban+kp+'<section class="card s12"><h2>Rincian potongan marketplace per saluran</h2>'+table('kolmp',cols,A.rows,{empty:'Belum ada data pencairan pada periode ini. Import laporan penghasilan di Penjualan Marketplace > Pencairan Dana.'})+
+    '<p class="hint" style="margin-top:8px">Komisi affiliate dibaca dari kolom komisi afiliasi pada laporan penghasilan Shopee, TikTok Shop, dan Lazada bila tersedia. Bila laporan tidak punya kolom itu, nilainya nol dan biaya masuk ke layanan dan lain. Setelah import, buka Jurnal Marketplace untuk memposting ke akun 6840 (komisi affiliate), 6860 (admin), dan 6870 (layanan).</p></section></div>';
+}
+VIEWS.koldash=viewKolDash;VIEWS.koldata=viewKolData;VIEWS.kolkamp=viewKolKamp;VIEWS.kolbiaya=viewKolBiaya;VIEWS.kolmp=viewKolMp;
+/* ===== Jurnal Marketplace: memposting hasil import pencairan ke jurnal dengan rincian biaya terpisah ===== */
+TF.mpjurnal='p';
+S.mj=S.mj||{mode:'penuh'};
+var MJ_CAP=1500;
+function jrSeq(n){
+  var first=nextNo(S.data.jurnal,'no','JU-',4),m=/^(.*?)(\d+)$/.exec(first),out=[];
+  for(var i=0;i<n;i++)out.push(m[1]+String(+m[2]+i).padStart(m[2].length,'0'));
+  return out;
+}
+/* baris jurnal: nilai negatif otomatis pindah sisi */
+function jrRows(no,tgl,ket,list){
+  var out=[];list.forEach(function(x){var a=x[0],val=Math.round(x[1]),deb=x[2];if(!val)return;var d=(val>0)===!!deb;out.push({tgl:tgl,no:no,ket:ket,akun:a,debit:d?Math.abs(val):0,kredit:d?0:Math.abs(val)})});
+  return out;
+}
+function mjGroups(from,to){
+  var g={},skip=0;
+  (S.data.mpc||[]).forEach(function(x){
+    if(x.jr)return;var d=pdate(x.tgl);if(!d||(from&&d<from)||(to&&d>=to))return;
+    if(isClosed(S.data,d)){skip++;return}
+    var k=x.ch+'|'+(x.toko||'')+'|'+x.tgl,o=g[k]||(g[k]={ch:x.ch,toko:x.toko||'',tgl:x.tgl,d:d,rows:[],omzet:0,admin:0,lay:0,aff:0,cair:0});
+    var af=x.aff||0;o.rows.push(x);o.omzet+=x.omzet;o.admin+=x.admin;o.lay+=x.lain-af;o.aff+=af;o.cair+=x.cair;
+  });
+  var list=Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.ch+a.toko<b.ch+b.toko?-1:1)});
+  return{list:list,skip:skip};
+}
+function viewMpJurnal(){
+  var r=range(),G=mjGroups(r[0],r[1]),m=S.mj;
+  var ban=mpBanner()+nxColBanner('MpCair','Kolom Komisi Affiliate dan No Jurnal diperlukan agar pencairan tidak terposting dua kali.');
+  var gb=glBal(S.data.jurnal,null,null),saldo=gb['1280']?gb['1280'].d-gb['1280'].k:0;
+  var nRows=sum(G.list,function(x){return x.rows.length}),tot={o:sum(G.list,function(x){return x.omzet}),a:sum(G.list,function(x){return x.admin}),l:sum(G.list,function(x){return x.lay}),f:sum(G.list,function(x){return x.aff}),c:sum(G.list,function(x){return x.cair})};
+  var kp='<div class="s12"><div class="kpis">'+kpi('Belum dijurnal',nf.format(nRows)+' baris','<span>'+nf.format(G.list.length)+' jurnal harian, '+periodName()+'</span>',nRows>0)+kpi('Komisi affiliate',rp(tot.f),'<span>Akun 6840</span>')+kpi('Admin dan layanan',rp(tot.a+tot.l),'<span>Akun 6860 dan 6870</span>')+kpi('Saldo marketplace',rp(saldo),'<span>Akun 1280, belum ditarik</span>')+'</div></div>';
+  var cols=[{k:'t',l:'Tanggal',v:function(x){return x.tgl},nw:1},{k:'c',l:'Saluran',v:function(x){return x.ch+x.toko},f:function(x){return'<b>'+esc(x.ch)+'</b>'+(x.toko?'<br><small class="dim">'+esc(x.toko)+'</small>':'')}},{k:'n',l:'Pesanan',al:'r',n:1,v:function(x){return x.rows.length},f:function(x){return nf.format(x.rows.length)}},
+    {k:'o',l:'Omzet',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return rp(x.omzet)}},{k:'a',l:'Admin (6860)',al:'r',n:1,v:function(x){return x.admin},f:function(x){return rp(x.admin)}},{k:'l',l:'Layanan dan lain (6870)',al:'r',n:1,v:function(x){return x.lay},f:function(x){return rp(x.lay)}},
+    {k:'f',l:'Affiliate (6840)',al:'r',n:1,v:function(x){return x.aff},f:function(x){return rp(x.aff)}},{k:'d',l:'Dana cair (1280)',al:'r',n:1,v:function(x){return x.cair},f:function(x){return rp(x.cair)}}];
+  var form=formCard('mpJurnalForm','Posting jurnal pencairan marketplace',
+    sel('mjMode','Cara mencatat penjualan','<option value="penuh"'+(m.mode==='penuh'?' selected':'')+'>Penjualan belum dicatat: kredit Penjualan (4100)</option><option value="piutang"'+(m.mode==='piutang'?' selected':'')+'>Penjualan sudah dicatat sebagai piutang: kredit Piutang (1300)</option>','wide'),
+    nRows?'Posting '+nf.format(Math.min(nRows,MJ_CAP))+' baris':'Tidak ada yang perlu diposting',
+    'Satu jurnal per saluran, toko, dan tanggal cair. Debit: Saldo Marketplace 1280 sebesar dana cair, Biaya Admin 6860, Biaya Layanan dan Lain 6870, Komisi Affiliate 6840. Kredit: Penjualan 4100 atau Piutang 1300 sebesar jumlah seluruhnya. Pilih cara kedua bila penjualan marketplace sudah Anda catat di menu Penjualan agar tidak tercatat dua kali. HPP dan PPN tidak diposting dari sini. Baris yang sudah terposting ditandai di sheet MpCair dan tidak diposting ulang. Periode yang sudah ditutup buku dilewati'+(G.skip?' ('+G.skip+' baris dilewati sekarang)':'')+'. Satu kali posting memuat paling banyak '+nf.format(MJ_CAP)+' baris.','s12');
+  var tarik=formCard('mpTarikForm','Catat penarikan dana ke bank',
+    inp('mtTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+inp('mtJml','Jumlah ditarik (Rp)','type="number" min="1" step="1" required')+sel('mtAkun','Masuk ke rekening',cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.nama)+'</option>'}).join(''))+inp('mtKet','Keterangan (mis. Shopee Toko A)','autocomplete="off"'),
+    'Simpan penarikan','Bank didebit, Saldo Marketplace 1280 dikredit, dan kas masuk tercatat.','s12');
+  return'<div class="grid">'+ban+kp+(G.list.length?form:'<section class="card s12"><h2>Posting jurnal pencairan marketplace</h2><p class="hint">Semua pencairan pada periode ini sudah dijurnal atau belum diimpor. Import laporan penghasilan di Pencairan Dana.</p></section>')+
+    '<section class="card s12"><h2>Pratinjau jurnal yang akan dibuat</h2>'+table('mpjurnal',cols,G.list,{nosort:false,empty:'Tidak ada pencairan yang menunggu.'})+'</section>'+tarik+'</div>';
+}
+function onMpJurnal(){
+  var m=S.mj;m.mode=v('mjMode')||m.mode;
+  if(nxColMissing('MpCair'))return fail('mpJurnalForm','Kolom "No Jurnal" belum ada di sheet MpCair. Tekan "Tambah kolom otomatis" di atas dulu.');
+  var r=range(),G=mjGroups(r[0],r[1]),use=[],cnt=0;
+  for(var i=0;i<G.list.length;i++){if(cnt+G.list[i].rows.length>MJ_CAP&&use.length)break;use.push(G.list[i]);cnt+=G.list[i].rows.length}
+  if(!use.length)return fail('mpJurnalForm','Tidak ada pencairan yang perlu diposting pada periode ini.');
+  var nos=jrSeq(use.length),cr=m.mode==='piutang'?'1300':'4100',jr=[],ups=[];
+  use.forEach(function(g,i){
+    var total=g.cair+g.admin+g.lay+g.aff,ket='Pencairan '+g.ch+(g.toko?' '+g.toko:'')+' '+g.tgl+' ('+g.rows.length+' pesanan)';
+    jr=jr.concat(jrRows(nos[i],g.d,ket,[['1280',g.cair,1],['6860',g.admin,1],['6870',g.lay,1],['6840',g.aff,1],[cr,total,0]]));
+    g.rows.forEach(function(x){ups.push({sheet:'MpCair',obj:x,field:'jr',value:nos[i]})});
+  });
+  commit('mpJurnalForm',{appends:akunBaruRows(['1280','6860','6870','6840']).concat([['Jurnal',jr]]),updates:ups,ok:use.length+' jurnal pencairan diposting ('+cnt+' baris)'+(G.list.length>use.length?'. Masih ada sisa, tekan Posting lagi.':'.'),after:function(){renderView()}});
+}
+function onMpTarik(){
+  var tgl=pdate(v('mtTgl')),jm=Math.round(num(v('mtJml'))),ak=v('mtAkun');
+  if(!tgl||!(jm>0)||!ak)return fail('mpTarikForm','Isi tanggal, jumlah, dan rekening.');
+  var ket='Penarikan dana marketplace'+(v('mtKet').trim()?' - '+v('mtKet').trim():'');
+  commit('mpTarikForm',{appends:akunBaruRows(['1280']).concat([['Kas',[{tgl:tgl,ket:ket,jenis:'Masuk',akun:accName(ak),jumlah:jm}]],['Jurnal',jLines(tgl,ket,[[ak,jm,0],['1280',0,jm]])]]),ok:'Penarikan '+rp(jm)+' tercatat.'});
+}
+VIEWS.mpjurnal=viewMpJurnal;
+/* ===== Jurnal Pembalik (reversing entries) di menu Accounting ===== */
+TF.jurnalbalik='';
+var JP_JENIS=['Beban yang masih harus dibayar','Pendapatan yang masih harus diterima','Pendapatan diterima di muka','Biaya dibayar di muka','Penyesuaian lain'];
+var JP_HINT={'Beban yang masih harus dibayar':'Debit: akun beban (mis. 6xxx). Kredit: akun hutang (mis. 2100).','Pendapatan yang masih harus diterima':'Debit: Piutang (1300). Kredit: Penjualan (4100).','Pendapatan diterima di muka':'Debit: Penjualan (4100). Kredit: akun hutang/pendapatan diterima di muka.','Biaya dibayar di muka':'Debit: akun beban. Kredit: akun biaya dibayar di muka/aset.','Penyesuaian lain':'Isi debit dan kredit sesuai kebutuhan.'};
+function jpBalikOf(no){var k='Pembalik '+no;return S.data.jurnal.some(function(l){return String(l.ket||'').indexOf(k)===0})}
+function jpNextMonth(d){return new Date(d.getFullYear(),d.getMonth()+1,1)}
+function jpAll(){
+  var g={},ord=[];
+  S.data.jurnal.forEach(function(l){var e=g[l.no]||(g[l.no]={no:l.no,tgl:l.tgl,ket:l.ket,d:0,lines:[]});if(!g[l.no].lines.length)ord.push(e);e.lines.push(l);e.d+=l.debit});
+  return ord;
+}
+function viewJurnalBalik(){
+  var all=jpAll(),rev=all.filter(function(e){return/^Pembalik JU-/.test(e.ket||'')||/^Pembalik /.test(e.ket||'')});
+  var asli=all.filter(function(e){return!/^Pembalik /.test(e.ket||'')}).sort(function(a,b){return b.tgl-a.tgl||(a.no<b.no?1:-1)});
+  var belum=asli.filter(function(e){return!jpBalikOf(e.no)}).slice(0,300);
+  var future=rev.filter(function(e){return e.tgl>TODAY});
+  var kp='<div class="s12"><div class="kpis">'+kpi('Jurnal pembalik',nf.format(rev.length),'<span>sudah dibuat</span>')+kpi('Belum berlaku',nf.format(future.length),'<span>tanggalnya masih di depan</span>')+kpi('Jurnal bisa dibalik',nf.format(belum.length),'<span>belum punya pembalik</span>')+'</div></div>';
+  var aOpt=acctOptions('');
+  var buat=formCard('jpForm','Buat jurnal penyesuaian dengan pembalik otomatis',
+    sel('jpJenis','Jenis penyesuaian',JP_JENIS.map(function(j){return'<option>'+esc(j)+'</option>'}).join(''),'wide')+
+    inp('jpTgl','Tanggal penyesuaian (mis. akhir bulan)','type="date" required value="'+iso(new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0))+'"')+
+    inp('jpJml','Jumlah (Rp)','type="number" min="1" step="1" required')+
+    sel('jpDeb','Akun yang didebit','<option value="">Pilih akun</option>'+aOpt)+sel('jpKre','Akun yang dikredit','<option value="">Pilih akun</option>'+aOpt)+
+    inp('jpKet','Keterangan','required autocomplete="off" placeholder="mis. Listrik Desember belum dibayar"','wide')+
+    sel('jpAuto','Pembalik','<option value="1">Buat pembalik otomatis tanggal 1 bulan berikutnya</option><option value="0">Tanpa pembalik (jurnal penyesuaian saja)</option>','wide'),
+    'Simpan penyesuaian','Contoh: biaya listrik Desember Rp1.000.000 belum dibayar. Jurnal penyesuaian tanggal 31 Desember (beban naik, hutang naik), lalu tanggal 1 Januari otomatis dibalik supaya saat tagihan dibayar tidak tercatat dua kali. '+
+    'Petunjuk jenis terpilih: '+esc(JP_HINT[JP_JENIS[0]])+' Semua jenis: beban yang masih harus dibayar = debit beban, kredit hutang; pendapatan yang masih harus diterima = debit piutang, kredit penjualan; pendapatan diterima di muka = debit penjualan, kredit hutang; biaya dibayar di muka = debit beban, kredit aset.','s12');
+  var balik=formCard('jpRevForm','Balik jurnal yang sudah ada',
+    sel('jrNo','Jurnal yang dibalik','<option value="">Pilih jurnal</option>'+belum.map(function(e){return'<option value="'+esc(e.no)+'">'+esc(e.no+' | '+fd(e.tgl)+' | '+String(e.ket||'').slice(0,50)+' | '+rp(e.d))+'</option>'}).join(''),'wide')+
+    inp('jrTgl','Tanggal jurnal pembalik','type="date" required value="'+iso(jpNextMonth(TODAY))+'"'),
+    'Buat jurnal pembalik','Debit dan kredit ditukar, nilainya sama. Satu jurnal hanya bisa dibalik satu kali. Periode yang sudah ditutup buku ditolak.','s12');
+  var cols=[{k:'t',l:'Tanggal',v:function(e){return e.tgl},f:function(e){return esc(fd(e.tgl))},nw:1},{k:'n',l:'No Jurnal',v:function(e){return e.no},nw:1},{k:'k',l:'Keterangan',v:function(e){return e.ket}},{k:'j',l:'Jumlah',al:'r',n:1,v:function(e){return e.d},f:function(e){return rp(e.d)}},{k:'s',l:'Status',v:function(e){return e.tgl>TODAY?'Belum berlaku':'Berlaku'},f:function(e){return e.tgl>TODAY?chip('Belum berlaku','warn'):chip('Berlaku','ok')}}];
+  return'<div class="grid">'+kp+buat+balik+'<section class="card s12"><h2>Daftar jurnal pembalik</h2>'+table('jurnalbalik',cols,rev.sort(function(a,b){return b.tgl-a.tgl}),{empty:'Belum ada jurnal pembalik.'})+'</section></div>';
+}
+function onJpBuat(){
+  var tgl=pdate(v('jpTgl')),jm=Math.round(num(v('jpJml'))),d=v('jpDeb'),k=v('jpKre'),ket=v('jpKet').trim(),jenis=v('jpJenis');
+  if(!tgl||!(jm>0)||!d||!k||!ket)return fail('jpForm','Isi tanggal, jumlah, kedua akun, dan keterangan.');
+  if(d===k)return fail('jpForm','Akun debit dan kredit tidak boleh sama.');
+  var first=nextNo(S.data.jurnal,'no','JU-',4),m=/^(.*?)(\d+)$/.exec(first),no1=first,no2=m[1]+String(+m[2]+1).padStart(m[2].length,'0');
+  var kt='Penyesuaian - '+jenis+': '+ket,rows=jrRowsJp(no1,tgl,kt,[[d,jm,0],[k,0,jm]]),auto=v('jpAuto')==='1',tb=jpNextMonth(tgl);
+  if(auto)rows=rows.concat(jrRowsJp(no2,tb,'Pembalik '+no1+' ('+ket+')',[[d,0,jm],[k,jm,0]]));
+  commit('jpForm',{appends:[['Jurnal',rows]],ok:'Jurnal penyesuaian '+no1+' tersimpan'+(auto?', pembalik '+no2+' tanggal '+fd(tb)+'.':'.'),after:function(){renderView()}});
+}
+function jrRowsJp(no,tgl,ket,l){return l.map(function(x){return{tgl:tgl,no:no,ket:ket,akun:x[0],debit:x[1],kredit:x[2]}})}
+function onJpBalik(){
+  var no=v('jrNo'),tgl=pdate(v('jrTgl'));
+  if(!no||!tgl)return fail('jpRevForm','Pilih jurnal dan tanggal pembalik.');
+  if(jpBalikOf(no))return fail('jpRevForm','Jurnal '+no+' sudah pernah dibalik.');
+  var src=S.data.jurnal.filter(function(l){return l.no===no});
+  if(!src.length)return fail('jpRevForm','Jurnal tidak ditemukan.');
+  var nn=nextNo(S.data.jurnal,'no','JU-',4),ket='Pembalik '+no+' ('+String(src[0].ket||'').slice(0,80)+')';
+  commit('jpRevForm',{appends:[['Jurnal',src.map(function(l){return{tgl:tgl,no:nn,ket:ket,akun:l.akun,debit:l.kredit,kredit:l.debit}})]],ok:'Jurnal pembalik '+nn+' untuk '+no+' tersimpan.',after:function(){renderView()}});
+}
+VIEWS.jurnalbalik=viewJurnalBalik;
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -16037,7 +16333,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});

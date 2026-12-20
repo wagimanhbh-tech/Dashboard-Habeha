@@ -1,4 +1,39 @@
-(p.tglKirim||TODAY))+'<br>Resi: <b>'+esc(p.resi||'-')+'</b><br>Ekspedisi: '+esc(p.ekspedisi||'-')+'</div></div>'+
+urnal();if(!X.n){toast('Tidak ada jurnal pada rentang ini.',true);return}
+  await saveFile('jurnal-'+s.fmt+'-'+s.from+'_'+s.to+'.csv',rowsToCsv(X.rows));
+}
+/* ---------- Cetak massal label pengiriman dan surat jalan ---------- */
+function printHtml(title,body,css){
+  var old=$('prFrame');if(old)old.remove();
+  var f=document.createElement('iframe');f.id='prFrame';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  var d=f.contentWindow.document;d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>*{box-sizing:border-box}body{font:12px Arial,Helvetica,sans-serif;margin:0;color:#000}'+css+'</style></head><body>'+body+'</body></html>');
+  d.close();
+  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Cetak tidak bisa dibuka di tampilan ini.',true)}},350);
+}
+function mfLabels(list){
+  var co=S.company||'Pengirim',addr=(typeof companyAddr==='function'?companyAddr():'')||'';
+  return list.map(function(p){
+    var cod=p.metode==='cod'?'<div class="cod">COD '+esc(rp(ordT(p).gross))+'</div>':'<div class="cod nc">NON COD</div>';
+    return'<div class="lb"><div class="lh"><b>'+esc(p.ekspedisi||'Ekspedisi')+'</b><span>'+esc(p.no)+'</span></div>'+
+      '<div class="rs">'+esc(p.resi||'(belum ada resi)')+'</div>'+
+      '<div class="bc">'+barsFor(p.resi||p.no)+'</div>'+
+      '<div class="to"><small>PENERIMA</small><b>'+esc(p.pelanggan)+'</b> '+esc(p.hp||'')+'<br>'+esc(alamatText(p))+'</div>'+
+      '<div class="fr"><small>PENGIRIM</small> '+esc(co)+(addr?', '+esc(addr):'')+'</div>'+
+      '<div class="it"><small>ISI</small> '+esc(itemText(p))+'</div>'+cod+'</div>';
+  }).join('');
+}
+/* Pita garis sederhana dari teks (bukan standar Code 128), cukup untuk dibaca manusia. Resi tetap tercetak jelas di atasnya. */
+function barsFor(t){
+  var h=0,out='';String(t).split('').forEach(function(ch,i){var c=ch.charCodeAt(0);for(var b=0;b<3;b++){var w=1+((c>>b)+i)%3;out+='<i style="width:'+w+'px"></i><i class="g" style="width:'+(1+(c+b)%2)+'px"></i>'}h++});
+  return out;
+}
+function mfSuratJalan(list){
+  var co=S.company||'',addr=(typeof companyAddr==='function'?companyAddr():'')||'';
+  return list.map(function(p){
+    var T=ordT(p),items=itemsOf(p);
+    var rows=items.length?items.map(function(it,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(it.bonus==='V'?'Voucher '+(it.lbl||''):(brgName(it.kode)||it.kode||''))+(it.bonus&&it.bonus!=='V'?' (bonus)':'')+'</td><td class="r">'+nf.format(it.qty||0)+'</td></tr>'}).join(''):'<tr><td>1</td><td>'+esc(itemText(p))+'</td><td class="r"></td></tr>';
+    return'<section class="sj"><div class="sjh"><div><h1>SURAT JALAN</h1><b>'+esc(co)+'</b><br>'+esc(addr)+'</div><div class="sjr">No: <b>'+esc(p.no)+'</b><br>Tanggal: '+esc(fd(p.tglKirim||TODAY))+'<br>Resi: <b>'+esc(p.resi||'-')+'</b><br>Ekspedisi: '+esc(p.ekspedisi||'-')+'</div></div>'+
       '<p><b>Kepada:</b> '+esc(p.pelanggan)+' '+esc(p.hp||'')+'<br>'+esc(alamatText(p))+'</p>'+
       '<table><thead><tr><th>No</th><th>Nama barang</th><th class="r">Qty</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       (p.metode==='cod'?'<p><b>COD: '+esc(rp(T.gross))+'</b></p>':'')+
@@ -25,6 +60,7 @@ var TOUR_HINT={
  finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
  sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
  mgtarget:'Form target bulanan dan target per PIC berdasarkan data bulan lalu.',
+ kol:'Data KOL dan affiliate, kampanye, biaya, pembayaran, dan komisi affiliate dari marketplace dengan jurnal otomatis.',
  kalk:'Hitung pajak (PPN, PPh 21, 23, 4(2), UMKM, Badan) dan kalkulator bisnis (harga jual, titik impas, cicilan, modal kerja).',
  ai:'Tanya jawab pajak dan masukan otomatis tentang kondisi keuangan serta perpajakan usaha Anda.',
  accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
@@ -4574,7 +4610,7 @@ async function paPrint(no){
 /* ---------- Pengguna dan hak akses ---------- */
 S.auth={ready:false,isOwner:false,uid:null,email:null,name:'',api:null};
 S.asUser=null;
-var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',kalk:'Kalkulator',ai:'Konsultan AI',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
+var GROUP_LABEL={sdm:'Karyawan',agenda:'Agenda & Pengingat',executive:'Ringkasan Executive',umum:'Umum',master:'Master Data',finance:'Finance',accounting:'Accounting',warehouse:'Warehouse',fulfillment:'Fulfillment',marketplace:'Penjualan Marketplace',purchasing:'Purchasing',paket:'Monitoring Paket',marketing:'Marketing',ga:'General Affairs (GA)',mgtarget:'Management Target',kalk:'Kalkulator',ai:'Konsultan AI',kol:'KOL dan Affiliate',pengajuan:'Pengajuan Anggaran',persetujuan:'Persetujuan',pajak:'Pajak',audit:'Audit Internal',laporan:'Laporan',pengguna:'Pengguna',pengaturan:'Pengaturan'};
 function splitAkses(x){return String(x||'').split(/[,;\s]+/).filter(Boolean)}
 function findUser(uid){
   uid=normUid(uid);if(!uid)return null;
@@ -4595,6 +4631,7 @@ function accessOf(rec,why){
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
   if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
+  if(g.indexOf('kol')<0&&g.some(function(x){return x==='marketing'||x==='finance'||x==='accounting'||x==='marketplace'}))g.push('kol');delete part.kol;
   if(g.indexOf('ai')<0&&g.some(function(x){return x==='finance'||x==='accounting'||x==='pajak'||x==='mgtarget'}))g.push('ai');delete part.ai;
   if(g.indexOf('mgtarget')<0&&g.some(function(x){return x==='finance'||x==='marketing'}))g.push('mgtarget');delete part.mgtarget;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');
@@ -5254,30 +5291,4 @@ function lkBuild(R){
   var s=add(lkSlide(LK.white));lkChrome(s,'Ringkasan Eksekutif '+Y,fy.running?'Tahun berjalan sampai '+fd(TODAY):'Satu tahun penuh, 1 Januari sampai 31 Desember',pg());
   var K=[['Pendapatan',rpShort(fy.jual),fy.yoy!=null?lkDtxt(fy.yoy)+(fy.running?' vs periode sama tahun lalu':' vs tahun lalu'):nf.format(fy.fak)+' faktur',LK.teal,fy.yoy!=null?(fy.yoy>=0?LK.green:LK.red):LK.mut],
     ['Laba bersih',gl?rpShort(gl.laba):'-',gl?(gl.laba>=0?'Setelah HPP dan seluruh beban':'Rugi bersih'):'Belum ada data jurnal',LK.blue,gl&&gl.laba<0?LK.red:LK.mut],
-    ['Margin laba bersih',gl&&gl.margin!=null?lkPct(gl.margin):'-',gl&&gl.gross!=null?'Margin kotor '+lkPct(gl.gross):'',LK.gold,LK.mut],
-    ['EBITDA',gl?rpShort(gl.ebitda):'-','Laba bersih + penyusutan',LK.teal,LK.mut],
-    ['Capaian target',fy.cap!=null?lkPct(fy.cap):'-',fy.target!=null?'Target '+rpShort(fy.target):'Belum ada Management Target',LK.blue,fy.cap!=null?(fy.cap>=1?LK.green:LK.red):LK.mut],
-    ['Pelanggan aktif',nf.format(fy.plg),nf.format(fy.baru)+' pelanggan baru, rata-rata '+rpShort(fy.avg)+'/faktur',LK.gold,LK.mut]];
-  K.forEach(function(k,i){lkKpi(s,40+(i%3)*300,80+Math.floor(i/3)*92,280,80,k[0],k[1],k[2],k[3],k[4])});
-  lkCard2(s,40,270,560,214,'Sorotan utama');lkBullets(s,56,312,528,lkInsights(R).slice(0,5),{size:11,gap:9});
-  lkCard2(s,620,270,300,214,'Posisi per '+fd(TODAY));
-  [['Kas dan bank',rpShort(R.pos.kas)],['Piutang beredar',rpShort(R.pos.piut)],['Hutang usaha',rpShort(R.pos.hut)],['Nilai persediaan',rpShort(R.pos.inv)],['Piutang lewat jatuh tempo',rpShort(R.pos.piutOd)]].forEach(function(r,i){lkTxt(s,636,314+i*32,170,r[0],{size:9.5,color:LK.mut,nowrap:true});lkTxt(s,780,313+i*32,124,r[1],{size:11.5,bold:true,color:LK.navy,align:'r',nowrap:true});lkLine(s,636,334+i*32,904,334+i*32,LK.line,.5)});
-  // 3. Kinerja per kuartal
-  s=add(lkSlide(LK.white));lkChrome(s,'Kinerja per Kuartal '+Y,'Pendapatan, target, laba bersih, dan margin',pg());
-  var QN=['Q1','Q2','Q3','Q4'],hasT=R.q.some(function(q){return q.target!=null});
-  lkCard2(s,40,76,430,196,hasT?'Pendapatan vs target':'Pendapatan per kuartal');
-  lkVBars(s,52,112,406,152,QN,[{v:R.q.map(function(q){return q.start?q.jual:null}),color:LK.teal}].concat(hasT?[{v:R.q.map(function(q){return q.target}),color:'#B7C3CE'}]:[]),{});
-  lkCard2(s,490,76,430,196,'Laba bersih per kuartal');
-  if(R.hasGL)lkVBars(s,502,112,406,152,QN,[{v:R.q.map(function(q){return q.start&&q.gl?q.gl.laba:null}),cols:R.q.map(function(q){return q.gl&&q.gl.laba<0?LK.red:LK.blue})}],{});
-  else lkTxt(s,510,170,400,'Belum ada data jurnal untuk menghitung laba.',{size:10,color:LK.mut,align:'c'});
-  var col=[{h:'Indikator',w:200},{h:'Q1',w:140,a:'r'},{h:'Q2',w:140,a:'r'},{h:'Q3',w:140,a:'r'},{h:'Q4',w:140,a:'r'},{h:'Tahun',w:120,a:'r'}];
-  function row(lbl,f,ff){var r=[lbl];R.q.forEach(function(q){r.push(q.start?f(q):'-')});r.push(ff(fy));return{c:r}}
-  lkTable(s,40,286,col,[row('Pendapatan',function(q){return rpShort(q.jual)},function(a){return rpShort(a.jual)}),
-    row('Target',function(q){return q.target!=null?rpShort(q.target):'-'},function(a){return a.target!=null?rpShort(a.target):'-'}),
-    row('Capaian target',function(q){return q.cap!=null?lkPct(q.cap):'-'},function(a){return a.cap!=null?lkPct(a.cap):'-'}),
-    row('Laba bersih',function(q){return q.gl?rpShort(q.gl.laba):'-'},function(a){return a.gl?rpShort(a.gl.laba):'-'}),
-    row('Margin laba bersih',function(q){return q.gl&&q.gl.margin!=null?lkPct(q.gl.margin):'-'},function(a){return a.gl&&a.gl.margin!=null?lkPct(a.gl.margin):'-'}),
-    row('Naik/turun vs kuartal lalu',function(q){return lkDtxt(q.qoq)},function(){return '-'}),
-    row('Naik/turun vs tahun lalu',function(q){return lkDtxt(q.yoy)},function(a){return lkDtxt(a.yoy)})],{rh:21,hh:23});
-  // 4-7 per kuartal
-  var RG=['Januari sampai Maret','
+    ['Margin laba bersih',gl&&gl.margin!=null?lkPct(gl.margin):'-',gl&&gl.gross!=null?'Margin kotor 

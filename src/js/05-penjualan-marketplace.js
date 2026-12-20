@@ -81,7 +81,7 @@ function mpParseOrders(sheets,ch,toko){
 }
 var MP_CAIR={no:['idpesananpenyesuaian','nopesanan','orderid','ordernumber','noinvoice','nomorpesanan'],tgl:['waktupembayaranpesanan','transactiondate','tanggaldanadilepaskan','tanggalpencairan','settlementtime','tanggaldanadicairkan','tanggalpenyelesaian','payouttime'],
   omzet:['totalpendapatan','hargaaslitproduk','hargaasliproduk','totalhargaproduk','totalrevenue','subtotalsebelumdiskon','subtotalbeforediscounts','omzet','gmv'],admin:['biayakomisiplatform','biayaadministrasi','biayaadmin','totalfees','totalbiayaadmin','transactionfee'],
-  lain:['biayalayanan','biayaprosespesanan','biayalainnya','biayalain','otherfees'],cair:['jumlahpenyelesaianpembayaran','jumlahdilepaskan','totalpenghasilan','totalsettlementamount','settlementamount','pencairandana','jumlahpencairan','penghasilan']};
+  lain:['biayalayanan','biayaprosespesanan','biayalainnya','biayalain','otherfees'],aff:['biayakomisiams','komisiams','biayakomisiafiliasi','komisiafiliasi','komisiaffiliate','biayakomisiaffiliate','affiliatecommission','affiliatepartnercommission','komisimitra','komisiafiliator'],cair:['jumlahpenyelesaianpembayaran','jumlahdilepaskan','totalpenghasilan','totalsettlementamount','settlementamount','pencairandana','jumlahpencairan','penghasilan']};
 function mpParseCair(sheets,ch,toko){
   for(var s0=0;s0<sheets.length;s0++){
     var R0=sheets[s0],h0=mpFind(R0,[['tanggaltransaksi'],['tipetransaksi'],['saldoakhir'],['nopesanan']]);if(h0<0)continue;
@@ -100,9 +100,12 @@ function mpParseCair(sheets,ch,toko){
     var c=mpCols(rows[hi],MP_CAIR),out=[];
     for(var i=hi+1;i<rows.length;i++){
       var r=rows[i]||[],no=String(r[c.no]==null?'':r[c.no]).trim();if(!no)continue;
-      var om=c.omzet>=0?mpNum(r[c.omzet]):0,ad=c.admin>=0?Math.abs(mpNum(r[c.admin])):0,ln=c.lain>=0?Math.abs(mpNum(r[c.lain])):0,cr=c.cair>=0?mpNum(r[c.cair]):0;
+      var om=c.omzet>=0?mpNum(r[c.omzet]):0,ad=c.admin>=0?Math.abs(mpNum(r[c.admin])):0,ln=c.lain>=0?Math.abs(mpNum(r[c.lain])):0,cr=c.cair>=0?mpNum(r[c.cair]):0,af=c.aff>=0?Math.abs(mpNum(r[c.aff])):0;
+      /* lain = seluruh potongan selain admin (termasuk komisi affiliate); aff = bagian komisi affiliate saja */
+      if(c.lain>=0)ln+=af;
       if(c.cair<0)cr=om-ad-ln;else if(c.lain<0&&om)ln=Math.max(0,om-ad-cr);
-      out.push({ch:ch,toko:toko,no:no,tgl:mpDate(c.tgl>=0?r[c.tgl]:'').slice(0,10),omzet:om,admin:ad,lain:ln,cair:cr,imp:iso(TODAY)});
+      if(af>ln)ln=af;
+      out.push({ch:ch,toko:toko,no:no,tgl:mpDate(c.tgl>=0?r[c.tgl]:'').slice(0,10),omzet:om,admin:ad,lain:ln,aff:af,cair:cr,imp:iso(TODAY)});
     }
     return out;
   }
@@ -187,7 +190,7 @@ function viewMpCair(){
   var rows=S.data.mpc.filter(function(x){return mpChOk(m.chC,x.ch)&&mpInRange(x.tgl)&&(!m.toko||x.toko===m.toko)&&(!q||String(x.no).toLowerCase().indexOf(q)>=0)});
   var cols=[{k:'t',l:'Tanggal Pencairan',v:function(x){return x.tgl},f:function(x){return esc(x.tgl)}},{k:'c',l:'Saluran',v:function(x){return x.ch+x.toko},f:function(x){return esc(x.ch)+(x.toko?'<br><small class="dim">'+esc(x.toko)+'</small>':'')}},{k:'n',l:'No. Pesanan',v:function(x){return x.no},f:function(x){return'<span class="mono">'+esc(x.no)+'</span>'}},
     {k:'o',l:'Omzet (GMV)',al:'r',n:1,v:function(x){return x.omzet},f:function(x){return rp(x.omzet)}},{k:'a',l:'Biaya Admin',al:'r',n:1,v:function(x){return x.admin},f:function(x){return'<span style="color:var(--crit)">'+rp(x.admin)+'</span>'}},
-    {k:'l',l:'Biaya Lainnya',al:'r',n:1,v:function(x){return x.lain},f:function(x){return'<span style="color:var(--warn)">'+rp(x.lain)+'</span>'}},{k:'d',l:'Pencairan Dana',al:'r',n:1,v:function(x){return x.cair},f:function(x){return'<b>'+rp(x.cair)+'</b>'}}];
+    {k:'l',l:'Biaya Layanan dan Lain',al:'r',n:1,v:function(x){return x.lain-(x.aff||0)},f:function(x){return'<span style="color:var(--warn)">'+rp(x.lain-(x.aff||0))+'</span>'}},{k:'af',l:'Komisi Affiliate',al:'r',n:1,v:function(x){return x.aff||0},f:function(x){return x.aff?'<span style="color:var(--crit)">'+rp(x.aff)+'</span>':'<span class="dim">-</span>'}},{k:'d',l:'Pencairan Dana',al:'r',n:1,v:function(x){return x.cair},f:function(x){return'<b>'+rp(x.cair)+'</b>'}}];
   var impBtn='<button type="button" class="btn" data-act="mp-sync">Sinkronisasi Status</button><button type="button" class="btn primary" data-act="mp-open" data-k="cair">Import Penghasilan</button>';
   return'<div class="grid">'+mpBanner()+'<section class="card s12 mpcard">'+mpHead('mp-bl',MP_ICO.cair,'Pencairan Dana','<span class="chip acc">FINANCE</span> Rekonsiliasi omzet dan biaya admin dari Marketplace.',impBtn)+mpChTabs('mp-chc',m.chC)+mpToolbar('Cari No. Pesanan...',mpTokoSel())+'</section>'+mpImportCard('cair',['Shopee','TikTok','Tokopedia','Lazada'],'Penghasilan / Income Released')+
     '<section class="card s12">'+table('mpcair',cols,rows,{empty:'Belum ada data pencairan pada periode ini.'})+'<div class="sumline" style="margin-top:10px"><span><b>'+rows.length+'</b> pesanan</span><span>Omzet <b>'+rp(sum(rows,function(x){return x.omzet}))+'</b></span><span>Biaya admin <b>'+rp(sum(rows,function(x){return x.admin}))+'</b></span><span>Biaya lain <b>'+rp(sum(rows,function(x){return x.lain}))+'</b></span><span>Pencairan <b>'+rp(sum(rows,function(x){return x.cair}))+'</b></span></div></section></div>';

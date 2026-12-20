@@ -1,0 +1,35 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#koldash'});
+await pg.waitForTimeout(800);
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+const v=()=>pg.evaluate(()=>document.getElementById('view').innerText);
+const bal=(pre)=>pg.evaluate(()=>{const J=window.__T.S.data.jurnal;let d=0,k=0;J.forEach(l=>{d+=l.debit;k+=l.kredit});return d===k});
+
+chk('dasbor KOL',/KOL/.test(await v()));
+await pg.evaluate(()=>{location.hash='#koldata'});await pg.waitForTimeout(500);
+await pg.fill('#kdNama','Rina Beauty');await pg.fill('#kdFee','500000');await pg.fill('#kdKom','5');
+await pg.evaluate(()=>{document.getElementById('kolDataForm').requestSubmit()});await pg.waitForTimeout(700);
+let kol=await pg.evaluate(()=>window.__T.S.data.koldata.map(x=>x.kode+'|'+x.nama));chk('KOL tersimpan '+kol,kol.length===1&&/Rina/.test(kol[0]));
+await pg.evaluate(()=>{location.hash='#kolbiaya'});await pg.waitForTimeout(500);
+const kode=kol[0].split('|')[0];
+await pg.selectOption('#kbKol',kode);await pg.fill('#kbJml','1000000');
+await pg.evaluate(()=>{document.getElementById('kolBiayaForm').requestSubmit()});await pg.waitForTimeout(900);
+let r=await pg.evaluate(()=>{const D=window.__T.S.data,b=D.kolbiaya[0];const j=D.jurnal.filter(l=>l.no===(b&&b.jr));return{n:D.kolbiaya.length,jr:b&&b.jr,d:j.reduce((a,l)=>a+l.debit,0),k:j.reduce((a,l)=>a+l.kredit,0),ak:j.map(l=>l.akun).join(',')}});console.log(JSON.stringify(r));
+chk('biaya KOL dijurnal seimbang',r.n===1&&r.jr&&r.d===r.k&&r.d>0);chk('beban KOL (6830) dan hutang (2700) terpakai',/6830/.test(r.ak)&&/2700/.test(r.ak));
+await pg.evaluate(()=>{location.hash='#kolbiaya'});await pg.waitForTimeout(300);
+await pg.evaluate(()=>{const s=document.getElementById('kyNo');if(s&&s.options.length>1)s.selectedIndex=1});
+await pg.fill('#kyJml','400000');
+await pg.evaluate(()=>{document.getElementById('kolBayarForm').requestSubmit()});await pg.waitForTimeout(900);
+r=await pg.evaluate(()=>{const D=window.__T.S.data;return{dib:D.kolbiaya[0].dibayar,kas:D.kas.filter(x=>/KOL|Rina/.test(x.ket)).length}});console.log(JSON.stringify(r));
+chk('pembayaran mencatat Kas Keluar',r.kas>=1);
+chk('semua jurnal seimbang',await bal());
+const lr=await pg.evaluate(()=>{try{return (()=>{const T=window.__T;return T.reportToCsv(T.buildReport('labarugi',T.S.data,T.repOpts('labarugi')))})().indexOf('KOL')>=0}catch(e){return 'ERR '+e.message}});chk('Laba Rugi memuat Beban KOL',lr===true);
+const p=await pg.evaluate(()=>{const T=window.__T;const rows=T.S?[]:[];return 1});
+await pg.evaluate(()=>{location.hash='#kolkamp'});await pg.waitForTimeout(400);chk('tab kampanye',/ampanye/.test(await v()));
+await pg.evaluate(()=>{location.hash='#kolmp'});await pg.waitForTimeout(400);chk('tab KOL di marketplace',/ffiliate/.test(await v()));
+
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

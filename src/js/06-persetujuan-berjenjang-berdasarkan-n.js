@@ -740,6 +740,7 @@ var TOUR_HINT={
  finance:'Kas dan bank, piutang dan penagihan, hutang, rekonsiliasi COD dan Non COD, serta prakiraan kas.',
  sdm:'Data karyawan, import massal dengan template, dan serah terima inventaris kantor.',
  mgtarget:'Form target bulanan dan target per PIC berdasarkan data bulan lalu.',
+ kol:'Data KOL dan affiliate, kampanye, biaya, pembayaran, dan komisi affiliate dari marketplace dengan jurnal otomatis.',
  kalk:'Hitung pajak (PPN, PPh 21, 23, 4(2), UMKM, Badan) dan kalkulator bisnis (harga jual, titik impas, cicilan, modal kerja).',
  ai:'Tanya jawab pajak dan masukan otomatis tentang kondisi keuangan serta perpajakan usaha Anda.',
  accounting:'Jurnal, buku besar, rekonsiliasi bank, laba rugi, neraca, dan tutup buku per bulan.',
