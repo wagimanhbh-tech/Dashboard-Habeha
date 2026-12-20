@@ -9,7 +9,7 @@ let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
 const v=()=>pg.evaluate(()=>document.getElementById('view').innerText);
 const bal=(pre)=>pg.evaluate(()=>{const J=window.__T.S.data.jurnal;let d=0,k=0;J.forEach(l=>{d+=l.debit;k+=l.kredit});return d===k});
 
-await pg.evaluate(()=>{const S=window.__T.S;if(!S.data.mpc.length){const d=new Date();S.data.mpc=[{ch:'Shopee',toko:'Toko A',no:'X1',tgl:d.toISOString().slice(0,10),omzet:1000000,admin:80000,lain:70000,cair:850000,imp:'t',aff:20000,jr:''},{ch:'Shopee',toko:'Toko A',no:'X2',tgl:d.toISOString().slice(0,10),omzet:500000,admin:40000,lain:10000,cair:450000,imp:'t',aff:0,jr:''}]}S.data.mpc.forEach(x=>{x.jr='';if(x.aff===undefined)x.aff=0});S.period='semua';location.hash='#mpjurnal'});
+await pg.evaluate(()=>{const S=window.__T.S;if(!S.data.mpc.length){const d=new Date();S.data.mpc=[{ch:'Shopee',toko:'Toko A',no:'X1',tgl:d.toISOString().slice(0,10),omzet:1000000,admin:80000,lain:70000,cair:850000,imp:'t',aff:20000,jr:''},{ch:'Shopee',toko:'Toko A',no:'X2',tgl:d.toISOString().slice(0,10),omzet:500000,admin:40000,lain:10000,cair:450000,imp:'t',aff:0,jr:''}]}S.data.mpc.forEach(x=>{x.jr='';if(x.aff===undefined)x.aff=0});S.period='semua';S.mj={mode:'penuh',ppn:'tanpa',stok:'0'};location.hash='#mpjurnal'});
 await pg.evaluate(()=>{location.hash='#mpcair'});await pg.waitForTimeout(300);await pg.evaluate(()=>{location.hash='#mpjurnal'});await pg.waitForTimeout(600);
 chk('halaman Jurnal Marketplace',/pencairan marketplace/i.test(await v()));
 const e=await pg.evaluate(()=>{const m=window.__T.S.data.mpc;return{n:m.length,om:m.reduce((a,x)=>a+x.omzet,0),cair:m.reduce((a,x)=>a+x.cair,0),aff:m.reduce((a,x)=>a+(x.aff||0),0)}});
