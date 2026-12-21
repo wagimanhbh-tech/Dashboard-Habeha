@@ -1,4 +1,5 @@
-ize:22,color:'#C9D6E3',nowrap:true});
+ize:42,bold:true,color:LK.white,nowrap:true});
+  lkTxt(c,70,204,780,'Kuartal 1 sampai 4 dan Ringkasan Tahun '+Y,{size:22,color:'#C9D6E3',nowrap:true});
   lkRect(c,70,262,90,3,LK.gold);
   lkTxt(c,70,286,760,R.company,{size:16,bold:true,color:LK.white,nowrap:true});
   lkTxt(c,70,310,760,'Disusun '+fd(TODAY)+(fy.running?'  |  Data tahun berjalan sampai '+fd(TODAY):'  |  Periode 1 Januari sampai 31 Desember '+Y),{size:11,color:'#9FB3C8',nowrap:true});

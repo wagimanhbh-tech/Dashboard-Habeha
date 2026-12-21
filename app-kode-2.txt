@@ -1,4 +1,4 @@
-t?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
+gin-top:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
     '<div class="sumline" style="margin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="acx" data-k="jurnal"'+(X.n?'':' disabled')+'>Unduh jurnal CSV</button><button type="button" class="btn" data-act="acx" data-k="akun">Unduh daftar akun CSV</button></div></section>';
 }
@@ -5291,5 +5291,4 @@ function lkBuild(R){
   var c=add(lkSlide(LK.navy));pg();
   lkPoly(c,lkArc(900,70,150,230,0,360),LK.navy2);lkPoly(c,lkArc(860,520,60,150,0,360),LK.navy2);lkRect(c,0,0,14,540,LK.teal);lkRect(c,14,0,4,540,LK.gold);
   lkTxt(c,70,120,700,'BAHAN RAPAT MANAJEMEN',{size:12,bold:true,color:'#7FD1C9',nowrap:true});
-  lkTxt(c,70,150,780,'Laporan Kinerja Kuartalan',{size:42,bold:true,color:LK.white,nowrap:true});
-  lkTxt(c,70,204,780,'Kuartal 1 sampai 4 dan Ringkasan Tahun '+Y,{s
+  lkTxt(c,70,150,780,'Laporan Kinerja Kuartalan',{s

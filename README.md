@@ -356,3 +356,7 @@ Menu **Laporan > Purchasing > Laporan Hutang (Mutasi per Pemasok)** menampilkan 
 ## Anggaran Bisnis per bulan (di Command Center)
 
 Di bagian bawah **Ringkasan Executive > Command Center** ada kartu **Anggaran Bisnis [tahun]**. Pilih tahun, lalu tulis rencana omzet, biaya, dan cashflow untuk tiap bulan di tabel "Tulis rencana per bulan" dan tekan Simpan. Hasilnya tampil sebagai ringkasan tahunan (omzet, biaya, laba bersih, cashflow), kartu 12 bulan, dan grafik tren cashflow. Laba = omzet - biaya. Cashflow yang dikosongkan dihitung sama dengan laba. Untuk bulan yang sudah berjalan, kartu menampilkan realisasi omzet dan persentase capaiannya. Tombol "Isi otomatis" mengisi dari realisasi tahun sebelumnya dengan kenaikan persen pilihan Anda. Data disimpan di sheet baru `RencanaBulan` (tombol "Buat sheet rencana" muncul sekali bila belum ada).
+
+## Menu samping dikelompokkan per divisi
+
+Bilah menu kiri kini dibagi per divisi: Menu utama, Finance (Finance, Management Target), Accounting, Tax, Warehouse (Warehouse, Fulfillment), Purchasing, Monitoring Paket, Marketing (Penjualan Marketplace, Marketing, KOL dan Affiliate), General Affairs (GA, Karyawan), Audit, Alat bantu (Pengajuan Anggaran, Persetujuan, Laporan, Kalkulator, Konsultan AI), dan Sistem. Susunannya diatur oleh `SB_SEC` di `src/js/03-tutup-buku-backup-dan-reset.js`.
