@@ -348,3 +348,7 @@ Menu **KOL dan Affiliate > Import Laporan Platform** membaca file .xlsx atau .cs
 - Laporan tanpa kolom kreator: pilih KOL pemilik laporan.
 - Komisi platform dipotong saat pencairan dan dijurnal lewat Jurnal Marketplace (akun 6840), jadi impor ini tidak membuat jurnal baru.
 - Perlu sekali menekan "Tambah kolom otomatis" bila banner muncul.
+
+## Laporan Hutang (mutasi per pemasok)
+
+Menu **Laporan > Purchasing > Laporan Hutang (Mutasi per Pemasok)** menampilkan tabel per pemasok: Saldo Awal Utang, Pembelian, Potongan Pembelian, Retur Pembelian, PPN Masukan, Pembayaran Utang, dan Saldo Akhir Utang, lengkap dengan baris Total. Angka dalam Rupiah dan mengikuti periode yang dipilih. Saldo akhir = saldo awal + pembelian - potongan - retur + PPN masukan - pembayaran, dan selalu sama dengan total sisa hutang di menu Hutang. Potongan pembelian belum punya pencatatan khusus sehingga tampil "-". Bisa diunduh sebagai PDF atau CSV seperti laporan lain.

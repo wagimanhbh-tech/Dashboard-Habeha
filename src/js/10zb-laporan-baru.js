@@ -121,3 +121,39 @@ rxAdd('mpjurnalrpt','Status Jurnal Marketplace dan Saldo 1280','Marketing','Mark
 rxAdd('jurnalbalikrpt','Daftar Jurnal Penyesuaian dan Pembalik','Accounting','Accounting','Jurnal penyesuaian beserta jurnal pembaliknya dan statusnya.',rJurnalBalik);
 rxAdd('resjual','Penjualan Reseller per Reseller','Umum','Penjualan','Penjualan, HPP, dan margin per reseller serta daftar harga reseller.',rResJual);
 rxAdd('roirpt','Analisis ROI Promosi (Iklan, KOL, Affiliate)','Marketing','Marketing','ROI dan ROAS iklan, KOL, dan affiliate dengan penilaian untung atau rugi.',rRoi);
+
+/* --- Laporan Hutang: mutasi hutang per pemasok (saldo awal, pembelian, retur, PPN, pembayaran, saldo akhir) --- */
+function rHutangMutasi(D,o){
+  var rep=R('hutangmutasi','Laporan Hutang',perLabel(o)+' (dalam Rupiah)');rep.divisi='Purchasing';
+  var from=o.from||null,to=o.to||null,sup={},fk={};
+  function E(n){var k=n||'(tanpa pemasok)';return sup[k]||(sup[k]={n:k,aw:0,pb:0,pot:0,rt:0,ppn:0,by:0});}
+  function mv(e,tgl,f,v){ /* masukkan nilai ke saldo awal bila sebelum periode, ke kolom bila di dalam periode, abaikan bila sesudah */
+    if(!v)return;if(to&&tgl>=to)return;
+    if(from&&tgl<from){e.aw+=(f==='by'||f==='rt'||f==='pot')?-v:v;return}
+    e[f]+=v;
+  }
+  (D.pembelian||[]).forEach(function(b){
+    var e=E(b.pemasok);fk[b.faktur]={e:e,b:b,jur:0,rt:0};
+    if(/^saldo awal hutang/i.test(b.ket||'')){ if(!to||b.tgl<to)e.aw+=b.dpp+b.ppn; return }
+    mv(e,b.tgl,'pb',b.dpp);mv(e,b.tgl,'ppn',b.ppn);
+  });
+  (D.returbeli||[]).forEach(function(r){var f=fk[r.faktur],e=f?f.e:E(r.pemasok),v=r.qty*r.harga;if(f)f.rt+=v+(r.ppn||0);mv(e,r.tgl,'rt',v);mv(e,r.tgl,'ppn',-(r.ppn||0))});
+  /* pembayaran bertanggal diambil dari jurnal (debit 2100, keterangan "Pembayaran FAKTUR - pemasok") */
+  (D.jurnal||[]).forEach(function(l){
+    if(l.akun!=='2100'||!(l.debit>0))return;var m=/^Pembayaran (.+?) - /.exec(l.ket||'');if(!m)return;var f=fk[m[1]];if(!f)return;
+    f.jur+=l.debit;mv(f.e,l.tgl,'by',l.debit);
+  });
+  /* sisa pembayaran yang tidak punya jurnal bertanggal dianggap dibayar pada tanggal faktur */
+  Object.keys(fk).forEach(function(k){var f=fk[k];var res=(f.b.dibayar||0)-f.rt-f.jur;if(res>0.5)mv(f.e,f.b.tgl,'by',res)});
+  var kode={};(D.pemasok||[]).forEach(function(p){kode[p.nama]=p.kode});
+  var T={aw:0,pb:0,pot:0,rt:0,ppn:0,by:0,ak:0},arr=Object.keys(sup).map(function(k){var e=sup[k];e.ak=e.aw+e.pb-e.pot-e.rt+e.ppn-e.by;return e}).filter(function(e){return Math.abs(e.aw)+e.pb+e.pot+e.rt+Math.abs(e.ppn)+e.by+Math.abs(e.ak)>0.5}).sort(function(a,b){return a.n<b.n?-1:1});
+  var z=function(v){return Math.abs(v)<0.5?'-':fmtN(v)};
+  var rows=arr.map(function(e,i){['aw','pb','pot','rt','ppn','by','ak'].forEach(function(k){T[k]+=e[k]});return{c:[kode[e.n]||('S-'+(i+1)),e.n,z(e.aw),z(e.pb),z(e.pot),z(e.rt),z(e.ppn),z(e.by),z(e.ak)]}});
+  rows.push({c:['','Total',z(T.aw),z(T.pb),z(T.pot),z(T.rt),z(T.ppn),z(T.by),z(T.ak)],b:1,rule:1,fill:1});
+  rep.kpis=[['Saldo awal hutang',fmtN(T.aw)],['Pembelian + PPN',fmtN(T.pb+T.ppn)],['Pembayaran',fmtN(T.by)],['Saldo akhir hutang',fmtN(T.ak)]];
+  rep.sections.push(SEC('',['Kode Supplier','Nama Supplier','Saldo Awal Utang','Pembelian','Potongan Pembelian','Retur Pembelian','PPN Masukan','Pembayaran Utang','Saldo Akhir Utang'],['l','l','r','r','r','r','r','r','r'],[1.5,2.6,1.9,1.8,1.6,1.7,1.6,1.8,1.9],rows));
+  rep.notes.push('Saldo akhir = saldo awal + pembelian - potongan - retur + PPN masukan - pembayaran. Pembelian dan retur ditampilkan sebelum PPN; PPN masukan sudah dikurangi PPN atas retur. Potongan pembelian belum punya kolom pencatatan khusus sehingga tampil "-".');
+  rep.notes.push('Pembayaran dibaca dari jurnal pembayaran hutang; pembayaran yang tidak punya jurnal bertanggal dianggap terjadi pada tanggal faktur. Saldo akhir sama dengan total sisa hutang per akhir periode.');
+  return rep;
+}
+rxAdd('hutangmutasi','Laporan Hutang (Mutasi per Pemasok)','Purchasing','Purchasing','Mutasi hutang per pemasok: saldo awal, pembelian, retur, PPN masukan, pembayaran, dan saldo akhir.',rHutangMutasi);
