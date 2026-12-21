@@ -1,4 +1,4 @@
-gin-top:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
+:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
     '<div class="sumline" style="margin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="acx" data-k="jurnal"'+(X.n?'':' disabled')+'>Unduh jurnal CSV</button><button type="button" class="btn" data-act="acx" data-k="akun">Unduh daftar akun CSV</button></div></section>';
 }
@@ -1459,8 +1459,9 @@ function mutCols(){
 }
 function mutIn(jenis){var r=range(),gf=S.fx.gudang&&['terima','keluar','transfer','opname'].indexOf(S.tab)>=0?S.fx.gudang:'';return S.data.mutasi.filter(function(x){return(!jenis||jenis.indexOf(x.jenis)>=0)&&inR(x.tgl,r)&&(!gf||x.gudang===gf)&&qmatch(x.no,x.kode,brgName(x.kode),x.gudang,x.ket)})}
 function mutCard(tbl,jenis,title){
-  var rows=mutIn(jenis),tot=sum(rows,function(x){return x.qty});
-  return'<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> dokumen</span><span>Total qty <b>'+(tot>0?'+':'')+nf.format(tot)+'</b></span><span>'+periodName()+'</span></div>'+table(tbl,mutCols(),rows,{empty:title})+'</section>';
+  var rows=mutIn(jenis),tot=sum(rows,function(x){return x.qty}),cols=mutCols();
+  if(jenis.length===1&&(jenis[0]==='Penerimaan'||jenis[0]==='Pengeluaran'))cols=cols.concat([{k:'cetak',l:'Surat A5',nosort:1,v:function(x){return x.no},f:function(x){return'<button type="button" class="btn sm" data-sg-cetak="'+esc(x.no)+'">Cetak</button>'}}]);
+  return'<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> dokumen</span><span>Total qty <b>'+(tot>0?'+':'')+nf.format(tot)+'</b></span><span>'+periodName()+'</span></div>'+table(tbl,cols,rows,{empty:title})+'</section>';
 }
 function viewGudang(){
   var G=gudangList(S.data),by=stokByGudang(S.data),hp=hppMap(),r=range();
@@ -5289,6 +5290,4 @@ function lkBuild(R){
   function pg(){n++;return n}
   // 1. Sampul
   var c=add(lkSlide(LK.navy));pg();
-  lkPoly(c,lkArc(900,70,150,230,0,360),LK.navy2);lkPoly(c,lkArc(860,520,60,150,0,360),LK.navy2);lkRect(c,0,0,14,540,LK.teal);lkRect(c,14,0,4,540,LK.gold);
-  lkTxt(c,70,120,700,'BAHAN RAPAT MANAJEMEN',{size:12,bold:true,color:'#7FD1C9',nowrap:true});
-  lkTxt(c,70,150,780,'Laporan Kinerja Kuartalan',{s
+  lkPoly(c,lkArc(900,70,150,230,0,36

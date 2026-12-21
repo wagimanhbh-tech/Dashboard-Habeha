@@ -360,3 +360,9 @@ Di bagian bawah **Ringkasan Executive > Command Center** ada kartu **Anggaran Bi
 ## Menu samping dikelompokkan per divisi
 
 Bilah menu kiri kini dibagi per divisi: Menu utama, Finance (Finance, Management Target), Accounting, Tax, Warehouse (Warehouse, Fulfillment), Purchasing, Monitoring Paket, Marketing (Penjualan Marketplace, Marketing, KOL dan Affiliate), General Affairs (GA, Karyawan), Audit, Alat bantu (Pengajuan Anggaran, Persetujuan, Laporan, Kalkulator, Konsultan AI), dan Sistem. Susunannya diatur oleh `SB_SEC` di `src/js/03-tutup-buku-backup-dan-reset.js`.
+
+## Surat Penerimaan Barang dan Surat Barang Keluar (A5)
+
+Di **Warehouse > Penerimaan** dan **Warehouse > Barang Keluar**, tiap baris dokumen punya tombol **Cetak** (kolom "Surat A5"). Hasilnya PDF kertas A5 bernama Surat Penerimaan Barang (GR) atau Surat Barang Keluar (GI), berisi nomor, tanggal, gudang, pemasok atau alasan, daftar barang, total jumlah, dan nilai persediaan. Di bagian bawah ada tiga kotak tanda tangan: Dibuat oleh (Warehouse), Diotorisasi oleh (Accounting), dan Disetujui oleh (Manager Operasional). Nama Accounting dan Manager Operasional terisi otomatis bila tiap peran itu hanya dipegang satu pengguna aktif, selain itu dibiarkan kosong untuk ditulis tangan.
+
+Menu samping: Finance, Accounting, dan Tax kini satu kelompok bernama "Finance, Accounting dan Tax".

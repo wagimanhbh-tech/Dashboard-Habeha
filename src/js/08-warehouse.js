@@ -16,8 +16,9 @@ function mutCols(){
 }
 function mutIn(jenis){var r=range(),gf=S.fx.gudang&&['terima','keluar','transfer','opname'].indexOf(S.tab)>=0?S.fx.gudang:'';return S.data.mutasi.filter(function(x){return(!jenis||jenis.indexOf(x.jenis)>=0)&&inR(x.tgl,r)&&(!gf||x.gudang===gf)&&qmatch(x.no,x.kode,brgName(x.kode),x.gudang,x.ket)})}
 function mutCard(tbl,jenis,title){
-  var rows=mutIn(jenis),tot=sum(rows,function(x){return x.qty});
-  return'<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> dokumen</span><span>Total qty <b>'+(tot>0?'+':'')+nf.format(tot)+'</b></span><span>'+periodName()+'</span></div>'+table(tbl,mutCols(),rows,{empty:title})+'</section>';
+  var rows=mutIn(jenis),tot=sum(rows,function(x){return x.qty}),cols=mutCols();
+  if(jenis.length===1&&(jenis[0]==='Penerimaan'||jenis[0]==='Pengeluaran'))cols=cols.concat([{k:'cetak',l:'Surat A5',nosort:1,v:function(x){return x.no},f:function(x){return'<button type="button" class="btn sm" data-sg-cetak="'+esc(x.no)+'">Cetak</button>'}}]);
+  return'<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> dokumen</span><span>Total qty <b>'+(tot>0?'+':'')+nf.format(tot)+'</b></span><span>'+periodName()+'</span></div>'+table(tbl,cols,rows,{empty:title})+'</section>';
 }
 function viewGudang(){
   var G=gudangList(S.data),by=stokByGudang(S.data),hp=hppMap(),r=range();
