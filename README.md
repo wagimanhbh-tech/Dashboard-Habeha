@@ -366,3 +366,9 @@ Bilah menu kiri kini dibagi per divisi: Menu utama, Finance (Finance, Management
 Di **Warehouse > Penerimaan** dan **Warehouse > Barang Keluar**, tiap baris dokumen punya tombol **Cetak** (kolom "Surat A5"). Hasilnya PDF kertas A5 bernama Surat Penerimaan Barang (GR) atau Surat Barang Keluar (GI), berisi nomor, tanggal, gudang, pemasok atau alasan, daftar barang, total jumlah, dan nilai persediaan. Di bagian bawah ada tiga kotak tanda tangan: Dibuat oleh (Warehouse), Diotorisasi oleh (Accounting), dan Disetujui oleh (Manager Operasional). Nama Accounting dan Manager Operasional terisi otomatis bila tiap peran itu hanya dipegang satu pengguna aktif, selain itu dibiarkan kosong untuk ditulis tangan.
 
 Menu samping: Finance, Accounting, dan Tax kini satu kelompok bernama "Finance, Accounting dan Tax".
+
+### Pembaruan surat gudang A5
+
+- Tampilan cetak lebih profesional: kop surat dengan logo dan alamat perusahaan, kode dokumen GR atau GI, panel informasi, tabel barang (jumlah, harga pokok, nilai), terbilang, kotak catatan, dan kotak tanda tangan.
+- Form Barang Keluar punya alasan baru **Pemakaian pribadi** dan kolom **Nama penerima atau peminta barang**. Untuk alasan **Sampel**, **Pemakaian internal**, dan **Pemakaian pribadi**, nama itu wajib diisi dan surat cetak memuat kotak tanda tangan **Penerima / peminta** di samping Dibuat oleh, Diotorisasi oleh (Accounting), dan Disetujui oleh (Manager Operasional).
+- Setelah Penerimaan atau Barang Keluar tersimpan, muncul pertanyaan **Cetak surat? YA atau TIDAK**. Surat juga tetap bisa dicetak kapan saja lewat tombol Cetak di tabel.

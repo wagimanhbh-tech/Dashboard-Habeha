@@ -60,8 +60,8 @@ function viewKeluar(){
   var f=formCard('keluarForm','Catat pengeluaran barang',
     inp('wTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+gudInput('wGud','Dari gudang',GUDANG0)+
     sel('wBrg','Barang',barangOpts(),'wide')+inp('wQty','Jumlah','type="number" min="1" step="1" required')+
-    sel('wAlasan','Alasan','<option>Barang rusak</option><option>Kedaluwarsa</option><option>Sampel</option><option>Pemakaian internal</option><option>Retur ke pemasok</option><option>Lainnya</option>')+inp('wKet','Keterangan','autocomplete="off"','wide'),
-    'Simpan','Mengurangi stok gudang dan sheet Stok, dan menjurnal ke Beban Selisih Persediaan. Penjualan tidak dicatat di sini, pakai menu Penjualan.','s12');
+    sel('wAlasan','Alasan','<option>Barang rusak</option><option>Kedaluwarsa</option><option>Sampel</option><option>Pemakaian internal</option><option>Pemakaian pribadi</option><option>Retur ke pemasok</option><option>Lainnya</option>')+inp('wPenerima','Nama penerima atau peminta barang','autocomplete="off" placeholder="Wajib diisi untuk Sampel, Pemakaian internal, dan Pemakaian pribadi"','wide')+inp('wKet','Keterangan','autocomplete="off"','wide'),
+    'Simpan','Mengurangi stok gudang dan sheet Stok, dan menjurnal ke Beban Selisih Persediaan. Penjualan tidak dicatat di sini, pakai menu Penjualan. Untuk alasan Sampel, Pemakaian internal, atau Pemakaian pribadi, surat cetak akan memuat kotak tanda tangan penerima atau peminta barang. Setelah tersimpan Anda ditanya apakah surat A5 mau dicetak.','s12');
   return'<div class="grid">'+f+mutCard('mKeluar',['Pengeluaran'],'Belum ada pengeluaran pada periode ini.')+'</div>';
 }
 function viewTransfer(){
@@ -114,16 +114,17 @@ function onTerima(){
   var no=docNo('GR'),ket=[v('wRef').trim(),v('wKet').trim()].filter(Boolean).join(' - ')||'Penerimaan barang';
   var apps=[['Mutasi',[mutObj(no,'Penerimaan',c.k,c.g,c.q,ket,c.tgl)]]],val=Math.round(c.q*c.s.hpp);
   if(v('wSumber')==='grir')apps.push(['Jurnal',jLines(c.tgl,'Penerimaan '+no+' - '+c.s.nama,[['1400',val,0],['2150',0,val]])]);
-  commit('terimaForm',{appends:apps,updates:[{sheet:'Stok',obj:c.s,field:'stok',value:c.s.stok+c.q}],ok:'Penerimaan '+no+' ('+nf.format(c.q)+' '+c.s.nama+') tercatat.'});
+  commit('terimaForm',{appends:apps,updates:[{sheet:'Stok',obj:c.s,field:'stok',value:c.s.stok+c.q}],ok:'Penerimaan '+no+' ('+nf.format(c.q)+' '+c.s.nama+') tercatat.',after:function(){sgAsk(no)}});
 }
 function onKeluar(){
   var c=whCommon('keluarForm');if(c.bad)return;
   if(!(c.q>0))return fail('keluarForm','Jumlah harus lebih dari 0.');
   var have=stokDi(c.k,c.g);if(c.q>have)return fail('keluarForm','Stok '+c.s.nama+' di '+c.g+' hanya '+nf.format(have)+'.');
-  var no=docNo('GI'),ket=v('wAlasan')+(v('wKet').trim()?' - '+v('wKet').trim():'');
+  var pen=v('wPenerima').trim();if(SG_WAJIB.indexOf(v('wAlasan'))>=0&&!pen)return fail('keluarForm','Isi nama penerima atau peminta barang untuk alasan '+v('wAlasan')+'.');
+  var no=docNo('GI'),ket=v('wAlasan')+(v('wKet').trim()?' - '+v('wKet').trim():'')+(pen?' | Penerima: '+pen:'');
   var val=Math.round(c.q*c.s.hpp);
   var gt=gateVal('keluarForm','Penyesuaian Stok','GI|'+c.g+'|'+c.k+'|'+c.q,'Pengeluaran stok '+nf.format(c.q)+' '+c.s.nama+' di '+c.g+' bernilai '+rp(val)+' ('+v('wAlasan')+')','Warehouse',val,gateCfg().stok);if(!gt)return;
-  commit('keluarForm',{appends:[['Mutasi',[mutObj(no,'Pengeluaran',c.k,c.g,-c.q,ket,c.tgl)]],['Jurnal',jLines(c.tgl,'Pengeluaran '+no+' - '+ket,[['6700',val,0],['1400',0,val]])]],updates:[{sheet:'Stok',obj:c.s,field:'stok',value:c.s.stok-c.q}].concat(gt),ok:'Pengeluaran '+no+' ('+nf.format(c.q)+' '+c.s.nama+') tercatat.'});
+  commit('keluarForm',{appends:[['Mutasi',[mutObj(no,'Pengeluaran',c.k,c.g,-c.q,ket,c.tgl)]],['Jurnal',jLines(c.tgl,'Pengeluaran '+no+' - '+ket,[['6700',val,0],['1400',0,val]])]],updates:[{sheet:'Stok',obj:c.s,field:'stok',value:c.s.stok-c.q}].concat(gt),ok:'Pengeluaran '+no+' ('+nf.format(c.q)+' '+c.s.nama+') tercatat.',after:function(){sgAsk(no)}});
 }
 function onTransfer(){
   var c=whCommon('transferForm');if(c.bad)return;
@@ -628,7 +629,7 @@ function onPoRecv(){
   });
   Object.keys(stk).forEach(function(k){var s1=S.data.stok.find(function(z){return z.kode===k});ups.push({sheet:'Stok',obj:s1,field:'stok',value:stk[k].stok});if(Math.abs(stk[k].hpp-s1.hpp)>0.004)ups.push({sheet:'Stok',obj:s1,field:'hpp',value:stk[k].hpp})});
   var pm=L[0].pemasok;
-  commit('poRecvForm',{appends:[['Mutasi',mut],['Jurnal',jLines(tgl,'Penerimaan '+no+' dari '+no0+' - '+pm,[['1400',tot,0],['2150',0,tot]])]],updates:ups,ok:'Penerimaan '+no+' dari '+no0+' ('+gr.length+' barang, '+rp(tot)+') tercatat.'});
+  commit('poRecvForm',{appends:[['Mutasi',mut],['Jurnal',jLines(tgl,'Penerimaan '+no+' dari '+no0+' - '+pm,[['1400',tot,0],['2150',0,tot]])]],updates:ups,ok:'Penerimaan '+no+' dari '+no0+' ('+gr.length+' barang, '+rp(tot)+') tercatat.',after:function(){sgAsk(no)}});
 }
 function onPoInv(){
   var L=S.data.po.filter(function(x){return x.no===v('iPo')&&x.diterima>0&&!x.faktur&&x.status!=='Dibatalkan'});
