@@ -1,7 +1,7 @@
 /* ===== Laporan baru di menu Laporan: KOL dan Affiliate, Marketplace, Jurnal Pembalik, Reseller, ROI ===== */
 var RPT_EXT={};
 function rxAdd(kind,name,div,group,desc,fn){
-  RPT_EXT[kind]=fn;KIND_DIV[kind]=div;
+  RPT_EXT[kind]=function(D,o){var r=fn(D,o);if(r&&r.kpis)r.kpis=r.kpis.map(function(k){return[k[1],String(k[0]).toUpperCase()]});return r};KIND_DIV[kind]=div;
   if(!REPORTS.some(function(r){return r[0]===kind}))REPORTS.push([kind,name]);
   var g=RPT_GROUPS.find(function(x){return x[0]===group});
   if(!g){g=[group,[]];RPT_GROUPS.push(g)}

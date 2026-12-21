@@ -24,4 +24,5 @@ chk('retur tercatat',n(r.all[0][5])===100000);
 const des=r.des[r.des.length-1];
 chk('periode Desember: saldo awal = faktur November dikurangi bayar? (1.110.000-0 sebelum bayar 02-12)',n(des[2])===1110000+300000);
 chk('periode Desember: saldo akhir sama',n(des[8])===r.sisa);
+const kp=await pg.evaluate(()=>{const T=window.__T,o=T.repOpts('hutangmutasi');o.to=new Date(2027,0,1);return JSON.stringify(T.buildReport('hutangmutasi',T.S.data,o).kpis)});console.log(kp);chk('KPI berformat [nilai, LABEL]',/^\[\["[\d.\-]+","SALDO AWAL HUTANG"\]/.test(kp));
 console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();
