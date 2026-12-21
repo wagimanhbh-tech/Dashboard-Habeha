@@ -1,4 +1,5 @@
-rgin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
+v>'+
+    '<div class="sumline" style="margin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="acx" data-k="jurnal"'+(X.n?'':' disabled')+'>Unduh jurnal CSV</button><button type="button" class="btn" data-act="acx" data-k="akun">Unduh daftar akun CSV</button></div></section>';
 }
 async function acxExport(k){
@@ -5295,4 +5296,4 @@ function lkBuild(R){
   lkTxt(c,70,204,780,'Kuartal 1 sampai 4 dan Ringkasan Tahun '+Y,{size:22,color:'#C9D6E3',nowrap:true});
   lkRect(c,70,262,90,3,LK.gold);
   lkTxt(c,70,286,760,R.company,{size:16,bold:true,color:LK.white,nowrap:true});
-  lkTxt(c,70,310,760,'Disusun '+fd(TODAY)+(fy.running?'  |  Data tahun berjalan sampai '+fd(TODAY):'  |  Periode 1 Januari sampai 31 Desember '+Y),{si
+  lkTxt(c,70,310,760,'Disusun '+fd(TODAY)+(fy.running?'  |  Data tahun berjalan sampai '+fd(TODAY):'  |  Perio

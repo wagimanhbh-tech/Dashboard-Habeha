@@ -2213,7 +2213,7 @@ var GROUPS=[
  {id:'mgtarget',l:'Management Target',tabs:[['mgtarget','Form Target Bulanan'],['mgtpic','Target per PIC dan Marketplace']]},
  {id:'kalk',l:'Kalkulator',tabs:[['kalpajak','Kalkulator Pajak'],['kalusaha','Kalkulator Bisnis'],['kalroi','Kalkulator ROI'],['kalbisnis','Batas Aman Anggaran']]},
  {id:'ai',l:'Konsultan AI',tabs:[['aikonsul','Konsultan Pajak AI'],['aimasukan','Masukan Keuangan dan Pajak']]},
- {id:'kol',l:'KOL dan Affiliate',tabs:[['koldash','Ringkasan'],['koldata','Data KOL dan Affiliate'],['kolprofil','Profil KOL'],['kolkamp','Kampanye dan Kontrak'],['kolbiaya','Biaya dan Pembayaran'],['kolmp','Komisi dari Marketplace']]},
+ {id:'kol',l:'KOL dan Affiliate',tabs:[['koldash','Ringkasan'],['koldata','Data KOL dan Affiliate'],['kolprofil','Profil KOL'],['kolkamp','Kampanye dan Kontrak'],['kolimport','Import Laporan Platform'],['kolbiaya','Biaya dan Pembayaran'],['kolmp','Komisi dari Marketplace']]},
  {id:'accounting',l:'Accounting',tabs:[['jurnal','Jurnal'],['jurnalbalik','Jurnal Pembalik'],['rekonperiode','Rekonsiliasi Bulanan dan Tahunan'],['rekonbank','Rekonsiliasi Bank'],['jurnalberulang','Jurnal Berulang'],['bandingan','Laba Rugi dan Neraca Bandingan'],['margin','Margin SKU dan Platform'],['bukubesar','Buku Besar'],['saldo','Neraca Saldo'],['asetdata','Pendataan Aset'],['aset','Penyusutan Aset'],['akun','Bagan Akun'],['stok','Stok'],['petty','Kasir Petty Cash'],['tutupbuku','Tutup Buku'],['labapesanan','Laba per Pesanan dan SKU']]},
  {id:'warehouse',l:'Warehouse',tabs:[['gudang','Ringkasan Gudang'],['stokgudang','Stok per Gudang'],['terima','Penerimaan'],['terimaretur','Penerimaan Retur'],['keluar','Pengeluaran'],['transfer','Transfer'],['opname','Stok Opname'],['opnjadwal','Jadwal Opname'],['kartu','Kartu Stok'],['reorder','Perlu Dipesan'],['gudanglap','Laporan Warehouse']]},
  {id:'fulfillment',l:'Fulfillment',tabs:[['fpdaftar','Daftar Pesanan'],['fpproses','Proses Paket'],['fpcetak','Cetak Manifes']]},
@@ -6065,5 +6065,4 @@ function acxJurnal(){
 function acxCard(){
   var s=acxState(),X=acxJurnal();
   return'<section class="card s12"><h2>Ekspor ke software akuntansi</h2><p class="hint">Unduh jurnal dan daftar akun dalam CSV yang siap dipetakan ke fitur impor Accurate, Jurnal.id, atau software lain. Kolom bisa dipetakan ulang saat impor bila nama kolom di versi software Anda berbeda.</p>'+
-    '<div class="form-grid" style="margin-top:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
-    '<div class="sumline" style="ma
+    '<div class="form-grid" style="margin-top:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</di

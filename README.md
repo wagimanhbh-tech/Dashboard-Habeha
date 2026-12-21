@@ -336,3 +336,15 @@ Edge Function `konsultan-ai` mengirim jawaban bertahap (Server-Sent Events, `str
 - **Biaya**: jenis Komisi Penjualan terhitung otomatis dari omzet kampanye (persen komisi dikurangi yang sudah dicatat), dan tiap biaya punya tombol *Bukti PDF* (bukti pembayaran).
 - Laporan baru: *Profil dan Riwayat KOL* dan *Peringkat Performa KOL (ROI)*.
 - Kolom baru di sheet `KolData` dan `KolKampanye` bersifat opsional; tekan *Tambah kolom otomatis* sekali di halaman terkait. Tes 58.
+
+## Import laporan platform ke KOL dan Affiliate
+
+Menu **KOL dan Affiliate > Import Laporan Platform** membaca file .xlsx atau .csv dari TikTok Shop Affiliate, Shopee Affiliate, Lazada, atau laporan performa konten (Instagram, TikTok, YouTube).
+
+- Kolom dikenali otomatis dari judulnya: nama kreator, GMV atau penjualan, komisi, pesanan, views, klik, likes, komentar, share, tanggal, status. Baris judul boleh tidak di baris pertama.
+- Baris berstatus batal, refund, atau retur dilewati. Nomor pesanan yang sama dihitung sekali. Bila periode diisi, baris di luar periode dilewati.
+- Kreator dicocokkan ke Data KOL lewat akun, nama, atau kode referal. Yang belum ada dibuat otomatis sebagai Affiliate (bisa dimatikan).
+- Hasilnya masuk ke Kampanye per KOL (omzet, pesanan, views, klik, dll), sehingga ROAS, ROI, dan CPA terhitung. Nama kampanye + KOL yang sama diganti angkanya, jadi impor ulang tidak menggandakan.
+- Laporan tanpa kolom kreator: pilih KOL pemilik laporan.
+- Komisi platform dipotong saat pencairan dan dijurnal lewat Jurnal Marketplace (akun 6840), jadi impor ini tidak membuat jurnal baru.
+- Perlu sekali menekan "Tambah kolom otomatis" bila banner muncul.
