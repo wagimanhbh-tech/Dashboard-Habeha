@@ -1,4 +1,11 @@
-ong.',true);return}
+rgin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
+    '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="acx" data-k="jurnal"'+(X.n?'':' disabled')+'>Unduh jurnal CSV</button><button type="button" class="btn" data-act="acx" data-k="akun">Unduh daftar akun CSV</button></div></section>';
+}
+async function acxExport(k){
+  var d=iso(TODAY),s=acxState();
+  if(k==='akun'){
+    var rows=[['Kode Akun','Nama Akun','Tipe','Saldo Normal']].concat(S.data.akun.map(function(a){return[String(a.kode),a.nama,a.tipe,a.normal]}));
+    if(rows.length<2){toast('Daftar akun masih kosong.',true);return}
     await saveFile('daftar-akun-'+d+'.csv',rowsToCsv(rows));return;
   }
   var X=acxJurnal();if(!X.n){toast('Tidak ada jurnal pada rentang ini.',true);return}
@@ -5288,9 +5295,4 @@ function lkBuild(R){
   lkTxt(c,70,204,780,'Kuartal 1 sampai 4 dan Ringkasan Tahun '+Y,{size:22,color:'#C9D6E3',nowrap:true});
   lkRect(c,70,262,90,3,LK.gold);
   lkTxt(c,70,286,760,R.company,{size:16,bold:true,color:LK.white,nowrap:true});
-  lkTxt(c,70,310,760,'Disusun '+fd(TODAY)+(fy.running?'  |  Data tahun berjalan sampai '+fd(TODAY):'  |  Periode 1 Januari sampai 31 Desember '+Y),{size:11,color:'#9FB3C8',nowrap:true});
-  lkTxt(c,70,490,820,'Rahasia: hanya untuk kalangan internal manajemen.',{size:9,color:'#7F95AB',nowrap:true});
-  // 2. Ringkasan eksekutif
-  var s=add(lkSlide(LK.white));lkChrome(s,'Ringkasan Eksekutif '+Y,fy.running?'Tahun berjalan sampai '+fd(TODAY):'Satu tahun penuh, 1 Januari sampai 31 Desember',pg());
-  var K=[['Pendapatan',rpShort(fy.jual),fy.yoy!=null?lkDtxt(fy.yoy)+(fy.running?' vs periode sama tahun lalu':' vs tahun lalu'):nf.format(fy.fak)+' faktur',LK.teal,fy.yoy!=null?(fy.yoy>=0?LK.green:LK.red):LK.mut],
-    ['Laba bersih',gl?rpShort(gl.laba):'-',gl?(gl.laba>=0?'Setelah HPP dan seluruh beban':'Rugi bersih'):'Belum ada data jurnal',LK.blue,gl&&gl.laba<0?LK.red:LK.mu
+  lkTxt(c,70,310,760,'Disusun '+fd(TODAY)+(fy.running?'  |  Data tahun berjalan sampai '+fd(TODAY):'  |  Periode 1 Januari sampai 31 Desember '+Y),{si

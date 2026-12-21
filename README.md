@@ -326,3 +326,13 @@ Delapan laporan ditambahkan (bisa dilihat, diunduh PDF dan CSV): *Rekap Biaya KO
 ## Konsultan AI lebih responsif (streaming)
 
 Edge Function `konsultan-ai` mengirim jawaban bertahap (Server-Sent Events, `stream:true`), memakai pengaturan pikir-singkat Gemini (`thinkingLevel: minimal`, otomatis diulang tanpa pengaturan bila ditolak), dan tidak lagi memanggil daftar model di setiap pertanyaan (model yang terakhir berhasil diingat, daftar baru diambil hanya bila model ditolak 404). Di dasbor, jawaban cepat dari panduan bawaan langsung tampil lalu diganti teks AI begitu potongan pertama tiba; bila AI gagal atau lebih dari 40 detik, jawaban panduan tetap dipakai. Tes 57.
+
+## Menu KOL dan Affiliate lebih lengkap
+
+- **Data KOL** kini memuat followers (tier Nano sampai Mega otomatis), engagement, niche, kota, kontrak mulai/berakhir (ditandai bila hampir habis), link profil, manajer, dan rating. Ada tombol *Ubah* untuk memperbarui atau menonaktifkan KOL.
+- **Profil KOL** (tab baru): satu halaman per KOL berisi data diri, kontrak, KPI (kampanye, biaya, hutang, omzet, ROAS, ROI), daftar kampanye dan riwayat pembayaran, plus unduhan PDF/CSV.
+- **Kampanye** punya alur status (Rencana, Brief Dikirim, Konten Review, Tayang, Selesai, Batal), platform, jenis konten, tanggal tayang, link konten, voucher, dan metrik views, likes, komentar, share, klik, pesanan. Dihitung ROAS, ROI, CPA, CPM, CPC, ER, CTR, dan konversi. Fee dan komisi diisi otomatis dari data KOL bila dikosongkan.
+- **Ringkasan** diperluas: KPI, daftar *Perlu tindakan* (kontrak berakhir, kampanye telat atau belum diisi omzetnya, hutang lebih dari 30 hari), peringkat performa KOL, tren 6 bulan, dan rekap per platform.
+- **Biaya**: jenis Komisi Penjualan terhitung otomatis dari omzet kampanye (persen komisi dikurangi yang sudah dicatat), dan tiap biaya punya tombol *Bukti PDF* (bukti pembayaran).
+- Laporan baru: *Profil dan Riwayat KOL* dan *Peringkat Performa KOL (ROI)*.
+- Kolom baru di sheet `KolData` dan `KolKampanye` bersifat opsional; tekan *Tambah kolom otomatis* sekali di halaman terkait. Tes 58.
