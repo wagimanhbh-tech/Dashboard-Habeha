@@ -352,3 +352,7 @@ Menu **KOL dan Affiliate > Import Laporan Platform** membaca file .xlsx atau .cs
 ## Laporan Hutang (mutasi per pemasok)
 
 Menu **Laporan > Purchasing > Laporan Hutang (Mutasi per Pemasok)** menampilkan tabel per pemasok: Saldo Awal Utang, Pembelian, Potongan Pembelian, Retur Pembelian, PPN Masukan, Pembayaran Utang, dan Saldo Akhir Utang, lengkap dengan baris Total. Angka dalam Rupiah dan mengikuti periode yang dipilih. Saldo akhir = saldo awal + pembelian - potongan - retur + PPN masukan - pembayaran, dan selalu sama dengan total sisa hutang di menu Hutang. Potongan pembelian belum punya pencatatan khusus sehingga tampil "-". Bisa diunduh sebagai PDF atau CSV seperti laporan lain.
+
+## Anggaran Bisnis per bulan (di Command Center)
+
+Di bagian bawah **Ringkasan Executive > Command Center** ada kartu **Anggaran Bisnis [tahun]**. Pilih tahun, lalu tulis rencana omzet, biaya, dan cashflow untuk tiap bulan di tabel "Tulis rencana per bulan" dan tekan Simpan. Hasilnya tampil sebagai ringkasan tahunan (omzet, biaya, laba bersih, cashflow), kartu 12 bulan, dan grafik tren cashflow. Laba = omzet - biaya. Cashflow yang dikosongkan dihitung sama dengan laba. Untuk bulan yang sudah berjalan, kartu menampilkan realisasi omzet dan persentase capaiannya. Tombol "Isi otomatis" mengisi dari realisasi tahun sebelumnya dengan kenaikan persen pilihan Anda. Data disimpan di sheet baru `RencanaBulan` (tombol "Buat sheet rencana" muncul sekali bila belum ada).

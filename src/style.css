@@ -1068,3 +1068,10 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--a
   .gate-main{padding:18px 14px;align-items:flex-start}
   .gate-card{padding:24px 20px 20px;border-radius:16px}
 }
+.rb-tiles{grid-template-columns:repeat(4,1fr);margin-top:12px}.rb-yr{font-size:13px;color:var(--fg-2)}.rb-yr select{margin-left:6px}
+.rb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rb-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.rb-card.on{border-color:var(--a1)}
+.rb-card b{display:block;margin-bottom:6px;font-size:14px}.rb-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13px}.rb-card dt{color:var(--fg-2)}.rb-card dd{margin:0;text-align:right;font-weight:600}
+.rb-line{stroke:var(--a1);stroke-width:2}.rb-area{fill:var(--a1);opacity:.14}.rb-dot{fill:var(--a1)}
+.rb-tbl{width:100%;border-collapse:collapse}.rb-tbl th,.rb-tbl td{padding:4px 6px;text-align:left;font-size:13px}.rb-tbl input{width:100%;min-width:90px}
+@media(max-width:1200px){.rb-grid{grid-template-columns:repeat(2,1fr)}.rb-tiles{grid-template-columns:repeat(2,1fr)}}

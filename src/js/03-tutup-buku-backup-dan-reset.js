@@ -37,7 +37,7 @@ var RESET_GROUPS=[
   ['kirim','Pengiriman dan Paket',['Paket','Lacak','ClaimPaket','Pencairan','SaldoKurir','Pengiriman'],'Paket, pelacakan, pencairan COD, saldo kurir, rekap pengiriman'],
   ['mkt','Spending iklan',['Iklan','KolKampanye','KolBiaya'],'Data biaya iklan, kampanye dan biaya KOL/Affiliate'],
   ['setuju','Persetujuan dan Pengajuan Anggaran',['Persetujuan','Pengajuan','PengajuanItem'],'Riwayat persetujuan dan semua pengajuan'],
-  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller','KolData'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
+  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller','KolData','RencanaBulan'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
   ['ga','General Affairs (stok ATK dan seragam)',['GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima'],'Stok, mutasi, permintaan ATK dan seragam, data karyawan, serah terima inventaris'],
   ['tutup','Status tutup buku',['TutupBuku'],'Semua periode kembali terbuka'],
   ['log','Log aktivitas',['Log'],'Riwayat aktivitas pengguna'],
@@ -531,7 +531,7 @@ async function commit(fid,spec){
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
   if(!S.demo){
-    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,KolData:1,KolKampanye:1,KolBiaya:1,GaStok:1,GaMutasi:1,GaMinta:1};
+    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,KolData:1,KolKampanye:1,KolBiaya:1,RencanaBulan:1,GaStok:1,GaMutasi:1,GaMinta:1};
     spec.appends=spec.appends.filter(function(a){return!OPT[a[0]]||S.idx[a[0]]});
     spec.updates=spec.updates.filter(function(u){return!OPT[u.sheet]||S.idx[u.sheet]});
   }

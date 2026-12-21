@@ -1081,6 +1081,13 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--a
   .gate-main{padding:18px 14px;align-items:flex-start}
   .gate-card{padding:24px 20px 20px;border-radius:16px}
 }
+.rb-tiles{grid-template-columns:repeat(4,1fr);margin-top:12px}.rb-yr{font-size:13px;color:var(--fg-2)}.rb-yr select{margin-left:6px}
+.rb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rb-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.rb-card.on{border-color:var(--a1)}
+.rb-card b{display:block;margin-bottom:6px;font-size:14px}.rb-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13px}.rb-card dt{color:var(--fg-2)}.rb-card dd{margin:0;text-align:right;font-weight:600}
+.rb-line{stroke:var(--a1);stroke-width:2}.rb-area{fill:var(--a1);opacity:.14}.rb-dot{fill:var(--a1)}
+.rb-tbl{width:100%;border-collapse:collapse}.rb-tbl th,.rb-tbl td{padding:4px 6px;text-align:left;font-size:13px}.rb-tbl input{width:100%;min-width:90px}
+@media(max-width:1200px){.rb-grid{grid-template-columns:repeat(2,1fr)}.rb-tiles{grid-template-columns:repeat(2,1fr)}}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -1290,6 +1297,7 @@ var SCHEMA={
   KolData:{key:'koldata',need:'nama',cols:[['Kode','kode','str'],['Nama','nama','str'],['Tipe','tipe','str'],['Platform','platform','str'],['Akun Sosmed','akun','str'],['No HP','hp','str'],['Rekening','rek','str'],['NPWP','npwp','str'],['Tarif Fee','tarifFee','num'],['Komisi Persen','komisi','num'],['Kode Referral','ref','str'],['Status','status','str'],['Catatan','cat','str'],['Followers','followers','num','opt'],['Engagement Persen','er','num','opt'],['Niche','niche','str','opt'],['Kota','kota','str','opt'],['Kontrak Mulai','kMulai','date','opt'],['Kontrak Akhir','kAkhir','date','opt'],['Link Profil','link','str','opt'],['Manajer','manajer','str','opt'],['Rating','rating','num','opt']]},
   KolKampanye:{key:'kolkamp',need:'no',cols:[['No Kampanye','no','str'],['Tanggal Mulai','tgl','date'],['Tanggal Selesai','selesai','date'],['Kode KOL','kode','str'],['Nama KOL','nama','str'],['Brand','brand','str'],['Nama Kampanye','kampanye','str'],['Deliverable','deliv','str'],['Fee','fee','num'],['Komisi Persen','komisi','num'],['Nilai Sampel','sampel','num'],['Omzet Hasil','omzet','num'],['Status','status','str'],['Link','link','str'],['Catatan','cat','str'],['Tanggal Tayang','tayang','date','opt'],['Jenis Konten','konten','str','opt'],['Platform','platform','str','opt'],['Views','views','num','opt'],['Likes','likes','num','opt'],['Komentar','komen','num','opt'],['Share','share','num','opt'],['Klik','klik','num','opt'],['Pesanan','pesanan','num','opt'],['Kode Voucher','voucher','str','opt'],['Link Konten','linkKonten','str','opt']]},
   KolBiaya:{key:'kolbiaya',need:'tgl',rows:20000,cols:[['Tanggal','tgl','date'],['No Biaya','no','str'],['Kode KOL','kode','str'],['Nama KOL','nama','str'],['No Kampanye','kampanye','str'],['Jenis Biaya','jenis','str'],['Jumlah','jumlah','num'],['Jenis PPh','pph','str'],['PPh Dipotong','pphJml','num'],['Dibayar','dibayar','num'],['Sumber','sumber','str'],['Keterangan','ket','str'],['No Jurnal','jr','str']]},
+  RencanaBulan:{key:'rencanabulan',need:'periode',cols:[['Periode','periode','str'],['Omzet','omzet','num'],['Biaya','biaya','num'],['Cashflow','cashflow','num']]},
   Reseller:{key:'reseller',need:'nama',cols:[['Kode','kode','str'],['Nama Reseller','nama','str'],['No HP','hp','str'],['Alamat','alamat','str'],['Kota','kota','str'],['Diskon Persen','diskon','num'],['Status','status','str'],['Catatan','cat','str']]},
   HargaReseller:{key:'hargares',need:'kode',cols:[['Kode Barang','kode','str'],['Harga Reseller','harga','num'],['Min Qty','minQty','num'],['Keterangan','ket','str']]},
   PenjualanReseller:{key:'pnjres',need:'tgl',rows:50000,cols:[['Tanggal','tgl','date'],['No Faktur','faktur','str'],['Reseller','pelanggan','str'],['Kategori','kategori','str'],['Kode Barang','kode','str'],['Produk','produk','str'],['Qty','qty','num'],['Harga','harga','num'],['Total','total','num'],['Diskon','diskon','num'],['Status','status','str'],['Kena PPN','kenaPpn','str'],['No HP','hp','str'],['Alamat','alamat','str'],['Kota','kota','str'],['Metode','metode','str'],['Gudang','gudang','str'],['Sales','sales','str'],['Catatan','catatan','str']]},
@@ -1297,7 +1305,7 @@ var SCHEMA={
   Pengguna:{key:'pengguna',need:null,cols:[['Nama','nama','str'],['Email','email','str'],['ID Claude','uid','str'],['Peran','peran','str'],['Akses','akses','str'],['Mode','mode','str'],['Aktif','aktif','str'],['User ID','userId','str','opt'],['Sandi','sandi','str','opt'],['Akses Edit','aksesEdit','str','opt']]},
   Pajak:{key:'pajak',need:'tgl',cols:[['Tanggal','tgl','date'],['Jenis Pajak','jenis','str'],['Masa Bulan','masaB','num'],['Masa Tahun','masaT','num'],['Dasar Pengenaan','dasar','num'],['Tarif Persen','tarif','num'],['Jumlah','jumlah','num'],['Status','status','str'],['Keterangan','ket','str']]}
 };
-var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Reseller','HargaReseller','PenjualanReseller','KolData','KolKampanye','KolBiaya','Toko','ClaimPaket','PettyCash','GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima','TargetPIC','Agenda','Audit','AuditProgram','Penagihan','ReturBeli','ReturJual','JurnalBerulang','DepositIklan'];
+var SHEETS=['Penjualan','Piutang','Stok','Kas','Pembelian','Akun','Jurnal','Aset','Anggaran','Pajak','Mutasi','Pemasok','PO','Persetujuan','Pengajuan','PengajuanItem','Pengguna','Pengaturan','Paket','Lacak','Brand','Target','Iklan','Pencairan','SaldoKurir','Pengiriman','Agregator','TutupBuku','Pesanan','Log','MpPesanan','MpCair','MpMutasi','Reseller','HargaReseller','PenjualanReseller','KolData','KolKampanye','KolBiaya','Toko','ClaimPaket','PettyCash','GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima','TargetPIC','Agenda','Audit','AuditProgram','Penagihan','ReturBeli','ReturJual','JurnalBerulang','DepositIklan','RencanaBulan'];
 function emptyData(){var o={};SHEETS.forEach(function(n){o[SCHEMA[n].key]=[]});return o}
 var TBLCOL=new Intl.Collator('id');
 var ROWCAP=500000;/* batas baca per sheet; sheet Google maksimal 10 juta sel, jadi ini jauh di atas kebutuhan */
@@ -3327,7 +3335,7 @@ var RESET_GROUPS=[
   ['kirim','Pengiriman dan Paket',['Paket','Lacak','ClaimPaket','Pencairan','SaldoKurir','Pengiriman'],'Paket, pelacakan, pencairan COD, saldo kurir, rekap pengiriman'],
   ['mkt','Spending iklan',['Iklan','KolKampanye','KolBiaya'],'Data biaya iklan, kampanye dan biaya KOL/Affiliate'],
   ['setuju','Persetujuan dan Pengajuan Anggaran',['Persetujuan','Pengajuan','PengajuanItem'],'Riwayat persetujuan dan semua pengajuan'],
-  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller','KolData'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
+  ['master','Data master',['Stok','Pemasok','Brand','Target','Anggaran','Agregator','Aset','Reseller','HargaReseller','KolData','RencanaBulan'],'Barang, Reseller, Harga Reseller, Pemasok, Brand, Target, Anggaran, Agregator, Aset Tetap'],
   ['ga','General Affairs (stok ATK dan seragam)',['GaStok','GaMutasi','GaMinta','Karyawan','SerahTerima'],'Stok, mutasi, permintaan ATK dan seragam, data karyawan, serah terima inventaris'],
   ['tutup','Status tutup buku',['TutupBuku'],'Semua periode kembali terbuka'],
   ['log','Log aktivitas',['Log'],'Riwayat aktivitas pengguna'],
@@ -3821,7 +3829,7 @@ async function commit(fid,spec){
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
   if(!S.demo){
-    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,KolData:1,KolKampanye:1,KolBiaya:1,GaStok:1,GaMutasi:1,GaMinta:1};
+    var OPT={Karyawan:1,SerahTerima:1,Toko:1,MpPesanan:1,MpCair:1,MpMutasi:1,Pesanan:1,Log:1,TutupBuku:1,Agregator:1,Mutasi:1,PO:1,Pemasok:1,Paket:1,Lacak:1,Brand:1,Target:1,Iklan:1,DepositIklan:1,Reseller:1,HargaReseller:1,PenjualanReseller:1,KolData:1,KolKampanye:1,KolBiaya:1,RencanaBulan:1,GaStok:1,GaMutasi:1,GaMinta:1};
     spec.appends=spec.appends.filter(function(a){return!OPT[a[0]]||S.idx[a[0]]});
     spec.updates=spec.updates.filter(function(u){return!OPT[u.sheet]||S.idx[u.sheet]});
   }
@@ -12369,9 +12377,8 @@ function viewCommandCenter(){
     '<section class="cc-card"><h3><i style="background:var(--a3)"></i>Capaian Target Pendapatan YTD</h3>'+ccGauge(d)+'<p class="cc-mut cc-sm">Target diambil dari Management Target. Bulan tanpa target memakai pendapatan bulan sebelumnya sebagai acuan.</p></section></div>'+
     '<div class="cc-row cc-r3"><section class="cc-card"><h3><i style="background:var(--a2)"></i>Komposisi Pendapatan per Kategori (YTD)</h3>'+exDonut(kItems,rpShort(totSales).replace('Rp ',''),'pendapatan YTD')+'</section>'+
     '<section class="cc-card"><h3><i style="background:var(--a4)"></i>Pendapatan per Wilayah (YTD)</h3>'+ccBars(wItems)+(unk&&unk/Math.max(1,totSales)>0.3?'<p class="cc-mut cc-sm">'+dec(unk/totSales*100)+'% penjualan belum punya provinsi. Isi kolom Provinsi pada Penjualan agar peta wilayah akurat.</p>':'')+'</section>'+
-    '<section class="cc-card"><h3><i style="background:var(--a5)"></i>Struktur Biaya (YTD)</h3>'+(cost.length?ccBars(cost,function(x){return dec(x.p*100)+'% '+rpShort(x.v)}):'<p class="cc-mut">Struktur biaya muncul setelah ada jurnal pendapatan.</p>')+'</section></div></div>';
-}
-/* ---------- Laporan Kuartalan: perhitungan data dan penyusunan slide (960 x 540 pt, 16:9) ---------- */
+    '<section class="cc-card"><h3><i style="background:var(--a5)"></i>Struktur Biaya (YTD)</h3>'+(cost.length?ccBars(cost,function(x){return dec(x.p*100)+'% '+rpShort(x.v)}):'<p class="cc-mut">Struktur biaya muncul setelah ada jurnal pendapatan.</p>')+'</section></div>'+(typeof ccPlanView==='function'?ccPlanView():'')+'</div>';
+}/* ---------- Laporan Kuartalan: perhitungan data dan penyusunan slide (960 x 540 pt, 16:9) ---------- */
 var LK={W:960,H:540,navy:'#0F2A47',navy2:'#17406B',teal:'#0E8C82',gold:'#C99A2E',blue:'#2F6FB5',green:'#1E9E6A',red:'#D64550',ink:'#1B2B3A',mut:'#6B7A88',line:'#DDE5EA',soft:'#F3F6F8',white:'#FFFFFF',pal:['#0E8C82','#2F6FB5','#C99A2E','#7A5BC9','#D64550','#1E9E6A']};
 var LK_BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function lkYears(){var ys={};ys[TODAY.getFullYear()]=1;(S.data.penjualan||[]).forEach(function(x){if(x.tgl)ys[x.tgl.getFullYear()]=1});return Object.keys(ys).map(Number).sort(function(a,b){return b-a})}
@@ -16724,6 +16731,71 @@ document.addEventListener('click',function(e){
   if(a==='clear'){S.ki.files=[];S.ki.msg='';renderView()}else if(a==='save'){if(!roHere())kiSave()}
 });
 window.__ki={agg:kiAgg,find:kiFindHeader,plan:kiPlan};
+/* ===== Anggaran Bisnis per bulan (di Command Center): rencana omzet, biaya, laba, dan cashflow 12 bulan ===== */
+var RB_SHEETS=['RencanaBulan'];
+S.rb=S.rb||{year:TODAY.getFullYear()+(TODAY.getMonth()>=9?1:0)};
+function rbRows(y){var o={};kD('rencanabulan').forEach(function(r){var p=String(r.periode||'');if(p.slice(0,4)===String(y)){var m=+p.slice(5,7);if(m>=1&&m<=12)o[m]=r}});return o}
+function rbMonths(y){
+  var rows=rbRows(y),out=[],i;
+  for(i=1;i<=12;i++){var r=rows[i]||null,om=r?+r.omzet||0:0,bi=r?+r.biaya||0:0,lb=om-bi,cf=r&&+r.cashflow?+r.cashflow:lb;out.push({m:i,has:!!r,omzet:om,biaya:bi,laba:lb,cf:cf,cfAuto:!(r&&+r.cashflow)})}
+  return out;
+}
+/* realisasi sebulan: omzet dari penjualan, biaya dari jurnal (HPP + beban) bila ada */
+function rbActual(y,m){
+  var D=S.data,a=new Date(y,m-1,1),b=new Date(y,m,1);
+  var om=sum(D.penjualan.filter(function(x){return x.status!=='Retur'&&x.tgl&&x.tgl>=a&&x.tgl<b}),function(x){return x.total}),bi=null;
+  if(D.jurnal.length){var am=acctMap(D.akun),bal=glBal(D.jurnal,a,b),pend=0;bi=0;
+    Object.keys(bal).forEach(function(k){var ac=acct(am,k),v=nat(ac,bal[k]);if(ac.tipe==='HPP'||ac.tipe==='Beban')bi+=v;else if(ac.tipe==='Pendapatan')pend+=v});
+    if(pend>0)om=pend}
+  return{omzet:om,biaya:bi};
+}
+function rbJt(v){var a=Math.abs(v);return(v<0?'-':'')+(a>=1e9?dec(a/1e9)+' M':a>=1e6?dec(a/1e6)+' Jt':nf.format(Math.round(a)))}
+function rbChart(M){
+  var W=420,H=170,L=10,R=10,T=14,B=22,pw=W-L-R,ph=H-T-B,vals=M.map(function(x){return x.cf}),mx=Math.max.apply(null,vals.concat([1])),mn=Math.min.apply(null,vals.concat([0]));
+  if(mx===mn)mx=mn+1;
+  var X=function(i){return L+pw*i/11},Y=function(v){return T+ph-(v-mn)/(mx-mn)*ph};
+  var pts=M.map(function(x,i){return X(i).toFixed(1)+','+Y(x.cf).toFixed(1)});
+  var area='M'+X(0)+','+(T+ph)+' L'+pts.join(' L')+' L'+X(11)+','+(T+ph)+' Z';
+  var lab=M.map(function(x,i){return'<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" class="cc-ax">'+EX_BLN[i]+'</text>'}).join('');
+  var dots=M.map(function(x,i){return'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.cf).toFixed(1)+'" r="3" class="rb-dot"><title>'+EX_BLN[i]+': '+esc(rp(x.cf))+'</title></circle>'}).join('');
+  return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tren cashflow rencana per bulan"><path d="'+area+'" class="rb-area"/><polyline points="'+pts.join(' ')+'" fill="none" class="rb-line"/>'+dots+lab+'</svg>';
+}
+function ccPlanView(){
+  var y=S.rb.year,M=rbMonths(y),has=M.some(function(x){return x.has}),T={o:0,b:0,l:0,c:0},nowY=TODAY.getFullYear(),nowM=TODAY.getMonth()+1,i;
+  M.forEach(function(x){T.o+=x.omzet;T.b+=x.biaya;T.l+=x.laba;T.c+=x.cf});
+  var yrs=[nowY-1,nowY,nowY+1,nowY+2],miss=nxMissing(RB_SHEETS);
+  var banner=miss?'<p class="cc-mut cc-sm">Sheet <b>RencanaBulan</b> belum ada. <button type="button" class="btn primary sm" data-act="mk-sheets" data-n="'+RB_SHEETS.join(',')+'"'+(S.busy?' disabled':'')+'>Buat sheet rencana</button></p>':'';
+  var head='<div class="cc-hd" style="margin-top:10px"><div><b>ANGGARAN BISNIS '+y+'</b><span>// tulis target omzet, biaya, dan cashflow per bulan</span></div><label class="rb-yr">Tahun <select id="rbYear">'+yrs.map(function(v){return'<option'+(v===y?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label></div>';
+  var tiles='<div class="cc-tiles rb-tiles">'+ccTile('var(--a1)','Omzet tahunan',rbJt(T.o),'<small class="cc-mut">Jan → Des '+y+'</small>')+ccTile('var(--a4)','Biaya tahunan',rbJt(T.b),'<small class="cc-mut">'+(T.o>0?dec(T.b/T.o*100)+'% dari omzet':'rencana biaya')+'</small>')+ccTile('var(--a2)','Laba bersih',rbJt(T.l),'<small class="cc-mut">'+(T.o>0?'margin '+dec(T.l/T.o*100)+'%':'omzet - biaya')+'</small>')+ccTile('var(--a3)','Cashflow tahunan',rbJt(T.c),'<small class="cc-mut">jumlah 12 bulan</small>')+'</div>';
+  var cards=M.map(function(x){
+    var past=(y<nowY)||(y===nowY&&x.m<=nowM),act=past?rbActual(y,x.m):null,pc=act&&x.omzet>0?act.omzet/x.omzet*100:null;
+    return'<div class="rb-card'+(y===nowY&&x.m===nowM?' on':'')+'"><b>'+EX_BLN[x.m-1]+' '+y+'</b><dl><dt>Omzet</dt><dd>'+(x.has?rbJt(x.omzet):'-')+'</dd><dt>Biaya</dt><dd>'+(x.has?rbJt(x.biaya):'-')+'</dd><dt>Laba</dt><dd>'+(x.has?rbJt(x.laba):'-')+'</dd><dt>Cashflow</dt><dd class="'+(x.cf<0?'cc-dn':'cc-up')+'">'+(x.has?(x.cf>0?'+':'')+rbJt(x.cf):'-')+'</dd></dl>'+(act?'<small class="cc-mut">Realisasi omzet '+rbJt(act.omzet)+(pc!=null?' ('+dec(pc)+'%)':'')+'</small>':'')+'</div>';
+  }).join('');
+  var rows=M.map(function(x){return'<tr><td>'+EX_BLN[x.m-1]+'</td><td><input id="rbO'+x.m+'" inputmode="numeric" value="'+(x.has?x.omzet:'')+'" placeholder="0"></td><td><input id="rbB'+x.m+'" inputmode="numeric" value="'+(x.has?x.biaya:'')+'" placeholder="0"></td><td><input id="rbC'+x.m+'" inputmode="numeric" value="'+(x.has&&!x.cfAuto?x.cf:'')+'" placeholder="otomatis = laba"></td></tr>'}).join('');
+  var form=formCard('rbnForm','Tulis rencana per bulan '+y,'<div class="s12" style="grid-column:1/-1"><table class="rb-tbl"><thead><tr><th>Bulan</th><th>Omzet (Rp)</th><th>Biaya (Rp)</th><th>Cashflow (Rp)</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    inp('rbNaik','Isi otomatis dari realisasi '+(y-1)+', naik (%)','inputmode="decimal" value="10"')+'<button type="button" class="btn" data-rb-act="auto">Isi otomatis</button>'+'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Simpan rencana '+y+'</button>',null,'Laba = omzet - biaya. Kolom cashflow boleh dikosongkan, maka dihitung sama dengan laba. "Isi otomatis" memakai omzet dan biaya bulan yang sama tahun lalu dikali kenaikan yang Anda tulis, lalu tekan Simpan.');
+  return head+banner+tiles+'<div class="cc-row cc-r21"><section class="cc-card"><h3><i style="background:var(--a3)"></i>Rencana 12 bulan</h3><div class="rb-grid">'+cards+'</div></section><section class="cc-card"><h3><i style="background:var(--a2)"></i>Tren cashflow rencana</h3>'+(has?rbChart(M):'<p class="cc-mut">Isi rencana di bawah untuk melihat tren.</p>')+'</section></div>'+'<div>'+form+'</div>';
+}
+function onRbn(){
+  if(!mkReady('rbnForm',RB_SHEETS))return;
+  var y=S.rb.year,ex=rbRows(y),ap=[],ups=[],n=0,i;
+  for(i=1;i<=12;i++){
+    var o=Math.round(num(v('rbO'+i))),b=Math.round(num(v('rbB'+i))),c=Math.round(num(v('rbC'+i)));
+    if(!isFinite(o)||!isFinite(b)||!isFinite(c))return fail('rbnForm','Angka bulan '+EX_BLN[i-1]+' tidak valid.');
+    var r=ex[i];
+    if(!r){if(!(o||b||c))continue;ap.push({periode:y+'-'+pad(i),omzet:o,biaya:b,cashflow:c});n++}
+    else{[['omzet',o],['biaya',b],['cashflow',c]].forEach(function(p){if((+r[p[0]]||0)!==p[1])ups.push({sheet:'RencanaBulan',obj:r,field:p[0],value:p[1]})});n++}
+  }
+  if(!ap.length&&!ups.length)return fail('rbnForm','Belum ada angka yang berubah.');
+  commit('rbnForm',{appends:ap.length?[['RencanaBulan',ap]]:[],updates:ups,ok:'Rencana '+y+' tersimpan.',after:function(){renderView()}});
+}
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='rbYear'){S.rb.year=+t.value;renderView()}});
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-rb-act="auto"]');if(!b)return;
+  var y=S.rb.year,g=num(v('rbNaik'))||0,any=false;
+  for(var m=1;m<=12;m++){var a=rbActual(y-1,m);if(a.omzet>0||a.biaya){any=true;$('rbO'+m).value=Math.round(a.omzet*(1+g/100));if(a.biaya!=null)$('rbB'+m).value=Math.round(a.biaya*(1+g/100))}}
+  setMsg('rbnForm',any?'Terisi dari realisasi '+(y-1)+' dengan kenaikan '+dec(g)+'%. Periksa, ubah bila perlu, lalu tekan Simpan.':'Tidak ada data penjualan tahun '+(y-1)+'. Isi angkanya sendiri.',!any);
+});
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -17078,7 +17150,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={rbnForm:onRbn,kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});

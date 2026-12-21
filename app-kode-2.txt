@@ -1,4 +1,4 @@
-v>'+
+t?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
     '<div class="sumline" style="margin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="acx" data-k="jurnal"'+(X.n?'':' disabled')+'>Unduh jurnal CSV</button><button type="button" class="btn" data-act="acx" data-k="akun">Unduh daftar akun CSV</button></div></section>';
 }
@@ -5124,9 +5124,8 @@ function viewCommandCenter(){
     '<section class="cc-card"><h3><i style="background:var(--a3)"></i>Capaian Target Pendapatan YTD</h3>'+ccGauge(d)+'<p class="cc-mut cc-sm">Target diambil dari Management Target. Bulan tanpa target memakai pendapatan bulan sebelumnya sebagai acuan.</p></section></div>'+
     '<div class="cc-row cc-r3"><section class="cc-card"><h3><i style="background:var(--a2)"></i>Komposisi Pendapatan per Kategori (YTD)</h3>'+exDonut(kItems,rpShort(totSales).replace('Rp ',''),'pendapatan YTD')+'</section>'+
     '<section class="cc-card"><h3><i style="background:var(--a4)"></i>Pendapatan per Wilayah (YTD)</h3>'+ccBars(wItems)+(unk&&unk/Math.max(1,totSales)>0.3?'<p class="cc-mut cc-sm">'+dec(unk/totSales*100)+'% penjualan belum punya provinsi. Isi kolom Provinsi pada Penjualan agar peta wilayah akurat.</p>':'')+'</section>'+
-    '<section class="cc-card"><h3><i style="background:var(--a5)"></i>Struktur Biaya (YTD)</h3>'+(cost.length?ccBars(cost,function(x){return dec(x.p*100)+'% '+rpShort(x.v)}):'<p class="cc-mut">Struktur biaya muncul setelah ada jurnal pendapatan.</p>')+'</section></div></div>';
-}
-/* ---------- Laporan Kuartalan: perhitungan data dan penyusunan slide (960 x 540 pt, 16:9) ---------- */
+    '<section class="cc-card"><h3><i style="background:var(--a5)"></i>Struktur Biaya (YTD)</h3>'+(cost.length?ccBars(cost,function(x){return dec(x.p*100)+'% '+rpShort(x.v)}):'<p class="cc-mut">Struktur biaya muncul setelah ada jurnal pendapatan.</p>')+'</section></div>'+(typeof ccPlanView==='function'?ccPlanView():'')+'</div>';
+}/* ---------- Laporan Kuartalan: perhitungan data dan penyusunan slide (960 x 540 pt, 16:9) ---------- */
 var LK={W:960,H:540,navy:'#0F2A47',navy2:'#17406B',teal:'#0E8C82',gold:'#C99A2E',blue:'#2F6FB5',green:'#1E9E6A',red:'#D64550',ink:'#1B2B3A',mut:'#6B7A88',line:'#DDE5EA',soft:'#F3F6F8',white:'#FFFFFF',pal:['#0E8C82','#2F6FB5','#C99A2E','#7A5BC9','#D64550','#1E9E6A']};
 var LK_BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function lkYears(){var ys={};ys[TODAY.getFullYear()]=1;(S.data.penjualan||[]).forEach(function(x){if(x.tgl)ys[x.tgl.getFullYear()]=1});return Object.keys(ys).map(Number).sort(function(a,b){return b-a})}
@@ -5293,7 +5292,4 @@ function lkBuild(R){
   lkPoly(c,lkArc(900,70,150,230,0,360),LK.navy2);lkPoly(c,lkArc(860,520,60,150,0,360),LK.navy2);lkRect(c,0,0,14,540,LK.teal);lkRect(c,14,0,4,540,LK.gold);
   lkTxt(c,70,120,700,'BAHAN RAPAT MANAJEMEN',{size:12,bold:true,color:'#7FD1C9',nowrap:true});
   lkTxt(c,70,150,780,'Laporan Kinerja Kuartalan',{size:42,bold:true,color:LK.white,nowrap:true});
-  lkTxt(c,70,204,780,'Kuartal 1 sampai 4 dan Ringkasan Tahun '+Y,{size:22,color:'#C9D6E3',nowrap:true});
-  lkRect(c,70,262,90,3,LK.gold);
-  lkTxt(c,70,286,760,R.company,{size:16,bold:true,color:LK.white,nowrap:true});
-  lkTxt(c,70,310,760,'Disusun '+fd(TODAY)+(fy.running?'  |  Data tahun berjalan sampai '+fd(TODAY):'  |  Perio
+  lkTxt(c,70,204,780,'Kuartal 1 sampai 4 dan Ringkasan Tahun '+Y,{s

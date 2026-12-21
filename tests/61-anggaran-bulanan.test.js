@@ -1,0 +1,25 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#kolbiayarpt'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+const v=()=>pg.evaluate(()=>document.getElementById('view').innerText);
+await pg.evaluate(()=>{location.hash='#cc'});await pg.waitForTimeout(900);
+let t=await v();chk('bagian Anggaran Bisnis tampil di Command Center',/ANGGARAN BISNIS/i.test(t)&&/Omzet tahunan/i.test(t)&&/Tulis rencana per bulan/i.test(t));
+const yr=await pg.evaluate(()=>window.__T.S.rb.year);
+await pg.fill('#rbNaik','10');await pg.evaluate(()=>document.querySelector('[data-rb-act="auto"]').click());await pg.waitForTimeout(300);
+const o3=await pg.evaluate(()=>[...document.querySelectorAll('[id^=rbO]')].map(e=>e.value).filter(Boolean).length);chk('isi otomatis mengisi minimal satu bulan',o3>0);console.log('auto',o3,await pg.evaluate(()=>document.querySelector('[data-for=rbnForm]').textContent));
+await pg.fill('#rbO1','110000000');await pg.fill('#rbB1','58000000');await pg.fill('#rbC1','50000000');
+await pg.fill('#rbO2','112000000');await pg.fill('#rbB2','60000000');
+for(let m=3;m<=12;m++){await pg.fill('#rbO'+m,'120000000');await pg.fill('#rbB'+m,'60000000')}
+await pg.evaluate(()=>document.getElementById('rbnForm').requestSubmit());await pg.waitForTimeout(900);
+let d=await pg.evaluate(()=>window.__T.S.data.rencanabulan.map(x=>x.periode+'|'+x.omzet+'|'+x.biaya+'|'+x.cashflow));console.log(d.length,d[0]);
+chk('12 bulan tersimpan',d.length===12&&/-01\|110000000\|58000000\|50000000/.test(d[0]));
+t=await v();console.log(t.slice(t.indexOf('ANGGARAN'),t.indexOf('ANGGARAN')+420).replace(/\n/g,' | '));
+chk('omzet tahunan 1,4 M',/Omzet tahunan\s*\n?\s*1,4 M|1,4 M/.test(t)||/1,42 M|1,43 M|1,4/.test(t));
+chk('cashflow Feb otomatis = laba 52 Jt',/Feb \d+[\s\S]{0,80}\+52 Jt/.test(t));
+await pg.fill('#rbO1','115000000');await pg.evaluate(()=>document.getElementById('rbnForm').requestSubmit());await pg.waitForTimeout(900);
+d=await pg.evaluate(()=>window.__T.S.data.rencanabulan);chk('ubah tidak menggandakan',d.length===12&&d.find(x=>x.periode.endsWith('-01')).omzet===115000000);
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();
