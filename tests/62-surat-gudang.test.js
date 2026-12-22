@@ -16,6 +16,7 @@ const t1=execSync('pdftotext -layout /tmp/gr.pdf -').toString(),t2=execSync('pdf
 chk('surat penerimaan: judul, nomor, pemasok',/SURAT PENERIMAAN BARANG/.test(t1)&&/GR-TEST-1/.test(t1)&&/PT Putra Harjo/.test(t1));
 chk('surat keluar: judul, alasan',/SURAT BARANG KELUAR/.test(t2)&&/Barang rusak/.test(t2));
 chk('tanda tangan Accounting dan Manager Operasional',/Diotorisasi oleh/.test(t1)&&/Accounting/.test(t1)&&/Disetujui oleh/.test(t1)&&/Manager Operasional/.test(t1));
+chk('surat tanpa nominal uang',!/Harga pokok|Nilai|Terbilang|Rp\b/.test(t1)&&!/Harga pokok|Nilai|Terbilang|Rp\b/.test(t2));
 chk('jumlah keluar positif 4',/\b4\b/.test(t2));
 chk('dokumen tidak ada ditolak',/tidak ditemukan/.test(r.err));
 await pg.evaluate(()=>{location.hash='#keluar'});await pg.waitForTimeout(700);

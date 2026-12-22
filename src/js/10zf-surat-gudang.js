@@ -32,24 +32,25 @@ function suratGudangPdf(no){
   kv(M+half+10,y+34,J.ref.toUpperCase(),jn==='Penerimaan'?P.full:P.alasan,half-20);
   if(perlu){pdf.text(M+10,y+ih-6,'Penerima / peminta: ',{size:7.5,color:GRAY});pdf.text(M+82,y+ih-6,P.penerima||'-',{size:8.5,bold:true,color:INK,maxW:CW-92})}
   y+=ih+12;
-  /* tabel barang */
-  var cNo=M,cKd=M+22,cNm=M+82,cJm=M+CW-140,cHp=M+CW-72,cNl=M+CW;
+  /* tabel barang (tanpa nominal uang) */
+  var cNo=M,cKd=M+24,cNm=M+96,cJm=M+CW-8;
   pdf.rect(M,y,CW,20,AC);
-  pdf.text(cNo+6,y+13,'No',{size:8,bold:true,color:WHITE});pdf.text(cKd+2,y+13,'Kode',{size:8,bold:true,color:WHITE});pdf.text(cNm,y+13,'Nama barang',{size:8,bold:true,color:WHITE});
-  pdf.text(cJm,y+13,'Jumlah',{size:8,bold:true,color:WHITE,align:'r'});pdf.text(cHp,y+13,'Harga pokok',{size:8,bold:true,color:WHITE,align:'r'});pdf.text(cNl-5,y+13,'Nilai (Rp)',{size:8,bold:true,color:WHITE,align:'r'});
-  y+=20;var nilai=0,tq=0,top=y,maxRows=perlu?6:8;
+  pdf.text(cNo+12,y+13,'No',{size:8.5,bold:true,color:WHITE,align:'c'});pdf.text(cKd+2,y+13,'Kode',{size:8.5,bold:true,color:WHITE});pdf.text(cNm,y+13,'Nama barang',{size:8.5,bold:true,color:WHITE});
+  pdf.text(cJm,y+13,'Jumlah',{size:8.5,bold:true,color:WHITE,align:'r'});
+  y+=20;var tq=0,top=y,maxRows=perlu?6:8,used=0;
   rows.forEach(function(r,i){
-    var s=(S.data.stok||[]).find(function(x){return x.kode===r.kode})||{nama:r.kode,hpp:0},q=Math.abs(r.qty),v=Math.round(q*(s.hpp||0));nilai+=v;tq+=q;
-    if(i>=maxRows)return;
-    if(i%2===1)pdf.rect(M,y,CW,22,FILL);
-    pdf.text(cNo+9,y+14,String(i+1),{size:8.5,color:INK,align:'c'});pdf.text(cKd+2,y+14,r.kode,{size:7.5,color:GRAY,maxW:56});pdf.text(cNm,y+14,s.nama||r.kode,{size:8.5,bold:true,color:INK,maxW:cJm-cNm-38});
-    pdf.text(cJm,y+14,nf.format(q),{size:9,bold:true,color:INK,align:'r'});pdf.text(cHp,y+14,fmtN(s.hpp||0),{size:8,color:INK,align:'r'});pdf.text(cNl-5,y+14,fmtN(v),{size:8.5,color:INK,align:'r'});
-    pdf.line(M,y+22,M+CW,y+22,.3,LINE);y+=22;
+    var s=(S.data.stok||[]).find(function(x){return x.kode===r.kode})||{nama:r.kode},q=Math.abs(r.qty);tq+=q;
+    if(i>=maxRows)return;used++;
+    var nl=wrapText(s.nama||r.kode,cJm-cNm-52,8.5,true).slice(0,2),h=nl.length>1?28:22;
+    if(i%2===1)pdf.rect(M,y,CW,h,FILL);
+    pdf.text(cNo+12,y+14,String(i+1),{size:8.5,color:INK,align:'c'});pdf.text(cKd+2,y+14,r.kode,{size:7.5,color:GRAY,maxW:68});
+    nl.forEach(function(l,k){pdf.text(cNm,y+(nl.length>1?11:14)+k*10,l,{size:8.5,bold:true,color:INK})});
+    pdf.text(cJm,y+14,nf.format(q),{size:10,bold:true,color:INK,align:'r'});
+    pdf.line(M,y+h,M+CW,y+h,.3,LINE);y+=h;
   });
   if(rows.length>maxRows){pdf.text(cNm,y+12,'... dan '+(rows.length-maxRows)+' baris lainnya (lihat daftar mutasi)',{size:7.5,color:GRAY});y+=16}
   box(M,top-20,CW,y-top+20,LINE);
-  pdf.rect(M,y,CW,20,FILL);box(M,y,CW,20,LINE);pdf.text(cNm,y+13,'TOTAL',{size:8.5,bold:true,color:INK});pdf.text(cJm,y+13,nf.format(tq),{size:9,bold:true,color:INK,align:'r'});pdf.text(cNl-5,y+13,fmtN(nilai),{size:9,bold:true,color:AC,align:'r'});y+=30;
-  var terb=terbilang(Math.round(nilai));wrapText('Terbilang: '+terb+'',CW,7.5,false).slice(0,2).forEach(function(l){pdf.text(M,y,l,{size:7.5,color:GRAY});y+=9.5});y+=4;
+  pdf.rect(M,y,CW,20,FILL);box(M,y,CW,20,LINE);pdf.text(cNm,y+13,'TOTAL JUMLAH BARANG',{size:8.5,bold:true,color:INK});pdf.text(cJm,y+13,nf.format(tq),{size:10,bold:true,color:AC,align:'r'});y+=32;
   /* catatan */
   var ct=jn==='Penerimaan'?'':P.catatan;
   pdf.text(M,y,'Catatan',{size:8,bold:true,color:INK});y+=4;pdf.rect(M,y,CW,34,WHITE);box(M,y,CW,34,LINE);

@@ -372,3 +372,8 @@ Menu samping: Finance, Accounting, dan Tax kini satu kelompok bernama "Finance, 
 - Tampilan cetak lebih profesional: kop surat dengan logo dan alamat perusahaan, kode dokumen GR atau GI, panel informasi, tabel barang (jumlah, harga pokok, nilai), terbilang, kotak catatan, dan kotak tanda tangan.
 - Form Barang Keluar punya alasan baru **Pemakaian pribadi** dan kolom **Nama penerima atau peminta barang**. Untuk alasan **Sampel**, **Pemakaian internal**, dan **Pemakaian pribadi**, nama itu wajib diisi dan surat cetak memuat kotak tanda tangan **Penerima / peminta** di samping Dibuat oleh, Diotorisasi oleh (Accounting), dan Disetujui oleh (Manager Operasional).
 - Setelah Penerimaan atau Barang Keluar tersimpan, muncul pertanyaan **Cetak surat? YA atau TIDAK**. Surat juga tetap bisa dicetak kapan saja lewat tombol Cetak di tabel.
+
+### Surat gudang tanpa nominal, dan Laporan Keuangan per Brand
+
+- Surat Penerimaan Barang dan Surat Barang Keluar kini hanya memuat nomor, tanggal, gudang, pemasok atau alasan, kode, nama barang, dan jumlah. Harga pokok, nilai, total rupiah, dan terbilang dihapus.
+- **Laporan > Marketing > Laporan Keuangan per Brand**: tabel laba rugi per brand (penjualan kotor, retur, penjualan bersih, HPP, laba kotor, margin, biaya pemasaran, laba setelah pemasaran) dan tabel biaya pemasaran per brand (spending iklan, ROAS iklan, biaya KOL, ROAS KOL). Brand ditentukan dari kategori produk di Master Data > Brand. Penjualan tanpa brand tampil sebagai "(Tanpa brand)". Biaya admin marketplace dan beban umum belum dialokasikan ke brand.
