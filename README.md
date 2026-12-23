@@ -386,3 +386,7 @@ Dua menu baru di grup **Agenda & Pengingat**, terlihat oleh semua pengguna:
 - **Tugas Saya**: daftar tugas untuk pengguna yang masuk, dikelompokkan Terlambat, Hari ini, 7 hari ke depan, Selanjutnya, dan Selesai. PIC menekan Mulai atau Selesai, atau memperbarui status, progres, dan catatan lewat form Perbarui progres.
 - **Pengingat di lonceng**: PIC mendapat pengingat tugas terlambat, tenggat hari ini, mendekati tenggat sesuai pilihan atasan (H-0 sampai H-7), dan tugas baru yang belum dimulai. Atasan mendapat pengingat bila tugas yang ia berikan terlambat dikerjakan PIC.
 - Data disimpan di sheet baru `Tugas` (tombol "Buat sheet Tugas" muncul sekali bila belum ada).
+
+## Rekap Pemasukan dan Pengeluaran
+
+**Laporan > Finance > Rekap Pemasukan dan Pengeluaran** merangkum uang masuk dan keluar kas dan bank pada periode terpilih: ringkasan (saldo awal, pemasukan, pengeluaran, surplus atau defisit, saldo akhir), pemasukan dan pengeluaran menurut kategori (akun lawan di jurnal, dengan porsi persen), dan rekap per bulan dengan saldo kumulatif. Totalnya selalu sama dengan Rincian Saldo Kas dan Bank. Pemindahan antar rekening dan saldo awal tidak dihitung sebagai pemasukan atau pengeluaran.
