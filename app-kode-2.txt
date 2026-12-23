@@ -1,4 +1,18 @@
-:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
+o','Kode Akun','Nama Akun','Debit','Kredit']}
+};
+function acxState(){if(!S.acx){var r=range()||[];S.acx={fmt:'umum',from:iso(r[0]||new Date(TODAY.getFullYear(),0,1)),to:iso(r[1]?addDays(r[1],-1):TODAY)}}return S.acx}
+function acxDmy(d){return pad(d.getDate(),2)+'/'+pad(d.getMonth()+1,2)+'/'+d.getFullYear()}
+function acxJurnal(){
+  var s=acxState(),f=pdate(s.from),t=pdate(s.to),am=acctMap(S.data.akun),F=ACX_FMT[s.fmt]||ACX_FMT.umum;
+  if(!f||!t)return{n:0,rows:[F.h],debit:0,kredit:0};
+  var L=S.data.jurnal.filter(function(j){return j.tgl>=f&&j.tgl<=t}).sort(function(a,b){return(a.tgl-b.tgl)||String(a.no).localeCompare(String(b.no))});
+  var rows=[F.h].concat(L.map(function(j){var a=am[String(j.akun)];return[acxDmy(j.tgl),j.no,j.ket,String(j.akun),a?a.nama:'',Math.round(j.debit||0),Math.round(j.kredit||0)]}));
+  return{n:L.length,rows:rows,debit:sum(L,function(j){return j.debit||0}),kredit:sum(L,function(j){return j.kredit||0})};
+}
+function acxCard(){
+  var s=acxState(),X=acxJurnal();
+  return'<section class="card s12"><h2>Ekspor ke software akuntansi</h2><p class="hint">Unduh jurnal dan daftar akun dalam CSV yang siap dipetakan ke fitur impor Accurate, Jurnal.id, atau software lain. Kolom bisa dipetakan ulang saat impor bila nama kolom di versi software Anda berbeda.</p>'+
+    '<div class="form-grid" style="margin-top:12px">'+sel('acxFmt','Format',Object.keys(ACX_FMT).map(function(k){return'<option value="'+k+'"'+(k===s.fmt?' selected':'')+'>'+esc(ACX_FMT[k].n)+'</option>'}).join(''),'wide')+inp('acxFrom','Dari tanggal','type="date" value="'+esc(s.from)+'"')+inp('acxTo','Sampai tanggal','type="date" value="'+esc(s.to)+'"')+'</div>'+
     '<div class="sumline" style="margin-top:12px"><span><b>'+nf.format(X.n)+'</b> baris jurnal</span><span>Debit <b>'+rp(X.debit)+'</b></span><span>Kredit <b>'+rp(X.kredit)+'</b></span></div>'+
     '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="acx" data-k="jurnal"'+(X.n?'':' disabled')+'>Unduh jurnal CSV</button><button type="button" class="btn" data-act="acx" data-k="akun">Unduh daftar akun CSV</button></div></section>';
 }
@@ -4643,6 +4657,7 @@ function accessOf(rec,why){
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
+  if(g.indexOf('agenda')<0)g.push('agenda');delete part.agenda;
   if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
   if(g.indexOf('kol')<0&&g.some(function(x){return x==='marketing'||x==='finance'||x==='accounting'||x==='marketplace'}))g.push('kol');delete part.kol;
   if(g.indexOf('ai')<0&&g.some(function(x){return x==='finance'||x==='accounting'||x==='pajak'||x==='mgtarget'}))g.push('ai');delete part.ai;
@@ -5266,16 +5281,4 @@ function lkHBars(s,x,y,w,items,o){
     lkTxt(s,x+w-vw,yy+2,vw,it.t||rpShort(it.v),{size:9,bold:true,color:LK.navy,align:'r',nowrap:true})});
 }
 function lkDonut(s,cx,cy,r1,r2,items,center,sub){
-  var tot=sum(items,function(x){return x.v}),a=-90;if(!tot){lkPoly(s,lkArc(cx,cy,r1,r2,0,359.9),LK.soft);return}
-  items.forEach(function(it,i){var sw=it.v/tot*360;if(sw<=0)return;lkPoly(s,lkArc(cx,cy,r1,r2,a,a+Math.max(.5,sw-1)),it.c||LK.pal[i%LK.pal.length]);a+=sw});
-  lkTxt(s,cx-r1,cy-12,r1*2,center,{size:15,bold:true,color:LK.navy,align:'c',nowrap:true});lkTxt(s,cx-r1,cy+6,r1*2,sub||'',{size:7.5,color:LK.mut,align:'c',nowrap:true});
-}
-function lkLegend(s,x,y,items,tot,o){items.forEach(function(it,i){var yy=y+i*18;lkRect(s,x,yy+2,9,9,it.c||LK.pal[i%LK.pal.length],{r:2});lkTxt(s,x+15,yy,(o&&o.w||110),it.l,{size:8.5,nowrap:true,max:1});lkTxt(s,x+(o&&o.w||110)+15,yy,40,tot>0?lkPct(it.v/tot):'-',{size:8.5,bold:true,color:LK.navy,align:'r',nowrap:true})})}
-function lkTable(s,x,y,cols,rows,o){
-  o=o||{};var rh=o.rh||22,hh=o.hh||24,w=cols.reduce(function(a,c){return a+c.w},0),cx;
-  lkRect(s,x,y,w,hh,LK.navy,{r:4});cx=x;cols.forEach(function(c){lkTxt(s,cx+8,y+7,c.w-16,c.h,{size:8.5,bold:true,color:LK.white,align:c.a||'l',nowrap:true});cx+=c.w});
-  rows.forEach(function(r,i){var yy=y+hh+i*rh;if(i%2===0)lkRect(s,x,yy,w,rh,LK.soft);cx=x;
-    r.c.forEach(function(v,ci){var c=cols[ci];lkTxt(s,cx+8,yy+6,c.w-16,v,{size:9,bold:ci===0||r.b,color:(r.col&&r.col[ci])||LK.ink,align:c.a||'l',nowrap:true});cx+=c.w})});
-  lkLine(s,x,y+hh+rows.length*rh,x+w,y+hh+rows.length*rh,LK.line,.75);
-}
-/* ---------- Laporan Kuartalan: slide, pratinjau, ekspor PDF 
+  var tot=sum(items,function(x){return x.v}),a=-90;if(

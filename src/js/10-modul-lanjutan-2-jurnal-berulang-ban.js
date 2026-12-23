@@ -1005,6 +1005,7 @@ function accessOf(rec,why){
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
+  if(g.indexOf('agenda')<0)g.push('agenda');delete part.agenda;
   if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
   if(g.indexOf('kol')<0&&g.some(function(x){return x==='marketing'||x==='finance'||x==='accounting'||x==='marketplace'}))g.push('kol');delete part.kol;
   if(g.indexOf('ai')<0&&g.some(function(x){return x==='finance'||x==='accounting'||x==='pajak'||x==='mgtarget'}))g.push('ai');delete part.ai;

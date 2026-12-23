@@ -1075,3 +1075,4 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:2px solid var(--a
 .rb-line{stroke:var(--a1);stroke-width:2}.rb-area{fill:var(--a1);opacity:.14}.rb-dot{fill:var(--a1)}
 .rb-tbl{width:100%;border-collapse:collapse}.rb-tbl th,.rb-tbl td{padding:4px 6px;text-align:left;font-size:13px}.rb-tbl input{width:100%;min-width:90px}
 @media(max-width:1200px){.rb-grid{grid-template-columns:repeat(2,1fr)}.rb-tiles{grid-template-columns:repeat(2,1fr)}}
+.tgbar{display:inline-block;width:90px;height:7px;border-radius:4px;background:var(--line);vertical-align:middle;overflow:hidden}.tgbar i{display:block;height:100%;background:var(--a1)}

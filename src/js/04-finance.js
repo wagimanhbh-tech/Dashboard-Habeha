@@ -620,6 +620,12 @@ function notifList(){
     if(ag.late.length)add('agl|'+ag.late.length,'crit',ag.late.length+' agenda terlambat belum selesai','agenda');
     if(ag.today.length)add('agt|'+ag.today.length,'warn',ag.today.length+' agenda hari ini: '+ag.today.slice(0,2).map(function(a){return a.judul}).join(', '),'agenda');
     if(ag.soon.length)add('ags|'+ag.soon.length,'','Pengingat: '+ag.soon.length+' agenda akan datang ('+ag.soon.slice(0,2).map(function(a){return a.judul+' '+fd(a.tgl)}).join(', ')+')','agenda');
+    var tg=tgDue();
+    if(tg.late.length)add('tgl|'+tg.late.length,'crit',tg.late.length+' tugas Anda terlambat: '+tg.late.slice(0,2).map(function(t){return t.judul}).join(', '),'tugassaya');
+    if(tg.today.length)add('tgt|'+tg.today.length,'warn',tg.today.length+' tugas tenggat hari ini: '+tg.today.slice(0,2).map(function(t){return t.judul}).join(', '),'tugassaya');
+    if(tg.soon.length)add('tgs|'+tg.soon.length,'','Pengingat tugas: '+tg.soon.length+' tugas mendekati tenggat ('+tg.soon.slice(0,2).map(function(t){return t.judul+' '+fd(t.tenggat)}).join(', ')+')','tugassaya');
+    if(tg.baru.length)add('tgb|'+tg.baru.length,'warn',tg.baru.length+' tugas baru dari atasan belum Anda mulai','tugassaya');
+    if(tg.given.length)add('tgg|'+tg.given.length,'crit',tg.given.length+' tugas yang Anda berikan terlambat dikerjakan PIC','tugastim');
     var ap=D.persetujuan.filter(apAktif);
     if(ap.length)add('ap|'+ap.length,'warn',ap.length+' dokumen menunggu persetujuan','antrean');
     var pa=D.pengajuan.filter(function(h){var s=paNextStep(h.status);return s&&paCan(s)});

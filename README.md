@@ -377,3 +377,12 @@ Menu samping: Finance, Accounting, dan Tax kini satu kelompok bernama "Finance, 
 
 - Surat Penerimaan Barang dan Surat Barang Keluar kini hanya memuat nomor, tanggal, gudang, pemasok atau alasan, kode, nama barang, dan jumlah. Harga pokok, nilai, total rupiah, dan terbilang dihapus.
 - **Laporan > Marketing > Laporan Keuangan per Brand**: tabel laba rugi per brand (penjualan kotor, retur, penjualan bersih, HPP, laba kotor, margin, biaya pemasaran, laba setelah pemasaran) dan tabel biaya pemasaran per brand (spending iklan, ROAS iklan, biaya KOL, ROAS KOL). Brand ditentukan dari kategori produk di Master Data > Brand. Penjualan tanpa brand tampil sebagai "(Tanpa brand)". Biaya admin marketplace dan beban umum belum dialokasikan ke brand.
+
+## Tugas Saya dan Tugas Tim (Agenda & Pengingat)
+
+Dua menu baru di grup **Agenda & Pengingat**, terlihat oleh semua pengguna:
+
+- **Tugas Tim**: atasan (Admin, General Manager, Manager, atau peran yang mengandung kata Manager, Kepala, Supervisor) memberi tugas ke PIC lewat form Beri tugas: judul, uraian, PIC, tenggat, prioritas, dan kapan PIC diingatkan. Halaman ini juga menampilkan beban kerja per PIC (aktif, terlambat, selesai, rata-rata progres) dan daftar tugas tim. Atasan bisa mengingatkan lewat WhatsApp, membatalkan, meminta revisi tugas yang sudah selesai, atau menghapus. Staf biasa hanya bisa membuat tugas untuk dirinya sendiri.
+- **Tugas Saya**: daftar tugas untuk pengguna yang masuk, dikelompokkan Terlambat, Hari ini, 7 hari ke depan, Selanjutnya, dan Selesai. PIC menekan Mulai atau Selesai, atau memperbarui status, progres, dan catatan lewat form Perbarui progres.
+- **Pengingat di lonceng**: PIC mendapat pengingat tugas terlambat, tenggat hari ini, mendekati tenggat sesuai pilihan atasan (H-0 sampai H-7), dan tugas baru yang belum dimulai. Atasan mendapat pengingat bila tugas yang ia berikan terlambat dikerjakan PIC.
+- Data disimpan di sheet baru `Tugas` (tombol "Buat sheet Tugas" muncul sekali bila belum ada).
