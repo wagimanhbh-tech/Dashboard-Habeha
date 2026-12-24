@@ -1,0 +1,154 @@
+r(function(x){return x.k!==aek}))},'Entitas '+aek+' dihapus.')}
+  else if(a==='as-kat-del'){var akk=t.dataset.k,akl=asKats();if(S.data.aset.some(function(x){return x.kat===akk}))return toast('Kategori '+akk+' masih dipakai aset.',true);if(akl.length<=1)return toast('Minimal satu kategori.',true);saveSettings('asKatForm',{'aset.kat':JSON.stringify(akl.filter(function(x){return x.k!==akk}))},'Kategori '+akk+' dihapus.')}
+  else if(a==='as-kat-reset'){saveSettings('asKatForm',{'aset.kat':''},'Kategori dikembalikan ke bawaan.')}
+  else if(a==='ex-ser'){var xs=exSer(),k0=t.dataset.s;xs[k0]=xs[k0]?0:1;if(!xs.jual&&!xs.laba&&!xs.kas)xs.jual=1;renderView()}
+  else if(a==='ex-ins'){S.exIns=!S.exIns;renderView()}
+  else if(a==='ex-top'){S.exTop=t.dataset.m;renderView()}
+  else if(a==='mf-label'){mfPrint('label')}
+  else if(a==='mf-sj'){mfPrint('sj')}
+  else if(a==='acx'){acxExport(ds.k)}
+  else if(a==='tour'){tourOpen()}
+  else if(a==='tour-next'){tourSt.i=Math.min(tourSt.i+1,tourSt.steps.length-1);tourRender()}
+  else if(a==='tour-prev'){tourSt.i=Math.max(tourSt.i-1,0);tourRender()}
+  else if(a==='tour-x'){tourClose()}
+  else if(/^demo-|^as-demo$/.test(a)){demoAct(a,t)}
+  else if(a==='scan'){scanOpen(ds.t)}
+  else if(a==='scan-x'){scanStop()}
+  else if(a==='gq-ok'){gaMintaOk(t.dataset.no)}
+  else if(a==='gq-no'){gaMintaNo(t.dataset.no)}
+  else if(a==='cp-msg'){try{navigator.clipboard.writeText(t.dataset.t).then(function(){toast('Pesan disalin.')})}catch(_){toast('Tidak bisa menyalin.',true)}}
+  else if(a==='pk-pick'){S.pkResi=t.dataset.r;renderView()}
+  else if(a==='nn-ck'){if(t.checked)nnSel()[t.dataset.f]=1;else delete nnSel()[t.dataset.f];renderView()}
+  else if(a==='nn-all'){var nq=nnSel();nnRows().forEach(function(x){nq[x.faktur]=1});renderView()}
+  else if(a==='nn-none'){S.nnSel={};renderView()}
+  else if(a==='rb-sg-ck'){var rgo=nxS();rgo.rbSg=rgo.rbSg||{};rgo.rbSg[t.dataset.i]=t.checked?1:0;renderView()}
+  else if(a==='rb-sg-post'){onRbSg()}
+  else if(a==='rb-ck'){var rbo=nxS();rbo.rbSel=rbo.rbSel||{};if(t.checked)rbo.rbSel[t.dataset.i]=1;else delete rbo.rbSel[t.dataset.i]}
+  else if(a==='rb-all'){var rbq=nxS(),rbr=rbCompute();rbq.rbSel={};if(rbr&&!rbr.err)rbr.bank.forEach(function(b){if(!b.m)rbq.rbSel[b.i]=1});renderView()}
+  else if(a==='nx-clear'){nxS()[t.dataset.n]=null;nxS().rbSel={};renderView()}
+  else if(a==='nx-addcols'){nxAddCols(t.dataset.n)}
+  else if(a==='dun-pdf'){printDun(t.dataset.k)}
+  else if(a==='nk-pdf'){printNk(t.dataset.k)}
+  else if(a==='nj-pdf'){printNj(t.dataset.k)}
+  else if(a==='jb-post'){onJbPost()}
+  else if(a==='jb-toggle'){jbToggle(t.dataset.k)}
+  else if(a==='pkp-sel'){nxS().pkpSel=t.dataset.k;renderView()}
+  else if(a==='so-cat'){nxS().soCat=t.dataset.m;renderView()}
+  else if(a==='so-csv'){onSoCsv()}
+  else if(a==='kd-fix'){onKdFix(t.dataset.id)}
+  else if(a==='kd-csv'){onKdCsv()}
+  else if(a==='pkp-lvl'){nxS().pkpLvl=t.dataset.m;renderView()}
+  else if(a==='pkp-pulau'){nxS().pkpPulau=t.dataset.m;renderView()}
+  else if(a==='pkp-mode'){nxS().pkpMode=t.dataset.m;renderView()}
+  else if(a==='inv-adj'){onInvAdj(t.dataset.m)}
+  else if(a==='exec-copy'){try{navigator.clipboard.writeText(S.execText||'').then(function(){toast('Ringkasan disalin.')},function(){toast('Tidak bisa menyalin di tampilan ini.',true)})}catch(e){toast('Tidak bisa menyalin di tampilan ini.',true)}}
+  else if(a==='pw-toggle'){var pe=$(t.dataset.for);if(pe)pe.type=pe.type==='password'?'text':'password'}
+  else if(a==='gate-forgot'){gmsg('Minta Admin mengatur ulang sandi Anda lewat menu Pengguna.',false)}
+  else if(a==='toko-add'){S.tokoEd=-1;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
+  else if(a==='toko-edit'){S.tokoEd=+t.dataset.i;S.tokoDel=null;S.msg.tokoForm=null;renderView()}
+  else if(a==='toko-del'){var ti=+t.dataset.i;if(S.tokoDel!==ti){S.tokoDel=ti;renderView();return}S.tokoDel=null;var to=S.data.toko[ti];if(to)commit('tokoForm',{deletes:[{sheet:'Toko',objs:[to]}],ok:'Toko '+to.alias+' dihapus.'})}
+  else if(a==='mp-open'){var m0=mpS();m0.open={};m0.open[t.dataset.k]=true;m0.prev=null;m0.impCh='';m0.msg='';S.msg.mpForm=null;renderView()}
+  else if(a==='mp-close'){var m1=mpS();m1.open={};m1.prev=null;renderView()}
+  else if(a==='mp-refresh'||a==='mp-sync'){loadAll(true).then(renderAll)}
+  else if(a==='rk-ch'){rkS().ch=t.dataset.v;renderView()}
+  else if(a==='mp-chc'){mpS().chC=t.dataset.v;renderView()}
+  else if(a==='mp-chm'){mpS().chM=t.dataset.v;renderView()}
+  else if(a==='mp-save'){mpSave()}
+  else if(a==='aud-from'){var tt=audTests().find(function(x){return x.judul===t.dataset.j});if(tt){S.audPre={area:tt.area,risk:tt.risk,temuan:tt.judul+': '+tt.ex.slice(0,3).join('; ')+(tt.n>3?' dan '+(tt.n-3)+' lainnya':'')};location.hash='#audtemuan'}}
+  else if(a==='inv-print'){printInvoice(t.dataset.f)}
+  else if(a==='rt-pick'){rtPick(t.dataset.resi)}
+  else if(a==='fp-scan-reset'){S.fpActive='';renderView();fpFocusScan()}
+  else if(a==='fp-refresh'){loadAll(true).then(renderAll)}
+  else if(a==='fp-pick'){fpPickList()}
+  else if(a==='fp-bulk'){fpAdvance(Object.keys(S.fpSel||{}))}
+  else if(a==='fp-one'){fpAdvance([t.dataset.no])}
+  else if(a==='fp-back'){fpBack(Object.keys(S.fpSel||{}))}
+  else if(a==='fp-submit'){fpSubmitDraft(t.dataset.no)}
+  else if(a==='fp-edit'){editDraft(t.dataset.no)}
+  else if(a==='fp-del'){fpDelDraft(t.dataset.no)}
+  else if(a==='mf-pdf'){mfDownload('pdf')}
+  else if(a==='mf-csv'){mfDownload('csv')}
+  else if(a==='mk-sheets'){makeSheets(String(t.dataset.n).split(','))}
+  else if(a==='theme-toggle'){toggleTheme()}
+  else if(a==='notif-toggle'){S.notifOpen=!S.notifOpen;renderNotif()}
+  else if(a==='notif-read'){lsSet(notifKey(),JSON.stringify(notifList().map(function(x){return x.id})));renderNotif()}
+  else if(a==='notif-go'){S.notifOpen=false;renderNotif()}
+  else if(a==='po-add'){var bx=$('poLines');if(bx){bx.insertAdjacentHTML('beforeend',poLineHtml('',''));updatePoTot();var ls=bx.querySelectorAll('.pol');ls[ls.length-1].querySelector('.plB').focus()}}
+  else if(a==='po-rm'){var rw=e.target.closest('.pol'),bx2=$('poLines');if(rw&&bx2){if(bx2.querySelectorAll('.pol').length>1)rw.remove();else{rw.querySelector('.plQ').value='';rw.querySelector('.plH').value=''}updatePoTot()}}
+  else if(a==='po-sel'){S.poSel=S.poSel||{};if(t.checked)S.poSel[t.dataset.k]=+t.dataset.q;else delete S.poSel[t.dataset.k];renderView()}
+  else if(a==='po-from-sel'){var pl=Object.keys(S.poSel||{}).map(function(k){return{kode:k,qty:S.poSel[k]}});if(!pl.length)return;S.poPre={lines:pl};S.poSel={};location.hash='#po'}
+  else if(a==='po-print'){printPo(t.dataset.no)}
+  else if(a==='po-from'){S.poPre={kode:ds.k,qty:ds.q};location.hash='#po'}
+  else if(a==='reload')loadAll(false);
+  else if(a==='refresh'){refreshNow()}
+  else if(a==='disconnect')disconnect();
+  else if(a==='seed'){S.confirmSeed=true;renderSource()}
+  else if(a==='seed-no'){S.confirmSeed=false;renderSource()}
+  else if(a==='seed-yes')seedSheet();
+  else if(a==='logo-del'){saveSettings('setCoForm',{logo:''},'Logo dihapus.').then(renderView)}
+  else if(a==='clear'){S.confirmClear=true;renderSource()}
+  else if(a==='clear-no'){S.confirmClear=false;renderSource()}
+  else if(a==='clear-yes')clearData();
+  else if(a==='jl-add'){S.jf.lines.push({akun:'',debit:'',kredit:''});renderView()}
+  else if(a==='jl-del'){if(S.jf.lines.length>2){S.jf.lines.splice(+ds.i,1);renderView()}}
+  else if(a==='post-depr'){if(!S.busy)postDepr()}
+  else if(a==='tax-reset'){S.tax=loadTaxDefaults();lsDel('dasbor.tax');var tm2={};Object.keys(S.tax).forEach(function(k){tm2['tax.'+k]=S.tax[k]});saveSettings('',tm2);renderKpis();renderView()}
+});
+function loadTaxDefaults(){var t={};Object.keys(TAXDEF).forEach(function(k){t[k]=TAXDEF[k]});return t}
+function readout(e){
+  var t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t)return;
+  var box=t.closest('.vchart,.pkp'),ro=box&&box.querySelector('.readout');
+  if(ro)ro.textContent=t.dataset.tip;
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(S.mpd)mpDetailClose();else if(S.ed)closeEditor()}if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('pkp-t')){e.preventDefault();var pk=e.target.dataset.k;if(pk){nxS().pkpSel=pk;renderView()}}});
+document.addEventListener('pointerover',readout);
+document.addEventListener('focusin',readout);
+document.addEventListener('pointerout',function(e){
+  var t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t)return;
+  var box=t.closest('.vchart,.pkp'),ro=box&&box.querySelector('.readout');
+  if(ro&&ro.dataset.default)ro.textContent=ro.dataset.default;
+});
+
+/* ---------- mulai ---------- */
+$('structBox').innerHTML=SHEETS.map(function(n){return'<div><b>'+esc(n)+'</b>'+SCHEMA[n].cols.map(function(c){return esc(c[0])}).join(' · ')+'</div>'}).join('');
+S.tab=TABS.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):'exec';
+S.last[groupOf(S.tab).id]=S.tab;
+renderAll();
+initAuth();
+var savedApps=APPS_URL?{url:APPS_URL,key:APPS_KEY}:null;
+if(!savedApps){try{var sa=JSON.parse(lsGet('dasbor.apps','null'));savedApps=sa&&/^https:\/\/(script\.google\.com|[a-z0-9]+\.supabase\.co)/.test(sa.url)?{url:sa.url,key:sa.key||''}:null}catch(e){savedApps=null}}
+if(savedApps)S.apps=savedApps;
+var savedId=savedApps?'apps':(SHEET_TETAP||lsGet('dasbor.sheetId',''));
+if(savedId){S.sheetId=savedId;$('sheetUrl').value=savedApps?savedApps.url:savedId;loadAll(false)}
+/* Tombol Segarkan di header: baca ulang data dari Google Sheets sekarang juga, tanpa memuat ulang halaman. */
+async function refreshNow(){
+  var b=$('btnRefresh');
+  if(!S.data)return;
+  if(S.demo||S.conn.state!=='ok'){
+    if(!S.demo&&S.sheetId&&S.conn.state==='error'){b&&b.classList.add('spin');try{await loadAll(false)}finally{b&&b.classList.remove('spin')}return}
+    renderKpis();renderView();toast('Tampilan disegarkan. Hubungkan Google Sheets untuk membaca data terbaru.');return;
+  }
+  if(S.busy){toast('Masih menyimpan atau memuat. Coba lagi sebentar.');return}
+  if(userBusy()&&!window.confirm('Ada isian yang belum disimpan. Segarkan akan mengosongkannya. Lanjutkan?'))return;
+  var before=S.sig;b&&b.classList.add('spin');b&&(b.disabled=true);
+  try{
+    S.lastFull=0;await loadAll(true);
+    if(S.conn.stale)toast('Gagal menyegarkan. Periksa koneksi lalu coba lagi.',true);
+    else{renderStatus();toast(S.sig!==before?'Data diperbarui.':'Data sudah yang terbaru.')}
+  }finally{b&&b.classList.remove('spin');b&&(b.disabled=false)}
+}
+setInterval(function(){
+  if(userBusy())return;
+  if(S.apps&&!S.noVer&&Date.now()-(S.lastFull||0)<80000)return;
+  if(S.conn.state==='ok'&&!S.busy&&!document.hidden)loadAll(true);
+},60000);
+
+/* PWA: cangkang aplikasi di-cache agar terbuka cepat dan tetap tampil saat offline. Hanya di http(s), tidak di file:// atau tampilan terbenam. */
+try{
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(function(){});
+  window.addEventListener('offline',function(){toast('Anda sedang offline. Data tidak bisa disimpan sampai koneksi kembali.',true)});
+  window.addEventListener('online',function(){toast('Koneksi kembali.')});
+}catch(_){}
+})();
