@@ -390,3 +390,7 @@ Dua menu baru di grup **Agenda & Pengingat**, terlihat oleh semua pengguna:
 ## Rekap Pemasukan dan Pengeluaran
 
 **Laporan > Finance > Rekap Pemasukan dan Pengeluaran** merangkum uang masuk dan keluar kas dan bank pada periode terpilih: ringkasan (saldo awal, pemasukan, pengeluaran, surplus atau defisit, saldo akhir), pemasukan dan pengeluaran menurut kategori (akun lawan di jurnal, dengan porsi persen), dan rekap per bulan dengan saldo kumulatif. Totalnya selalu sama dengan Rincian Saldo Kas dan Bank. Pemindahan antar rekening dan saldo awal tidak dihitung sebagai pemasukan atau pengeluaran.
+
+## Surat Penggantian Barang (salah isi / bocor / rusak dari pabrik)
+
+Di **Warehouse > Penggantian Barang** catat barang yang salah isi, bocor, atau rusak dari pabrik: pemasok, nomor PO, kode barang, jumlah, jenis masalah, batch, dan keterangan. Setelah disimpan, muncul pertanyaan **Cetak surat? YA / TIDAK**. Surat Permohonan Penggantian Barang (A5) ditujukan ke pemasok dan memuat tiga kotak tanda tangan: Dibuat oleh Warehouse, Diotorisasi Accounting, Disetujui Manager Operasional. Status klaim dapat diubah: Diajukan, Disetujui pabrik, Pengganti diterima, Ditolak. Stok tidak berubah otomatis: catat barang rusak lewat Barang Keluar alasan "Retur ke pemasok", dan barang pengganti lewat Penerimaan. Sheet baru `Penggantian`: tekan tombol "Buat sheet" sekali bila muncul.

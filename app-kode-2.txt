@@ -1,4 +1,12 @@
-o','Kode Akun','Nama Akun','Debit','Kredit']}
+if(tip)tip.hidden=true},true);
+  }catch(_){}
+})();
+
+/* ---------- Ekspor ke software akuntansi (Accurate, Jurnal.id, umum) ---------- */
+var ACX_FMT={
+ umum:{n:'Umum (CSV)',h:['Tanggal','No Jurnal','Keterangan','Kode Akun','Nama Akun','Debit','Kredit']},
+ accurate:{n:'Accurate (Jurnal Umum)',h:['Tanggal','No. Bukti','Deskripsi','No. Akun','Nama Akun','Debit','Kredit']},
+ jurnalid:{n:'Jurnal.id (Jurnal Umum)',h:['Tanggal Transaksi','Nomor Transaksi','Memo','Kode Akun','Nama Akun','Debit','Kredit']}
 };
 function acxState(){if(!S.acx){var r=range()||[];S.acx={fmt:'umum',from:iso(r[0]||new Date(TODAY.getFullYear(),0,1)),to:iso(r[1]?addDays(r[1],-1):TODAY)}}return S.acx}
 function acxDmy(d){return pad(d.getDate(),2)+'/'+pad(d.getMonth()+1,2)+'/'+d.getFullYear()}
@@ -5275,10 +5283,4 @@ function lkVBars(s,x,y,w,h,cats,series,o){
 }
 function lkHBars(s,x,y,w,items,o){
   o=o||{};var mx=Math.max.apply(null,items.map(function(i){return i.v}).concat([1])),lw=o.lw||110,vw=o.vw||70,rh=o.rh||24,bw=w-lw-vw-8;
-  items.forEach(function(it,i){var yy=y+i*rh,col=it.c||LK.pal[i%LK.pal.length];
-    lkTxt(s,x,yy+2,lw-6,it.l,{size:9,color:LK.ink,nowrap:true,max:1});
-    lkRect(s,x+lw,yy+3,bw,9,LK.soft,{r:4});if(it.v>0)lkRect(s,x+lw,yy+3,Math.max(5,bw*it.v/mx),9,col,{r:4});
-    lkTxt(s,x+w-vw,yy+2,vw,it.t||rpShort(it.v),{size:9,bold:true,color:LK.navy,align:'r',nowrap:true})});
-}
-function lkDonut(s,cx,cy,r1,r2,items,center,sub){
-  var tot=sum(items,function(x){return x.v}),a=-90;if(
+  items.forEach
