@@ -940,7 +940,7 @@ function mtInput(t){
   return false;
 }
 function mtToKal(){
-  var C=mtCalc(),K=kalState();
+  var C=mtCalc();S.kalBulan=/^\d{4}-\d{2}$/.test(C.M.bulan||'')?C.M.bulan:kalBulan();S.kal=null;var K=kalState();
   K.nama='Target '+mtLabel(C.M.bulan);K.target=C.T.jual;K.basis='target';K.aktual=null;
   var map={hpp:'hpp',gaji:'gaji',mkt:'mkt',ops:'ops'};
   K.pos.forEach(function(p){if(p.auto&&map[p.auto]&&C.T.jual>0)p.pct=Math.round(C.T[map[p.auto]]/C.T.jual*1000)/10});
@@ -953,15 +953,34 @@ function kalDefault(){
     {nama:'HPP (Harga Pokok Penjualan)',pct:25,real:0,auto:'hpp'},{nama:'Gaji',pct:7,real:0,auto:'gaji'},{nama:'Marketing',pct:50,real:0,auto:'mkt'},
     {nama:'Operasional',pct:6,real:0,auto:'ops'},{nama:'Dana Cadangan / Investasi',pct:2,real:0,auto:''}]};
 }
+function kalBulan(){return S.kalBulan&&mtParse(S.kalBulan)?S.kalBulan:mtStr(TODAY)}
+function kalKey(b){return'kal.bisnis.'+b}
+function kalRange(){var d=mtParse(kalBulan());return[d,new Date(d.getFullYear(),d.getMonth()+1,1)]}
+function kalFromJson(j,d){return{nama:String(j.nama||d.nama),target:+j.target||0,aktual:j.aktual==null?null:+j.aktual,basis:j.basis==='target'?'target':'aktual',pos:j.pos.map(function(p){return{nama:String(p.nama||''),pct:+p.pct||0,real:+p.real||0,auto:String(p.auto||'')}})}}
 function kalState(){
   if(S.kal)return S.kal;
-  var j=opnJson('kal.bisnis'),d=kalDefault();
-  if(j&&Array.isArray(j.pos)&&j.pos.length)d={nama:String(j.nama||d.nama),target:+j.target||0,aktual:j.aktual==null?null:+j.aktual,basis:j.basis==='target'?'target':'aktual',pos:j.pos.map(function(p){return{nama:String(p.nama||''),pct:+p.pct||0,real:+p.real||0,auto:String(p.auto||'')}})};
+  var b=kalBulan(),j=opnJson(kalKey(b)),d=kalDefault();d.nama+=' '+mtLabel(b);
+  if(j&&Array.isArray(j.pos)&&j.pos.length)d=kalFromJson(j,d);
+  else{var o=opnJson('kal.bisnis');if(o&&Array.isArray(o.pos)&&o.pos.length){d=kalFromJson(o,d);d.nama=kalDefault().nama+' '+mtLabel(b);d.target=0;d.aktual=null;d.pos.forEach(function(p){p.real=0})}}
   S.kal=d;return d;
 }
+function kalGoto(b){if(!mtParse(b))return;S.kalBulan=b;S.kal=null;setMsg('kalForm','',false);renderView()}
+function kalSalin(){
+  var b=kalBulan(),pv=mtPrev(b),j=opnJson(kalKey(pv));
+  if(!(j&&Array.isArray(j.pos)&&j.pos.length)){setMsg('kalForm','Bulan '+mtLabel(pv)+' belum punya pengaturan tersimpan.',true);renderView();return}
+  var d=kalFromJson(j,kalDefault());d.nama=kalDefault().nama+' '+mtLabel(b);d.aktual=null;d.pos.forEach(function(p){p.real=0});S.kal=d;
+  setMsg('kalForm','Persentase pos dan target disalin dari '+mtLabel(pv)+'. Realisasi dikosongkan. Tekan Simpan untuk menyimpan bulan '+mtLabel(b)+'.');renderView();
+}
+function kalBulanSimpan(){return(S.data.pengaturan||[]).map(function(x){var m=/^kal\.bisnis\.(\d{4}-\d{2})$/.exec(x.kunci||'');return m?m[1]:''}).filter(Boolean).sort().reverse()}
+function kalBulanHtml(){
+  var b=kalBulan(),sv=kalBulanSimpan(),nx=mtStr(new Date(mtParse(b).getFullYear(),mtParse(b).getMonth()+1,1));
+  return'<section class="card s12"><div class="cardhead ctl"><h2>Pengaturan per bulan: '+esc(mtLabel(b))+'</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn sm" data-act="kal-bln" data-b="'+esc(mtPrev(b))+'">&lsaquo; Bulan lalu</button><input id="kalBln" type="month" value="'+esc(b)+'" aria-label="Pilih bulan"><button type="button" class="btn sm" data-act="kal-bln" data-b="'+nx+'">Bulan depan &rsaquo;</button>'+(roHere()?'':'<button type="button" class="btn" data-act="kal-salin">Salin dari bulan lalu</button>')+'</div></div>'+
+    '<p class="hint">Target penjualan, persentase pos, dan realisasi disimpan sendiri-sendiri untuk tiap bulan. Penjualan aktual dan tarikan jurnal otomatis memakai bulan yang dipilih. Tekan Simpan sebelum pindah bulan.</p>'+
+    '<div class="kal-bl">'+(sv.length?'Bulan tersimpan: '+sv.slice(0,12).map(function(m){return'<button type="button" class="chip '+(m===b?'acc':'')+'" data-act="kal-bln" data-b="'+m+'">'+esc(mtLabel(m))+'</button>'}).join(' '):'<small class="dim">Belum ada bulan yang tersimpan.</small>')+'</div></section>';
+}
 function kalAuto(){
-  var r=range();
-  return sum((S.data.penjualan||[]).filter(function(x){return x.status!=='Retur'&&x.tgl&&(!r[0]||x.tgl>=r[0])&&(!r[1]||x.tgl<r[1])}),function(x){return x.total});
+  var r=kalRange();
+  return sum((S.data.penjualan||[]).filter(function(x){return x.status!=='Retur'&&x.tgl&&x.tgl>=r[0]&&x.tgl<r[1]}),function(x){return x.total});
 }
 function kalCalc(){
   var K=kalState(),auto=kalAuto(),A=K.aktual==null?auto:K.aktual,T=K.target||0,base=K.basis==='target'?T:A;
@@ -1006,12 +1025,12 @@ function viewKalBisnis(){
   }).join('');
   var seg='<div class="seg" role="group" aria-label="Basis batas aman">'+[['aktual','Dari penjualan aktual'],['target','Dari target penjualan']].map(function(m){return'<button type="button" class="'+(K.basis===m[0]?'on':'')+'" data-act="kal-basis" data-b="'+m[0]+'" aria-pressed="'+(K.basis===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>';
   var msg=S.msg.kalForm;
-  return'<div class="grid">'+
+  return'<div class="grid">'+kalBulanHtml()+
   '<section class="card s4"><div class="cardhead"><h2>Basis penjualan (100%)</h2></div><div class="form-grid" style="grid-template-columns:1fr">'+
     inp('kalNama','Nama skenario / periode','value="'+esc(K.nama)+'" autocomplete="off"'+dis)+
     inp('kalTgt','Target penjualan (Rp)','type="number" min="0" step="1" value="'+(K.target||'')+'" placeholder="0"'+dis)+
     inp('kalAkt','Pencapaian / aktual penjualan (Rp)','type="number" min="0" step="1" value="'+(K.aktual==null?'':K.aktual)+'" placeholder="Otomatis: '+nf.format(Math.round(C.auto))+'"'+dis)+
-    '</div><p class="hint" style="margin:6px 0 10px">Kosongkan aktual untuk memakai data faktur penjualan pada periode terpilih ('+periodName()+'): <b>'+rp(C.auto)+'</b>.</p><div id="kalProg">'+kalProgHtml(C)+'</div></section>'+
+    '</div><p class="hint" style="margin:6px 0 10px">Kosongkan aktual untuk memakai data faktur penjualan pada bulan '+esc(mtLabel(kalBulan()))+': <b>'+rp(C.auto)+'</b>.</p><div id="kalProg">'+kalProgHtml(C)+'</div></section>'+
   '<div class="s8"><div id="kalSum">'+kalSumHtml(C)+'</div><section class="card" style="margin-top:14px"><h2>Proporsi alokasi anggaran (basis 100%)</h2><div id="kalViz">'+kalVizHtml(C)+'</div></section></div>'+
   '<section class="card s12"><h2>Batas aman vs realisasi per pos</h2><div id="kalChart">'+chartHtml(kalChart(C))+'</div></section>'+
   '<section class="card s12"><div class="cardhead ctl"><h2>Parameter alokasi dan realisasi pos biaya</h2>'+seg+'</div>'+
@@ -1042,14 +1061,14 @@ function kalInput(t){
   return false;
 }
 function kalPull(){
-  var K=kalState(),r=range(),am=acctMap(S.data.akun),b=glBal(S.data.jurnal,r[0],r[1]),acc={hpp:0,gaji:0,mkt:0,ops:0};
+  var K=kalState(),r=kalRange(),am=acctMap(S.data.akun),b=glBal(S.data.jurnal,r[0],r[1]),acc={hpp:0,gaji:0,mkt:0,ops:0};
   Object.keys(b).forEach(function(k){
     var a=acct(am,k),v=nat(a,b[k]),nm=String(a.nama||'').toLowerCase();
     if(a.tipe==='HPP')acc.hpp+=v;
     else if(a.tipe==='Beban'){if(/gaji|upah|tunjangan|honor/.test(nm))acc.gaji+=v;else if(/pemasaran|iklan|marketing/.test(nm))acc.mkt+=v;else acc.ops+=v}
   });
   var n=0;K.pos.forEach(function(p){if(p.auto&&acc[p.auto]!=null){p.real=Math.max(0,Math.round(acc[p.auto]));n++}});
-  setMsg('kalForm',n?'Realisasi '+n+' pos diisi dari jurnal ('+periodName()+').':'Tidak ada pos yang terhubung ke akun jurnal.',!n);
+  setMsg('kalForm',n?'Realisasi '+n+' pos diisi dari jurnal ('+mtLabel(kalBulan())+').':'Tidak ada pos yang terhubung ke akun jurnal.',!n);
   renderView();
 }
 function kalText(C){
@@ -1059,7 +1078,7 @@ function kalText(C){
   return L.join('\n');
 }
 function rKalBisnis(D,o){
-  var C=kalCalc(),K=C.K,rep=R('kalbisnis','Kalkulator Rasio dan Batas Aman Anggaran',K.nama+' - '+perLabel(o));rep.divisi='Finance';
+  var C=kalCalc(),K=C.K,rep=R('kalbisnis','Kalkulator Rasio dan Batas Aman Anggaran',K.nama+' - '+mtLabel(kalBulan()));rep.divisi='Finance';
   rep.kpis=[[fmtN(C.A),'PENJUALAN AKTUAL'],[fmtN(C.tl),'BATAS AMAN TOTAL PENGELUARAN'],[fmtN(C.kas),'SISA KAS RIIL']];
   var rows=C.rows.map(function(r){return{c:[r.p.nama,dec(r.p.pct)+'%',fmtN(r.tgt),fmtN(r.jat),fmtN(r.lim),fmtN(r.p.real),r.lim>0||r.p.real>0?kalSt(r.ser)[0]+(isFinite(r.ser)?' '+dec(r.ser*100)+'%':''):'-',(r.sel<0?'-':'')+fmtN(Math.abs(r.sel))]}});
   rows.push({c:['Total alokasi pos',dec(C.tp)+'%',fmtN(C.tp/100*C.T),fmtN(C.tp/100*C.A),fmtN(C.tl),fmtN(C.tr),'',(C.tl-C.tr<0?'-':'')+fmtN(Math.abs(C.tl-C.tr))],b:1,rule:1,fill:1});

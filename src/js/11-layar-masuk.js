@@ -456,6 +456,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.id==='kalBln'){kalGoto(t.value);return}
   if(t.id&&t.id.indexOf('isl')===0&&islChange(t))return;
   if(t.id==='impFiles'){onImpFiles(t.files);return}
   if(t.id==='mpFile'){var fl=t.files;mpReadFiles(fl,t.dataset.kind);return}
@@ -546,7 +547,9 @@ document.addEventListener('click',function(e){
   else if(a==='kal-basis'){kalState().basis=t.dataset.b;renderView()}
   else if(a==='kal-same'){var k3=kalCalc();k3.rows.forEach(function(r){r.p.real=Math.round(r.lim)});renderView()}
   else if(a==='kal-pull'){kalPull()}
-  else if(a==='kal-reset'){S.kal=kalDefault();setMsg('kalForm','Dikembalikan ke nilai bawaan. Tekan Simpan skenario untuk menyimpannya.');renderView()}
+  else if(a==='kal-bln'){kalGoto(t.dataset.b)}
+  else if(a==='kal-salin'){kalSalin()}
+  else if(a==='kal-reset'){S.kal=kalDefault();S.kal.nama+=' '+mtLabel(kalBulan());setMsg('kalForm','Dikembalikan ke nilai bawaan. Tekan Simpan skenario untuk menyimpannya.');renderView()}
   else if(a==='mgt-all'){if(roHere())return;var v0=$('mgtAll'),pv=v0?(+v0.value||0):0,P0=mtPlan();MT_M.forEach(function(m){P0.pct[m[0]]=pv});mtUpdate();setMsg('mgtForm','Semua metrik diubah '+(pv>0?'+':'')+dec(pv)+'%. Tekan Simpan target untuk menyimpan.')}
   else if(a==='mgt-picfill'){if(roHere())return;var P3=mtPlan(),B3=picActual(P3.basis),pc=P3.picPct||0;P3.pic=P3.pic||{};picEntities().forEach(function(e){P3.pic[e.k]=Math.round((B3[e.k]||0)*(1+pc/100)/1000)*1000});setMsg('mgtForm','Target diisi dari '+mtLabel(P3.basis)+' '+(pc>0?'+':'')+dec(pc)+'%. Tekan Simpan target untuk menyimpan.');renderView()}
   else if(a==='al-save'){if(roHere())return;saveSettings('alForm',{'alert.cfg':JSON.stringify(alCfg())},'Aturan peringatan disimpan.')}
@@ -562,7 +565,7 @@ document.addEventListener('click',function(e){
   else if(a==='mgt-reset'){if(roHere())return;var P1=mtPlan();MT_M.forEach(function(m){P1.pct[m[0]]=0});mtUpdate();setMsg('mgtForm','Persentase dikembalikan ke 0%.')}
   else if(a==='mgt-save'){if(roHere())return;var M2=mtState();saveSettings('mgtForm',{'mgt.target':JSON.stringify({plans:M2.plans})},'Target '+mtLabel(M2.bulan)+' disimpan.')}
   else if(a==='mgt-kal'){if(roHere())return;mtToKal();setMsg('kalForm','Target '+mtLabel(mtState().bulan)+' dimasukkan ke kalkulator. Tekan Simpan skenario untuk menyimpannya.');location.hash='#kalbisnis'}
-  else if(a==='kal-save'){if(roHere())return;var k4=kalState();saveSettings('kalForm',{'kal.bisnis':JSON.stringify(k4)},'Skenario "'+k4.nama+'" disimpan.')}
+  else if(a==='kal-save'){if(roHere())return;var k4=kalState();(function(m){m[kalKey(kalBulan())]=JSON.stringify(k4);saveSettings('kalForm',m,'Pengaturan '+mtLabel(kalBulan())+' disimpan.')})({})}
   else if(a==='kal-copy'){var tx=kalText(kalCalc());try{navigator.clipboard.writeText(tx).then(function(){toast('Laporan disalin.')},function(){toast('Salin tidak diizinkan di tampilan ini. Unduh CSV sebagai gantinya.',true)})}catch(_){toast('Salin tidak diizinkan di tampilan ini. Unduh CSV sebagai gantinya.',true)}}
   else if(a==='sab-edit'){S.sab=t.dataset.k;renderView();var sj=$('sabJml');if(sj){sj.focus();sj.scrollIntoView({block:'center'})}}
   else if(a==='ed-del'){if(!canDelete())return delDenied('edForm');S.ed.confirm=true;renderEditor()}

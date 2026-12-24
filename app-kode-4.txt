@@ -1,4 +1,33 @@
-r(function(x){return x.k!==aek}))},'Entitas '+aek+' dihapus.')}
+'){var Ik=kimSt();Ik.rows=null;Ik.plan=null;Ik.file='';Ik.msg='';renderView()}
+  else if(a==='kry-ret'){kryKembali(t.dataset.k)}
+  else if(a==='lib-del'){libDel(t.dataset.t)}
+  else if(a==='tm-yr'){S.tmYr=+t.dataset.y;renderView()}
+  else if(a==='rpt-pick'){S.rpt=t.dataset.k;S.rptGrp=t.dataset.g;renderView();var rp0=document.querySelector('.paper');if(rp0&&rp0.scrollIntoView)rp0.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='psx-sec'){psxToggle(t.dataset.k);renderView()}
+  else if(a==='lk-year'){nxS().lkYear=+t.dataset.m;renderView()}
+  else if(a==='lk-pdf'){onLkExport('pdf',+t.dataset.y)}
+  else if(a==='lk-pptx'){onLkExport('pptx',+t.dataset.y)}
+  else if(a==='cod-round'){var tt=saleTotals(),b0=tt.base+tt.fee,tg=Math.round(b0/100)*100;$('fBulat').value=tg-b0;calcSale()}
+  else if(a==='sale-mode'){S.saleMode=t.dataset.m}
+  else if(a==='sale-cancel'){S.saleEdit='';S.cart=[];renderView()}
+  else if(a==='fp-stage'){S.fpStage=t.dataset.v;S.fpSel={};S.fpDel='';renderNav();renderView()}
+  else if(a==='fp-filter'){S.fpFilter=t.dataset.v;renderView()}
+  else if(a==='fp-mine'){S.fpMine=t.checked;renderView()}
+  else if(a==='fp-ck'){S.fpSel=S.fpSel||{};if(t.checked)S.fpSel[t.dataset.no]=1;else delete S.fpSel[t.dataset.no];renderView()}
+  else if(a==='fp-all'){var all0=fpRows();S.fpSel=S.fpSel||{};var every=all0.length&&all0.every(function(p){return S.fpSel[p.no]});all0.forEach(function(p){if(every)delete S.fpSel[p.no];else S.fpSel[p.no]=1});renderView()}
+  else if(a==='spt-save'){sptSave()}
+  else if(a==='mpa-tab'){mpSA().tab=t.dataset.v;renderView()}
+  else if(a==='mpa-ck'){var sa=mpSA();if(t.checked)sa.sel[t.dataset.k]=1;else delete sa.sel[t.dataset.k];sa.del=false;renderView()}
+  else if(a==='mpa-all'){var sb=mpSA(),rr=mpSemuaRows().rows,ev=rr.length&&rr.every(function(x){return sb.sel[mpKey(x)]});rr.forEach(function(x){if(ev)delete sb.sel[mpKey(x)];else sb.sel[mpKey(x)]=1});sb.del=false;renderView()}
+  else if(a==='mpa-clear'){var sc=mpSA();sc.sel={};sc.del=false;renderView()}
+  else if(a==='mpa-add'){var sd=mpSA();sd.add=!sd.add;S.msg.mpaForm=null;renderView()}
+  else if(a==='mpa-bulk'){mpaBulk(t.dataset.w)}
+  else if(a==='mp-addcols'){mpAddCols()}
+  else if(a==='as-ck'){var asq=asS();if(t.checked)asq.sel[t.dataset.k]=1;else delete asq.sel[t.dataset.k];renderView()}
+  else if(a==='as-all'){var asw=asS(),asr=asRows(),asv=asr.length&&asr.every(function(x){return asw.sel[x.kode]});asr.forEach(function(x){if(asv)delete asw.sel[x.kode];else asw.sel[x.kode]=1});renderView()}
+  else if(a==='as-label'){asLabels()}
+  else if(a==='as-cols'){asAddCols()}
+  else if(a==='as-ent-del'){var aek=t.dataset.k,aee=asEnts();if(S.data.aset.some(function(x){return x.ent===aek}))return toast('Entitas '+aek+' masih dipakai aset.',true);if(aee.length<=1)return toast('Minimal satu entitas.',true);saveSettings('asEntForm',{'aset.ent':JSON.stringify(aee.filter(function(x){return x.k!==aek}))},'Entitas '+aek+' dihapus.')}
   else if(a==='as-kat-del'){var akk=t.dataset.k,akl=asKats();if(S.data.aset.some(function(x){return x.kat===akk}))return toast('Kategori '+akk+' masih dipakai aset.',true);if(akl.length<=1)return toast('Minimal satu kategori.',true);saveSettings('asKatForm',{'aset.kat':JSON.stringify(akl.filter(function(x){return x.k!==akk}))},'Kategori '+akk+' dihapus.')}
   else if(a==='as-kat-reset'){saveSettings('asKatForm',{'aset.kat':''},'Kategori dikembalikan ke bawaan.')}
   else if(a==='ex-ser'){var xs=exSer(),k0=t.dataset.s;xs[k0]=xs[k0]?0:1;if(!xs.jual&&!xs.laba&&!xs.kas)xs.jual=1;renderView()}
