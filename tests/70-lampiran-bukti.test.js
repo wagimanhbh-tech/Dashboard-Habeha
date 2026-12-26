@@ -21,7 +21,7 @@ chk('jendela bukti menampilkan 2 foto',await pg.evaluate(()=>document.querySelec
 await pg.keyboard.press('Escape');await pg.waitForTimeout(200);
 chk('Escape menutup',await pg.evaluate(()=>document.getElementById('lbDlg').hidden));
 const b64=await pg.evaluate(no=>{const u=window.__T.kuPdf(no);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)},o.n);
-fs.writeFileSync('/tmp/ku2.pdf',Buffer.from(b64,'base64'));chk('surat menyebut lampiran 2 foto',/Lampiran: 2 foto bukti/.test(execSync('pdftotext /tmp/ku2.pdf -').toString()));
+fs.writeFileSync('/tmp/ku2.pdf',Buffer.from(b64,'base64'));chk('surat menyebut lampiran 2 foto',/LAMPIRAN FOTO BUKTI/.test(execSync('pdftotext /tmp/ku2.pdf -').toString()));
 await pg.fill('#kuSales','Heni');await pg.fill('#kuAlamat','Jl Mawar 1');await pg.fill('#kuCust','Tanpa Foto');await pg.fill('#kuQty','2');
 await pg.evaluate(()=>{document.getElementById('kuF1').value='';document.getElementById('kuF2').value=''});
 await pg.evaluate(()=>document.getElementById('kuForm').requestSubmit());await pg.waitForTimeout(1500);

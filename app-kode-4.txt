@@ -1,4 +1,25 @@
-'fAkunL');if(fl)fl.hidden=v('fMetode')!=='lunas';codToggle();calcSale()}
+pd=t.value===''?null:Math.floor(+t.value)-(+t.dataset.sys);opc.textContent=opd==null?'':(opd>0?'+':'')+nf.format(opd);opc.style.color=opd?'var(--crit,#c0392b)':''}return}
+  if(t.id==='sptYr'){S.sptYr=+t.value;S.msg.sptForm=null;renderView();return}
+  if(t.id==='mpaCh'){mpSA().ch=t.value;renderView();return}
+  if(t.id==='mpaPay'){mpSA().pay=t.value;renderView();return}
+  if(t.id==='mpaBP'){mpSA().bulkPay=t.value;return}
+  if(t.id==='mpaBS'){mpSA().bulkSt=t.value;return}
+  if(t.id==='mpToko'){mpS().toko=t.value;renderView();return}
+  if(t.id==='mpTipe'){mpS().tipe=t.value;renderView();return}
+  if(t.id==='mpTokoIn'){mpS().impToko=t.value;return}
+  if(t.id==='mpCh'){mpS().impCh=t.value;renderView();return}
+  if(t.id==='fpQ'){S.fpQ=t.value;var fl=$('fpList');if(fl)fl.innerHTML=fpListHtml();return}
+  if(t.id==='fpGud'){S.fpGud=t.value;renderView();return}
+  if(t.id==='fpEks'){S.fpEks=t.value;renderView();return}
+  if(t.id==='mfTgl'){S.mfTgl=t.value;renderView();return}
+  if(t.id==='mfEksp'){S.mfEksp=t.value;renderView();return}
+  if(t.matches&&t.matches('input[data-ag]')){[].forEach.call(t.closest('.atg').querySelectorAll('input[data-at]'),function(x){x.checked=t.checked});aksSync(t.closest('fieldset'));return}
+  if(t.matches&&t.matches('input[data-at]')){aksSync(t.closest('fieldset'));return}
+  if(t.id==='xUser'){S.accIdx=+t.value;renderView();return}
+  if(t.closest&&t.closest('#saleBox')){
+    if(t.id==='fBJenis'){bonusToggle()}
+    if(t.id==='pcJenis'){pcToggle()}
+    if(t.id==='fMetode'){var fl=$('fAkunL');if(fl)fl.hidden=v('fMetode')!=='lunas';codToggle();calcSale()}
     if(t.id==='fProd'||t.id==='fQty')stokWarn();
     if(t.id==='fProd'){var pp=S.data.stok.find(function(x){return x.kode===t.value});if(pp&&$('fHarga'))$('fHarga').value=pp.hjual}
     if(t.id==='fPel'){var lp=S.data.penjualan.filter(function(x){return x.pelanggan===t.value&&(x.hp||x.alamat)}).sort(function(a,b){return b.tgl-a.tgl})[0];if(lp)[['fHp','hp'],['fProv','prov'],['fKota','kota'],['fKec','kec'],['fPos','kodepos'],['fAlamat','alamat']].forEach(function(z){var e=$(z[0]);if(e&&!e.value&&lp[z[1]])e.value=lp[z[1]]})}

@@ -218,10 +218,11 @@ function makePdf(pw,ph){
   var W=pw||595.28,H=ph||841.89,pages=[],cur=null;
   function f(n){return String(Math.round(n*100)/100)}
   function pesc(s){return latin(s).replace(/([\\()])/g,'\\$1')}
-  var img=null;
+  var img=null,imgs=[];
   return{W:W,H:H,
     setImage:function(bin,pw,ph){img={bin:bin,w:pw,h:ph}},
-    image:function(x,y,w,h){cur.push('q '+f(w)+' 0 0 '+f(h)+' '+f(x)+' '+f(H-y-h)+' cm /Im1 Do Q')},
+    addImage:function(bin,pw,ph){imgs.push({bin:bin,w:pw,h:ph});return'Im'+(imgs.length+1)},
+    image:function(x,y,w,h,nm){cur.push('q '+f(w)+' 0 0 '+f(h)+' '+f(x)+' '+f(H-y-h)+' cm /'+(nm||'Im1')+' Do Q')},
     addPage:function(){cur=[];pages.push(cur)},
     count:function(){return pages.length},
     use:function(i){cur=pages[i]},
@@ -243,12 +244,15 @@ function makePdf(pw,ph){
       objs[2]='<< /Type /Pages /Kids ['+pages.map(function(_,i){return(5+2*i)+' 0 R'}).join(' ')+'] /Count '+n+' >>';
       objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
       objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+      function xo(){var a=[];if(img)a.push('/Im1 '+(5+2*n)+' 0 R');imgs.forEach(function(_,k){a.push('/Im'+(k+2)+' '+(6+2*n+k)+' 0 R')});return a.length?' /XObject << '+a.join(' ')+' >>':''}
       pages.forEach(function(ops,i){
         var st=ops.join('\n');
-        objs[5+2*i]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+(img?' /XObject << /Im1 '+(5+2*n)+' 0 R >>':'')+' >> /Contents '+(6+2*i)+' 0 R >>';
+        objs[5+2*i]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+xo()+' >> /Contents '+(6+2*i)+' 0 R >>';
         objs[6+2*i]='<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream';
       });
       if(img)objs[5+2*n]='<< /Type /XObject /Subtype /Image /Width '+img.w+' /Height '+img.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.bin.length+' >>\nstream\n'+img.bin+'\nendstream';
+      imgs.forEach(function(m,k){objs[6+2*n+k]='<< /Type /XObject /Subtype /Image /Width '+m.w+' /Height '+m.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+m.bin.length+' >>\nstream\n'+m.bin+'\nendstream'});
+      if(!img&&imgs.length)objs[5+2*n]='<< /Length 0 >>\nstream\n\nendstream';
       var out='%PDF-1.4\n',offs=[],i;
       for(i=1;i<objs.length;i++){offs[i]=out.length;out+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
       var xr=out.length;

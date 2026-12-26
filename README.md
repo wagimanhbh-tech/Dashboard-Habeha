@@ -410,3 +410,5 @@ Tabel yang tadinya satu baris per barang (PO, Penerimaan, Barang Keluar, Transfe
 ## Lampiran foto bukti
 
 Form **Kirim Ulang Produk** dan **Penggantian Barang** punya dua kolom foto bukti (opsional): foto paket rusak atau bocor, tangkapan layar status ekspedisi, atau resi. Foto otomatis diperkecil menjadi JPEG kecil (di bawah batas 50.000 karakter per sel Google Sheets) dan tersimpan di kolom Bukti 1 dan Bukti 2. Di daftar, tombol **Lihat bukti** membuka foto. Surat cetak mencantumkan jumlah lampiran. Pengguna lama menekan "Tambah kolom otomatis" sekali agar kolom bukti dibuat.
+
+Surat Pengajuan Kirim Ulang Produk selalu 1 lembar A5: kop surat, blok nomor dan tanggal, data customer, tabel produk, rincian, foto bukti (maksimal dua foto berdampingan, bagian Lampiran Foto Bukti), dan tiga kotak tanda tangan.

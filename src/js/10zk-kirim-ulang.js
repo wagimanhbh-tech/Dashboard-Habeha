@@ -49,37 +49,63 @@ function kuAct(z){
 }
 function kuPdf(no){
   var o=kuAll().find(function(x){return x.no===no});if(!o)throw new Error('Pengajuan '+no+' tidak ditemukan');
-  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=26,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.78,0.82,0.85],WHITE=[1,1,1],FILL=[0.96,0.97,0.98],AC=[0.35,0.2,0.62],y=22,s=kuStok(o.kode);
-  var lg=dataUrlJpeg(meta.logo),lw=0,lh=0;if(lg){lh=30;lw=Math.min(80,lg.w/lg.h*lh);if(lw<lg.w/lg.h*lh)lh=lw/(lg.w/lg.h);pdf.setImage(lg.bin,lg.w,lg.h)}
-  function box(x,yy,w,h,c){pdf.line(x,yy,x+w,yy,.5,c);pdf.line(x,yy+h,x+w,yy+h,.5,c);pdf.line(x,yy,x,yy+h,.5,c);pdf.line(x+w,yy,x+w,yy+h,.5,c)}
-  pdf.addPage();pdf.rect(0,0,W,8,AC);
-  var tx=M;if(lg){pdf.image(M,y,lw,lh);tx=M+lw+10}
-  pdf.text(tx,y+11,meta.company||'',{size:12,bold:true,color:INK,maxW:CW-(tx-M)});wrapText(String(meta.addr||''),CW-(tx-M),7,false).slice(0,3).forEach(function(l,i){pdf.text(tx,y+22+i*8.5,l,{size:7,color:GRAY})});
-  y+=40;pdf.line(M,y,M+CW,y,1.4,AC);pdf.line(M,y+3,M+CW,y+3,.4,AC);y+=22;
-  pdf.text(W/2,y,'SURAT PENGAJUAN KIRIM ULANG PRODUK',{size:12.5,bold:true,color:AC,align:'c'});y+=16;
-  pdf.text(M,y,'Nomor',{size:8.5,color:GRAY});pdf.text(M+58,y,': '+o.no,{size:9,bold:true,color:INK});pdf.text(M+CW,y,fd(o.tgl),{size:9,color:INK,align:'r'});y+=12;
-  pdf.text(M,y,'Diajukan oleh',{size:8.5,color:GRAY});pdf.text(M+58,y,': '+(o.sales||'-')+' (Sales)',{size:9,bold:true,color:INK,maxW:CW-58});y+=12;
-  pdf.text(M,y,'Alasan',{size:8.5,color:GRAY});pdf.text(M+58,y,': '+(o.alasan||'-'),{size:9,bold:true,color:INK,maxW:CW-58});y+=16;
-  var bh=o.ref||o.resilama?74:62;pdf.rect(M,y,CW,bh,FILL);box(M,y,CW,bh,LINE);
-  pdf.text(M+10,y+13,'DATA CUSTOMER DAN TUJUAN KIRIM',{size:7.5,bold:true,color:AC});
-  pdf.text(M+10,y+26,'Nama',{size:8,color:GRAY});pdf.text(M+62,y+26,': '+(o.customer||'-'),{size:9,bold:true,color:INK,maxW:CW-80});
-  pdf.text(M+10,y+37,'Telepon',{size:8,color:GRAY});pdf.text(M+62,y+37,': '+(o.telp||'-'),{size:8.5,color:INK});
-  var al=wrapText(o.alamat||'-',CW-86,8.5,false).slice(0,2);pdf.text(M+10,y+48,'Alamat',{size:8,color:GRAY});al.forEach(function(l,i){pdf.text(M+62,y+48+i*9.5,(i?'  ':': ')+l,{size:8.5,color:INK})});
-  if(o.ref||o.resilama)pdf.text(M+10,y+bh-6,'Pesanan asal: '+(o.ref||'-')+'    Resi lama: '+(o.resilama||'-'),{size:8,color:GRAY,maxW:CW-20});
-  y+=bh+14;
-  var cNo=M,cKd=M+24,cNm=M+92,cJm=M+CW-8;
-  pdf.rect(M,y,CW,19,AC);pdf.text(cNo+12,y+13,'No',{size:8.5,bold:true,color:WHITE,align:'c'});pdf.text(cKd+2,y+13,'Kode',{size:8.5,bold:true,color:WHITE});pdf.text(cNm,y+13,'Produk yang dikirim ulang',{size:8.5,bold:true,color:WHITE});pdf.text(cJm,y+13,'Jumlah',{size:8.5,bold:true,color:WHITE,align:'r'});y+=19;
-  var nl=wrapText(s.nama||o.kode,cJm-cNm-60,8.5,true).slice(0,2),h=nl.length>1?28:22;
-  pdf.text(cNo+12,y+14,'1',{size:8.5,color:INK,align:'c'});pdf.text(cKd+2,y+14,o.kode,{size:7.5,color:GRAY,maxW:64});nl.forEach(function(l,k){pdf.text(cNm,y+(nl.length>1?11:14)+k*10,l,{size:8.5,bold:true,color:INK})});
-  pdf.text(cJm,y+14,nf.format(o.qty),{size:10,bold:true,color:INK,align:'r'});box(M,y-19,CW,h+19,LINE);y+=h+14;
-  pdf.text(M,y,'Ongkir kirim ulang ditanggung: ',{size:8.5,bold:true,color:INK});pdf.text(M+142,y,o.biaya||'-',{size:8.5,color:INK});y+=13;
-  if(o.ket){pdf.text(M,y,'Keterangan: ',{size:8.5,bold:true,color:INK});var kk=wrapText(o.ket,CW-52,8.5,false).slice(0,3);kk.forEach(function(l,i){pdf.text(M+52,y+i*10,l,{size:8.5,color:INK})});y+=kk.length*10+4}
-  if(lbCount(o)){pdf.text(M,y,'Lampiran: '+lbCount(o)+' foto bukti tersimpan di sistem (menu Kirim Ulang Produk > Lihat bukti).',{size:8,color:GRAY,maxW:CW});y+=12}
-  y+=6;wrapText('Mohon persetujuan untuk mengirim ulang produk di atas kepada customer. Setelah disetujui, Warehouse menyiapkan barang dan mencatat pengeluarannya, lalu nomor resi pengiriman ulang dicatat pada sistem.',CW,8.5,false).forEach(function(l){pdf.text(M,y,l,{size:8.5,color:INK});y+=11});
-  var sy=H-136,bw=CW/3,P=[['Diajukan oleh','Sales',o.sales||''],['Diotorisasi oleh','Accounting',sgNama('Staf Accounting')],['Disetujui oleh','Manager Operasional',sgNama('Manager Operasional')]];
-  box(M,sy-12,CW,120,LINE);
-  P.forEach(function(p,i){var x=M+i*bw;if(i)pdf.line(x,sy-12,x,sy+108,.4,LINE);pdf.text(x+bw/2,sy,p[0],{size:8,bold:true,color:INK,align:'c'});pdf.text(x+bw/2,sy+10,p[1],{size:7,color:GRAY,align:'c'});pdf.line(x+10,sy+70,x+bw-10,sy+70,.6,INK);pdf.text(x+bw/2,sy+81,p[2]||'(                            )',{size:8,bold:!!p[2],color:INK,align:'c',maxW:bw-10});pdf.text(x+bw/2,sy+96,'Tgl: ____/____/______',{size:7,color:GRAY,align:'c'})});
-  pdf.line(M,H-20,M+CW,H-20,.4,LINE);pdf.text(M,H-11,'Pengiriman ulang dilakukan setelah diotorisasi Accounting dan disetujui Manager Operasional.',{size:6.5,color:GRAY,maxW:CW-80});pdf.text(M+CW,H-11,'Dicetak '+(meta.printedAt||fd(TODAY)),{size:6.5,color:GRAY,align:'r'});
+  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=28,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.8,0.83,0.87],WHITE=[1,1,1],FILL=[0.965,0.97,0.98],AC=[0.35,0.2,0.62],s=kuStok(o.kode),y;
+  var lg=dataUrlJpeg(meta.logo),lw=0,lh=0;if(lg){lh=32;lw=Math.min(84,lg.w/lg.h*lh);if(lw<lg.w/lg.h*lh)lh=lw/(lg.w/lg.h);pdf.setImage(lg.bin,lg.w,lg.h)}
+  var ph=[o.bukti1,o.bukti2].map(dataUrlJpeg).map(function(p){return p?{p:p,n:pdf.addImage(p.bin,p.w,p.h)}:null}).filter(Boolean),pages=1;
+  function box(x,yy,w,h,c){pdf.line(x,yy,x+w,yy,.6,c);pdf.line(x,yy+h,x+w,yy+h,.6,c);pdf.line(x,yy,x,yy+h,.6,c);pdf.line(x+w,yy,x+w,yy+h,.6,c)}
+  function kv(x,yy,lab,val,lwid,bold,maxW){pdf.text(x,yy,lab,{size:8,color:GRAY});pdf.text(x+lwid,yy,':',{size:8.5,color:GRAY});pdf.text(x+lwid+7,yy,val,{size:9,bold:!!bold,color:INK,maxW:maxW})}
+  function kop(){
+    pdf.rect(0,0,W,8,AC);var yy=24,tx=M;
+    if(lg){pdf.image(M,yy+2,lw,lh);tx=M+lw+10}
+    pdf.text(tx,yy+12,meta.company||'',{size:12.5,bold:true,color:INK,maxW:CW-(tx-M)});
+    wrapText(String(meta.addr||''),CW-(tx-M),7,false).slice(0,3).forEach(function(l,i){pdf.text(tx,yy+23+i*8.5,l,{size:7,color:GRAY})});
+    yy+=46;pdf.line(M,yy,M+CW,yy,1.6,AC);pdf.line(M,yy+3,M+CW,yy+3,.4,AC);return yy+3;
+  }
+  function footer(pg){pdf.line(M,H-22,M+CW,H-22,.4,LINE);pdf.text(M,H-12,'Berlaku setelah diotorisasi Accounting dan disetujui Manager Operasional.',{size:6.5,color:GRAY,maxW:CW-130});pdf.text(M+CW,H-12,'Dicetak '+(meta.printedAt||fd(TODAY))+'',{size:6.5,color:GRAY,align:'r'})}
+  pdf.addPage();y=kop()+20;
+  pdf.text(W/2,y,'SURAT PENGAJUAN KIRIM ULANG PRODUK',{size:13,bold:true,color:AC,align:'c'});y+=8;
+  pdf.line(W/2-60,y,W/2+60,y,.8,AC);y+=15;
+  var half=CW/2,rx=M+half+10;
+  pdf.rect(M,y-10,CW,48,FILL);
+  kv(M+8,y+3,'Nomor',o.no,62,true,half-80);kv(M+8,y+17,'Diajukan oleh',(o.sales||'-')+' (Sales)',62,true,half-80);kv(M+8,y+31,'Alasan',o.alasan||'-',62,false,half-80);
+  kv(rx,y+3,'Tanggal',fd(o.tgl),70,true,half-90);kv(rx,y+17,'Status',o.status||'Diajukan',70,false,half-90);kv(rx,y+31,'Ongkir ulang',o.biaya||'-',70,false,half-90);
+  box(M,y-10,CW,48,LINE);y+=54;
+  var al=wrapText(o.alamat||'-',CW-90,8.5,false).slice(0,3),bh=58+al.length*10;
+  pdf.text(M,y,'DATA CUSTOMER DAN TUJUAN KIRIM',{size:7.5,bold:true,color:AC});y+=6;pdf.line(M,y,M+CW,y,.6,AC);y+=14;
+  kv(M+4,y,'Nama customer',o.customer||'-',70,true,CW-90);y+=14;
+  kv(M+4,y,'No. telepon',o.telp||'-',70,false,CW-90);y+=14;
+  pdf.text(M+4,y,'Alamat tujuan',{size:8,color:GRAY});pdf.text(M+74,y,':',{size:8.5,color:GRAY});al.forEach(function(l,i){pdf.text(M+81,y+i*10,l,{size:8.5,color:INK})});y+=al.length*10+8;
+  y+=2;
+  var cNo=M,cKd=M+30,cNm=M+98,cJm=M+CW-10;
+  pdf.rect(M,y,CW,18,AC);pdf.text(cNo+15,y+12.5,'No',{size:8.5,bold:true,color:WHITE,align:'c'});pdf.text(cKd,y+12.5,'Kode',{size:8.5,bold:true,color:WHITE});pdf.text(cNm,y+12.5,'Produk yang dikirim ulang',{size:8.5,bold:true,color:WHITE});pdf.text(cJm,y+12.5,'Jumlah',{size:8.5,bold:true,color:WHITE,align:'r'});
+  var nl=wrapText(s.nama||o.kode,cJm-cNm-70,9,true).slice(0,2),rh=nl.length>1?30:22,ry=y+18;
+  pdf.text(cNo+15,ry+(rh+4)/2,'1',{size:9,color:INK,align:'c'});pdf.text(cKd,ry+(rh+4)/2,o.kode,{size:8,color:GRAY,maxW:64});
+  nl.forEach(function(l,k){pdf.text(cNm,ry+(nl.length>1?12:16)+k*11,l,{size:9,bold:true,color:INK})});
+  pdf.text(cJm,ry+(rh+4)/2,nf.format(o.qty)+' pcs',{size:10,bold:true,color:INK,align:'r'});
+  box(M,y,CW,18+rh,LINE);y+=18+rh+10;
+  var rows=[['No. pesanan asal',o.ref||'-'],['No. resi lama',o.resilama||'-']],kk=o.ket?wrapText(o.ket,CW-104,8.5,false).slice(0,2):[];
+  var dh=rows.length*15+(o.ket?10+kk.length*10:0)+6;
+  box(M,y,CW,dh,LINE);var yy=y+13;
+  rows.forEach(function(r,i){pdf.text(M+8,yy,r[0],{size:8,color:GRAY});pdf.text(M+92,yy,':',{size:8.5,color:GRAY});pdf.text(M+99,yy,r[1],{size:8.5,color:INK,maxW:CW-110});yy+=15;pdf.line(M,yy-9,M+CW,yy-9,.3,LINE)});
+  if(o.ket){pdf.text(M+8,yy,'Keterangan',{size:8,color:GRAY});pdf.text(M+92,yy,':',{size:8.5,color:GRAY});kk.forEach(function(l,i){pdf.text(M+99,yy+i*10,l,{size:8.5,color:INK})});yy+=kk.length*10+10;}
+  y+=dh+17;
+  wrapText('Mohon persetujuan untuk mengirim ulang produk di atas kepada customer. Setelah disetujui, Warehouse menyiapkan barang dan mencatat pengeluarannya, lalu nomor resi baru dicatat pada sistem.',CW,7.5,false).forEach(function(l){pdf.text(M,y,l,{size:7.5,color:INK});y+=9.5});
+  var sy=H-112,bw=CW/3,P=[['Diajukan oleh','Sales',o.sales||''],['Diotorisasi oleh','Accounting',sgNama('Staf Accounting')],['Disetujui oleh','Manager Operasional',sgNama('Manager Operasional')]];
+  box(M,sy-14,CW,92,LINE);
+  P.forEach(function(p,i){var x=M+i*bw;if(i)pdf.line(x,sy-14,x,sy+78,.4,LINE);pdf.text(x+bw/2,sy,p[0],{size:8,bold:true,color:INK,align:'c'});pdf.text(x+bw/2,sy+10,p[1],{size:7,color:GRAY,align:'c'});pdf.line(x+12,sy+44,x+bw-12,sy+44,.6,INK);pdf.text(x+bw/2,sy+54,p[2]||'(                            )',{size:8,bold:!!p[2],color:INK,align:'c',maxW:bw-10});pdf.text(x+bw/2,sy+69,'Tanggal: ____/____/______',{size:7,color:GRAY,align:'c'})});
+  if(ph.length){
+    var top=y+4,bot=sy-14-8,hh=bot-top;
+    if(hh>40){
+      pdf.text(M,top+6,'LAMPIRAN FOTO BUKTI',{size:7.5,bold:true,color:AC});pdf.line(M,top+10,M+CW,top+10,.6,AC);
+      var gy=top+16,gh=bot-gy,n=ph.length,gw=(CW-(n>1?8:0))/n;
+      ph.forEach(function(q,i){
+        var sc=Math.min((gw-8)/q.p.w,(gh-8)/q.p.h),w=q.p.w*sc,h=q.p.h*sc,cx=M+i*(gw+8)+gw/2,x=cx-w/2,yy2=gy+(gh-h)/2;
+        pdf.rect(cx-gw/2,gy,gw,gh,FILL);box(cx-gw/2,gy,gw,gh,LINE);pdf.image(x,yy2,w,h,q.n);
+        pdf.text(cx-gw/2+4,gy+gh-3,'Bukti '+(i+1),{size:6.5,color:GRAY});
+      });
+    }
+  }
+  footer(1);
   return pdf.finish();
 }
 async function kuCetak(no){var d;try{d=kuPdf(no)}catch(e){toast('Surat gagal disusun: '+shortMsg(e&&e.message),true);return}await nxSave('KirimUlang_'+String(no).replace(/[^A-Za-z0-9_-]/g,'')+'_A5.pdf',d,'Cetak surat kirim ulang '+no)}

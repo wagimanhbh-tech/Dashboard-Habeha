@@ -1,4 +1,11 @@
-eover',function(e){
+d s4"><div class="cardhead"><h2>Penjualan teratas</h2><div class="xtog">'+tg+'</div></div>'+(it.length?hbars(it):'<p class="empty">Belum ada data.</p>')+'</section>';
+}
+(function(){
+  try{
+    var tip=null;
+    function get(){if(!tip){tip=document.createElement('div');tip.className='xtip';tip.hidden=true;document.body.appendChild(tip)}return tip}
+    function pos(e){var t=get();t.style.left=Math.max(6,Math.min(window.innerWidth-t.offsetWidth-8,e.clientX+12))+'px';t.style.top=Math.min(window.innerHeight-t.offsetHeight-8,e.clientY+14)+'px'}
+    document.addEventListener('mouseover',function(e){
       var t=e.target.closest?e.target.closest('[data-tip]'):null,el=get();
       if(!t){el.hidden=true}else{el.textContent=t.getAttribute('data-tip');el.hidden=false;pos(e)}
       var d=e.target.closest?e.target.closest('.xdn [data-i]'):null;
@@ -5260,13 +5267,4 @@ function lkRekom(R){
   if(fy.pk.rrate!=null&&fy.pk.rrate>0.05)out.push('Tekan retur paket ('+lkPct(fy.pk.rrate)+'): evaluasi kurir dan pengemasan pada wilayah retur tertinggi.');
   if(p.low>0)out.push('Isi ulang '+p.low+' barang yang stoknya di bawah batas minimum agar penjualan tidak tertahan.');
   if(R.hasGL&&fy.gl&&fy.gl.margin!=null&&fy.gl.margin<0.08)out.push('Margin laba '+lkPct(fy.gl.margin)+' tergolong tipis: tinjau harga jual, diskon, dan biaya operasional terbesar.');
-  var tp=lkTop(fy.pel,1)[0];if(tp&&fy.jual>0&&tp.v/fy.jual>0.3)out.push('Ketergantungan pada satu pelanggan tinggi ('+lkPct(tp.v/fy.jual)+'): perluas basis pelanggan.');
-  if(fy.target==null)out.push('Isi Management Target tiap bulan agar capaian kuartal dapat diukur.');
-  if(fy.wil&&fy.wil['Belum diisi']&&fy.jual>0&&fy.wil['Belum diisi']/fy.jual>0.3)out.push('Lengkapi kolom Provinsi pada penjualan agar analisis wilayah akurat.');
-  if(!out.length)out.push('Pertahankan kinerja saat ini dan tetapkan target kuartal berikutnya berdasarkan tren yang ada.');
-  return out.slice(0,5);
-}
-
-/* ---------- primitif slide ---------- */
-function lkSlide(bg){return{bg:bg||LK.white,it:[]}}
-functi
+  var tp=lkTop(fy.pel,1)[0];if(tp&&fy.jual>0&&tp.v/fy.jual>0.3)out.push('Ketergantungan pada satu pelanggan t

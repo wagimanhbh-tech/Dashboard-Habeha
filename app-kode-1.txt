@@ -1262,10 +1262,11 @@ function makePdf(pw,ph){
   var W=pw||595.28,H=ph||841.89,pages=[],cur=null;
   function f(n){return String(Math.round(n*100)/100)}
   function pesc(s){return latin(s).replace(/([\\()])/g,'\\$1')}
-  var img=null;
+  var img=null,imgs=[];
   return{W:W,H:H,
     setImage:function(bin,pw,ph){img={bin:bin,w:pw,h:ph}},
-    image:function(x,y,w,h){cur.push('q '+f(w)+' 0 0 '+f(h)+' '+f(x)+' '+f(H-y-h)+' cm /Im1 Do Q')},
+    addImage:function(bin,pw,ph){imgs.push({bin:bin,w:pw,h:ph});return'Im'+(imgs.length+1)},
+    image:function(x,y,w,h,nm){cur.push('q '+f(w)+' 0 0 '+f(h)+' '+f(x)+' '+f(H-y-h)+' cm /'+(nm||'Im1')+' Do Q')},
     addPage:function(){cur=[];pages.push(cur)},
     count:function(){return pages.length},
     use:function(i){cur=pages[i]},
@@ -1287,12 +1288,15 @@ function makePdf(pw,ph){
       objs[2]='<< /Type /Pages /Kids ['+pages.map(function(_,i){return(5+2*i)+' 0 R'}).join(' ')+'] /Count '+n+' >>';
       objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
       objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+      function xo(){var a=[];if(img)a.push('/Im1 '+(5+2*n)+' 0 R');imgs.forEach(function(_,k){a.push('/Im'+(k+2)+' '+(6+2*n+k)+' 0 R')});return a.length?' /XObject << '+a.join(' ')+' >>':''}
       pages.forEach(function(ops,i){
         var st=ops.join('\n');
-        objs[5+2*i]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+(img?' /XObject << /Im1 '+(5+2*n)+' 0 R >>':'')+' >> /Contents '+(6+2*i)+' 0 R >>';
+        objs[5+2*i]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+xo()+' >> /Contents '+(6+2*i)+' 0 R >>';
         objs[6+2*i]='<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream';
       });
       if(img)objs[5+2*n]='<< /Type /XObject /Subtype /Image /Width '+img.w+' /Height '+img.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.bin.length+' >>\nstream\n'+img.bin+'\nendstream';
+      imgs.forEach(function(m,k){objs[6+2*n+k]='<< /Type /XObject /Subtype /Image /Width '+m.w+' /Height '+m.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+m.bin.length+' >>\nstream\n'+m.bin+'\nendstream'});
+      if(!img&&imgs.length)objs[5+2*n]='<< /Length 0 >>\nstream\n\nendstream';
       var out='%PDF-1.4\n',offs=[],i;
       for(i=1;i<objs.length;i++){offs[i]=out.length;out+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
       var xr=out.length;
@@ -6038,11 +6042,4 @@ function exTopCard(c){
   if(mode==='sales')m=c.byS;else if(mode==='kat'){c.sl.forEach(function(x){m[x.kategori]=(m[x.kategori]||0)+x.total})}else c.sl.forEach(function(x){m[x.pelanggan]=(m[x.pelanggan]||0)+x.total});
   var it=Object.keys(m).map(function(k,i){return{l:k,v:m[k],t:rpShort(m[k])+' ('+dec(c.cur?m[k]/c.cur*100:0)+'%)',c:'var(--c'+(i%3+1)+')'}}).sort(function(a,b){return b.v-a.v}).slice(0,6);
   var tg=[['pel','Pelanggan'],['sales','Sales'],['kat','Kategori']].map(function(z){return'<button type="button" class="'+(mode===z[0]?'on':'')+'" data-act="ex-top" data-m="'+z[0]+'">'+z[1]+'</button>'}).join('');
-  return'<section class="card s4"><div class="cardhead"><h2>Penjualan teratas</h2><div class="xtog">'+tg+'</div></div>'+(it.length?hbars(it):'<p class="empty">Belum ada data.</p>')+'</section>';
-}
-(function(){
-  try{
-    var tip=null;
-    function get(){if(!tip){tip=document.createElement('div');tip.className='xtip';tip.hidden=true;document.body.appendChild(tip)}return tip}
-    function pos(e){var t=get();t.style.left=Math.max(6,Math.min(window.innerWidth-t.offsetWidth-8,e.clientX+12))+'px';t.style.top=Math.min(window.innerHeight-t.offsetHeight-8,e.clientY+14)+'px'}
-    document.addEventListener('mous
+  return'<section class="car
