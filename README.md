@@ -412,3 +412,19 @@ Tabel yang tadinya satu baris per barang (PO, Penerimaan, Barang Keluar, Transfe
 Form **Kirim Ulang Produk** dan **Penggantian Barang** punya dua kolom foto bukti (opsional): foto paket rusak atau bocor, tangkapan layar status ekspedisi, atau resi. Foto otomatis diperkecil menjadi JPEG kecil (di bawah batas 50.000 karakter per sel Google Sheets) dan tersimpan di kolom Bukti 1 dan Bukti 2. Di daftar, tombol **Lihat bukti** membuka foto. Surat cetak mencantumkan jumlah lampiran. Pengguna lama menekan "Tambah kolom otomatis" sekali agar kolom bukti dibuat.
 
 Surat Pengajuan Kirim Ulang Produk selalu 1 lembar A5: kop surat, blok nomor dan tanggal, data customer, tabel produk, rincian, foto bukti (maksimal dua foto berdampingan, bagian Lampiran Foto Bukti), dan tiga kotak tanda tangan.
+
+## Jurnal otomatis Kirim Ulang Produk
+
+Saat pengajuan yang sudah **Disetujui** diubah menjadi **Dikirim ulang** (tombol "Sudah dikirim"), muncul jendela untuk mengisi tanggal kirim, gudang asal, nomor resi baru, dan biaya ongkir. Setelah disimpan, sistem otomatis:
+- mengeluarkan stok (mutasi Pengeluaran, nomor GI) dari gudang yang dipilih;
+- menjurnal **HPP** barang: Beban Kerugian Kirim Ulang Produk (6710) di debit, Persediaan (1400) di kredit, sebesar jumlah dikali harga pokok;
+- bila ongkir **ditanggung perusahaan**: Beban Ongkir Kirim Ulang (6410) di debit, akun kas atau bank pilihan di kredit, dan tercatat juga di Kas dan Bank. Bila ditanggung ekspedisi atau customer, ongkir tidak dijurnal.
+Nomor jurnal dan nomor mutasi tersimpan pada pengajuan. Pengajuan yang sudah dijurnal tidak bisa dihapus; batalkan lewat Jurnal Pembalik. Akun 6710 dan 6410 ditambahkan otomatis ke Bagan Akun. Pengguna lama menekan "Tambah kolom otomatis" sekali.
+
+## Notifikasi WhatsApp ke penyetuju
+
+Isi nomor WhatsApp penyetuju di **Pengaturan > Pengesahan** (Manager Operasional dan Accounting). Setelah pengajuan Kirim Ulang Produk atau klaim Penggantian Barang disimpan, muncul tombol **WA ke Manager Operasional** dan **WA ke Accounting**: WhatsApp terbuka dengan pesan yang sudah terisi (nomor pengajuan, customer atau pemasok, barang, alasan), tinggal tekan Kirim. Di daftar Kirim Ulang ada tombol **Kabari WA** untuk mengingatkan lagi. Lonceng pengingat di dasbor juga menampilkan jumlah pengajuan yang menunggu persetujuan bagi Admin atau atasan. (Dasbor ini tidak bisa mengirim WhatsApp sendiri tanpa layanan berbayar, jadi pengiriman terakhir tetap satu ketukan oleh pengaju.)
+
+## Sinkron dengan jurnal
+
+Menu Audit > Rekonsiliasi punya uji baru: pengajuan Kirim Ulang yang berstatus Dikirim ulang harus punya nomor jurnal dan nomor mutasi stok. Nilai stok yang keluar (jumlah dikali harga pokok) sama dengan kredit Persediaan 1400, sehingga selisih uji "Persediaan sama dengan akun 1400" tidak bergeser oleh fitur ini.

@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#kirimulang'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+await pg.waitForTimeout(700);
+await pg.evaluate(()=>{location.hash='#setpengesahan'});await pg.waitForTimeout(600);
+const tabs=await pg.evaluate(()=>!!document.getElementById('waMgr'));
+chk('form Pengesahan punya kolom WA penyetuju',tabs);
+if(tabs){await pg.fill('#waMgr','0812-3456-7890');await pg.fill('#waAcc','085611112222');await pg.evaluate(()=>document.getElementById('setSgForm').requestSubmit());await pg.waitForTimeout(900)}
+chk('nomor WA tersimpan di pengaturan',await pg.evaluate(()=>{const g=k=>{const o=window.__T.S.data.pengaturan.find(x=>x.kunci===k);return o&&o.nilai};return g('waMgr')==='0812-3456-7890'&&g('waAcc')==='085611112222'}));
+await pg.evaluate(()=>{location.hash='#fpdaftar'});await pg.waitForTimeout(300);await pg.evaluate(()=>{location.hash='#kirimulang'});await pg.waitForTimeout(700);
+await pg.fill('#kuSales','Heni');await pg.fill('#kuCust','Febrian');await pg.fill('#kuAlamat','Lampung');await pg.fill('#kuQty','2');
+await pg.evaluate(()=>document.getElementById('kuForm').requestSubmit());await pg.waitForTimeout(900);
+const L=await pg.evaluate(()=>[...document.querySelectorAll('#kuAsk [data-wa-notif]')].map(a=>a.getAttribute('data-wa-notif')+'|'+a.href));
+console.log(JSON.stringify(L).slice(0,400));
+chk('modal menawarkan WA ke Manager Operasional dan Accounting',L.length===2&&/Manager Operasional\|https:\/\/wa\.me\/6281234567890\?text=/.test(L[0])&&/Accounting\|https:\/\/wa\.me\/6285611112222\?text=/.test(L[1]));
+chk('isi pesan memuat nomor pengajuan, customer, dan permintaan persetujuan',await pg.evaluate(()=>{const t=decodeURIComponent(document.querySelector('#kuAsk [data-wa-notif]').href.split('?text=')[1]);return /KU-\d{4}-0001/.test(t)&&/Febrian/.test(t)&&/persetujuan/.test(t)}));
+await pg.evaluate(()=>document.querySelector('[data-ku-ask="tidak"]').click());await pg.waitForTimeout(200);
+chk('tombol Kabari WA di daftar',await pg.evaluate(()=>!!document.querySelector('[data-ku^="wa|"]')));
+chk('lonceng pengingat memuat pengajuan menunggu persetujuan',await pg.evaluate(()=>window.__T.notifList().some(n=>/pengajuan kirim ulang produk menunggu persetujuan/.test(n.txt))));
+await pg.evaluate(()=>{const D=window.__T.S.data;D.kirimulang[0].status='Dikirim ulang';D.kirimulang[0].jr='';D.kirimulang[0].nomut=''});
+chk('uji rekonsiliasi menandai kirim ulang tanpa jurnal',await pg.evaluate(()=>window.__T.integritas(window.__T.S.data,new Date()).some(c=>c.id==='kirimulang'&&!c.ok)));
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

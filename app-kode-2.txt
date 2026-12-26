@@ -1,4 +1,12 @@
-d s4"><div class="cardhead"><h2>Penjualan teratas</h2><div class="xtog">'+tg+'</div></div>'+(it.length?hbars(it):'<p class="empty">Belum ada data.</p>')+'</section>';
+null,st.map(function(z){return z[1]}).concat([1]));
+  return'<section class="card s4"><div class="cardhead"><h2>Alur pesanan sampai terkirim</h2><span class="note">Klik untuk membuka</span></div><div class="xfun">'+st.map(function(z){return'<a href="#'+(canTab(z[2])?z[2]:'exec')+'" data-tip="'+esc(z[0]+': '+z[1])+'"><span>'+esc(z[0])+'</span><div class="bar"><i style="width:'+Math.max(z[1]?4:0,Math.round(z[1]/mx*100))+'%;background:'+z[3]+'"></i></div><b>'+nf.format(z[1])+'</b></a>'}).join('')+'</div></section>';
+}
+function exTopCard(c){
+  var mode=S.exTop||'pel',m={};
+  if(mode==='sales')m=c.byS;else if(mode==='kat'){c.sl.forEach(function(x){m[x.kategori]=(m[x.kategori]||0)+x.total})}else c.sl.forEach(function(x){m[x.pelanggan]=(m[x.pelanggan]||0)+x.total});
+  var it=Object.keys(m).map(function(k,i){return{l:k,v:m[k],t:rpShort(m[k])+' ('+dec(c.cur?m[k]/c.cur*100:0)+'%)',c:'var(--c'+(i%3+1)+')'}}).sort(function(a,b){return b.v-a.v}).slice(0,6);
+  var tg=[['pel','Pelanggan'],['sales','Sales'],['kat','Kategori']].map(function(z){return'<button type="button" class="'+(mode===z[0]?'on':'')+'" data-act="ex-top" data-m="'+z[0]+'">'+z[1]+'</button>'}).join('');
+  return'<section class="card s4"><div class="cardhead"><h2>Penjualan teratas</h2><div class="xtog">'+tg+'</div></div>'+(it.length?hbars(it):'<p class="empty">Belum ada data.</p>')+'</section>';
 }
 (function(){
   try{
@@ -5256,15 +5264,4 @@ function lkInsights(R){
     out.push('Kuartal terbaik adalah Q'+best.n+' dengan pendapatan '+rpShort(best.jual)+(qs.length>1?'; yang terendah Q'+worst.n+' ('+rpShort(worst.jual)+').':'.'))}
   if(fy.yoy!=null)out.push('Pendapatan '+(fy.running?'tahun berjalan ':'tahun '+R.Y+' ')+(fy.yoy>=0?'naik ':'turun ')+dec(Math.abs(fy.yoy)*100)+'% '+(fy.running?'dibanding periode yang sama tahun lalu.':'dibanding tahun sebelumnya.'));
   if(R.hasGL&&fy.gl){out.push('Laba bersih '+rpShort(fy.gl.laba)+(fy.gl.margin!=null?' dengan margin '+lkPct(fy.gl.margin)+' dari pendapatan.':'.'));
-    var mq=qs.filter(function(q){return q.gl&&q.gl.margin!=null});if(mq.length>1){var mb=mq.slice().sort(function(a,b){return b.gl.margin-a.gl.margin})[0];out.push('Margin laba tertinggi di Q'+mb.n+' ('+lkPct(mb.gl.margin)+').')}}
-  if(fy.cap!=null)out.push('Capaian target setahun '+lkPct(fy.cap)+' ('+rpShort(fy.jual)+' dari '+rpShort(fy.target)+').');
-  var tp=lkTop(fy.pel,1)[0];if(tp&&fy.jual>0)out.push('Pelanggan terbesar '+tp.l+' menyumbang '+lkPct(tp.v/fy.jual)+' pendapatan.');
-  return out;
-}
-function lkRekom(R){
-  var out=[],fy=R.fy,p=R.pos;
-  if(p.piut>0&&p.piutOd/p.piut>0.2)out.push('Percepat penagihan: '+lkPct(p.piutOd/p.piut)+' piutang ('+rpShort(p.piutOd)+') sudah lewat jatuh tempo.');
-  if(fy.pk.rrate!=null&&fy.pk.rrate>0.05)out.push('Tekan retur paket ('+lkPct(fy.pk.rrate)+'): evaluasi kurir dan pengemasan pada wilayah retur tertinggi.');
-  if(p.low>0)out.push('Isi ulang '+p.low+' barang yang stoknya di bawah batas minimum agar penjualan tidak tertahan.');
-  if(R.hasGL&&fy.gl&&fy.gl.margin!=null&&fy.gl.margin<0.08)out.push('Margin laba '+lkPct(fy.gl.margin)+' tergolong tipis: tinjau harga jual, diskon, dan biaya operasional terbesar.');
-  var tp=lkTop(fy.pel,1)[0];if(tp&&fy.jual>0&&tp.v/fy.jual>0.3)out.push('Ketergantungan pada satu pelanggan t
+    var mq=qs.filter(function(q){return q.gl&&q.gl.margin!=null});if(mq.lengt

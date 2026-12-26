@@ -269,12 +269,12 @@ function onSetCo(){
 }
 function viewSetPengesahan(){
   var form=formCard('setSgForm','Nama penandatangan default',
-    inp('sgBuat','Dibuat oleh (staf)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('sgMgr','Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off"')+inp('sgGm','General Manager','value="'+esc(S.signGm)+'" autocomplete="off"')+inp('sgAcc','Accounting (pemeriksa pengajuan)','value="'+esc(S.signAcc)+'" autocomplete="off"')+inp('sgFin','Finance (pencair pengajuan)','value="'+esc(S.signFin)+'" autocomplete="off"'),
+    inp('waMgr','No. WhatsApp Manager Operasional (penyetuju)','inputmode="tel" autocomplete="off" placeholder="Contoh: 0812xxxxxxx" value="'+esc(getSet('waMgr',''))+'"')+inp('waAcc','No. WhatsApp Accounting (pemeriksa)','inputmode="tel" autocomplete="off" placeholder="Contoh: 0812xxxxxxx" value="'+esc(getSet('waAcc',''))+'"')+inp('sgBuat','Dibuat oleh (staf)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('sgMgr','Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off"')+inp('sgGm','General Manager','value="'+esc(S.signGm)+'" autocomplete="off"')+inp('sgAcc','Accounting (pemeriksa pengajuan)','value="'+esc(S.signAcc)+'" autocomplete="off"')+inp('sgFin','Finance (pencair pengajuan)','value="'+esc(S.signFin)+'" autocomplete="off"'),
     'Simpan','Nama ini dicetak pada blok pengesahan di semua laporan dan form, dan dicatat saat dokumen disetujui. Nama Accounting dan Finance dipakai sebagai nama bawaan di Pengajuan Anggaran bila yang memproses tidak punya akun. Kosongkan bila ingin tanda tangan basah saja.','s8');
   var paper='<section class="card s4"><h2>Pratinjau pengesahan</h2>'+signHtml({divisi:'Umum',kind:'x'})+'</section>';
   return'<div class="grid">'+form+paper+'</div>';
 }
-function onSetSg(){setMsg('setSgForm','Menyimpan…',false);saveSettings('setSgForm',{signBuat:v('sgBuat').trim(),signMgr:v('sgMgr').trim(),signGm:v('sgGm').trim(),signAcc:v('sgAcc').trim(),signFin:v('sgFin').trim()},'Penandatangan disimpan.')}
+function onSetSg(){setMsg('setSgForm','Menyimpan…',false);saveSettings('setSgForm',{waMgr:v('waMgr').trim(),waAcc:v('waAcc').trim(),signBuat:v('sgBuat').trim(),signMgr:v('sgMgr').trim(),signGm:v('sgGm').trim(),signAcc:v('sgAcc').trim(),signFin:v('sgFin').trim()},'Penandatangan disimpan.')}
 function viewSetUmum(){
   var form=formCard('setUmForm','Preferensi tampilan dan input',
     sel('suPer','Periode awal saat dasbor dibuka',SET_PERIODE.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(getSet('periode','bulan'))?' selected':'')+'>'+x[1]+'</option>'}).join(''))+

@@ -14,15 +14,15 @@ function viewKirimUlang(){
     inp('kuAlamat','Alamat tujuan kirim ulang','autocomplete="off" required placeholder="Alamat lengkap dan kode pos"','wide')+
     inp('kuRef','No. pesanan asal','autocomplete="off" placeholder="Contoh: INV-2026-0100"')+inp('kuResi','No. resi lama','autocomplete="off"')+
     sel('kuKode','Produk yang dikirim ulang',brg,'wide')+inp('kuQty','Jumlah','inputmode="numeric" required')+
-    sel('kuAlasan','Alasan kirim ulang',KU_ALASAN.map(function(m){return'<option>'+m+'</option>'}).join(''))+sel('kuBiaya','Ongkir kirim ulang ditanggung',KU_BIAYA.map(function(m){return'<option>'+m+'</option>'}).join(''))+
+    sel('kuAlasan','Alasan kirim ulang',KU_ALASAN.map(function(m){return'<option>'+m+'</option>'}).join(''))+sel('kuBiaya','Ongkir kirim ulang ditanggung',KU_BIAYA.map(function(m){return'<option>'+m+'</option>'}).join(''))+inp('kuOngkir','Perkiraan biaya ongkir (Rp)','inputmode="numeric" autocomplete="off" placeholder="Boleh dikosongkan"')+
     inp('kuKet','Keterangan','autocomplete="off" placeholder="Contoh: paket tertahan di gudang ekspedisi sejak 10 hari"','wide')+lbInputs('ku'),
-    'Simpan pengajuan','Lampirkan foto bukti (paket rusak atau bocor, tangkapan layar status ekspedisi, resi) bila ada. Foto otomatis diperkecil. Setelah tersimpan, surat pengajuan siap dicetak (A5) untuk diotorisasi Accounting dan disetujui Manager Operasional. Stok barang yang dikirim ulang dikeluarkan lewat Barang Keluar (alasan Penjualan atau Pemakaian internal) setelah disetujui.','s4');
+    'Simpan pengajuan','Lampirkan foto bukti (paket rusak atau bocor, tangkapan layar status ekspedisi, resi) bila ada. Foto otomatis diperkecil. Setelah tersimpan, surat pengajuan siap dicetak (A5) untuk diotorisasi Accounting dan disetujui Manager Operasional. Saat status diubah menjadi Dikirim ulang, sistem otomatis mengeluarkan stok dan menjurnal HPP (Beban Kerugian Kirim Ulang terhadap Persediaan), serta ongkir bila ditanggung perusahaan.','s4');
   var cols=[{k:'n',l:'No',v:function(x){return x.no},f:function(x){return'<b>'+esc(x.no)+'</b>'}},{k:'t',l:'Tanggal',v:function(x){return+x.tgl},f:function(x){return esc(fd(x.tgl))}},
     {k:'c',l:'Customer',v:function(x){return x.customer},f:function(x){return esc(x.customer)+'<br><small class="dim">Sales: '+esc(x.sales||'-')+'</small>'}},
     {k:'b',l:'Produk',v:function(x){return kuStok(x.kode).nama},f:function(x){return esc(kuStok(x.kode).nama)+'<br><small class="dim">'+esc(x.kode)+'</small>'}},{k:'q',l:'Jumlah',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},{k:'m',l:'Alasan',v:function(x){return x.alasan},f:function(x){return esc(x.alasan)}},
-    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return kuChip(x.status)+(x.resibaru?'<br><small class="dim">Resi: '+esc(x.resibaru)+'</small>':'')}},
-    {k:'bk',l:'Bukti',ns:1,v:function(x){return lbCount(x)},f:function(x){return lbCell('KirimUlang',x)}},{k:'a',l:'Aksi',v:function(x){return''},f:function(x){var o=x.status==='Diajukan',d=x.status==='Disetujui',ats=kuAtasan();return'<button type="button" class="btn sm" data-ku="cetak|'+esc(x.no)+'">Cetak surat</button>'+(o&&ats?'<button type="button" class="btn sm" data-ku="setuju|'+esc(x.no)+'">Setujui</button><button type="button" class="btn sm" data-ku="tolak|'+esc(x.no)+'">Tolak</button>':'')+(d?'<button type="button" class="btn sm primary" data-ku="kirim|'+esc(x.no)+'">Sudah dikirim</button>':'')+'<button type="button" class="btn sm" data-ku="del|'+esc(x.no)+'" aria-label="Hapus">Hapus</button>'}}];
-  return'<div class="grid">'+nxBanner(KU_SHEETS,'Kirim Ulang Produk')+nxColBanner('KirimUlang','Kolom Bukti 1 dan Bukti 2 dipakai untuk menyimpan foto lampiran bukti.')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Daftar pengajuan kirim ulang</h2>'+table('kulist',cols,L,{empty:'Belum ada pengajuan kirim ulang.'})+'</section></div>';
+    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return kuChip(x.status)+(x.resibaru?'<br><small class="dim">Resi: '+esc(x.resibaru)+'</small>':'')+(x.jr?'<br><small class="dim">Jurnal '+esc(x.jr)+'</small>':'')}},
+    {k:'bk',l:'Bukti',ns:1,v:function(x){return lbCount(x)},f:function(x){return lbCell('KirimUlang',x)}},{k:'a',l:'Aksi',v:function(x){return''},f:function(x){var o=x.status==='Diajukan',d=x.status==='Disetujui',ats=kuAtasan();return'<button type="button" class="btn sm" data-ku="cetak|'+esc(x.no)+'">Cetak surat</button>'+(o?'<button type="button" class="btn sm" data-ku="wa|'+esc(x.no)+'">Kabari WA</button>':'')+(o&&ats?'<button type="button" class="btn sm" data-ku="setuju|'+esc(x.no)+'">Setujui</button><button type="button" class="btn sm" data-ku="tolak|'+esc(x.no)+'">Tolak</button>':'')+(d?'<button type="button" class="btn sm primary" data-ku="kirim|'+esc(x.no)+'">Sudah dikirim</button>':'')+'<button type="button" class="btn sm" data-ku="del|'+esc(x.no)+'" aria-label="Hapus">Hapus</button>'}}];
+  return'<div class="grid">'+nxBanner(KU_SHEETS,'Kirim Ulang Produk')+nxColBanner('KirimUlang','Kolom Bukti, Ongkir, Gudang, No Mutasi, dan No Jurnal dipakai untuk foto lampiran dan jurnal otomatis kirim ulang.')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Daftar pengajuan kirim ulang</h2>'+table('kulist',cols,L,{empty:'Belum ada pengajuan kirim ulang.'})+'</section></div>';
 }
 VIEWS.kirimulang=viewKirimUlang;TF.kirimulang='';
 async function onKirimUlang(){
@@ -36,14 +36,15 @@ async function onKirimUlang(){
   if(((f1&&f1.files&&f1.files.length)||(f2&&f2.files&&f2.files.length))&&nxColMissing('KirimUlang'))return fail('kuForm','Kolom bukti belum ada di sheet KirimUlang. Tekan "Tambah kolom otomatis" di bagian atas halaman dulu.');
   try{setMsg('kuForm','Memproses foto bukti…',false);b1=await lbRead('kuF1');b2=await lbRead('kuF2')}catch(e){return fail('kuForm',e.message||'Foto bukti gagal diproses.')}
   var no=nextNo(kuAll(),'no','KU-'+TODAY.getFullYear()+'-',4);
-  commit('kuForm',{appends:[['KirimUlang',[{no:no,tgl:tg,sales:v('kuSales').trim(),customer:v('kuCust').trim(),telp:v('kuTelp').trim(),alamat:v('kuAlamat').trim(),ref:v('kuRef').trim(),resilama:v('kuResi').trim(),kode:v('kuKode'),qty:q,alasan:v('kuAlasan'),biaya:v('kuBiaya'),ket:v('kuKet').trim(),status:'Diajukan',resibaru:'',tglkirim:null,bukti1:b1,bukti2:b2}]]],ok:'Pengajuan '+no+' tersimpan.',after:function(){kuAsk(no)}});
+  commit('kuForm',{appends:[['KirimUlang',[{no:no,tgl:tg,sales:v('kuSales').trim(),customer:v('kuCust').trim(),telp:v('kuTelp').trim(),alamat:v('kuAlamat').trim(),ref:v('kuRef').trim(),resilama:v('kuResi').trim(),kode:v('kuKode'),qty:q,alasan:v('kuAlasan'),biaya:v('kuBiaya'),ket:v('kuKet').trim(),status:'Diajukan',resibaru:'',tglkirim:null,bukti1:b1,bukti2:b2,ongkir:Math.max(0,Math.round(num(v('kuOngkir')))),gudang:'',nomut:'',jr:''}]]],ok:'Pengajuan '+no+' tersimpan.',after:function(){kuAsk(no)}});
 }
 function kuAct(z){
   var a=z.split('|'),k=a[0],o=kuAll().find(function(x){return x.no===a[1]});if(!o||S.busy)return;
   if(k==='cetak')return kuCetak(o.no);
+  if(k==='wa')return waOpen('Manager Operasional',kuWaText(o.no));
+  if(k==='del'&&o.jr)return setMsg('kuForm','Pengajuan '+o.no+' sudah dijurnal ('+o.jr+') dan stok sudah keluar. Batalkan lewat Jurnal Pembalik, jangan dihapus.',true),renderView();
   if(k==='del')return commit('kuForm',{deletes:[{sheet:'KirimUlang',objs:[o]}],ok:'Pengajuan '+o.no+' dihapus.'});
-  if(k==='kirim'){var r=window.prompt('Nomor resi pengiriman ulang (boleh dikosongkan):','');if(r===null)return;
-    return commit('kuForm',{updates:[{sheet:'KirimUlang',obj:o,field:'status',value:'Dikirim ulang'},{sheet:'KirimUlang',obj:o,field:'resibaru',value:String(r).trim()},{sheet:'KirimUlang',obj:o,field:'tglkirim',value:TODAY}],ok:'Pengajuan '+o.no+': Dikirim ulang.'})}
+  if(k==='kirim')return kuKirimAsk(o);
   var st={setuju:'Disetujui',tolak:'Ditolak'}[k];if(!st)return;
   commit('kuForm',{updates:[{sheet:'KirimUlang',obj:o,field:'status',value:st}],ok:'Pengajuan '+o.no+': '+st+'.'});
 }
@@ -112,7 +113,7 @@ async function kuCetak(no){var d;try{d=kuPdf(no)}catch(e){toast('Surat gagal dis
 function kuAsk(no){
   var el=document.getElementById('kuAsk');if(!el){el=document.createElement('div');el.id='kuAsk';el.className='modal';document.body.appendChild(el)}
   el.hidden=false;
-  el.innerHTML='<div class="modal-back" data-ku-ask="tidak"></div><div class="modal-card" role="dialog" aria-modal="true" aria-label="Cetak surat kirim ulang" style="width:min(460px,100%)"><h2>Cetak Surat Pengajuan Kirim Ulang?</h2><p>Pengajuan <b>'+esc(no)+'</b> sudah tersimpan. Surat A5 siap dicetak untuk diotorisasi Accounting dan disetujui Manager Operasional.</p><div class="actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-ku-ask="tidak">TIDAK</button><button type="button" class="btn primary" data-ku-ask="ya" data-no="'+esc(no)+'">YA, cetak</button></div></div>';
+  el.innerHTML='<div class="modal-back" data-ku-ask="tidak"></div><div class="modal-card" role="dialog" aria-modal="true" aria-label="Cetak surat kirim ulang" style="width:min(460px,100%)"><h2>Cetak Surat Pengajuan Kirim Ulang?</h2><p>Pengajuan <b>'+esc(no)+'</b> sudah tersimpan. Surat A5 siap dicetak untuk diotorisasi Accounting dan disetujui Manager Operasional.</p>'+waNotifHtml(kuWaText(no))+'<div class="actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-ku-ask="tidak">TIDAK</button><button type="button" class="btn primary" data-ku-ask="ya" data-no="'+esc(no)+'">YA, cetak</button></div></div>';
   var y=el.querySelector('[data-ku-ask="ya"]');if(y)y.focus();
 }
 function kuAskClose(){var el=document.getElementById('kuAsk');if(el){el.hidden=true;el.innerHTML=''}}
@@ -121,3 +122,39 @@ document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('[data-ku-ask]');if(!a)return;var ya=a.getAttribute('data-ku-ask')==='ya',no=a.getAttribute('data-no');kuAskClose();if(ya&&no)kuCetak(no);
 });
 document.addEventListener('keydown',function(e){var el=document.getElementById('kuAsk');if(e.key==='Escape'&&el&&!el.hidden)kuAskClose()});
+
+/* ---------- Kirim ulang: stok keluar dan jurnal HPP serta ongkir otomatis ---------- */
+function kuKirimAsk(o){
+  var el=document.getElementById('kuKirim');if(!el){el=document.createElement('div');el.id='kuKirim';el.className='modal';document.body.appendChild(el)}
+  var st=kuStok(o.kode),hpp=Math.round((st.hpp||0)*o.qty),prs=o.biaya==='Perusahaan';
+  var acc=cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.kode+' - '+a.nama)+'</option>'}).join('');
+  el.hidden=false;
+  el.innerHTML='<div class="modal-back" data-ku-k="batal"></div><div class="modal-card" role="dialog" aria-modal="true" aria-label="Catat pengiriman ulang" style="width:min(520px,100%)"><h2>Catat pengiriman ulang '+esc(o.no)+'</h2><div class="form-grid" id="kuKForm" data-no="'+esc(o.no)+'">'+
+    inp('kkTgl','Tanggal kirim','type="date" required value="'+iso(TODAY)+'"')+gudInput('kkGud','Gudang asal barang',o.gudang||GUDANG0)+inp('kkResi','No. resi pengiriman ulang','autocomplete="off"','wide')+
+    inp('kkOngkir','Biaya ongkir (Rp)','inputmode="numeric" autocomplete="off" value="'+(o.ongkir||'')+'"')+(prs?sel('kkAkun','Ongkir dibayar dari akun',acc):'')+'</div>'+
+    '<p class="hint" style="margin-top:10px">Otomatis tercatat: stok <b>'+esc(st.nama||o.kode)+'</b> keluar '+nf.format(o.qty)+' (mutasi Pengeluaran), dan jurnal HPP <b>'+rp(hpp)+'</b> (Beban Kerugian Kirim Ulang terhadap Persediaan)'+(prs?', ditambah ongkir (Beban Ongkir Kirim Ulang terhadap akun kas atau bank yang dipilih).':'. Ongkir ditanggung '+esc(o.biaya||'-')+', jadi tidak dijurnal sebagai beban perusahaan.')+'</p>'+
+    '<p class="msg err" id="kuKMsg" style="margin-top:8px"></p><div class="actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-ku-k="batal">Batal</button><button type="button" class="btn primary" data-ku-k="ok">Simpan dan jurnalkan</button></div></div>';
+  var g=document.getElementById('kkResi');if(g)g.focus();
+}
+function kuKClose(){var el=document.getElementById('kuKirim');if(el){el.hidden=true;el.innerHTML=''}}
+function kuKSimpan(){
+  var f=document.getElementById('kuKForm'),msg=document.getElementById('kuKMsg');if(!f||S.busy)return;
+  var o=kuAll().find(function(x){return x.no===f.getAttribute('data-no')});if(!o)return;
+  function err(t){if(msg)msg.textContent=t}
+  if(nxColMissing('KirimUlang'))return err('Kolom jurnal belum ada di sheet KirimUlang. Tutup jendela ini lalu tekan "Tambah kolom otomatis" di bagian atas halaman.');
+  var tgl=pdate(v('kkTgl')),g=v('kkGud').trim(),s=S.data.stok.find(function(x){return x.kode===o.kode});
+  if(!tgl||!g)return err('Isi tanggal kirim dan gudang asal barang.');
+  if(!s)return err('Barang '+o.kode+' tidak ditemukan di data stok.');
+  var have=stokDi(o.kode,g);if(o.qty>have)return err('Stok '+s.nama+' di '+g+' hanya '+nf.format(have)+'. Pilih gudang lain atau catat penerimaan dulu.');
+  var ong=Math.max(0,Math.round(num(v('kkOngkir')))),prs=o.biaya==='Perusahaan',ak=prs?v('kkAkun'):'',hpp=Math.round(o.qty*(s.hpp||0));
+  if(prs&&ong>0&&!ak)return err('Pilih akun kas atau bank untuk membayar ongkir.');
+  var no=docNo('GI'),ket='Kirim ulang '+o.no+' - '+o.customer,lines=[['6710',hpp,0],['1400',0,hpp]];
+  var apps=akunBaruRows(['6710','6410','1400']);
+  apps.push(['Mutasi',[mutObj(no,'Pengeluaran',o.kode,g,-o.qty,'Kirim ulang customer '+o.no+' ('+o.customer+')',tgl)]]);
+  if(prs&&ong>0){lines.push(['6410',ong,0]);lines.push([ak,0,ong]);apps.push(['Kas',[{tgl:tgl,ket:'Ongkir '+ket,jenis:'Keluar',akun:accName(ak),jumlah:ong}]])}
+  var jl=jLines(tgl,ket,lines),jr=jl[0]?jl[0].no:'';if(jl.length)apps.push(['Jurnal',jl]);
+  var U=function(fld,val){return{sheet:'KirimUlang',obj:o,field:fld,value:val}};
+  var resi=v('kkResi').trim();kuKClose();
+  commit('kuForm',{appends:apps,updates:[{sheet:'Stok',obj:s,field:'stok',value:s.stok-o.qty},U('status','Dikirim ulang'),U('resibaru',resi),U('tglkirim',tgl),U('ongkir',ong),U('gudang',g),U('nomut',no),U('jr',jr)],ok:'Pengajuan '+o.no+' dikirim ulang. Stok keluar '+nf.format(o.qty)+' dan jurnal '+jr+' tercatat (HPP '+rp(hpp)+(prs&&ong>0?', ongkir '+rp(ong):'')+').'});
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ku-k]');if(!b)return;if(b.getAttribute('data-ku-k')==='ok')kuKSimpan();else kuKClose()});

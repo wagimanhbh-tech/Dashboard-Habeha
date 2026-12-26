@@ -1,4 +1,92 @@
-pd=t.value===''?null:Math.floor(+t.value)-(+t.dataset.sys);opc.textContent=opd==null?'':(opd>0?'+':'')+nf.format(opd);opc.style.color=opd?'var(--crit,#c0392b)':''}return}
+}$/.test(uid))return fail('userForm','User ID 3-30 karakter: huruf kecil, angka, titik, garis bawah, strip.');
+  if(!userColsOk('userForm'))return;
+  if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid}))return fail('userForm','User ID itu sudah dipakai.');
+  if(!pwOk(p1))return fail('userForm','Sandi minimal 6 karakter.');
+  if(p1!==p2)return fail('userForm','Pengulangan sandi tidak sama.');
+  var ake=v('uMode')==='Lihat'?aksRead($('ueTree')):[];
+  if(ake.length&&!S.demo&&S.idx.Pengguna&&S.idx.Pengguna.aksesEdit===undefined)return fail('userForm','Tambahkan kolom "Akses Edit" di sheet Pengguna (baris 1, di kanan kolom Sandi) lebih dulu agar izin edit per menu bisa disimpan.');
+  var ak=aksRead($('uTree'));
+  if(peran==='Admin')ak.push('pengguna');
+  if(!ak.length)return fail('userForm','Pilih minimal satu menu.');
+  setMsg('userForm','Menyimpan…',false);
+  var hs;try{hs=S.demo?p1:await pwHash(p1)}catch(e){return fail('userForm',shortMsg(e.message))}
+  commit('userForm',{appends:[['Pengguna',[{nama:nama,email:v('uEmail').trim(),uid:'',peran:peran,akses:ak.join(','),mode:v('uMode'),aktif:'Ya',userId:uid,sandi:hs,aksesEdit:ake.join(',')}]]],ok:'Akun '+uid+' dibuat.'});
+}
+async function onPw(){
+  var u=S.data.pengguna[+v('pUser')],p1=$('pPass').value,p2=$('pPass2').value;
+  if(!u)return fail('pwForm','Pilih pengguna.');
+  if(!pwOk(p1))return fail('pwForm','Sandi minimal 6 karakter.');
+  if(p1!==p2)return fail('pwForm','Pengulangan sandi tidak sama.');
+  var nid=u.userId||normUid(v('pUserId'));
+  if(!/^[a-z0-9._-]{3,30}$/.test(nid))return fail('pwForm','Pengguna ini belum punya User ID. Isi User ID (3-30 karakter, huruf kecil/angka).');
+  if(S.data.pengguna.some(function(x){return x!==u&&normUid(x.userId)===normUid(nid)}))return fail('pwForm','User ID itu sudah dipakai.');
+  if(!userColsOk('pwForm'))return;
+  setMsg('pwForm','Menyimpan…',false);
+  var hs;try{hs=S.demo?p1:await pwHash(p1)}catch(e){return fail('pwForm',shortMsg(e.message))}
+  var ups=[{sheet:'Pengguna',obj:u,field:'sandi',value:hs}];
+  if(!u.userId)ups.unshift({sheet:'Pengguna',obj:u,field:'userId',value:nid});
+  commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
+}
+
+var FORMS={kuForm:onKirimUlang,pgForm:onPenggantian,tgForm:onTugasBaru,tgUpdForm:onTugasUpd,rbnForm:onRbn,kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+
+/* ---------- event ---------- */
+window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
+$('connForm').addEventListener('submit',function(e){e.preventDefault();connect($('sheetUrl').value)});
+function onRangeChange(e){
+  var f=$('fFrom').value,t=$('fTo').value;
+  if(!pdate(f)||!pdate(t))return;
+  if(pdate(f)>pdate(t)){if(e.target.id==='fFrom'){t=f;$('fTo').value=t}else{f=t;$('fFrom').value=f}}
+  S.from=f;S.to=t;lsSet('dasbor.from',f);lsSet('dasbor.to',t);S.limit={};renderKpis();renderView();
+}
+$('fFrom').addEventListener('change',onRangeChange);$('fTo').addEventListener('change',onRangeChange);
+$('fCat').addEventListener('change',function(){S.cat=this.value;renderKpis();renderView()});
+var qT=0;$('fQ').addEventListener('input',function(){S.q=this.value;S.limit={};clearTimeout(qT);qT=setTimeout(function(){renderKpis();renderView()},220)});
+document.addEventListener('submit',function(e){
+  var d0=e.target&&e.target.dataset;
+  if(d0&&(d0.gateLogin!==undefined||d0.gateBoot!==undefined||d0.gateConn!==undefined||d0.gateReg!==undefined)){
+    e.preventDefault();
+    if(d0.gateLogin!==undefined)doLogin();else if(d0.gateReg!==undefined)doRegister();else if(d0.gateBoot!==undefined)doBootstrap();else{gmsg('');connect($('gSheet').value)}
+    return;
+  }
+  var id=d0&&d0.form;
+  if(!id||!FORMS[id])return;
+  e.preventDefault();
+  /* Hanya tolak saat ada penyimpanan lain yang sedang berjalan (cegah tercatat ganda). Muat data di latar tidak boleh membuat tombol mati; commit() menunggunya. */
+  if(S.busy&&S._inCommit){setMsg(id,'Sedang menyimpan, mohon tunggu sebentar…',false);return}
+  setMsg(id,'',false);
+  FORMS[id]();
+});
+document.addEventListener('click',function(e){if(!e.target.closest('.tabdd')||e.target.closest('.tabmenu a'))document.querySelectorAll('.tabdd.open').forEach(function(x){x.classList.remove('open');x.firstChild.setAttribute('aria-expanded','false')})});
+document.addEventListener('click',function(e){if(S.notifOpen&&!e.target.closest('#notifWrap')){S.notifOpen=false;renderNotif()}});
+document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='asMaster')S.asMasterOpen=e.target.open},true);
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){e.preventDefault();var b=$('gsBox');if(b&&!b.hidden)gsClose();else if(S.data)gsOpen()}else if(e.key==='Escape'){var b2=$('gsBox');if(b2&&!b2.hidden)gsClose()}});
+document.addEventListener('click',function(e){var b=$('gsBox');if(b&&!b.hidden&&e.target===b)gsClose()});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='rptQ'){rptFilter(t.value);return}
+  if(t.id==='sabRek'){S.sab=t.value;renderView();return}
+  if(t.id&&t.id.indexOf('kal')===0&&kalInput(t))return;
+  if(t.id&&t.id.indexOf('mgt')===0&&mtInput(t))return;
+  if(t.id==='gsQ'){gsRender();return}
+  if(t.id&&t.id.indexOf('rk')===0&&rkInput(t))return;
+  if(t.id&&t.id.indexOf('lj')===0&&ljInput(t))return;
+  if(t.id&&t.id.indexOf('pat')===0&&patInput(t))return;
+  if(t.id&&t.id.indexOf('kasn')===0&&kasnInput(t))return;
+  if(t.id&&t.id.indexOf('al')===0&&/^al(On_|Th_|Wa|Email)/.test(t.id)&&alInput(t))return;
+  if(t.dataset&&t.dataset.fresi!==undefined){S.fpResi=S.fpResi||{};S.fpResi[t.dataset.fresi]=t.value;return}
+  if(t.id==='mpQ'){mpS().q=t.value;renderView();var q0=$('mpQ');if(q0){q0.focus();q0.setSelectionRange(q0.value.length,q0.value.length)}return}
+  if(t.id==='mpFrom'||t.id==='mpTo'){mpS()[t.id==='mpFrom'?'from':'to']=t.value;renderView();return}
+  if(t.closest&&t.closest('#asForm')){asFormSync(t.id);return}
+  if(t.id==='rtScan'){var rv=String(t.value||'').trim().toUpperCase();if(rtPending().some(function(x){return String(x.resi).toUpperCase()===rv}))rtPick(rv);return}
+  if(t.id==='asfSt'||t.id==='asfKat'||t.id==='asfEnt'||t.id==='asfKon'){asS()[{asfSt:'st',asfKat:'kat',asfEnt:'ent',asfKon:'kon'}[t.id]]=t.value;renderView();return}
+  if(t.id==='asYr'){S.asYr=+t.value;renderView();return}
+  if(t.id==='plSeg'){nxS().plSeg=t.value;renderView();return}
+  if(/^edl\d+_/.test(t.id)){edlTot();return}
+  if(t.id==='rPo'){var rl=$('rLines');if(rl)rl.innerHTML=poRecvLines(t.value);return}
+  if(t.id==='rbAkun'){nxS().rbAkun=t.value;renderView();return}
+  if(t.id==='opnGud'){nxS().opG=t.value;renderView();return}
+  if(t.dataset&&t.dataset.opk!==undefined){var opr=t.closest('tr'),opc=opr&&opr.querySelector('.opd');if(opc){var opd=t.value===''?null:Math.floor(+t.value)-(+t.dataset.sys);opc.textContent=opd==null?'':(opd>0?'+':'')+nf.format(opd);opc.style.color=opd?'var(--crit,#c0392b)':''}return}
   if(t.id==='sptYr'){S.sptYr=+t.value;S.msg.sptForm=null;renderView();return}
   if(t.id==='mpaCh'){mpSA().ch=t.value;renderView();return}
   if(t.id==='mpaPay'){mpSA().pay=t.value;renderView();return}

@@ -24,6 +24,6 @@ chk('isi surat',/SURAT PENGAJUAN KIRIM ULANG PRODUK/.test(t)&&/Budi Santoso/.tes
 chk('tanda tangan',/Diajukan oleh/.test(t)&&/Diotorisasi oleh/.test(t)&&/Disetujui oleh/.test(t)&&/Manager Operasional/.test(t));
 await pg.evaluate(()=>document.querySelector('[data-ku^="setuju|"]').click());await pg.waitForTimeout(700);
 chk('status Disetujui',await pg.evaluate(()=>window.__T.S.data.kirimulang[0].status==='Disetujui'));
-await pg.evaluate(()=>document.querySelector('[data-ku^="kirim|"]').click());await pg.waitForTimeout(700);
+await pg.evaluate(()=>document.querySelector('[data-ku^="kirim|"]').click());await pg.waitForTimeout(300);await pg.fill('#kkResi','JNE123456');await pg.evaluate(()=>document.querySelector('[data-ku-k="ok"]').click());await pg.waitForTimeout(900);
 chk('Dikirim ulang + resi',await pg.evaluate(()=>{const x=window.__T.S.data.kirimulang[0];return x.status==='Dikirim ulang'&&x.resibaru==='JNE123456'&&!!x.tglkirim}));
 console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

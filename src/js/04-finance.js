@@ -614,6 +614,7 @@ function notifList(){
     if(od.length)add('pi|'+od.length+'|'+Math.round(sum(od,sisaPiut)),'crit',od.length+' piutang lewat jatuh tempo, total '+rp(sum(od,sisaPiut)),'piutang');
     var hd=D.pembelian.filter(function(b){return sisaHut(b)>0&&late(b)>-8});
     if(hd.length)add('hu|'+hd.length+'|'+Math.round(sum(hd,sisaHut)),'warn',hd.length+' hutang jatuh tempo dalam 7 hari atau terlambat, total '+rp(sum(hd,sisaHut)),'hutang');
+    if(kuAtasan()){var kq=(D.kirimulang||[]).filter(function(x){return x.status==='Diajukan'}).length,pq=(D.penggantian||[]).filter(function(x){return x.status==='Diajukan'}).length;if(kq)add('kua|'+kq,'warn',kq+' pengajuan kirim ulang produk menunggu persetujuan','kirimulang');if(pq)add('pga|'+pq,'warn',pq+' klaim penggantian barang diajukan, menunggu keputusan pabrik','gantibrg')}
     var low=D.stok.filter(function(s){return s.stok<=s.min});
     if(low.length)add('st|'+low.length,'warn',low.length+' barang di bawah stok minimum','stok');
     var ag=agDue(D);
