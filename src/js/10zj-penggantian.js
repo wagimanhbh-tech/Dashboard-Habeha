@@ -12,23 +12,27 @@ function viewPenggantian(){
     inp('pgTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('pgSup','Pemasok atau pabrik',sup||'<option value="">- isi data pemasok dulu -</option>')+
     inp('pgRef','No. faktur atau PO asal','autocomplete="off" placeholder="Contoh: PO-2026-0002"')+sel('pgKode','Barang',brg,'wide')+
     inp('pgQty','Jumlah bermasalah','inputmode="numeric" required')+sel('pgMasalah','Masalah',PG_MASALAH.map(function(m){return'<option>'+m+'</option>'}).join(''))+
-    inp('pgBatch','No. batch atau kode produksi','autocomplete="off"')+inp('pgKet','Keterangan kondisi','autocomplete="off" placeholder="Contoh: 12 botol bocor di dus bagian bawah"','wide'),
-    'Simpan klaim penggantian','Setelah tersimpan, surat penggantian siap dicetak (A5) dan klaim bisa dilacak sampai barang pengganti diterima. Barang bermasalah dikeluarkan dari stok lewat Pengeluaran (alasan Retur ke pemasok), dan barang pengganti dicatat lewat Penerimaan.','s4');
+    inp('pgBatch','No. batch atau kode produksi','autocomplete="off"')+inp('pgKet','Keterangan kondisi','autocomplete="off" placeholder="Contoh: 12 botol bocor di dus bagian bawah"','wide')+lbInputs('pg'),
+    'Simpan klaim penggantian','Lampirkan foto bukti barang salah isi atau bocor bila ada (foto otomatis diperkecil). Setelah tersimpan, surat penggantian siap dicetak (A5) dan klaim bisa dilacak sampai barang pengganti diterima. Barang bermasalah dikeluarkan dari stok lewat Pengeluaran (alasan Retur ke pemasok), dan barang pengganti dicatat lewat Penerimaan.','s4');
   var cols=[{k:'n',l:'No',v:function(x){return x.no},f:function(x){return'<b>'+esc(x.no)+'</b>'}},{k:'t',l:'Tanggal',v:function(x){return+x.tgl},f:function(x){return esc(fd(x.tgl))}},{k:'p',l:'Pemasok',v:function(x){return x.pemasok},f:function(x){return esc(x.pemasok)+(x.ref?'<br><small class="dim">'+esc(x.ref)+'</small>':'')}},
     {k:'b',l:'Barang',v:function(x){return pgStok(x.kode).nama},f:function(x){return esc(pgStok(x.kode).nama)+'<br><small class="dim">'+esc(x.kode)+(x.batch?' · batch '+esc(x.batch):'')+'</small>'}},{k:'q',l:'Jumlah',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},{k:'m',l:'Masalah',v:function(x){return x.masalah},f:function(x){return esc(x.masalah)}},
+    {k:'bk',l:'Bukti',ns:1,v:function(x){return lbCount(x)},f:function(x){return lbCell('Penggantian',x)}},
     {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return pgChip(x.status)+(x.tglganti?'<br><small class="dim">'+esc(fd(x.tglganti))+'</small>':'')}},
     {k:'a',l:'Aksi',v:function(x){return''},f:function(x){var o=x.status==='Diajukan'||x.status==='Disetujui pabrik';return'<button type="button" class="btn sm" data-pg="cetak|'+esc(x.no)+'">Cetak surat</button>'+(o?(x.status==='Diajukan'?'<button type="button" class="btn sm" data-pg="setuju|'+esc(x.no)+'">Disetujui</button>':'')+'<button type="button" class="btn sm primary" data-pg="terima|'+esc(x.no)+'">Pengganti diterima</button><button type="button" class="btn sm" data-pg="tolak|'+esc(x.no)+'">Ditolak</button>':'')+'<button type="button" class="btn sm" data-pg="del|'+esc(x.no)+'" aria-label="Hapus">Hapus</button>'}}];
-  return'<div class="grid">'+nxBanner(PG_SHEETS,'Penggantian')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Daftar klaim penggantian</h2>'+table('pglist',cols,L,{empty:'Belum ada klaim penggantian.'})+'</section></div>';
+  return'<div class="grid">'+nxBanner(PG_SHEETS,'Penggantian')+nxColBanner('Penggantian','Kolom Bukti 1 dan Bukti 2 dipakai untuk menyimpan foto lampiran bukti.')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Daftar klaim penggantian</h2>'+table('pglist',cols,L,{empty:'Belum ada klaim penggantian.'})+'</section></div>';
 }
 VIEWS.gantibrg=viewPenggantian;TF.gantibrg='';
-function onPenggantian(){
+async function onPenggantian(){
   if(!mkReady('pgForm',PG_SHEETS))return;
   var q=num(v('pgQty')),tg=pdate(v('pgTgl')),sup=v('pgSup');
   if(!tg||!(q>0))return fail('pgForm','Isi tanggal dan jumlah barang yang bermasalah.');
   if(!sup)return fail('pgForm','Pilih pemasok atau pabrik. Tambahkan dulu di data Pemasok bila belum ada.');
   if(!v('pgKode'))return fail('pgForm','Pilih barangnya.');
+  var f1=document.getElementById('pgF1'),f2=document.getElementById('pgF2'),b1='',b2='';
+  if(((f1&&f1.files&&f1.files.length)||(f2&&f2.files&&f2.files.length))&&nxColMissing('Penggantian'))return fail('pgForm','Kolom bukti belum ada di sheet Penggantian. Tekan "Tambah kolom otomatis" di bagian atas halaman dulu.');
+  try{setMsg('pgForm','Memproses foto bukti…',false);b1=await lbRead('pgF1');b2=await lbRead('pgF2')}catch(e){return fail('pgForm',e.message||'Foto bukti gagal diproses.')}
   var no=nextNo(pgAll(),'no','PG-'+TODAY.getFullYear()+'-',4);
-  commit('pgForm',{appends:[['Penggantian',[{no:no,tgl:tg,pemasok:sup,ref:v('pgRef').trim(),kode:v('pgKode'),qty:q,masalah:v('pgMasalah'),batch:v('pgBatch').trim(),ket:v('pgKet').trim(),status:'Diajukan',tglganti:null,noterima:''}]]],ok:'Klaim '+no+' tersimpan.',after:function(){pgAsk(no)}});
+  commit('pgForm',{appends:[['Penggantian',[{no:no,tgl:tg,pemasok:sup,ref:v('pgRef').trim(),kode:v('pgKode'),qty:q,masalah:v('pgMasalah'),batch:v('pgBatch').trim(),ket:v('pgKet').trim(),status:'Diajukan',tglganti:null,noterima:'',bukti1:b1,bukti2:b2}]]],ok:'Klaim '+no+' tersimpan.',after:function(){pgAsk(no)}});
 }
 function pgAct(z){
   var a=z.split('|'),k=a[0],o=pgAll().find(function(x){return x.no===a[1]});if(!o||S.busy)return;
@@ -62,6 +66,7 @@ function pgPdf(no){
   pdf.text(cNo+12,y+14,'1',{size:8.5,color:INK,align:'c'});pdf.text(cKd+2,y+14,o.kode,{size:7.5,color:GRAY,maxW:64});nl.forEach(function(l,k){pdf.text(cNm,y+(nl.length>1?11:14)+k*10,l,{size:8.5,bold:true,color:INK})});
   pdf.text(cBt,y+14,o.batch||'-',{size:8,color:INK,maxW:84});pdf.text(cJm,y+14,nf.format(o.qty),{size:10,bold:true,color:INK,align:'r'});box(M,y-19,CW,h+19,LINE);y+=h+14;
   if(o.ket){pdf.text(M,y,'Keterangan: ',{size:8.5,bold:true,color:INK});var kk=wrapText(o.ket,CW-52,8.5,false).slice(0,2);kk.forEach(function(l,i){pdf.text(M+52,y+i*10,l,{size:8.5,color:INK})});y+=kk.length*10+4}
+  if(lbCount(o)){pdf.text(M,y,'Lampiran: '+lbCount(o)+' foto bukti tersimpan di sistem (menu Penggantian Barang > Lihat bukti).',{size:8,color:GRAY,maxW:CW});y+=12}
   y+=4;para('Mohon kiranya barang tersebut dapat diganti dengan barang baru yang sesuai pesanan. Barang yang bermasalah dapat kami serahkan kembali atau diambil oleh pihak Bapak/Ibu, dan bukti foto kondisi barang kami lampirkan bila diperlukan. Atas perhatian dan kerja sama Bapak/Ibu kami ucapkan terima kasih.',CW,9,2);
   var sy=H-136,bw=CW/3,P=[['Dibuat oleh','Warehouse',(S.auth&&S.auth.name)||''],['Diotorisasi oleh','Accounting',sgNama('Staf Accounting')],['Disetujui oleh','Manager Operasional',sgNama('Manager Operasional')]];
   pdf.text(M,sy-20,'Hormat kami,',{size:8.5,color:GRAY});box(M,sy-12,CW,120,LINE);

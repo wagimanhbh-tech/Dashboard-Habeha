@@ -402,3 +402,11 @@ Di **Fulfillment > Kirim Ulang Produk**, sales atau penjual mengajukan kirim ula
 ## Kalkulator Bisnis: pengaturan per bulan
 
 Di **Kalkulator Bisnis** (Batas Aman Anggaran) ada bagian **Pengaturan per bulan**. Pilih bulan lewat kotak bulan atau tombol Bulan lalu dan Bulan depan. Tiap bulan menyimpan sendiri nama skenario, target penjualan, persentase pos, dan realisasi, dengan kunci pengaturan `kal.bisnis.YYYY-MM`. Penjualan aktual dan tombol "Tarik realisasi dari jurnal" memakai bulan yang dipilih. Tombol **Salin dari bulan lalu** menyalin target dan persentase pos dari bulan sebelumnya (realisasi dikosongkan). Bulan yang belum pernah disimpan memakai pengaturan lama sebagai bahan awal. Daftar bulan tersimpan tampil sebagai tombol cepat. Tekan Simpan sebelum pindah bulan.
+
+## Tampilan ringkas per nomor dokumen
+
+Tabel yang tadinya satu baris per barang (PO, Penerimaan, Barang Keluar, Transfer, Penyesuaian, dan Penjualan) sekarang satu baris per nomor dokumen. Baris menampilkan jumlah barang, total qty, nilai, dan status gabungan. **Klik nomor dokumen** (PO, GR/GI, atau faktur) untuk membuka jendela rincian barang, lengkap dengan tombol Ubah dan Cetak. Tekan Esc atau tanda X untuk menutup.
+
+## Lampiran foto bukti
+
+Form **Kirim Ulang Produk** dan **Penggantian Barang** punya dua kolom foto bukti (opsional): foto paket rusak atau bocor, tangkapan layar status ekspedisi, atau resi. Foto otomatis diperkecil menjadi JPEG kecil (di bawah batas 50.000 karakter per sel Google Sheets) dan tersimpan di kolom Bukti 1 dan Bukti 2. Di daftar, tombol **Lihat bukti** membuka foto. Surat cetak mencantumkan jumlah lampiran. Pengguna lama menekan "Tambah kolom otomatis" sekali agar kolom bukti dibuat.

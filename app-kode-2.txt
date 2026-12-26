@@ -1,4 +1,6 @@
-);el.hidden=false;pos(e)}
+eover',function(e){
+      var t=e.target.closest?e.target.closest('[data-tip]'):null,el=get();
+      if(!t){el.hidden=true}else{el.textContent=t.getAttribute('data-tip');el.hidden=false;pos(e)}
       var d=e.target.closest?e.target.closest('.xdn [data-i]'):null;
       document.querySelectorAll('.xdn.hi').forEach(function(x){x.classList.remove('hi');x.querySelectorAll('.on').forEach(function(y){y.classList.remove('on')})});
       if(d){var w=d.closest('.xdn');w.classList.add('hi');w.querySelectorAll('[data-i="'+d.getAttribute('data-i')+'"]').forEach(function(y){y.classList.add('on')})}
@@ -1506,20 +1508,20 @@ function mutCols(){
 }
 function mutIn(jenis){var r=range(),gf=S.fx.gudang&&['terima','keluar','transfer','opname'].indexOf(S.tab)>=0?S.fx.gudang:'';return S.data.mutasi.filter(function(x){return(!jenis||jenis.indexOf(x.jenis)>=0)&&inR(x.tgl,r)&&(!gf||x.gudang===gf)&&qmatch(x.no,x.kode,brgName(x.kode),x.gudang,x.ket)})}
 function mutCard(tbl,jenis,title){
-  var rows=mutIn(jenis),tot=sum(rows,function(x){return x.qty}),cols=mutCols();
-  if(jenis.length===1&&(jenis[0]==='Penerimaan'||jenis[0]==='Pengeluaran'))cols=cols.concat([{k:'cetak',l:'Surat A5',nosort:1,v:function(x){return x.no},f:function(x){return'<button type="button" class="btn sm" data-sg-cetak="'+esc(x.no)+'">Cetak</button>'}}]);
-  return'<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> dokumen</span><span>Total qty <b>'+(tot>0?'+':'')+nf.format(tot)+'</b></span><span>'+periodName()+'</span></div>'+table(tbl,cols,rows,{empty:title})+'</section>';
+  var rows=mutIn(jenis),tot=sum(rows,function(x){return x.qty}),grp=dgGroup(rows,'no'),ex=[];
+  if(jenis.length===1&&(jenis[0]==='Penerimaan'||jenis[0]==='Pengeluaran'))ex=[{k:'cetak',l:'Surat A5',nosort:1,v:function(g){return g.first.no},f:function(g){return'<button type="button" class="btn sm" data-sg-cetak="'+esc(g.first.no)+'">Cetak</button>'}}];
+  return'<section class="card s12"><div class="sumline"><span><b>'+grp.length+'</b> dokumen ('+rows.length+' baris barang)</span><span>Total qty <b>'+(tot>0?'+':'')+nf.format(tot)+'</b></span><span>'+periodName()+'</span></div>'+table(tbl,mutGroupCols(ex),grp,{empty:title})+'</section>';
 }
 function viewGudang(){
   var G=gudangList(S.data),by=stokByGudang(S.data),hp=hppMap(),r=range();
   var nilai=sum(S.data.stok,function(s){return s.stok*s.hpp}),low=reorderList(S.data),mt=S.data.mutasi.filter(function(x){return inR(x.tgl,r)});
   var gv=G.map(function(g,i){return{l:g,v:Math.max(0,sum(S.data.stok,function(s){return((by[s.kode]&&by[s.kode][g])||0)*s.hpp})),c:'var(--c'+(i%3+1)+')'}});
   gv.forEach(function(x){x.t=rpShort(x.v)});
-  var recent=S.data.mutasi.slice().sort(function(a,b){return b.tgl-a.tgl}).slice(0,8);
+  var recent=dgGroup(S.data.mutasi.slice().sort(function(a,b){return b.tgl-a.tgl}),'no').slice(0,8);
   var kp='<div class="kpis">'+kpi('Jenis barang',String(S.data.stok.length),'<span>'+G.length+' gudang</span>')+kpi('Nilai persediaan',rpShort(nilai),dlBtns('stokgudang'))+kpi('Perlu dipesan',String(low.length),'<span>Stok sama dengan atau di bawah minimum</span>',low.length>0)+kpi('Mutasi',String(mt.length),'<span>'+periodName()+'</span>')+'</div>';
   return'<div class="grid"><div class="s12">'+kp+'</div><section class="card s6"><h2>Nilai persediaan per gudang</h2>'+hbars(gv,{empty:'Belum ada data stok.'})+'</section>'+
     '<section class="card s6"><h2>Perlu dipesan</h2>'+(low.length?hbars(low.slice(0,6).map(function(e){return{l:e.s.nama,v:e.s.min?e.s.stok/e.s.min*100:0,t:nf.format(e.s.stok)+' / min '+nf.format(e.s.min),c:'var(--warn)'}})):'<p class="empty">Semua barang di atas stok minimum.</p>')+'</section>'+
-    '<section class="card s12"><div class="cardhead ctl"><h2>Mutasi terakhir</h2>'+dlBtns('mutasi')+'</div>'+table('mutRecent',mutCols().slice(0,7),recent,{nosort:true,empty:'Belum ada mutasi barang.'})+'</section></div>';
+    '<section class="card s12"><div class="cardhead ctl"><h2>Mutasi terakhir</h2>'+dlBtns('mutasi')+'</div>'+table('mutRecent',mutGroupCols().slice(0,7),recent,{nosort:true,empty:'Belum ada mutasi barang.'})+'</section></div>';
 }
 function viewStokGudang(){
   var G=gudangList(S.data),by=stokByGudang(S.data);
@@ -2016,8 +2018,8 @@ function viewBeli(){
     kpi('Hutang terlambat',rpShort(sum(late,sisaHut)),'<span>'+late.length+' faktur</span>',late.length>0)+kpi('Pemasok',String(supNames().length),dlBtns('pemasok'))+'</div>';
   var lt=S.data.po.filter(poLate);
   return'<div class="grid"><div class="s12">'+kp+'</div><section class="card s6"><h2>Pembelian per pemasok</h2>'+hbars(top,{empty:'Belum ada pembelian pada periode ini.'})+'</section>'+
-    '<section class="card s6"><h2>PO belum diterima lewat tanggal kirim</h2>'+(lt.length?table('poLate',poCols().slice(1,5).concat([poCols()[8],poCols()[10]]),lt,{nosort:true}):'<p class="empty">Tidak ada PO yang terlambat.</p>')+'</section>'+
-    '<section class="card s12"><div class="cardhead ctl"><h2>Purchase order terbaru</h2>'+dlBtns('po')+'</div>'+table('poRecent',poCols(),S.data.po.slice().sort(function(a,b){return b.tgl-a.tgl}).slice(0,8),{nosort:true,empty:'Belum ada purchase order.'})+'</section></div>';
+    '<section class="card s6"><h2>PO belum diterima lewat tanggal kirim</h2>'+(lt.length?table('poLate',[poGroupCols()[1],poGroupCols()[2],poGroupCols()[3],poGroupCols()[7],poGroupCols()[8]],poGroups(lt),{nosort:true}):'<p class="empty">Tidak ada PO yang terlambat.</p>')+'</section>'+
+    '<section class="card s12"><div class="cardhead ctl"><h2>Purchase order terbaru</h2>'+dlBtns('po')+'</div>'+table('poRecent',poGroupCols(),poGroups(S.data.po.slice().sort(function(a,b){return b.tgl-a.tgl})).slice(0,8),{nosort:true,empty:'Belum ada purchase order.'})+'</section></div>';
 }
 function viewPo(){
   var pre=S.poPre||{},k0=pre.kode||'',s0=S.data.stok.find(function(s){return s.kode===k0});
@@ -2027,7 +2029,7 @@ function viewPo(){
     poLinesHtml(k0,pre.qty,pre.lines),
     'Simpan','Beberapa barang dari pemasok yang sama otomatis masuk dalam satu lembar PO (satu nomor PO): tekan Tambah barang. Barang yang sama dua kali digabung jumlahnya. Harga satuan yang dikosongkan memakai harga pokok. Status awal Dipesan. Barang yang datang dicatat di menu Penerimaan dan Faktur, dan membatalkan PO lewat tombol Ubah.','s12');
   var rows=poIn();
-  return'<div class="grid">'+form+'<section class="card s12"><div class="sumline"><span><b>'+poCount(rows)+'</b> PO ('+rows.length+' baris barang)</span><span>Nilai <b>'+rp(sum(rows.filter(function(p){return p.status!=='Dibatalkan'}),function(p){return p.qty*p.harga}))+'</b></span><span>'+periodName()+'</span></div>'+table('po',poCols().concat([{k:'cetak',l:'',ns:1,v:function(){return 0},f:function(x){return'<button type="button" class="btn sm" data-act="po-print" data-no="'+esc(x.no)+'">Cetak PO</button>'}}]),rows.slice().sort(function(a,b){return a.no<b.no?1:a.no>b.no?-1:0}),{empty:'Belum ada PO pada periode ini.',nosort:true})+'</section></div>';
+  return'<div class="grid">'+form+'<section class="card s12"><div class="sumline"><span><b>'+poCount(rows)+'</b> PO ('+rows.length+' baris barang)</span><span>Nilai <b>'+rp(sum(rows.filter(function(p){return p.status!=='Dibatalkan'}),function(p){return p.qty*p.harga}))+'</b></span><span>'+periodName()+'</span></div>'+table('po',poGroupCols().concat([{k:'cetak',l:'',ns:1,v:function(){return 0},f:function(g){return'<button type="button" class="btn sm" data-act="po-print" data-no="'+esc(g.first.no)+'">Cetak PO</button>'}}]),poGroups(rows.slice().sort(function(a,b){return a.no<b.no?1:a.no>b.no?-1:0})),{empty:'Belum ada PO pada periode ini.',nosort:true})+'</section></div>';
 }
 function poRecvLines(no){
   var L=S.data.po.filter(function(p){return p.no===no&&poOpen(p)});
@@ -2048,7 +2050,7 @@ function viewTerimaPo(){
   var f2=formCard('poInvForm','Buat faktur pembelian dari PO',
     sel('iPo','PO yang sudah diterima',io||'<option value="">Tidak ada PO yang belum difakturkan</option>','wide')+inp('iFp','No faktur pajak','autocomplete="off" placeholder="Opsional"','wide'),
     'Simpan','Satu faktur untuk semua barang PO yang sudah diterima dan belum difakturkan. Nilai faktur sebesar jumlah diterima dikali harga PO, ditambah PPN. Mencatat pembelian, hutang usaha, jurnal (menutup akun 2150), dan menandai PO sudah difakturkan. PO yang baru diterima sebagian ditutup: sisa pesanan dibatalkan. Jatuh tempo mengikuti termin pemasok.','s6');
-  return'<div class="grid">'+f1+f2+'<section class="card s12"><div class="sumline"><span><b>'+poCount(open)+'</b> PO terbuka ('+open.length+' baris barang)</span><span>Sisa nilai <b>'+rp(sum(open,function(p){return poSisa(p)*p.harga}))+'</b></span><span><b>'+io0.length+'</b> PO belum difakturkan</span></div>'+table('poOpen',poCols(),open.concat(inv.filter(function(p){return open.indexOf(p)<0})),{empty:'Tidak ada PO terbuka.'})+'</section></div>';
+  return'<div class="grid">'+f1+f2+'<section class="card s12"><div class="sumline"><span><b>'+poCount(open)+'</b> PO terbuka ('+open.length+' baris barang)</span><span>Sisa nilai <b>'+rp(sum(open,function(p){return poSisa(p)*p.harga}))+'</b></span><span><b>'+io0.length+'</b> PO belum difakturkan</span></div>'+table('poOpen',poGroupCols(),poGroups(open.concat(inv.filter(function(p){return open.indexOf(p)<0}))),{empty:'Tidak ada PO terbuka.'})+'</section></div>';
 }
 function viewPemasok(){
   var rows=S.data.pemasok.filter(function(s){return qmatch(s.kode,s.nama,s.kontak,s.email)});
@@ -5267,6 +5269,4 @@ function lkRekom(R){
 
 /* ---------- primitif slide ---------- */
 function lkSlide(bg){return{bg:bg||LK.white,it:[]}}
-function lkRect(s,x,y,w,h,fill,o){o=o||{};if(o.r){s.it.push({t:'poly',pts:lkRR(x,y,w,h,o.r),fill:fill,stroke:o.stroke,sw:o.sw||.75})}else s.it.push({t:'rect',x:x,y:y,w:w,h:h,fill:fill,stroke:o.stroke,sw:o.sw||.75})}
-function lkRR(x,y,w,h,r){var p=[],k,n=6;r=Math.min(r,w/2,h/2);
-  [[x+w-r,y+r,-90],[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,
+functi

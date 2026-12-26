@@ -1,4 +1,182 @@
-'){var Ik=kimSt();Ik.rows=null;Ik.plan=null;Ik.file='';Ik.msg='';renderView()}
+'fAkunL');if(fl)fl.hidden=v('fMetode')!=='lunas';codToggle();calcSale()}
+    if(t.id==='fProd'||t.id==='fQty')stokWarn();
+    if(t.id==='fProd'){var pp=S.data.stok.find(function(x){return x.kode===t.value});if(pp&&$('fHarga'))$('fHarga').value=pp.hjual}
+    if(t.id==='fPel'){var lp=S.data.penjualan.filter(function(x){return x.pelanggan===t.value&&(x.hp||x.alamat)}).sort(function(a,b){return b.tgl-a.tgl})[0];if(lp)[['fHp','hp'],['fProv','prov'],['fKota','kota'],['fKec','kec'],['fPos','kodepos'],['fAlamat','alamat']].forEach(function(z){var e=$(z[0]);if(e&&!e.value&&lp[z[1]])e.value=lp[z[1]]})}
+    calcSale();
+  }
+  if(t.closest&&t.closest('#poLines'))updatePoTot();
+  if(t.closest&&t.closest('#paLines'))updatePaTot();
+  if(t.classList&&t.classList.contains('pck'))updatePaSel();
+  if(t.closest&&t.closest('#opnameForm'))calcOp();
+  if(t.dataset&&t.dataset.jf){S.jf[t.dataset.jf]=t.value}
+  if(t.dataset&&t.dataset.jl){
+    var p=t.dataset.jl.split('|'),l=S.jf.lines[+p[0]];if(!l)return;
+    l[p[1]]=t.value;
+    var td=0,tk=0;S.jf.lines.forEach(function(x){td+=num(x.debit);tk+=num(x.kredit)});
+    var ok=Math.abs(td-tk)<0.5&&td>0;
+    if($('jTd')){$('jTd').textContent=rp(td);$('jTk').textContent=rp(tk);$('jOk').innerHTML=ok?chip('Seimbang','ok'):chip(td||tk?'Selisih '+rp(td-tk):'Belum diisi',td||tk?'crit':'')}
+  }
+  if(t.id==='rptBuat'){saveSettings('',{signBuat:t.value})}
+  if(t.id==='rptMgr'){saveSettings('',{signMgr:t.value})}
+  if(t.id==='rptGm'){saveSettings('',{signGm:t.value})}
+  if(t.id==='rptCo'){saveSettings('',{perusahaan:t.value});var ph=$('phName');if(ph)ph.textContent=t.value}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='kalBln'){kalGoto(t.value);return}
+  if(t.id&&t.id.indexOf('isl')===0&&islChange(t))return;
+  if(t.id==='impFiles'){onImpFiles(t.files);return}
+  if(t.id==='mpFile'){var fl=t.files;mpReadFiles(fl,t.dataset.kind);return}
+  if(t.id==='nnFile'){nxFile('nn',t.files&&t.files[0]);return}
+  if(t.id==='rcFile'){nxFile('rc',t.files&&t.files[0]);return}
+  if(t.id==='rbFile'){nxFile('rb',t.files&&t.files[0]);return}
+  if(t.id==='soFile'){nxFile('so',t.files&&t.files[0]);return}
+  if(t.id==='asImpFile'){asImpFile(t.files&&t.files[0]);return}
+  if(t.id==='sLogo'){onLogoFile(t.files&&t.files[0]);t.value='';return}
+  if(t.id==='impPost'){impOpt().post=t.checked;renderView();return}
+  if(t.id==='impAkun'){impOpt().akun=t.value;renderView();return}
+  if(t.id==='rptKind'){S.rpt=t.value;renderView();return}
+  if(t.id==='mxSet'){S.mxSet=t.value;return}
+  if(t.id==='bktYm'){S.bktYm=t.value||buktiYm();renderView();return}
+  if(t.id==='bktRek'){S.bktRek=t.value;renderView();return}
+  if(t.id==='bktJ'){S.bktJ=t.value;renderView();return}
+  if((t.id==='kimFile'||t.id==='kimMode')&&kimChange(t))return;
+  if(t.id==='kyFSt'){kS().st=t.value;renderView();return}
+  if(t.id==='kyFDept'){kS().dept=t.value;renderView();return}
+  if(t.id==='gkPen'||t.id==='gqPem'){kryAutoDiv(t)}
+  if(t.id==='tbYear'){S.tbYear=+t.value;S.tbConfirm='';renderView();return}
+  if(t.id==='bkFile'){onPickBackup(t.files&&t.files[0]);return}
+  if(t.id==='bkUser'){bkState().withUser=t.checked;return}
+  if(t.id==='bkRAuto'){bkState().restoreAuto=t.checked;return}
+  if(t.id==='rsAuto'){bkState().auto=t.checked;return}
+  if(t.id.indexOf('rsG_')===0){bkState().rs[t.id.slice(4)]=t.checked;return}
+  if(t.id.indexOf('bkIt_')===0){var bi=bkState().items;if(bi)bi[+t.id.slice(5)].on=t.checked;return}
+  if(t.id.indexOf('xjAg_')===0){var xa=xjState();xa.ag[t.dataset.n]=t.checked;renderView();return}
+  if(t.id==='acxFmt'||t.id==='acxFrom'||t.id==='acxTo'){var as=acxState();as[t.id==='acxFmt'?'fmt':t.id==='acxFrom'?'from':'to']=t.value;renderView();return}
+  if(t.id==='xjFrom'||t.id==='xjTo'){var xs=xjState();xs[t.id==='xjFrom'?'from':'to']=t.value;renderView();return}
+  if(t.id==='xjAll'){var xb=xjState();xjNames().forEach(function(n){xb.ag[n]=t.checked});renderView();return}
+  if(t.id.indexOf('fx_')===0){S.fx[t.id.slice(3)]=t.value;S.limit={};renderKpis();renderView();return}
+  if(t.id==='pkSt'){S.pkSt=t.value;S.limit={};renderView();return}
+  if(t.id==='pkSel'){S.pkResi=t.value;renderView();return}
+  if(t.id==='rekapGran'){S.rekapGran=t.value;S.limit={};renderView();return}
+  if(t.id==='bFak'){var op=t.options[t.selectedIndex],pe=$('bPel');if(pe&&op&&op.dataset.pel)pe.value=op.dataset.pel;return}
+  if(t.id==='rptAkun'){S.rptAkun=t.value;renderView();return}
+  if(t.id==='uPeran'){presetFill();return}
+  if(t.id==='uMode'){uEditToggle();return}
+  if(t.id==='apRole'){S.role=t.value;lsSet('dasbor.role',t.value);renderView();return}
+  if(t.id==='kKode'){S.kartuKode=t.value;renderView();return}
+  if(t.id==='kGud'){S.kartuGud=t.value;renderView();return}
+  if(t.closest&&t.closest('#opnameForm')){calcOp()}
+  if(t.id==='glAkun'){S.glAkun=t.value;renderView();return}
+  if(t.id==='kbRek'){S.kbRek=t.value;renderView();return}
+  if(t.id==='pjJ'){S.pjkJournal=t.checked;return}
+  if(t.dataset&&t.dataset.done!==undefined){S.done[t.dataset.done]=t.checked?1:0;if(!t.checked)delete S.done[t.dataset.done];lsSet('dasbor.done',JSON.stringify(S.done));renderView();return}
+  if(t.dataset&&t.dataset.tax){
+    var k=t.dataset.tax,val=k==='dpp'?parseFrac(t.value):num(t.value);
+    if(isFinite(val)&&val>0&&(k!=='dpp'||val<=1.5)){S.tax[k]=val;lsSet('dasbor.tax',JSON.stringify(S.tax));var tm={};tm['tax.'+k]=val;saveSettings('',tm)}
+    renderKpis();renderView();return;
+  }
+  if(t.dataset&&t.dataset.jl&&t.tagName==='SELECT'){var p=t.dataset.jl.split('|');if(S.jf.lines[+p[0]])S.jf.lines[+p[0]][p[1]]=t.value}
+});
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-period],[data-cat],[data-sort],[data-more],[data-act],[data-dl],[data-mdx],[data-xj],[data-bk],[data-tb],[data-pj],[data-fp],[data-edit],[data-print],[data-ag],[data-ap],[data-apform],[data-pa]');
+  if(!t)return;
+  var ds=t.dataset;
+  if(ds.period){if(ds.period==='kustom'&&(!S.from||!S.to)){var r0=range();S.from=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),1));S.to=iso(TODAY)}S.period=ds.period;renderNav();renderKpis();renderView();return}
+  if(ds.cat){S.cat=S.cat===ds.cat?'':ds.cat;$('fCat').value=S.cat;renderKpis();renderView();return}
+  if(ds.sort){var p=ds.sort.split('|'),st=S.sort[p[0]]||(S.sort[p[0]]={k:p[1],d:-1});if(st.k===p[1])st.d=-st.d;else{st.k=p[1];st.d=1}renderView();return}
+  if(ds.more){S.limit[ds.more]=(S.limit[ds.more]||50)+50;renderView();return}
+  if(ds.pa){var pz=ds.pa.split('|');paAct(pz[0],pz[1]);return}
+  if(ds.ap){var az=ds.ap.split('|');apAct(az[0],az[1]);return}
+  if(ds.apform){var aa=S.data.persetujuan.find(function(x){return x.no===ds.apform}),ix=aa?S.data[keyOf(aa.dok)].findIndex(function(o){return docRef(aa.dok,o,0)===aa.ref||(/^Baris /.test(aa.ref))}):-1;if(aa&&ix>=0){var ob=S.data[keyOf(aa.dok)].find(function(o,i){return docRef(aa.dok,o,i)===aa.ref});if(ob)printForm(aa.dok,S.data[keyOf(aa.dok)].indexOf(ob));else toast('Dokumen sumber tidak ditemukan.',true)}else toast('Dokumen sumber tidak ditemukan.',true);return}
+  if(ds.ag){agAct(ds.ag);return}
+  if(ds.print){var fz=ds.print.split('|');printForm(fz[0],+fz[1]);return}
+  if(ds.edit){var ez=ds.edit.split('|');openEditor(ez[0],+ez[1]);return}
+  if(ds.fp){S.fpMode=ds.fp;renderView();return}
+  if(ds.dl){var q=ds.dl.split('|');downloadReport(q[1],q[0]);return}
+  if(ds.bk){var bkv=ds.bk;if(bkv==='backup')onBackup();else if(bkv==='restore')onRestore();else if(bkv==='reset')onReset();return}
+  if(ds.tb){var tq=ds.tb.split('|');onTb(tq[0],tq[1]);return}
+  if(ds.mdx){var qx=ds.mdx.split('|');exportMaster(qx[0],qx[1]);return}
+  if(ds.xj){exportJual(ds.xj);return}
+  if(ds.pj){var z=ds.pj.split('|');if(!S.busy)onPjAct(z[0],+z[1]);return}
+  var a=ds.act;
+  if(a==='mp-detail'){mpDetailOpen(t.dataset.ch,t.dataset.no)}
+  else if(a==='mpd-close'){mpDetailClose()}
+  else if(a==='mpd-del'){if(!canDelete())return delDenied();S.mpd.conf=true;mpDetailRender()}
+  else if(a==='mpd-del-no'){S.mpd.conf=false;mpDetailRender()}
+  else if(a==='mpd-del-yes'){mpDetailDelete()}
+  else if(a==='ed-close'){closeEditor()}
+  else if(a==='edl-add'){edlSync();S.ed.L.push({o:null,v:{akun:'',debit:'',kredit:''}});renderEditor();var ne=$('edl'+(S.ed.L.length-1)+'_akun');if(ne)ne.focus()}
+  else if(a==='edl-del'){edlSync();var li=+t.dataset.i,ll=S.ed.L[li];if(ll){if(ll.o)ll.del=true;else S.ed.L.splice(li,1);renderEditor()}}
+  else if(a==='tabdd'){var dd=t.closest('.tabdd'),was=dd.classList.contains('open');document.querySelectorAll('.tabdd.open').forEach(function(x){x.classList.remove('open');x.firstChild.setAttribute('aria-expanded','false')});if(!was){dd.classList.add('open');t.setAttribute('aria-expanded','true')}}
+  else if(a==='kal-add'){var kk=kalState();kk.pos.push({nama:'Pos baru',pct:0,real:0,auto:''});renderView()}
+  else if(a==='kal-del'){var k2=kalState();k2.pos.splice(+t.dataset.i,1);renderView()}
+  else if(a==='kal-basis'){kalState().basis=t.dataset.b;renderView()}
+  else if(a==='kal-same'){var k3=kalCalc();k3.rows.forEach(function(r){r.p.real=Math.round(r.lim)});renderView()}
+  else if(a==='kal-pull'){kalPull()}
+  else if(a==='kal-bln'){kalGoto(t.dataset.b)}
+  else if(a==='kal-salin'){kalSalin()}
+  else if(a==='kal-reset'){S.kal=kalDefault();S.kal.nama+=' '+mtLabel(kalBulan());setMsg('kalForm','Dikembalikan ke nilai bawaan. Tekan Simpan skenario untuk menyimpannya.');renderView()}
+  else if(a==='mgt-all'){if(roHere())return;var v0=$('mgtAll'),pv=v0?(+v0.value||0):0,P0=mtPlan();MT_M.forEach(function(m){P0.pct[m[0]]=pv});mtUpdate();setMsg('mgtForm','Semua metrik diubah '+(pv>0?'+':'')+dec(pv)+'%. Tekan Simpan target untuk menyimpan.')}
+  else if(a==='mgt-picfill'){if(roHere())return;var P3=mtPlan(),B3=picActual(P3.basis),pc=P3.picPct||0;P3.pic=P3.pic||{};picEntities().forEach(function(e){P3.pic[e.k]=Math.round((B3[e.k]||0)*(1+pc/100)/1000)*1000});setMsg('mgtForm','Target diisi dari '+mtLabel(P3.basis)+' '+(pc>0?'+':'')+dec(pc)+'%. Tekan Simpan target untuk menyimpan.');renderView()}
+  else if(a==='al-save'){if(roHere())return;saveSettings('alForm',{'alert.cfg':JSON.stringify(alCfg())},'Aturan peringatan disimpan.')}
+  else if(a==='lp-v'){S.lpv=t.dataset.v;renderView()}
+  else if(a==='ks-pre'){S.ks=Object.assign({},KS_PRESET[t.dataset.v]);renderView()}
+  else if(a==='pat-save'){if(roHere())return;saveSettings('patForm',{'pa.tier':JSON.stringify(patCfg())},'Jenjang persetujuan disimpan.')}
+  else if(a==='gs-open'){gsOpen()}
+  else if(a==='gs-go'){if(t.tagName==='A')e.preventDefault();gsGo(t)}
+  else if(a==='lj-save'){if(roHere())return;var c9=ljCfg();if((c9.aktif||c9.harian)&&!/@/.test(c9.email))return setMsg('ljForm','Isi email tujuan yang valid.',true);saveSettings('ljForm',{'lap.jadwal':JSON.stringify(c9)},'Jadwal laporan disimpan. Pasang pengirim di Apps Script bila belum.')}
+  else if(a==='isl-tpl'){islTemplate()}
+  else if(a==='isl-save'){islSave()}
+  else if(a==='isl-clear'){var I9=islSt();I9.raw=null;I9.plan=null;I9.msg='';renderView()}
+  else if(a==='mgt-reset'){if(roHere())return;var P1=mtPlan();MT_M.forEach(function(m){P1.pct[m[0]]=0});mtUpdate();setMsg('mgtForm','Persentase dikembalikan ke 0%.')}
+  else if(a==='mgt-save'){if(roHere())return;var M2=mtState();saveSettings('mgtForm',{'mgt.target':JSON.stringify({plans:M2.plans})},'Target '+mtLabel(M2.bulan)+' disimpan.')}
+  else if(a==='mgt-kal'){if(roHere())return;mtToKal();setMsg('kalForm','Target '+mtLabel(mtState().bulan)+' dimasukkan ke kalkulator. Tekan Simpan skenario untuk menyimpannya.');location.hash='#kalbisnis'}
+  else if(a==='kal-save'){if(roHere())return;var k4=kalState();(function(m){m[kalKey(kalBulan())]=JSON.stringify(k4);saveSettings('kalForm',m,'Pengaturan '+mtLabel(kalBulan())+' disimpan.')})({})}
+  else if(a==='kal-copy'){var tx=kalText(kalCalc());try{navigator.clipboard.writeText(tx).then(function(){toast('Laporan disalin.')},function(){toast('Salin tidak diizinkan di tampilan ini. Unduh CSV sebagai gantinya.',true)})}catch(_){toast('Salin tidak diizinkan di tampilan ini. Unduh CSV sebagai gantinya.',true)}}
+  else if(a==='sab-edit'){S.sab=t.dataset.k;renderView();var sj=$('sabJml');if(sj){sj.focus();sj.scrollIntoView({block:'center'})}}
+  else if(a==='ed-del'){if(!canDelete())return delDenied('edForm');S.ed.confirm=true;renderEditor()}
+  else if(a==='ed-del-no'){S.ed.confirm=false;renderEditor()}
+  else if(a==='ed-print'){printForm(S.ed.sheet,S.ed.i)}
+  else if(a==='ed-ajukan'){onAjukan()}
+  else if(a==='gate-out'){logAdd('Logout','');if(S.ed)closeEditor();S.asUser=null;S.who=null;ssSet('dasbor.who','');if(S.secure){S.token='';try{sessionStorage.removeItem('dasbor.token')}catch(_){}S.data=emptyData();S.idx={};S.sig='';S.conn={state:'locked'}}S._gateHtml='';S.gmsg=null;renderAll();window.scrollTo(0,0)}
+  else if(a==='gate-owner'){if(S.auth.isOwner){S.who={t:'owner'};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';afterAccess()}}
+  else if(a==='mk-cair'){makeCairSheets()}
+  else if(a==='as-exit'){S.asUser=null;afterAccess()}
+  else if(a==='as-user'){var u0=S.data.pengguna[+ds.i];if(u0){S.asUser=u0;afterAccess()}}
+  else if(a==='ed-del-all'){if(!canDelete())return delDenied('edForm');S.ed.confirm='all';renderEditor()}
+  else if(a==='ed-del-yes'){if(!S.busy)(S.ed.confirm==='all'?onEdDeleteAll:onEdDelete)()}
+  else if(a==='pk-track'){S.pkResi=ds.r;location.hash='#pklacak'}
+  else if(a==='akun-seed'){if(!S.data.akun.length)commit('akunForm',{appends:[['Akun',defaultAkun()]],ok:'Bagan akun disimpan. Setiap akun sekarang bisa diubah.'})}
+  else if(a==='mk-ag'){makeAgSheet()}
+  else if(a==='mk-tb'){makeTbSheet()}
+  else if(a==='ag-seed'){if(!S.data.agregator.length)commit('agForm',{appends:[['Agregator',defaultAgregator()]],ok:'Daftar agregator bawaan disimpan.'})}
+  else if(a==='ag-sync'){syncAgregator()}
+  else if(a==='gate-mode'){S.gateMode=ds.m==='daftar'?'daftar':'login';S.gmsg=null;S._gateHtml='';renderGate()}
+  else if(a==='gate-retry'){if(S.sheetId)loadAll(false)}
+  else if(a==='menu-open'){S.menuOpen=true;renderSheet()}
+  else if(a==='menu-close'){S.menuOpen=false;renderSheet()}
+  else if(a==='mk-pa'){makePaSheets()}
+  else if(a==='pa-add'){var pb=$('paLines');if(pb){pb.insertAdjacentHTML('beforeend',paLineHtml(pb.children.length+1));updatePaTot();pb.lastChild.querySelector('.paD').focus()}}
+  else if(a==='pa-rm'){var pr=e.target.closest('.pal'),pb2=$('paLines');if(pr&&pb2){if(pb2.children.length>1)pr.remove();else{[].slice.call(pr.querySelectorAll('input')).forEach(function(i){i.value=''})}updatePaTot()}}
+  else if(a==='pa-all'){var on=t.checked;[].slice.call(document.querySelectorAll('.pacd[data-d="'+(t.dataset.d||'').replace(/"/g,'')+'"] .pck')).forEach(function(c){c.checked=on});updatePaSel()}
+  else if(a==='sale-add'){saleAdd()}
+  else if(a==='bonus-add'){bonusAdd()}
+  else if(a==='sale-rm'){var ci=+t.dataset.i;if(S.cart&&S.cart[ci]){S.cart.splice(ci,1);calcSale()}}
+  else if(a==='pj-cols'){addPjCols()}
+  else if(a==='kr-add'||a==='kr-up'||a==='kr-dn'||a==='kr-del'||a==='kr-tog'||a==='kr-reset'||a==='kr-codes'){krAct(a,t)}
+  else if(a==='rpt-grp'){S.rptGrp=t.dataset.g;renderView()}
+  else if(a==='aud-rpt'){aoNx().rpt=t.dataset.k;renderView()}
+  else if(a==='bkt-print'){buktiPrint(t.dataset.j,t.dataset.n)}
+  else if(a==='kry-open'){kS().id=t.dataset.id;S.msg.kryForm=null;renderView();var fm=$('kryForm');if(fm)fm.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='kry-new'){kS().id='new';S.msg.kryForm=null;renderView();var fm2=$('kryForm');if(fm2)fm2.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='kry-close'){kS().id='';renderView()}
+  else if(a==='kry-tab'){var pn=t.dataset.k;document.querySelectorAll('.kypane').forEach(function(x){x.hidden=x.dataset.pane!==pn});document.querySelectorAll('.kytab').forEach(function(x){x.classList.toggle('on',x.dataset.k===pn)})}
+  else if(a==='kry-serah'){setMsg('kyStForm','',false);onKrySerah()}
+  else if(a==='kim-tpl'){kimTemplate()}
+  else if(a==='kim-exp'){kimExport()}
+  else if(a==='kim-save'){kimSave()}
+  else if(a==='kim-clear'){var Ik=kimSt();Ik.rows=null;Ik.plan=null;Ik.file='';Ik.msg='';renderView()}
   else if(a==='kry-ret'){kryKembali(t.dataset.k)}
   else if(a==='lib-del'){libDel(t.dataset.t)}
   else if(a==='tm-yr'){S.tmYr=+t.dataset.y;renderView()}

@@ -1178,7 +1178,7 @@ function viewPenjualan(){
     {k:'total',l:'Total (DPP)',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},
     {k:'status',l:'Status',v:function(x){return x.status},f:function(x){return chip(x.status,x.status==='Lunas'?'ok':x.status==='Retur'?'crit':'warn')+(x.kenaPpn==='Tidak'?' '+chip('Tanpa PPN',''):'')}}
   ];
-  return'<div class="grid">'+saleFormHtml()+islCardHtml()+'<section class="card s12"><div class="sumline"><span><b>'+nf.format(sales.length)+'</b> faktur</span><span>Total sebelum PPN <b>'+rp(tot)+'</b></span>'+(mg!=null?'<span>Margin kotor <b>'+dec(mg*100)+'%</b></span>':'')+'</div>'+table('penjualan',cols.concat([editCol('Penjualan')]),all)+'</section></div>';
+  return'<div class="grid">'+saleFormHtml()+islCardHtml()+'<section class="card s12"><div class="sumline"><span><b>'+nf.format(dgGroup(sales,'faktur').length)+'</b> faktur ('+nf.format(sales.length)+' baris produk)</span><span>Total sebelum PPN <b>'+rp(tot)+'</b></span>'+(mg!=null?'<span>Margin kotor <b>'+dec(mg*100)+'%</b></span>':'')+'</div>'+table('penjualan',salesGroupCols(),dgGroup(all,'faktur'))+'</section></div>';
 }
 function viewStok(){
   var rows=S.data.stok.filter(function(s){return(!S.cat||s.kategori===S.cat)&&qmatch(s.kode,s.nama,s.kategori)});
