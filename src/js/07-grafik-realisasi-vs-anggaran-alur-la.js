@@ -795,7 +795,7 @@ function onHut(){
 function onPb(){
   var tgl=pdate(v('pbTgl')),sup=v('pbSup').trim(),ket=v('pbKet').trim(),dpp=Math.round(num(v('pbDpp'))),tempo=Math.max(0,Math.floor(+v('pbTempo')||0)),fp=v('pbFp').trim();
   if(!tgl||!sup||!ket||!(dpp>0))return fail('pbForm','Lengkapi tanggal, pemasok, keterangan, dan DPP.');
-  var ppn=isPkp()?Math.round(dpp*ppnEff(S.tax)):0,faktur=nextNo(S.data.pembelian,'faktur','PB-'+TODAY.getFullYear()+'-',4);
+  var ppn=v('pbPpn')==='Ya'?Math.round(dpp*ppnEff(S.tax)):0,faktur=nextNo(S.data.pembelian,'faktur','PB-'+TODAY.getFullYear()+'-',4);
   commit('pbForm',{appends:[['Pembelian',[{tgl:tgl,faktur:faktur,pemasok:sup,ket:ket,dpp:dpp,ppn:ppn,jatuhTempo:addDays(tgl,tempo),dibayar:0,fp:fp}]],['Jurnal',jLines(tgl,'Pembelian '+faktur+' - '+sup,[[v('pbAkun')||'1400',dpp,0],['1500',ppn,0],['2100',0,dpp+ppn]])]],ok:'Pembelian '+faktur+' tercatat.'});
 }
 function onJrn(){
@@ -964,7 +964,7 @@ function renderEditor(){
     ?'<span class="warnline">'+(S.ed.confirm==='all'?'Ikut dihapus: '+esc(relatedText(S.ed.sheet,o))+'. ':'')+'Yakin menghapus? Tindakan ini tidak bisa dibatalkan'+(S.demo?'':' dan mengosongkan baris di Google Sheets')+'.</span><button type="button" class="btn danger" data-act="ed-del-yes"'+(S.busy?' disabled':'')+'>Ya, hapus</button><button type="button" class="btn" data-act="ed-del-no">Batal</button>'
     :'<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Simpan perubahan</button><button type="button" class="btn" data-act="ed-print">'+(S.ed.sheet==='Penjualan'?'Cetak nota':'Cetak form')+'</button>'+(S.ed.sheet==='Persetujuan'?'':'<button type="button" class="btn" data-act="ed-ajukan">Ajukan persetujuan</button>')+'<button type="button" class="btn" data-act="ed-close">Tutup</button>'+(canDelete()?'<button type="button" class="btn danger ml" data-act="ed-del"'+(S.busy?' disabled':'')+'>'+delTxt+'</button>'+(casc?'<button type="button" class="btn danger" data-act="ed-del-all"'+(S.busy?' disabled':'')+'>Hapus beserta data terkait</button>':''):'');
   el.innerHTML='<div class="modal-back" data-act="ed-close"></div><section class="modal-card'+(DS?' wide':'')+'" role="dialog" aria-modal="true" aria-labelledby="edT"><h2 id="edT">Rincian dan ubah '+esc(DS?DS.t+' '+(o[DS.g]||''):c.t.toLowerCase())+'</h2>'+
-    (S.ed.sheet==='Persetujuan'?'':'<p class="hint" style="margin:-8px 0 12px">Status persetujuan: '+apChip(apLast(S.ed.sheet,docRef(S.ed.sheet,o,S.ed.i)))+'</p>')+'<form data-form="edForm" id="edForm"><div class="form-grid">'+fields+'</div>'+edLinesHtml()+'<div class="actions" style="margin-top:14px;flex-wrap:wrap">'+acts+'</div></form>'+
+    (S.ed.sheet==='Persetujuan'?'':'<p class="hint" style="margin:-8px 0 12px">Status persetujuan: '+apChip(apLast(S.ed.sheet,docRef(S.ed.sheet,o,S.ed.i)))+'</p>')+'<form data-form="edForm" id="edForm"><div class="form-grid">'+fields+'</div>'+edInfoHtml()+edLinesHtml()+'<div class="actions" style="margin-top:14px;flex-wrap:wrap">'+acts+'</div></form>'+
     (EHINT[S.ed.sheet]?'<p class="hint" style="margin-top:10px">'+esc(EHINT[S.ed.sheet])+'</p>':'')+
     '<p class="msg'+(m&&m.err?' err':'')+'" data-for="edForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p></section>';
   el.hidden=false;edlTot();

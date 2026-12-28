@@ -556,7 +556,7 @@ function viewTerimaPo(){
     '<div class="wide" id="rLines">'+poRecvLines(oo0[0])+'</div>',
     'Simpan','Satu nomor PO satu pilihan: semua barangnya tampil di rincian, isi jumlah yang datang per barang (kosong = terima seluruh sisa, 0 = belum datang). Mencatat mutasi Penerimaan, menambah stok, memperbarui harga pokok rata-rata dan status PO, serta menjurnal Persediaan terhadap Barang Diterima Belum Ditagih (2150).','s12');
   var f2=formCard('poInvForm','Buat faktur pembelian dari PO',
-    sel('iPo','PO yang sudah diterima',io||'<option value="">Tidak ada PO yang belum difakturkan</option>','wide')+inp('iFp','No faktur pajak','autocomplete="off" placeholder="Opsional"','wide'),
+    sel('iPo','PO yang sudah diterima',io||'<option value="">Tidak ada PO yang belum difakturkan</option>','wide')+sel('iPpn','PPN','<option value="Ya"'+(ppnDef()==='Ya'?' selected':'')+'>Tambah PPN ('+dec(ppnEff(S.tax)*100)+'% efektif)</option><option value="Tidak"'+(ppnDef()==='Tidak'?' selected':'')+'>Tanpa PPN</option>','wide')+inp('iFp','No faktur pajak','autocomplete="off" placeholder="Opsional"','wide'),
     'Simpan','Satu faktur untuk semua barang PO yang sudah diterima dan belum difakturkan. Nilai faktur sebesar jumlah diterima dikali harga PO, ditambah PPN. Mencatat pembelian, hutang usaha, jurnal (menutup akun 2150), dan menandai PO sudah difakturkan. PO yang baru diterima sebagian ditutup: sisa pesanan dibatalkan. Jatuh tempo mengikuti termin pemasok.','s6');
   return'<div class="grid">'+f1+f2+'<section class="card s12"><div class="sumline"><span><b>'+poCount(open)+'</b> PO terbuka ('+open.length+' baris barang)</span><span>Sisa nilai <b>'+rp(sum(open,function(p){return poSisa(p)*p.harga}))+'</b></span><span><b>'+io0.length+'</b> PO belum difakturkan</span></div>'+table('poOpen',poGroupCols(),poGroups(open.concat(inv.filter(function(p){return open.indexOf(p)<0}))),{empty:'Tidak ada PO terbuka.'})+'</section></div>';
 }
@@ -634,7 +634,7 @@ function onPoRecv(){
 function onPoInv(){
   var L=S.data.po.filter(function(x){return x.no===v('iPo')&&x.diterima>0&&!x.faktur&&x.status!=='Dibatalkan'});
   if(!L.length)return fail('poInvForm','Pilih PO.');
-  var p=L[0],dpp=sum(L,function(x){return Math.round(x.diterima*x.harga)}),ppn=isPkp()?Math.round(dpp*ppnEff(S.tax)):0,fk=nextNo(S.data.pembelian,'faktur','PB-'+TODAY.getFullYear()+'-',4);
+  var p=L[0],dpp=sum(L,function(x){return Math.round(x.diterima*x.harga)}),ppn=v('iPpn')==='Ya'?Math.round(dpp*ppnEff(S.tax)):0,fk=nextNo(S.data.pembelian,'faktur','PB-'+TODAY.getFullYear()+'-',4);
   if(!(dpp>0))return fail('poInvForm','Nilai faktur 0, periksa jumlah diterima dan harga PO.');
   var ups=[];L.forEach(function(x){ups.push({sheet:'PO',obj:x,field:'faktur',value:fk});if(x.status==='Diterima Sebagian'){ups.push({sheet:'PO',obj:x,field:'qty',value:x.diterima});ups.push({sheet:'PO',obj:x,field:'status',value:'Diterima'})}});
   commit('poInvForm',{appends:[['Pembelian',[{tgl:TODAY,faktur:fk,pemasok:p.pemasok,ket:'Pembelian '+p.no,dpp:dpp,ppn:ppn,jatuhTempo:addDays(TODAY,supTermin(p.pemasok)),dibayar:0,fp:v('iFp').trim()}]],['Jurnal',jLines(TODAY,'Pembelian '+fk+' - '+p.pemasok,[['2150',dpp,0],['1500',ppn,0],['2100',0,dpp+ppn]])]],updates:ups,ok:'Faktur '+fk+' dari '+p.no+' ('+L.length+' barang, '+rp(dpp+ppn)+') dibuat.'});

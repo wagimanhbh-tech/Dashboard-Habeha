@@ -11,7 +11,7 @@ function rowClickify(){
       Array.prototype.forEach.call(tr.cells,function(td,i){
         var vis=false;Array.prototype.forEach.call(td.childNodes,function(n){
           if(n.nodeType===3){if(n.textContent.trim())vis=true}else if(n.nodeType===1&&!n.classList.contains('rowhid'))vis=true});
-        if(!vis){td.classList.add('rowact');hid[i]=(hid[i]||0)+1}else hid[i]=hid[i]||0;
+        if(!vis&&td.querySelector('.rowhid')){td.classList.add('rowact');hid[i]=(hid[i]||0)+1}else hid[i]=hid[i]||0;
       });
     });
     var nrows=tb.querySelectorAll('tbody tr.clk').length;
@@ -21,6 +21,9 @@ function rowClickify(){
       if(all&&nrows&&tb.tHead&&tb.tHead.rows[0]&&tb.tHead.rows[0].cells[i])tb.tHead.rows[0].cells[i].classList.add('rowact');
       else Array.prototype.forEach.call(cells,function(tr){var td=tr.cells[i];if(td)td.classList.remove('rowact')});
     });
+    /* kolom tombol yang disembunyikan juga disembunyikan di baris lanjutan (mis. baris kredit jurnal) */
+    if(tb.tHead&&tb.tHead.rows[0])Array.prototype.forEach.call(tb.tHead.rows[0].cells,function(th,i){
+      if(th.classList.contains('rowact'))Array.prototype.forEach.call(tb.tBodies[0]?tb.tBodies[0].rows:[],function(tr){if(tr.cells[i]&&tr.cells.length===tb.tHead.rows[0].cells.length&&!tr.querySelector('td[colspan]'))tr.cells[i].classList.add('rowact')})});
   });
 }
 function rowClickGo(tr){

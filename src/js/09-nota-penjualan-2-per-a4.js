@@ -384,7 +384,7 @@ function invManCard(){
   return formCard('invManForm','Buat invoice manual (jasa atau tagihan tanpa stok)',
     inp('imPel','Pelanggan','required autocomplete="off"','wide')+inp('imHp','No HP','autocomplete="off"')+inp('imTgl','Tanggal invoice','type="date" required value="'+iso(TODAY)+'"')+
     inp('imAlamat','Alamat','autocomplete="off"','wide')+inp('imKat','Kategori','autocomplete="off" value="Jasa"')+inp('imTermin','Jatuh tempo (hari)','type="number" min="0" step="1" value="'+esc(getSet('inv.termin','14'))+'"')+
-    sel('imPpn','PPN','<option value="Ya"'+(S.ppnDefault==='Tidak'?'':' selected')+'>Kena PPN</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option>')+
+    sel('imPpn','PPN','<option value="Ya"'+(ppnDef()==='Ya'?' selected':'')+'>Kena PPN</option><option value="Tidak"'+(ppnDef()==='Tidak'?' selected':'')+'>Tanpa PPN</option>')+
     '<p class="hint wide" style="margin:6px 0 0">Rincian tagihan (kosongkan baris yang tidak dipakai)</p>'+invManRows(),
     'Buat invoice','Invoice tercatat sebagai faktur penjualan belum lunas: Piutang (1300) didebit, Penjualan (4100) dan PPN Keluaran (2200) dikredit. Tidak ada mutasi stok dan HPP. Setelah tersimpan, tekan Buat Invoice di daftar untuk mengunduh PDF. Pelunasan dicatat di menu Piutang.','s12');
 }
@@ -400,7 +400,7 @@ function onInvMan(){
     L.push({d:d,q:q,h:h});
   }
   if(!L.length)return fail('invManForm','Isi minimal satu baris tagihan.');
-  var noPpn=v('imPpn')==='Tidak'||!isPkp(),dpp=sum(L,function(x){return x.q*x.h}),ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax)),gross=dpp+ppn,termin=Math.max(0,Math.round(+v('imTermin')||0));
+  var noPpn=v('imPpn')!=='Ya',dpp=sum(L,function(x){return x.q*x.h}),ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax)),gross=dpp+ppn,termin=Math.max(0,Math.round(+v('imTermin')||0));
   var faktur=nextNo(S.data.penjualan,'faktur','INV-'+TODAY.getFullYear()+'-',4),kat=v('imKat').trim()||'Jasa',si=salesInfo();
   var rows=L.map(function(x){return{tgl:tgl,faktur:faktur,pelanggan:pel,kategori:kat,produk:x.d,qty:x.q,harga:x.h,total:x.q*x.h,status:'Belum Lunas',kenaPpn:noPpn?'Tidak':'Ya',sales:si.nama||'',divisi:si.divisi||'',hp:v('imHp').trim(),prov:'',kota:'',kec:'',alamat:v('imAlamat').trim(),metode:'Non COD',ekspedisi:'',ongkir:0,diskon:0}});
   var ket='Penjualan '+faktur+' - '+pel+' (invoice manual)';

@@ -1,5 +1,6 @@
 /* ---------- Status PKP: perusahaan sudah atau belum Pengusaha Kena Pajak ---------- */
 function isPkp(){return String(getSet('pkp','PKP')).trim()!=='Non PKP'}
+function ppnDef(){return(!isPkp()||S.ppnDefault==='Tidak')?'Tidak':'Ya'}
 var PKP_BATAS=TAX_BATAS_UMKM;
 /* omzet bruto tahun berjalan (tanpa PPN) untuk memantau batas pengukuhan PKP */
 function pkpOmzet(D,yr){

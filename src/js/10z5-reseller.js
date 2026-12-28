@@ -39,7 +39,7 @@ function resRowsHtml(){
 function resTotals(){
   var ks=[].slice.call(document.querySelectorAll('.rsk')),qs=[].slice.call(document.querySelectorAll('.rsq')),hs=[].slice.call(document.querySelectorAll('.rsh')),sub=0,n=0;
   ks.forEach(function(k,i){var q=Math.floor(+qs[i].value),h=Math.round(+hs[i].value);if(k.value&&q>0&&h>=0){sub+=q*h;n++}});
-  var dp=Math.max(0,Math.min(100,parseFloat(v('rsDis'))||0)),dis=Math.round(sub*dp/100),dpp=sub-dis,noPpn=v('rsPpn')==='Tidak'||!isPkp(),ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax));
+  var dp=Math.max(0,Math.min(100,parseFloat(v('rsDis'))||0)),dis=Math.round(sub*dp/100),dpp=sub-dis,noPpn=v('rsPpn')!=='Ya',ppn=noPpn?0:Math.round(dpp*ppnEff(S.tax));
   return{n:n,sub:sub,dis:dis,dpp:dpp,ppn:ppn,gross:dpp+ppn};
 }
 function resShowTot(){var o=$('rsTot');if(!o)return;var t=resTotals();o.innerHTML=t.n?'Subtotal <b>'+rp(t.sub)+'</b>'+(t.dis?' | Diskon <b>- '+rp(t.dis)+'</b>':'')+(t.ppn?' | PPN <b>'+rp(t.ppn)+'</b>':'')+' | Total <b>'+rp(t.gross)+'</b>':'<span class="dim">Pilih barang dan isi qty. Harga reseller terisi otomatis.</span>'}
@@ -57,7 +57,7 @@ function viewReseller(){
     sel('rsMet','Pembayaran','<option value="tempo">Tempo 30 hari (piutang)</option><option value="lunas">Lunas / tunai</option>')+
     sel('rsAkun','Diterima di (bila lunas)',cashAccts(S.data.akun).map(function(a){return'<option value="'+esc(a.kode)+'">'+esc(a.nama)+'</option>'}).join(''))+
     inp('rsDis','Diskon tambahan (%)','type="number" min="0" max="100" step="0.5" value="0"')+
-    sel('rsPpn','PPN','<option value="Ya">Kena PPN</option><option value="Tidak"'+(isPkp()?'':' selected')+'>Tanpa PPN</option>')+
+    sel('rsPpn','PPN','<option value="Ya"'+(ppnDef()==='Ya'?' selected':'')+'>Kena PPN</option><option value="Tidak"'+(ppnDef()==='Tidak'?' selected':'')+'>Tanpa PPN</option>')+
     '<p class="hint wide" style="margin:6px 0 0">Rincian barang. Harga reseller mengikuti menu Harga Reseller dan berubah otomatis menurut jumlah (harga grosir). Harga masih bisa diubah manual.</p>'+resRowsHtml()+
     '<div class="wide sumline" id="rsTot"></div>',
     'Simpan penjualan reseller','Tercatat di sheet PenjualanReseller (terpisah dari penjualan biasa). Stok berkurang, HPP dan penjualan masuk jurnal (1300 atau kas, 4100, 2200, 5100, 1400), dan piutang tercatat bila tempo. Faktur berawalan RSL-. Retur reseller belum tersedia.','s12');
@@ -83,7 +83,7 @@ function onReseller(){
   }
   if(!items.length)return fail('resForm','Isi minimal satu barang.');
   var sub=sum(items,function(x){return x.qty*x.harga}),dp=Math.max(0,Math.min(100,parseFloat(v('rsDis'))||0)),si=salesInfo();
-  var o={tgl:tgl,pel:nama,hp:v('rsHp').trim(),prov:'',kota:v('rsKota').trim(),kec:'',pos:'',alamat:v('rsAlamat').trim(),cat:'Reseller',met:v('rsMet'),eksp:'',ong:0,fee:0,bul:0,dis:Math.round(sub*dp/100),noPpn:v('rsPpn')==='Tidak',ak:v('rsAkun')||'1100',gud:v('rsGud')||GUDANG0,items:items,sales:si.nama||'',divisi:si.divisi||''};
+  var o={tgl:tgl,pel:nama,hp:v('rsHp').trim(),prov:'',kota:v('rsKota').trim(),kec:'',pos:'',alamat:v('rsAlamat').trim(),cat:'Reseller',met:v('rsMet'),eksp:'',ong:0,fee:0,bul:0,dis:Math.round(sub*dp/100),noPpn:v('rsPpn')!=='Ya',ak:v('rsAkun')||'1100',gud:v('rsGud')||GUDANG0,items:items,sales:si.nama||'',divisi:si.divisi||''};
   var sp=saleSpec(o);if(sp.err)return fail('resForm',sp.err);
   var nf0=nextNo(resD('pnjres'),'faktur','RSL-'+TODAY.getFullYear()+'-',4),old=sp.faktur,apps=[];
   sp.apps.forEach(function(a){

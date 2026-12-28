@@ -444,3 +444,15 @@ Warna dasbor kini mengikuti logo Habeha: biru kerajaan (aksen utama #0B4DB0) den
 ## Laporan fitur baru
 
 Tiga laporan baru tersedia di daftar **Laporan** (bisa diunduh PDF dan Excel): **Rekap Kirim Ulang Produk** (menurut status, alasan, sales, dan penanggung ongkir, lengkap dengan HPP dan ongkir dari jurnal), **Rekap Penggantian Barang** (menurut status, pemasok, dan jenis masalah), dan **Rekap Tugas per PIC** (beban kerja, selesai, berjalan, terlambat).
+
+## Data sisa hutang di jendela Pemasok
+
+Saat membuka **Rincian dan ubah pemasok** (tombol Ubah di daftar Pemasok), muncul kotak **Data hutang ke pemasok ini** yang dihitung otomatis dari faktur pembelian: sisa hutang, jumlah faktur belum lunas, total pembelian, sudah dibayar, hutang terlambat (lewat jatuh tempo), jatuh tempo terdekat, dan jumlah PO yang masih terbuka. Kotak ini hanya tampilan, tidak bisa diubah; angkanya ikut berubah saat pembayaran hutang dicatat.
+
+## Pilihan PPN di penjualan dan pembelian
+
+Form **Penjualan**, **Invoice manual**, **Reseller**, **Catat pembelian** dan **Faktur dari PO** sekarang punya pilihan **Tambah PPN / Tanpa PPN** yang selalu bisa dipilih, juga saat perusahaan belum PKP. Bawaannya **Tanpa PPN** bila status Non PKP (atau bila preferensi PPN bawaan "Tanpa PPN"). Pilih Tambah PPN hanya bila memang ada PPN pada transaksi tersebut.
+
+## Tampilan
+
+Logo Habeha tampil di layar masuk, menu samping, dan kop laporan (bila logo perusahaan belum diunggah di Pengaturan, dipakai logo bawaan). Kop laporan dirapikan (logo di kiri, garis biru), tabel laporan tidak lagi keluar dari kertas, kolom Kredit pada tabel Jurnal tampil lengkap, dan layar masuk lebih ringkas di layar pendek.

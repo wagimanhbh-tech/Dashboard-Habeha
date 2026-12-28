@@ -1,0 +1,25 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#pembelian'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+await pg.waitForTimeout(700);
+// belum PKP
+await pg.evaluate(()=>{const S=window.__T.S;S.data.pengaturan=(S.data.pengaturan||[]).filter(o=>o.kunci!=='pkp').concat([{kunci:'pkp',nilai:'Non PKP'}]);location.hash='#hutang';window.__T.render&&window.__T.render()});
+await pg.evaluate(()=>{location.hash='#hutang'});await pg.waitForTimeout(600);
+const a=await pg.evaluate(()=>{const e=document.getElementById('pbPpn');return e?{dis:e.disabled,val:e.value,n:e.options.length}:null});
+console.log(JSON.stringify(a));
+chk('form pembelian punya pilihan PPN yang bisa dipilih walau belum PKP, bawaan Tanpa PPN',a&&!a.dis&&a.val==='Tidak'&&a.n===2);
+const n0=await pg.evaluate(()=>window.__T.S.data.pembelian.length);
+await pg.evaluate(()=>{document.getElementById('pbSup').value='CV Uji PPN';document.getElementById('pbDpp').value='1000000';document.getElementById('pbPpn').value='Ya'});
+await pg.evaluate(()=>document.getElementById('pbForm').requestSubmit());await pg.waitForTimeout(700);
+const r=await pg.evaluate(()=>{const p=window.__T.S.data.pembelian.filter(x=>x.pemasok==='CV Uji PPN');return p.map(x=>[x.dpp,x.ppn])});
+console.log(JSON.stringify(r));
+chk('pilih Tambah PPN pada pembelian menghasilkan PPN walau belum PKP',r.length===1&&r[0][0]===1000000&&r[0][1]>0);
+await pg.evaluate(()=>{location.hash='#penjualan'});await pg.waitForTimeout(500);
+const s=await pg.evaluate(()=>{const e=document.getElementById('fPpn');return e?{dis:e.disabled,val:e.value,n:e.options.length}:null});
+console.log(JSON.stringify(s));
+chk('form penjualan punya pilihan PPN yang aktif, bawaan Tanpa PPN bila belum PKP',s&&!s.dis&&s.val==='Tidak'&&s.n===2);
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

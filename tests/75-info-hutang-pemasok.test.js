@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#pemasok'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+await pg.waitForTimeout(700);
+const exp=await pg.evaluate(()=>{const D=window.__T.S.data;const f=x=>D.pembelian.filter(b=>b.pemasok===x.nama).reduce((a,b)=>a+Math.max(0,b.dpp+b.ppn-b.dibayar),0);const s=D.pemasok.slice().sort((x,y)=>f(y)-f(x))[0];return{nama:s.nama,sisa:f(s)}});
+await pg.evaluate(n=>{const i=window.__T.S.data.pemasok.findIndex(x=>x.nama===n);const b=[...document.querySelectorAll('#view [data-edit]')].find(x=>x.closest('tr').innerText.includes(n));b.click()},exp.nama);await pg.waitForTimeout(500);
+const t=await pg.evaluate(()=>{const e=document.querySelector('.supinfo');return e?e.innerText:''});console.log(t.replace(/\n/g,' | ').slice(0,300),'| harapan sisa',exp.sisa);
+chk('jendela pemasok menampilkan bagian data hutang',/sisa hutang/i.test(t)&&/faktur belum lunas/i.test(t)&&/jatuh tempo terdekat/i.test(t));
+chk('angka sisa hutang sama dengan hitungan dari faktur pembelian',t.replace(/\./g,'').includes(String(Math.round(exp.sisa))));
+await pg.evaluate(()=>document.querySelector('[data-act="ed-close"]').click());
+await pg.evaluate(()=>{location.hash='#gantibrg'});await pg.waitForTimeout(400);
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

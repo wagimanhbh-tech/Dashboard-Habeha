@@ -196,12 +196,12 @@ function brandInit(){
 function renderBrand(){
   var nm=S.company||'Dasbor Usaha',tag=getSet('tagline')||'Penjualan, finance, accounting, dan pajak dalam satu dasbor.',ini=brandInit();
   var h=document.querySelector('header.top .brand h1'),sb=document.querySelector('header.top .brand .sub'),lg=document.querySelector('header.top .logo');
-  var logo=getSet('logo');
+  var logo=getSet('logo')||LOGO_BAWAAN;
   function setLogo(el){if(!el)return;if(logo){if(el.dataset.lg!==logo){el.dataset.lg=logo;el.innerHTML='<img alt="">';el.firstChild.src=logo}el.classList.add('img')}else{el.dataset.lg='';el.classList.remove('img');el.textContent=ini}}
   if(h)h.textContent=nm;if(sb)sb.textContent=tag;setLogo(lg);
   var sl=document.querySelector('.sbbrand .logo'),sn=$('sbName');setLogo(sl);if(sn)sn.textContent=nm;
   var gh=document.querySelector('.gate-id h1'),gl=document.querySelector('.gate-id .logo'),gt=$('gateTag');
-  if(gh)gh.textContent=nm;if(gt)gt.textContent=tag;setLogo(gl);
+  if(gh)gh.textContent=nm;if(gt)gt.textContent=tag;setLogo(gl);setLogo(document.querySelector('.gate-brand .gb-mark'));
   try{document.title=S.company?S.company+' · Dasbor Usaha':'Dasbor Usaha'}catch(_){}
 }
 async function saveSettings(fid,map,okText){

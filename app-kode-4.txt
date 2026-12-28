@@ -1,4 +1,142 @@
-Gambar terlalu rumit untuk diperkecil. Pakai gambar yang lebih sederhana.'));
+ai. Pilih yang lain.',true);
+  gmsg('Mengirim pendaftaran…');
+  try{
+    var hs=await pwHash(p1);
+    await commit('gMsgDummy',{appends:[['Pengguna',[{nama:nama,email:'',uid:'',peran:'Staf',akses:'',mode:'Lihat',aktif:'Tidak',userId:uid,sandi:hs}]]],ok:'Pendaftaran terkirim.'});
+    if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid})){S.gateMode='login';S._gateHtml='';S.gmsg={t:'Pendaftaran terkirim. Akun bisa dipakai setelah Admin mengaktifkannya.',err:false};renderGate()}
+    else gmsg((S.msg.gMsgDummy&&S.msg.gMsgDummy.t)||'Pendaftaran belum tersimpan. Periksa koneksi.',true);
+  }catch(e){gmsg(shortMsg(e&&e.message)||'Gagal mendaftar.',true)}
+}
+async function doBootstrap(){
+  var nama=v('bNama').trim(),uid=normUid(v('bUser')),p1=$('bPass').value,p2=$('bPass2').value;
+  if(!nama||!uid)return gmsg('Isi nama dan User ID.',true);
+  if(!/^[a-z0-9._-]{3,30}$/.test(uid))return gmsg('User ID 3-30 karakter: huruf kecil, angka, titik, strip.',true);
+  if(!pwOk(p1))return gmsg('Sandi minimal 6 karakter.',true);
+  if(p1!==p2)return gmsg('Pengulangan sandi tidak sama.',true);
+  if(S.idx.Pengguna.userId===undefined||S.idx.Pengguna.sandi===undefined)return gmsg('Tambahkan kolom "User ID" dan "Sandi" di sheet Pengguna (baris 1) lebih dulu.',true);
+  gmsg('Membuat akun…');
+  try{
+    var hs=await pwHash(p1);
+    await commit('gMsgDummy',{appends:[['Pengguna',[{nama:nama,email:'',uid:'',peran:'Admin',akses:GROUP_IDS.concat(['pengguna']).join(','),mode:'Edit',aktif:'Ya',userId:uid,sandi:hs}]]],ok:'Admin dibuat.'});
+    if(findUser(uid)){S.who={u:uid};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';afterAccess();window.scrollTo(0,0)}
+    else gmsg((S.msg.gMsgDummy&&S.msg.gMsgDummy.t)||'Akun belum tersimpan. Periksa koneksi ke Google Sheets.',true);
+  }catch(e){gmsg(shortMsg(e&&e.message)||'Gagal membuat akun.',true)}
+}
+function balanceKpis(){
+  Array.prototype.forEach.call(document.querySelectorAll('.kpis'),function(el){
+    var n=el.children.length,cols=n<=5?n:(n%3===0?3:(n%4===0?4:Math.ceil(n/2)));
+    el.style.setProperty('--cols',Math.max(1,cols));
+    el.style.setProperty('--n',n);
+  });
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target&&e.target.id==='rtScan'){e.preventDefault();rtPick(e.target.value);return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='fScan'){e.preventDefault();var fsv=e.target.value;e.target.value='';posScanDo(fsv);e.target.focus();return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='wScan'){e.preventDefault();terimaScanDo(e.target.value);return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='fpScan'){e.preventDefault();var sv=e.target.value;e.target.value='';fpScanDo(sv);return}
+  if(e.key==='Enter'&&document.body.classList.contains('locked')){var g=$('gateGo');if(g&&e.target.tagName!=='BUTTON'){e.preventDefault();g.click()}}
+});
+function accessNote(){
+  var A=access();
+  if(S.asUser)return'<div class="banner warn"><span>Pratinjau sebagai <b>'+esc(S.asUser.nama)+'</b> ('+esc(S.asUser.peran)+'). Tampilan ini hanya contoh, bukan perubahan data.</span><button type="button" class="btn sm" data-act="as-exit">Keluar dari pratinjau</button></div>';
+  if(A.mode==='open'&&S.conn.state==='ok'&&S.idx.Pengguna&&(S.idx.Pengguna.userId===undefined||S.idx.Pengguna.sandi===undefined))return'<div class="banner warn"><span>Sheet Pengguna belum punya kolom <b>User ID</b> dan <b>Sandi</b>. Tambahkan judulnya di baris 1 agar akun bisa dibuat.</span></div>';
+  if(A.mode==='ok'&&A.ro)return'<div class="banner"><span>Mode lihat saja: Anda masuk sebagai <b>'+esc(A.nama)+'</b> ('+esc(A.peran)+').'+(A.edits&&A.edits.length?(canEditTab(S.tab)?' <b>Menu ini boleh Anda edit.</b>':' Hanya menu tertentu yang boleh Anda edit.'):'')+'</span></div>';
+  return'';
+}
+function userCols(){
+  return[
+    {k:'nama',l:'Nama',v:function(u){return u.nama}},{k:'uid',l:'User ID',v:function(u){return u.userId},f:function(u){return u.userId?'<code>'+esc(u.userId)+'</code>':'<span class="dim">belum ada</span>'},nw:1},
+    {k:'peran',l:'Jabatan',v:function(u){return u.peran},nw:1},
+    {k:'akses',l:'Menu yang dibuka',v:function(u){return u.akses},f:function(u){var a=accessOf(u);return a.groups.map(function(g){return'<span class="tg">'+esc(GROUP_LABEL[g]||g)+'</span>'}).join(' ')}},
+    {k:'mode',l:'Mode',v:function(u){return u.mode},f:function(u){return chip(u.mode||'Edit',String(u.mode).toLowerCase()==='lihat'?'warn':'ok')},nw:1},
+    {k:'sandi',l:'Sandi',v:function(u){return u.sandi?1:0},f:function(u){return u.sandi?chip('Sudah diatur','ok'):chip('Belum diatur','crit')},nw:1},
+    {k:'aktif',l:'Aktif',v:function(u){return u.aktif},f:function(u){return String(u.aktif||'Ya').toLowerCase()==='tidak'?chip('Nonaktif','crit'):chip('Aktif','ok')},nw:1},
+    {k:'a',l:'',ns:1,v:function(){return 0},f:function(u){var i=S.data.pengguna.indexOf(u);return'<button type="button" class="btn sm" data-act="as-user" data-i="'+i+'">Pratinjau</button> <button type="button" class="btn sm" data-act="as-demo" data-i="'+i+'" title="Jalankan demo semua menu milik akun ini">Demo menu</button> <button type="button" class="btn sm" data-edit="Pengguna|'+i+'">Ubah</button>'}}
+  ];
+}
+/* ---------- Pengaturan: identitas perusahaan dan preferensi (disimpan di sheet Pengaturan, cadangan di peramban) ---------- */
+var SET_PERIODE=[['bulan','Bulan ini'],['bulanlalu','Bulan lalu'],['3bulan','3 bulan'],['tahun','Tahun ini'],['semua','Semua']];
+function getSet(k,def){
+  var o=S.data.pengaturan.find(function(x){return x.kunci===k});
+  if(o)return String(o.nilai==null?'':o.nilai);
+  return lsGet('dasbor.set.'+k,def===undefined?'':def);
+}
+function applySettings(){
+  S.company=getSet('perusahaan',lsGet('dasbor.company',''));
+  S.signBuat=getSet('signBuat',lsGet('dasbor.signBuat',''));S.signMgr=getSet('signMgr',lsGet('dasbor.signMgr',''));S.signGm=getSet('signGm',lsGet('dasbor.signGm',''));S.signAcc=getSet('signAcc','');S.signFin=getSet('signFin','');
+  var dt=loadTaxDefaults();
+  Object.keys(dt).forEach(function(k){var x=getSet('tax.'+k,'');if(x!==''){var n=+x;if(isFinite(n)&&(n>0||k.indexOf('tgl')===0))S.tax[k]=n}});
+  krApply();
+  S.ppnDefault=getSet('ppnDefault','Ya')==='Tidak'?'Tidak':'Ya';
+  if(!S._perDone&&S.conn.state!=='loading'&&(S.conn.state==='ok'||!S.sheetId)){
+    S._perDone=true;var pd=getSet('periode','');
+    if(pd&&SET_PERIODE.some(function(x){return x[0]===pd}))S.period=pd;
+  }
+}
+function companyAddr(){
+  var a=[getSet('alamat'),getSet('telepon')&&'Telp '+getSet('telepon'),getSet('email'),getSet('website'),getSet('npwp')&&'NPWP '+getSet('npwp')];
+  return a.filter(Boolean);
+}
+function brandInit(){
+  var s=getSet('singkatan').trim();if(s)return s.slice(0,3).toUpperCase();
+  return S.company?initials(S.company):'DU';
+}
+function renderBrand(){
+  var nm=S.company||'Dasbor Usaha',tag=getSet('tagline')||'Penjualan, finance, accounting, dan pajak dalam satu dasbor.',ini=brandInit();
+  var h=document.querySelector('header.top .brand h1'),sb=document.querySelector('header.top .brand .sub'),lg=document.querySelector('header.top .logo');
+  var logo=getSet('logo')||LOGO_BAWAAN;
+  function setLogo(el){if(!el)return;if(logo){if(el.dataset.lg!==logo){el.dataset.lg=logo;el.innerHTML='<img alt="">';el.firstChild.src=logo}el.classList.add('img')}else{el.dataset.lg='';el.classList.remove('img');el.textContent=ini}}
+  if(h)h.textContent=nm;if(sb)sb.textContent=tag;setLogo(lg);
+  var sl=document.querySelector('.sbbrand .logo'),sn=$('sbName');setLogo(sl);if(sn)sn.textContent=nm;
+  var gh=document.querySelector('.gate-id h1'),gl=document.querySelector('.gate-id .logo'),gt=$('gateTag');
+  if(gh)gh.textContent=nm;if(gt)gt.textContent=tag;setLogo(gl);setLogo(document.querySelector('.gate-brand .gb-mark'));
+  try{document.title=S.company?S.company+' · Dasbor Usaha':'Dasbor Usaha'}catch(_){}
+}
+async function saveSettings(fid,map,okText){
+  var ups=[],apps=[],keys=Object.keys(map);
+  keys.forEach(function(k){
+    var val=String(map[k]);lsSet('dasbor.set.'+k,val);
+    var o=S.data.pengaturan.find(function(x){return x.kunci===k});
+    if(o){if(String(o.nilai)!==val)ups.push({sheet:'Pengaturan',obj:o,field:'nilai',value:val})}
+    else apps.push({kunci:k,nilai:val});
+  });
+  applySettings();renderBrand();
+  var local=!S.demo&&!S.idx.Pengaturan;
+  if(local||(!ups.length&&!apps.length)){
+    if(fid)setMsg(fid,local?'Tersimpan di peramban ini saja. Sheet Pengaturan belum ada: pilih "Siapkan sheet kosong" di Pengaturan > Database agar tersimpan di Google Sheets dan berlaku untuk semua pengguna.':'Tidak ada perubahan.',false);
+    renderKpis();renderView();return;
+  }
+  await commit(fid||'setQuiet',{appends:apps.length?[['Pengaturan',apps]]:[],updates:ups,ok:okText||'Pengaturan disimpan.'});
+  applySettings();renderBrand();
+}
+function setCard(){return''}
+function viewSetPerusahaan(){
+  var g=getSet,addr=companyAddr();
+  var form=formCard('setCoForm','Identitas perusahaan',
+    inp('sNama','Nama perusahaan','value="'+esc(S.company)+'" autocomplete="organization" required','wide')+
+    inp('sSing','Singkatan logo (maks. 3 huruf)','value="'+esc(g('singkatan'))+'" maxlength="3" autocomplete="off"')+
+    inp('sTag','Keterangan di bawah nama','value="'+esc(g('tagline'))+'" placeholder="mis. Distributor alat tulis" autocomplete="off"')+
+    inp('sAlamat','Alamat','value="'+esc(g('alamat'))+'" autocomplete="street-address"','wide')+
+    inp('sTelp','Telepon','value="'+esc(g('telepon'))+'" autocomplete="tel"')+inp('sEmail','Email','type="email" value="'+esc(g('email'))+'" autocomplete="email"')+
+    inp('sWeb','Situs web','value="'+esc(g('website'))+'" autocomplete="url"')+inp('sNpwp','NPWP','value="'+esc(g('npwp'))+'" autocomplete="off"')+sel('sPkp','Status pengusaha kena pajak (PKP)','<option value="PKP"'+(isPkp()?' selected':'')+'>Sudah PKP (memungut dan mengkreditkan PPN)</option><option value="Non PKP"'+(isPkp()?'':' selected')+'>Belum PKP (tidak memungut PPN)</option>')+inp('sPkpTgl','Tanggal pengukuhan PKP','type="date" value="'+esc(g('pkpTgl'))+'"')+
+    '<div class="wide logobox"><div class="logoprev" id="logoPrev">'+(getSet('logo')?'<img alt="Logo perusahaan" src="'+esc(getSet('logo'))+'">':'<span class="dim">Belum ada logo</span>')+'</div><div class="logoact"><label class="btn" for="sLogo">'+(getSet('logo')?'Ganti logo':'Unggah logo')+'</label><input type="file" id="sLogo" accept="image/png,image/jpeg,image/webp,image/gif" class="vh">'+(getSet('logo')?'<button type="button" class="btn" data-act="logo-del">Hapus logo</button>':'')+'<span class="hint">PNG atau JPG, otomatis diperkecil. Logo tampil di header, layar masuk, dan kop PDF. Latar transparan diganti putih.</span></div></div>',
+    'Simpan identitas','Status PKP menentukan apakah PPN dipungut pada penjualan, PPN masukan dikreditkan, dan kewajiban PPN muncul di kalender dan laporan. Nama, alamat, dan NPWP tampil sebagai kop pada semua laporan dan form PDF/CSV, dan nama serta singkatan tampil di header dasbor.','s8');
+  var kop='<section class="card s4"><h2>Pratinjau kop</h2><div class="paper kop">'+(getSet('logo')?'<img class="phlogo" alt="" src="'+esc(getSet('logo'))+'">':'')+'<div class="ph">'+esc(S.company||'Nama perusahaan')+'</div>'+(addr.length?'<p class="sub">'+esc(addr.join('  |  '))+'</p>':'<p class="sub dim">Alamat, telepon, dan NPWP belum diisi.</p>')+'<h3 style="margin-top:12px">Judul laporan</h3></div>'+
+    '<p class="hint" style="margin-top:8px">'+(S.demo||S.idx.Pengaturan?'Disimpan di sheet Pengaturan Google Sheets Anda dan berlaku untuk semua pengguna.':'Sheet Pengaturan belum ada, jadi pengaturan hanya tersimpan di peramban ini.')+'</p></section>';
+  return'<div class="grid">'+form+kop+'</div>';
+}
+function logoFromFile(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      try{
+        var best=null,sizes=[240,200,160,120,90];
+        for(var i=0;i<sizes.length&&!best;i++){
+          var sc=Math.min(1,sizes[i]/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement('canvas');
+          c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+          for(var q=.88;q>=.5;q-=.12){var u=c.toDataURL('image/jpeg',q);if(u.length<=42000){best=u;break}}
+        }
+        URL.revokeObjectURL(url);best?res(best):rej(new Error('Gambar terlalu rumit untuk diperkecil. Pakai gambar yang lebih sederhana.'));
       }catch(e){rej(e)}
     };
     im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('File gambar tidak bisa dibaca.'))};
