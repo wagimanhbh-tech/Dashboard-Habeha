@@ -1030,7 +1030,7 @@ function access(){
 function canEditTab(t){var A=access();if(!(A.mode==='ok'&&A.ro))return true;var g=groupOf(t).id,E=A.edits||[];return E.indexOf(g)>=0||E.indexOf(g+'/'+t)>=0}
 function roHere(){var A=access();return!!(A.ro&&!canEditTab(S.tab))}
 function canGroup(id){var A=access();return A.groups.indexOf(id)>=0}
-function canTab(t){var A=access(),gid=groupOf(t).id;if(A.groups.indexOf(gid)<0)return false;var r=A.tabs&&A.tabs[gid];return!r||r.indexOf(t)>=0}
+function canTab(t){var A=access(),gid=groupOf(t).id;if(A.groups.indexOf(gid)<0)return false;var r=A.tabs&&A.tabs[gid],u=tabAl(t);return!r||r.indexOf(u)>=0||r.indexOf(t)>=0}
 function visibleGroups(){return GROUPS.filter(function(g){return canGroup(g.id)})}
 function firstTab(){var g=visibleGroups()[0];return g?gtabs(g)[0][0]:null}
 function curRole(){

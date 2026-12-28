@@ -1,4 +1,5 @@
-h>1){var mb=mq.slice().sort(function(a,b){return b.gl.margin-a.gl.margin})[0];out.push('Margin laba tertinggi di Q'+mb.n+' ('+lkPct(mb.gl.margin)+').')}}
+f(R.hasGL&&fy.gl){out.push('Laba bersih '+rpShort(fy.gl.laba)+(fy.gl.margin!=null?' dengan margin '+lkPct(fy.gl.margin)+' dari pendapatan.':'.'));
+    var mq=qs.filter(function(q){return q.gl&&q.gl.margin!=null});if(mq.length>1){var mb=mq.slice().sort(function(a,b){return b.gl.margin-a.gl.margin})[0];out.push('Margin laba tertinggi di Q'+mb.n+' ('+lkPct(mb.gl.margin)+').')}}
   if(fy.cap!=null)out.push('Capaian target setahun '+lkPct(fy.cap)+' ('+rpShort(fy.jual)+' dari '+rpShort(fy.target)+').');
   var tp=lkTop(fy.pel,1)[0];if(tp&&fy.jual>0)out.push('Pelanggan terbesar '+tp.l+' menyumbang '+lkPct(tp.v/fy.jual)+' pendapatan.');
   return out;
@@ -4639,7 +4640,7 @@ function pgAct(z){
 }
 function pgPdf(no){
   var o=pgAll().find(function(x){return x.no===no});if(!o)throw new Error('Klaim '+no+' tidak ditemukan');
-  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=26,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.78,0.82,0.85],WHITE=[1,1,1],FILL=[0.96,0.97,0.98],AC=[0.35,0.2,0.62],y=22;
+  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=26,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.78,0.82,0.85],WHITE=[1,1,1],FILL=[0.96,0.97,0.98],AC=[0.043,0.30,0.69],y=22;
   var sup=(S.data.pemasok||[]).find(function(p){return p.nama===o.pemasok})||{nama:o.pemasok},s=pgStok(o.kode);
   var lg=dataUrlJpeg(meta.logo),lw=0,lh=0;if(lg){lh=30;lw=Math.min(80,lg.w/lg.h*lh);if(lw<lg.w/lg.h*lh)lh=lw/(lg.w/lg.h);pdf.setImage(lg.bin,lg.w,lg.h)}
   function box(x,yy,w,h,c){pdf.line(x,yy,x+w,yy,.5,c);pdf.line(x,yy+h,x+w,yy+h,.5,c);pdf.line(x,yy,x,yy+h,.5,c);pdf.line(x+w,yy,x+w,yy+h,.5,c)}
@@ -4734,7 +4735,7 @@ function kuAct(z){
 }
 function kuPdf(no){
   var o=kuAll().find(function(x){return x.no===no});if(!o)throw new Error('Pengajuan '+no+' tidak ditemukan');
-  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=28,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.8,0.83,0.87],WHITE=[1,1,1],FILL=[0.965,0.97,0.98],AC=[0.35,0.2,0.62],s=kuStok(o.kode),y;
+  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=28,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.8,0.83,0.87],WHITE=[1,1,1],FILL=[0.965,0.97,0.98],AC=[0.043,0.30,0.69],s=kuStok(o.kode),y;
   var lg=dataUrlJpeg(meta.logo),lw=0,lh=0;if(lg){lh=32;lw=Math.min(84,lg.w/lg.h*lh);if(lw<lg.w/lg.h*lh)lh=lw/(lg.w/lg.h);pdf.setImage(lg.bin,lg.w,lg.h)}
   var ph=[o.bukti1,o.bukti2].map(dataUrlJpeg).map(function(p){return p?{p:p,n:pdf.addImage(p.bin,p.w,p.h)}:null}).filter(Boolean),pages=1;
   function box(x,yy,w,h,c){pdf.line(x,yy,x+w,yy,.6,c);pdf.line(x,yy+h,x+w,yy+h,.6,c);pdf.line(x,yy,x,yy+h,.6,c);pdf.line(x+w,yy,x+w,yy+h,.6,c)}
@@ -5017,6 +5018,55 @@ function pgWaText(no){
   var o=pgAll().find(function(x){return x.no===no})||{},s=pgStok(o.kode);
   return'*KLAIM PENGGANTIAN BARANG* '+no+'\nPemasok: '+(o.pemasok||'-')+'\nBarang: '+(s.nama||o.kode)+' x '+nf.format(o.qty||0)+'\nMasalah: '+(o.masalah||'-')+(o.batch?'\nBatch: '+o.batch:'')+(lbCount(o)?'\nBukti foto: '+lbCount(o)+' (lihat di sistem)':'')+'\n\nMohon diotorisasi dan disetujui di Dasbor Usaha, menu Warehouse > Penggantian Barang. Terima kasih.';
 }
+/* ===== Laporan untuk fitur baru: Kirim Ulang Produk, Penggantian Barang, Tugas per PIC ===== */
+function rxByKey(L,keyFn){var m={},o=[];L.forEach(function(x){var k=keyFn(x)||'(Tidak diisi)';if(!m[k]){m[k]=[];o.push(k)}m[k].push(x)});return o.map(function(k){return[k,m[k]]})}
+function rxHppJurnal(D,jr,akun){return sumArr((D.jurnal||[]).filter(function(l){return jr&&l.no===jr&&l.akun===akun}),function(l){return l.debit-l.kredit})}
+function rxStokD(D,k){return(D.stok||[]).find(function(s){return s.kode===k})||{nama:k,hpp:0}}
+function rKirimUlangRep(D,o){
+  var rep=R('kirimulangrep','Rekap Kirim Ulang Produk ke Customer',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
+  var L=(D.kirimulang||[]).filter(function(x){return rxIn(x.tgl,o)}).sort(function(a,b){return a.tgl-b.tgl});
+  function hpp(x){return x.jr?rxHppJurnal(D,x.jr,'6710'):Math.round(x.qty*(rxStokD(D,x.kode).hpp||0))}
+  function ong(x){return x.jr?rxHppJurnal(D,x.jr,'6410'):0}
+  var kir=L.filter(function(x){return x.status==='Dikirim ulang'}),tH=sumArr(kir,hpp),tO=sumArr(kir,ong);
+  rep.kpis=[['Pengajuan',String(L.length)],['Sudah dikirim ulang',String(kir.length)],['HPP terjurnal',fmtN(tH)],['Ongkir terjurnal',fmtN(tO)]];
+  rep.sections.push(SEC('Menurut status',['Status','Pengajuan','Jumlah barang'],['l','r','r'],[4,2,2],['Diajukan','Disetujui','Dikirim ulang','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty}))]}})));
+  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var k=g[1].filter(function(x){return x.status==='Dikirim ulang'});return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(k,hpp)),fmtN(sumArr(k,ong))]}});
+    if(rows.length)rep.sections.push(SEC(title,[first,'Pengajuan','Jumlah barang','HPP','Ongkir'],['l','r','r','r','r'],[3.4,1.3,1.5,1.9,1.9],rows))}
+  grp('Menurut alasan',function(x){return x.alasan},'Alasan');
+  grp('Menurut sales yang mengajukan',function(x){return x.sales},'Sales');
+  grp('Menurut penanggung ongkir',function(x){return x.biaya},'Ditanggung');
+  rep.sections.push(SEC('Daftar pengajuan',['No','Tanggal','Customer','Produk','Jml','Status','HPP','Ongkir','Jurnal'],['l','l','l','l','r','l','r','r','l'],[1.5,1.3,2,2.4,.7,1.4,1.3,1.2,1.3],L.map(function(x){var k=x.status==='Dikirim ulang';return{c:[x.no,fd(x.tgl),x.customer||'',rxStokD(D,x.kode).nama,fmtN(x.qty),x.status,k?fmtN(hpp(x)):'-',k?fmtN(ong(x)):'-',x.jr||'-']}}).concat(L.length?[{c:['TOTAL','','','',fmtN(sumArr(L,function(x){return x.qty})),'',fmtN(tH),fmtN(tO),''],b:1,rule:1,fill:1}]:[{c:['Belum ada pengajuan pada periode ini.','','','','','','','','']}])));
+  rep.notes.push('HPP dan ongkir dibaca dari jurnal otomatis saat pengajuan dicatat Dikirim ulang (akun 6710 Beban Kerugian Kirim Ulang Produk dan 6410 Beban Ongkir Kirim Ulang). Pengajuan yang belum dikirim belum menimbulkan biaya.');
+  return rep;
+}
+function rPenggantianRep(D,o){
+  var rep=R('penggantianrep','Rekap Penggantian Barang dari Pabrik',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
+  var L=(D.penggantian||[]).filter(function(x){return rxIn(x.tgl,o)}).sort(function(a,b){return a.tgl-b.tgl});
+  function nilai(x){return Math.round(x.qty*(rxStokD(D,x.kode).hpp||0))}
+  var ter=L.filter(function(x){return x.status==='Pengganti diterima'});
+  rep.kpis=[['Klaim',String(L.length)],['Pengganti diterima',String(ter.length)],['Nilai barang bermasalah',fmtN(sumArr(L,nilai))],['Masih berjalan',String(L.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui pabrik'}).length)]];
+  rep.sections.push(SEC('Menurut status',['Status','Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],['Diajukan','Disetujui pabrik','Pengganti diterima','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty})),fmtN(sumArr(a,nilai))]}})));
+  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return sumArr(b[1],nilai)-sumArr(a[1],nilai)}).map(function(g){return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(g[1],nilai))]}});if(rows.length)rep.sections.push(SEC(title,[first,'Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],rows))}
+  grp('Menurut pemasok atau pabrik',function(x){return x.pemasok},'Pemasok');
+  grp('Menurut jenis masalah',function(x){return x.masalah},'Masalah');
+  rep.sections.push(SEC('Daftar klaim',['No','Tanggal','Pemasok','Barang','Batch','Jml','Masalah','Status'],['l','l','l','l','l','r','l','l'],[1.5,1.3,2,2.4,1.2,.7,1.6,1.6],L.map(function(x){return{c:[x.no,fd(x.tgl),x.pemasok||'',rxStokD(D,x.kode).nama,x.batch||'-',fmtN(x.qty),x.masalah||'',x.status]}}).concat(L.length?[]:[{c:['Belum ada klaim pada periode ini.','','','','','','','']}])));
+  rep.notes.push('Nilai dihitung dari jumlah dikali harga pokok saat ini. Klaim penggantian tidak mengubah stok dan jurnal otomatis; barang rusak dikeluarkan lewat Barang Keluar dan barang pengganti dicatat lewat Penerimaan.');
+  return rep;
+}
+function rTugasRep(D,o){
+  var rep=R('tugasrep','Rekap Tugas per PIC',perLabel(o));rep.divisi='General Affairs';
+  var L=(D.tugas||[]).filter(function(x){return rxIn(x.tgl,o)});
+  var aktif=function(x){return x.status!=='Selesai'&&x.status!=='Batal'},telat=function(x){return aktif(x)&&x.tenggat&&x.tenggat<TODAY};
+  rep.kpis=[['Tugas',String(L.length)],['Selesai',String(L.filter(function(x){return x.status==='Selesai'}).length)],['Berjalan',String(L.filter(aktif).length)],['Terlambat',String(L.filter(telat).length)]];
+  var rows=rxByKey(L,function(x){return x.pic}).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var a=g[1],sl=a.filter(function(x){return x.status==='Selesai'}),pr=a.length?Math.round(sumArr(a,function(x){return x.status==='Selesai'?100:(+x.progres||0)})/a.length):0;return{c:[g[0],String(a.length),String(sl.length),String(a.filter(aktif).length),String(a.filter(telat).length),pr+'%']}});
+  rep.sections.push(SEC('Beban kerja per PIC',['PIC','Tugas','Selesai','Berjalan','Terlambat','Rata-rata progres'],['l','r','r','r','r','r'],[3.4,1.2,1.2,1.3,1.4,2],rows.length?rows:[{c:['Belum ada tugas pada periode ini.','','','','','']}]));
+  rep.sections.push(SEC('Daftar tugas',['No','Judul','PIC','Pemberi','Tenggat','Prioritas','Status','Progres'],['l','l','l','l','l','l','l','r'],[1.4,3,1.6,1.6,1.3,1.1,1.4,1],L.sort(function(a,b){return(a.tenggat||0)-(b.tenggat||0)}).map(function(x){return{c:[x.no,x.judul||'',x.pic||'',x.pemberi||'',x.tenggat?fd(x.tenggat):'-',x.prio||'',x.status+(telat(x)?' (terlambat)':''),(x.status==='Selesai'?100:(+x.progres||0))+'%']}})));
+  rep.notes.push('Tugas dihitung menurut tanggal dibuat. Tugas terlambat adalah tugas yang belum selesai dan melewati tenggat.');
+  return rep;
+}
+rxAdd('kirimulangrep','Rekap Kirim Ulang Produk','Warehouse','Warehouse','Pengajuan kirim ulang ke customer menurut status, alasan, dan sales, lengkap dengan HPP dan ongkir yang sudah dijurnal.',rKirimUlangRep);
+rxAdd('penggantianrep','Rekap Penggantian Barang','Warehouse','Warehouse','Klaim barang salah isi, bocor, atau rusak dari pabrik menurut status, pemasok, dan jenis masalah.',rPenggantianRep);
+rxAdd('tugasrep','Rekap Tugas per PIC','General Affairs','Karyawan dan GA','Beban kerja, tugas selesai, berjalan, dan terlambat untuk setiap PIC.',rTugasRep);
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -5267,78 +5317,4 @@ function logoFromFile(file){
           c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
           for(var q=.88;q>=.5;q-=.12){var u=c.toDataURL('image/jpeg',q);if(u.length<=42000){best=u;break}}
         }
-        URL.revokeObjectURL(url);best?res(best):rej(new Error('Gambar terlalu rumit untuk diperkecil. Pakai gambar yang lebih sederhana.'));
-      }catch(e){rej(e)}
-    };
-    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('File gambar tidak bisa dibaca.'))};
-    im.src=url;
-  });
-}
-async function onLogoFile(f){
-  if(!f)return;
-  if(!/^image\//.test(f.type))return fail('setCoForm','Pilih file gambar (PNG atau JPG).');
-  setMsg('setCoForm','Memproses logo…',false);
-  try{var u=await logoFromFile(f);await saveSettings('setCoForm',{logo:u},'Logo disimpan.')}catch(e){fail('setCoForm',e.message||'Gagal memproses logo.')}
-  renderView();
-}
-function onSetCo(){
-  var nama=v('sNama').trim();if(!nama)return fail('setCoForm','Isi nama perusahaan.');
-  setMsg('setCoForm','Menyimpan…',false);
-  saveSettings('setCoForm',{perusahaan:nama,singkatan:v('sSing').trim().toUpperCase(),tagline:v('sTag').trim(),alamat:v('sAlamat').trim(),telepon:v('sTelp').trim(),email:v('sEmail').trim(),website:v('sWeb').trim(),npwp:v('sNpwp').trim(),pkp:v('sPkp'),pkpTgl:v('sPkpTgl')},'Identitas perusahaan disimpan.');
-}
-function viewSetPengesahan(){
-  var form=formCard('setSgForm','Nama penandatangan default',
-    inp('waMgr','No. WhatsApp Manager Operasional (penyetuju)','inputmode="tel" autocomplete="off" placeholder="Contoh: 0812xxxxxxx" value="'+esc(getSet('waMgr',''))+'"')+inp('waAcc','No. WhatsApp Accounting (pemeriksa)','inputmode="tel" autocomplete="off" placeholder="Contoh: 0812xxxxxxx" value="'+esc(getSet('waAcc',''))+'"')+inp('sgBuat','Dibuat oleh (staf)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('sgMgr','Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off"')+inp('sgGm','General Manager','value="'+esc(S.signGm)+'" autocomplete="off"')+inp('sgAcc','Accounting (pemeriksa pengajuan)','value="'+esc(S.signAcc)+'" autocomplete="off"')+inp('sgFin','Finance (pencair pengajuan)','value="'+esc(S.signFin)+'" autocomplete="off"'),
-    'Simpan','Nama ini dicetak pada blok pengesahan di semua laporan dan form, dan dicatat saat dokumen disetujui. Nama Accounting dan Finance dipakai sebagai nama bawaan di Pengajuan Anggaran bila yang memproses tidak punya akun. Kosongkan bila ingin tanda tangan basah saja.','s8');
-  var paper='<section class="card s4"><h2>Pratinjau pengesahan</h2>'+signHtml({divisi:'Umum',kind:'x'})+'</section>';
-  return'<div class="grid">'+form+paper+'</div>';
-}
-function onSetSg(){setMsg('setSgForm','Menyimpan…',false);saveSettings('setSgForm',{waMgr:v('waMgr').trim(),waAcc:v('waAcc').trim(),signBuat:v('sgBuat').trim(),signMgr:v('sgMgr').trim(),signGm:v('sgGm').trim(),signAcc:v('sgAcc').trim(),signFin:v('sgFin').trim()},'Penandatangan disimpan.')}
-function viewSetUmum(){
-  var form=formCard('setUmForm','Preferensi tampilan dan input',
-    sel('suPer','Periode awal saat dasbor dibuka',SET_PERIODE.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(getSet('periode','bulan'))?' selected':'')+'>'+x[1]+'</option>'}).join(''))+
-    sel('suPpn','PPN bawaan di form penjualan','<option value="Ya"'+(S.ppnDefault==='Ya'?' selected':'')+'>Dengan PPN</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option>'),
-    'Simpan','Berlaku untuk semua pengguna dasbor ini; pilihan periode masih bisa diganti kapan saja di bilah filter.','s8');
-  var conn='<section class="card s4"><h2>Sumber data</h2><dl class="kv"><dt>Status</dt><dd>'+(S.conn.state==='ok'?'Terhubung':'Belum terhubung')+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet Pengaturan</dt><dd>'+(S.demo||S.idx.Pengaturan?'Ada':'Belum ada')+'</dd></dl><p class="hint" style="margin-top:8px">Hubungkan, putuskan, siapkan, atau kosongkan sheet lewat <a href="#setdb">Pengaturan > Database</a>.</p></section>';
-  return'<div class="grid">'+form+conn+'</div>';
-}
-function onSetUm(){setMsg('setUmForm','Menyimpan…',false);saveSettings('setUmForm',{periode:v('suPer'),ppnDefault:v('suPpn')},'Preferensi disimpan.')}
-function viewSetPajak(){return'<div class="grid"><div class="s12">'+taxParamsHtml(true)+'</div></div>'}
-function viewPengguna(){
-  if(!canGroup('pengguna'))return'<section class="card"><p class="empty">Hanya Admin yang dapat membuka menu ini.</p></section>';
-  var rows=S.data.pengguna.filter(function(u){return qmatch(u.nama,u.userId,u.peran)});
-  var boxes=aksTree('u',(PRESET.Admin.akses||[]).join(','));
-  var form=formCard('userForm','Buat akun pengguna',
-    inp('uNama','Nama','required autocomplete="off"')+inp('uUser','User ID','required autocomplete="off" autocapitalize="none" placeholder="mis. sari.fin"')+
-    inp('uPass','Sandi awal (minimal 6 karakter)','type="password" autocomplete="new-password" required')+inp('uPass2','Ulangi sandi','type="password" autocomplete="new-password" required')+
-    sel('uPeran','Jabatan',PERAN.map(function(p){return'<option>'+esc(p)+'</option>'}).join(''))+sel('uMode','Mode','<option>Edit</option><option>Lihat</option>')+
-    inp('uEmail','Email (opsional)','type="email" autocomplete="off"','wide')+
-    '<fieldset class="wide chks aks" id="uTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+boxes+'</fieldset>'+
-    '<fieldset class="wide chks aks" id="ueTree" hidden><legend>Mode Lihat: menu dan sub menu yang tetap boleh diedit</legend>'+aksTree('ue','')+'</fieldset>',
-    'Buat akun','Pilih jabatan untuk mengisi menu standarnya; menu masih bisa disesuaikan per orang. Sandi disimpan sebagai hash (PBKDF2) di sheet Pengguna, bukan teks biasa. Sampaikan User ID dan sandi awal kepada karyawan secara langsung.','s12');
-  var opts=S.data.pengguna.map(function(u,i){return'<option value="'+i+'">'+esc(u.nama+(u.userId?' ('+u.userId+')':''))+'</option>'}).join('');
-  var pw=formCard('pwForm','Atur atau reset sandi',
-    sel('pUser','Pengguna',opts,'wide')+inp('pUserId','User ID (diisi bila belum ada)','autocomplete="off" autocapitalize="none" placeholder="hanya jika kosong"','wide')+
-    inp('pPass','Sandi baru','type="password" autocomplete="new-password" required')+inp('pPass2','Ulangi sandi','type="password" autocomplete="new-password" required'),
-    'Simpan sandi','Untuk akun lama yang belum punya User ID atau sandi, atau bila karyawan lupa sandi. Menonaktifkan akun: ubah kolom Aktif jadi Tidak lewat tombol Ubah.','s6');
-  return'<div class="grid"><section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> pengguna</span><span>'+rows.filter(function(u){return String(u.aktif||'Ya').toLowerCase()!=='tidak'}).length+' aktif</span></div>'+table('pengguna',userCols(),rows,{empty:'Belum ada pengguna. Tambahkan Admin pertama di bawah.'})+
-    '<p class="hint" style="margin-top:10px">Login ini membatasi tampilan dasbor sesuai jabatan. Siapa pun yang punya akses langsung ke Google Sheets tetap bisa membaca atau mengubah datanya, termasuk hash sandi, jadi atur juga izin berbagi sheet di Google Sheets.</p></section>'+form+accCard()+pw+'</div>';
-}
-function presetFill(){
-  var pr=PRESET[v('uPeran')];if(!pr)return;
-  aksApply($('uTree'),pr.akses.join(','));
-  var m=$('uMode');if(m)m.value=pr.mode;
-  uEditToggle();
-}
-function uEditToggle(){var f=$('ueTree'),m=$('uMode');if(f&&m)f.hidden=m.value!=='Lihat'}
-function userColsOk(fid){
-  if(S.demo)return true;
-  var ix=S.idx.Pengguna;
-  if(!ix){fail(fid,'Sheet Pengguna belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}
-  if(ix.userId===undefined||ix.sandi===undefined){fail(fid,'Tambahkan kolom "User ID" dan "Sandi" di sheet Pengguna (baris 1, di kanan kolom Aktif) lebih dulu.');return false}
-  return true;
-}
-async function onUser(){
-  var nama=v('uNama').trim(),peran=v('uPeran'),uid=normUid(v('uUser')),p1=$('uPass').value,p2=$('uPass2').value;
-  if(!nama)return fail('userForm','Isi nama pengguna.');
-  if(!/^[a-z0-9._-]{3,30
+        URL.revokeObjectURL(url);best?res(best):rej(new Error('

@@ -428,3 +428,19 @@ Isi nomor WhatsApp penyetuju di **Pengaturan > Pengesahan** (Manager Operasional
 ## Sinkron dengan jurnal
 
 Menu Audit > Rekonsiliasi punya uji baru: pengajuan Kirim Ulang yang berstatus Dikirim ulang harus punya nomor jurnal dan nomor mutasi stok. Nilai stok yang keluar (jumlah dikali harga pokok) sama dengan kredit Persediaan 1400, sehingga selisih uji "Persediaan sama dengan akun 1400" tidak bergeser oleh fitur ini.
+
+## Menu lebih ringkas
+
+Sidebar kini terdiri dari 8 kelompok menurut fungsi: Ringkasan; Penjualan dan Marketing; Keuangan, Akuntansi dan Pajak; Gudang, Pembelian dan Pengiriman; Umum dan SDM; Persetujuan dan Audit; Laporan dan Alat Bantu; Sistem. Menu kembar dilebur ke satu fitur yang paling lengkap (tautan lama otomatis membuka yang baru):
+- Perlu Dipesan (Warehouse) dilebur ke **Rekomendasi Pesan** (Purchasing): sudah memuat jumlah sudah dipesan, pilih banyak barang, dan tombol Buat PO.
+- Rincian Saldo Bank dilebur ke **Laporan Kas Bank**, yang sudah memuat saldo awal, saldo akhir per rekening, dan mutasi harian.
+- Stok (Accounting) dilebur ke **Stok per Gudang**: stok per gudang, tambah barang, dan integrasi akun 1400.
+- Proyeksi Kas dilebur ke **Skenario Arus Kas**.
+
+## Warna sesuai logo Habeha
+
+Warna dasbor kini mengikuti logo Habeha: biru kerajaan (aksen utama #0B4DB0) dengan biru tua (#0A2A5E) untuk sidebar, banner, dan halaman masuk, serta biru muda untuk grafik. Tema gelap memakai biru terang (#5B9BF5). Laporan PDF, Excel, dan surat cetak (Kirim Ulang, Penggantian) memakai warna aksen biru yang sama.
+
+## Laporan fitur baru
+
+Tiga laporan baru tersedia di daftar **Laporan** (bisa diunduh PDF dan Excel): **Rekap Kirim Ulang Produk** (menurut status, alasan, sales, dan penanggung ongkir, lengkap dengan HPP dan ongkir dari jurnal), **Rekap Penggantian Barang** (menurut status, pemasok, dan jenis masalah), dan **Rekap Tugas per PIC** (beban kerja, selesai, berjalan, terlambat).

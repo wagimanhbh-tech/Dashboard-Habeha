@@ -117,7 +117,7 @@ function viewGrafikLaba(){
     '<section class="card s12"><div class="cardhead ctl"><h2>Rincian</h2>'+dlBtns('grafiklaba')+'</div>'+tb+'<p class="hint" style="margin-top:10px">'+esc(rep.notes[0])+'</p></section></div>';
 }
 function chartPdf(pdf,ch,y,M,CW,H,hdr){
-  var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],GRID=[0.66,0.72,0.74],TEAL=[0,0.47,0.44],BLUE=[0.2,0.36,0.7],RED=[0.8,0.2,0.2],GRN=[0.13,0.62,0.4],AMB=[0.9,0.6,0.1],LB=[0.72,0.8,0.88];
+  var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],GRID=[0.66,0.72,0.74],TEAL=[0.043,0.30,0.69],BLUE=[0.1,0.64,0.78],RED=[0.8,0.2,0.2],GRN=[0.13,0.62,0.4],AMB=[0.9,0.6,0.1],LB=[0.72,0.8,0.88];
   var need=ch.type==='bud'?30+(ch.items||[]).length*22:ch.type==='wf'?230:210;
   if(y+need>H-60){pdf.addPage();y=hdr(false)}
   pdf.text(M,y+10,ch.title,{size:10,bold:true,color:INK});y+=20;

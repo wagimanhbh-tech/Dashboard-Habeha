@@ -484,6 +484,7 @@ function renderView0(){
 }
 function renderAll(){applyTheme();document.body.classList.toggle('fixedsrc',!!TETAP);document.body.classList.toggle('isadm',!!(access().admin||(S.auth&&S.auth.isOwner)));S.menuOpen=false;renderSheet();refreshCash(S.data.akun);applySettings();renderBrand();syncGate();fillControls();renderNav();renderSource();renderKpis();renderView();balanceKpis();renderNotif()}
 function setTab(t){
+  if(TAB_ALIAS[t]){t=TAB_ALIAS[t];history.replaceState(null,'','#'+t)}
   S.tab=TABS.indexOf(t)>=0?t:(firstTab()||'ringkasan');
   if(!canTab(S.tab)&&firstTab()){S.tab=firstTab();history.replaceState(null,'','#'+S.tab)}
   S.last[groupOf(S.tab).id]=S.tab;S.menuOpen=false;renderSheet();
@@ -666,9 +667,9 @@ function renderNotif(){
 var TSUB={
  umum:[['Penjualan',['penjualan','invoice','pelanggan','crm','inputcepat','returjual']],['Reseller',['reseller','hargareseller','resmaster']],['Rekap',['jualbrand','jualpic','pkkirim']]],
  marketplace:[['Integrasi',['mphub']],['Pesanan',['mpsemua','mpshopee','mptiktok','mplazada']],['Keuangan',['mpcair','mpmutasi','mprekon','mpjurnal']]],
- finance:[['Kas dan Bank',['kas','buktikas','saldobank','kasbank','pindahkas']],['Piutang',['piutang','penagihan','rekoncod','rekonnon']],['Hutang',['hutang']],['Anggaran dan Proyeksi',['anggaran','budgetdiv','proyeksi','kasskenario']],['Kurir COD',['pkcair','pksaldo']]],
- accounting:[['Pembukuan',['jurnal','jurnalbalik','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonperiode','rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun dan Stok',['akun','stok']],['Tutup Buku',['tutupbuku']]],
- warehouse:[['Stok',['gudang','stokgudang','kartu','reorder']],['Barang Masuk dan Keluar',['terima','terimaretur','keluar','transfer']],['Stok Opname',['opname','opnjadwal']],['Laporan',['gudanglap']]],
+ finance:[['Kas dan Bank',['kas','buktikas','kasbank','pindahkas']],['Piutang',['piutang','penagihan','rekoncod','rekonnon']],['Hutang',['hutang']],['Anggaran dan Proyeksi',['anggaran','budgetdiv','kasskenario']],['Kurir COD',['pkcair','pksaldo']]],
+ accounting:[['Pembukuan',['jurnal','jurnalbalik','jurnalberulang','bukubesar','saldo']],['Rekonsiliasi dan Kas',['rekonperiode','rekonbank','petty']],['Analisis',['bandingan','margin','labapesanan']],['Aset',['asetdata','aset']],['Data Akun',['akun']],['Tutup Buku',['tutupbuku']]],
+ warehouse:[['Stok',['gudang','stokgudang','kartu']],['Barang Masuk dan Keluar',['terima','terimaretur','keluar','transfer']],['Stok Opname',['opname','opnjadwal']],['Laporan',['gudanglap']]],
  purchasing:[['Ringkasan',['beli']],['Pesanan',['po','terimapo','matchpo']],['Pemasok',['pemasok','returbeli']],['Perencanaan',['prakiraan','rekom']]],
  paket:[['Ringkasan',['pkdash']],['Paket',['pkpeta','pkdaftar','pkclaim','pklacak']],['Analisis',['pkretur','pkongkir','pkkurir','pkplg']]],
  marketing:[['Ringkasan',['mkdash']],['Iklan',['mkiklan','saldoiklan','mkkinerja']],['Brand dan Target',['mktarget','mkbrand']]],

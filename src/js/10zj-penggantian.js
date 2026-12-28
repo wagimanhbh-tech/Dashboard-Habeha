@@ -44,7 +44,7 @@ function pgAct(z){
 }
 function pgPdf(no){
   var o=pgAll().find(function(x){return x.no===no});if(!o)throw new Error('Klaim '+no+' tidak ditemukan');
-  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=26,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.78,0.82,0.85],WHITE=[1,1,1],FILL=[0.96,0.97,0.98],AC=[0.35,0.2,0.62],y=22;
+  var meta=signMeta(),pdf=makePdf(419.53,595.28),M=26,W=pdf.W,H=pdf.H,CW=W-2*M,INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5],LINE=[0.78,0.82,0.85],WHITE=[1,1,1],FILL=[0.96,0.97,0.98],AC=[0.043,0.30,0.69],y=22;
   var sup=(S.data.pemasok||[]).find(function(p){return p.nama===o.pemasok})||{nama:o.pemasok},s=pgStok(o.kode);
   var lg=dataUrlJpeg(meta.logo),lw=0,lh=0;if(lg){lh=30;lw=Math.min(80,lg.w/lg.h*lh);if(lw<lg.w/lg.h*lh)lh=lw/(lg.w/lg.h);pdf.setImage(lg.bin,lg.w,lg.h)}
   function box(x,yy,w,h,c){pdf.line(x,yy,x+w,yy,.5,c);pdf.line(x,yy+h,x+w,yy+h,.5,c);pdf.line(x,yy,x,yy+h,.5,c);pdf.line(x+w,yy,x+w,yy+h,.5,c)}

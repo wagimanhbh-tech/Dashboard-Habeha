@@ -1,4 +1,78 @@
-}$/.test(uid))return fail('userForm','User ID 3-30 karakter: huruf kecil, angka, titik, garis bawah, strip.');
+Gambar terlalu rumit untuk diperkecil. Pakai gambar yang lebih sederhana.'));
+      }catch(e){rej(e)}
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('File gambar tidak bisa dibaca.'))};
+    im.src=url;
+  });
+}
+async function onLogoFile(f){
+  if(!f)return;
+  if(!/^image\//.test(f.type))return fail('setCoForm','Pilih file gambar (PNG atau JPG).');
+  setMsg('setCoForm','Memproses logo…',false);
+  try{var u=await logoFromFile(f);await saveSettings('setCoForm',{logo:u},'Logo disimpan.')}catch(e){fail('setCoForm',e.message||'Gagal memproses logo.')}
+  renderView();
+}
+function onSetCo(){
+  var nama=v('sNama').trim();if(!nama)return fail('setCoForm','Isi nama perusahaan.');
+  setMsg('setCoForm','Menyimpan…',false);
+  saveSettings('setCoForm',{perusahaan:nama,singkatan:v('sSing').trim().toUpperCase(),tagline:v('sTag').trim(),alamat:v('sAlamat').trim(),telepon:v('sTelp').trim(),email:v('sEmail').trim(),website:v('sWeb').trim(),npwp:v('sNpwp').trim(),pkp:v('sPkp'),pkpTgl:v('sPkpTgl')},'Identitas perusahaan disimpan.');
+}
+function viewSetPengesahan(){
+  var form=formCard('setSgForm','Nama penandatangan default',
+    inp('waMgr','No. WhatsApp Manager Operasional (penyetuju)','inputmode="tel" autocomplete="off" placeholder="Contoh: 0812xxxxxxx" value="'+esc(getSet('waMgr',''))+'"')+inp('waAcc','No. WhatsApp Accounting (pemeriksa)','inputmode="tel" autocomplete="off" placeholder="Contoh: 0812xxxxxxx" value="'+esc(getSet('waAcc',''))+'"')+inp('sgBuat','Dibuat oleh (staf)','value="'+esc(S.signBuat)+'" autocomplete="off"')+inp('sgMgr','Manager Operasional','value="'+esc(S.signMgr)+'" autocomplete="off"')+inp('sgGm','General Manager','value="'+esc(S.signGm)+'" autocomplete="off"')+inp('sgAcc','Accounting (pemeriksa pengajuan)','value="'+esc(S.signAcc)+'" autocomplete="off"')+inp('sgFin','Finance (pencair pengajuan)','value="'+esc(S.signFin)+'" autocomplete="off"'),
+    'Simpan','Nama ini dicetak pada blok pengesahan di semua laporan dan form, dan dicatat saat dokumen disetujui. Nama Accounting dan Finance dipakai sebagai nama bawaan di Pengajuan Anggaran bila yang memproses tidak punya akun. Kosongkan bila ingin tanda tangan basah saja.','s8');
+  var paper='<section class="card s4"><h2>Pratinjau pengesahan</h2>'+signHtml({divisi:'Umum',kind:'x'})+'</section>';
+  return'<div class="grid">'+form+paper+'</div>';
+}
+function onSetSg(){setMsg('setSgForm','Menyimpan…',false);saveSettings('setSgForm',{waMgr:v('waMgr').trim(),waAcc:v('waAcc').trim(),signBuat:v('sgBuat').trim(),signMgr:v('sgMgr').trim(),signGm:v('sgGm').trim(),signAcc:v('sgAcc').trim(),signFin:v('sgFin').trim()},'Penandatangan disimpan.')}
+function viewSetUmum(){
+  var form=formCard('setUmForm','Preferensi tampilan dan input',
+    sel('suPer','Periode awal saat dasbor dibuka',SET_PERIODE.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(getSet('periode','bulan'))?' selected':'')+'>'+x[1]+'</option>'}).join(''))+
+    sel('suPpn','PPN bawaan di form penjualan','<option value="Ya"'+(S.ppnDefault==='Ya'?' selected':'')+'>Dengan PPN</option><option value="Tidak"'+(S.ppnDefault==='Tidak'?' selected':'')+'>Tanpa PPN</option>'),
+    'Simpan','Berlaku untuk semua pengguna dasbor ini; pilihan periode masih bisa diganti kapan saja di bilah filter.','s8');
+  var conn='<section class="card s4"><h2>Sumber data</h2><dl class="kv"><dt>Status</dt><dd>'+(S.conn.state==='ok'?'Terhubung':'Belum terhubung')+'</dd><dt>Google Sheets</dt><dd>'+esc(S.title||'-')+'</dd><dt>Sheet Pengaturan</dt><dd>'+(S.demo||S.idx.Pengaturan?'Ada':'Belum ada')+'</dd></dl><p class="hint" style="margin-top:8px">Hubungkan, putuskan, siapkan, atau kosongkan sheet lewat <a href="#setdb">Pengaturan > Database</a>.</p></section>';
+  return'<div class="grid">'+form+conn+'</div>';
+}
+function onSetUm(){setMsg('setUmForm','Menyimpan…',false);saveSettings('setUmForm',{periode:v('suPer'),ppnDefault:v('suPpn')},'Preferensi disimpan.')}
+function viewSetPajak(){return'<div class="grid"><div class="s12">'+taxParamsHtml(true)+'</div></div>'}
+function viewPengguna(){
+  if(!canGroup('pengguna'))return'<section class="card"><p class="empty">Hanya Admin yang dapat membuka menu ini.</p></section>';
+  var rows=S.data.pengguna.filter(function(u){return qmatch(u.nama,u.userId,u.peran)});
+  var boxes=aksTree('u',(PRESET.Admin.akses||[]).join(','));
+  var form=formCard('userForm','Buat akun pengguna',
+    inp('uNama','Nama','required autocomplete="off"')+inp('uUser','User ID','required autocomplete="off" autocapitalize="none" placeholder="mis. sari.fin"')+
+    inp('uPass','Sandi awal (minimal 6 karakter)','type="password" autocomplete="new-password" required')+inp('uPass2','Ulangi sandi','type="password" autocomplete="new-password" required')+
+    sel('uPeran','Jabatan',PERAN.map(function(p){return'<option>'+esc(p)+'</option>'}).join(''))+sel('uMode','Mode','<option>Edit</option><option>Lihat</option>')+
+    inp('uEmail','Email (opsional)','type="email" autocomplete="off"','wide')+
+    '<fieldset class="wide chks aks" id="uTree"><legend>Menu dan sub menu yang boleh dibuka</legend>'+boxes+'</fieldset>'+
+    '<fieldset class="wide chks aks" id="ueTree" hidden><legend>Mode Lihat: menu dan sub menu yang tetap boleh diedit</legend>'+aksTree('ue','')+'</fieldset>',
+    'Buat akun','Pilih jabatan untuk mengisi menu standarnya; menu masih bisa disesuaikan per orang. Sandi disimpan sebagai hash (PBKDF2) di sheet Pengguna, bukan teks biasa. Sampaikan User ID dan sandi awal kepada karyawan secara langsung.','s12');
+  var opts=S.data.pengguna.map(function(u,i){return'<option value="'+i+'">'+esc(u.nama+(u.userId?' ('+u.userId+')':''))+'</option>'}).join('');
+  var pw=formCard('pwForm','Atur atau reset sandi',
+    sel('pUser','Pengguna',opts,'wide')+inp('pUserId','User ID (diisi bila belum ada)','autocomplete="off" autocapitalize="none" placeholder="hanya jika kosong"','wide')+
+    inp('pPass','Sandi baru','type="password" autocomplete="new-password" required')+inp('pPass2','Ulangi sandi','type="password" autocomplete="new-password" required'),
+    'Simpan sandi','Untuk akun lama yang belum punya User ID atau sandi, atau bila karyawan lupa sandi. Menonaktifkan akun: ubah kolom Aktif jadi Tidak lewat tombol Ubah.','s6');
+  return'<div class="grid"><section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> pengguna</span><span>'+rows.filter(function(u){return String(u.aktif||'Ya').toLowerCase()!=='tidak'}).length+' aktif</span></div>'+table('pengguna',userCols(),rows,{empty:'Belum ada pengguna. Tambahkan Admin pertama di bawah.'})+
+    '<p class="hint" style="margin-top:10px">Login ini membatasi tampilan dasbor sesuai jabatan. Siapa pun yang punya akses langsung ke Google Sheets tetap bisa membaca atau mengubah datanya, termasuk hash sandi, jadi atur juga izin berbagi sheet di Google Sheets.</p></section>'+form+accCard()+pw+'</div>';
+}
+function presetFill(){
+  var pr=PRESET[v('uPeran')];if(!pr)return;
+  aksApply($('uTree'),pr.akses.join(','));
+  var m=$('uMode');if(m)m.value=pr.mode;
+  uEditToggle();
+}
+function uEditToggle(){var f=$('ueTree'),m=$('uMode');if(f&&m)f.hidden=m.value!=='Lihat'}
+function userColsOk(fid){
+  if(S.demo)return true;
+  var ix=S.idx.Pengguna;
+  if(!ix){fail(fid,'Sheet Pengguna belum ada. Pilih "Siapkan sheet kosong" di Pengaturan > Database lebih dulu.');return false}
+  if(ix.userId===undefined||ix.sandi===undefined){fail(fid,'Tambahkan kolom "User ID" dan "Sandi" di sheet Pengguna (baris 1, di kanan kolom Aktif) lebih dulu.');return false}
+  return true;
+}
+async function onUser(){
+  var nama=v('uNama').trim(),peran=v('uPeran'),uid=normUid(v('uUser')),p1=$('uPass').value,p2=$('uPass2').value;
+  if(!nama)return fail('userForm','Isi nama pengguna.');
+  if(!/^[a-z0-9._-]{3,30}$/.test(uid))return fail('userForm','User ID 3-30 karakter: huruf kecil, angka, titik, garis bawah, strip.');
   if(!userColsOk('userForm'))return;
   if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid}))return fail('userForm','User ID itu sudah dipakai.');
   if(!pwOk(p1))return fail('userForm','Sandi minimal 6 karakter.');
@@ -429,7 +503,7 @@ document.addEventListener('pointerout',function(e){
 
 /* ---------- mulai ---------- */
 $('structBox').innerHTML=SHEETS.map(function(n){return'<div><b>'+esc(n)+'</b>'+SCHEMA[n].cols.map(function(c){return esc(c[0])}).join(' · ')+'</div>'}).join('');
-S.tab=TABS.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):'exec';
+S.tab=TABS.indexOf(tabAl(location.hash.slice(1)))>=0?tabAl(location.hash.slice(1)):'exec';
 S.last[groupOf(S.tab).id]=S.tab;
 renderAll();
 initAuth();

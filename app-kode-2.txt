@@ -1,4 +1,5 @@
-null,st.map(function(z){return z[1]}).concat([1]));
+iterima'&&inR(p.tgl,c.r)}).length,'pkdaftar','var(--ok)'],['Gagal antar',D.paket.filter(function(p){return p.status==='Bermasalah'}).length,'pklacak','var(--crit)']];
+  var mx=Math.max.apply(null,st.map(function(z){return z[1]}).concat([1]));
   return'<section class="card s4"><div class="cardhead"><h2>Alur pesanan sampai terkirim</h2><span class="note">Klik untuk membuka</span></div><div class="xfun">'+st.map(function(z){return'<a href="#'+(canTab(z[2])?z[2]:'exec')+'" data-tip="'+esc(z[0]+': '+z[1])+'"><span>'+esc(z[0])+'</span><div class="bar"><i style="width:'+Math.max(z[1]?4:0,Math.round(z[1]/mx*100))+'%;background:'+z[3]+'"></i></div><b>'+nf.format(z[1])+'</b></a>'}).join('')+'</div></section>';
 }
 function exTopCard(c){
@@ -583,7 +584,7 @@ function viewGrafikLaba(){
     '<section class="card s12"><div class="cardhead ctl"><h2>Rincian</h2>'+dlBtns('grafiklaba')+'</div>'+tb+'<p class="hint" style="margin-top:10px">'+esc(rep.notes[0])+'</p></section></div>';
 }
 function chartPdf(pdf,ch,y,M,CW,H,hdr){
-  var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],GRID=[0.66,0.72,0.74],TEAL=[0,0.47,0.44],BLUE=[0.2,0.36,0.7],RED=[0.8,0.2,0.2],GRN=[0.13,0.62,0.4],AMB=[0.9,0.6,0.1],LB=[0.72,0.8,0.88];
+  var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],GRID=[0.66,0.72,0.74],TEAL=[0.043,0.30,0.69],BLUE=[0.1,0.64,0.78],RED=[0.8,0.2,0.2],GRN=[0.13,0.62,0.4],AMB=[0.9,0.6,0.1],LB=[0.72,0.8,0.88];
   var need=ch.type==='bud'?30+(ch.items||[]).length*22:ch.type==='wf'?230:210;
   if(y+need>H-60){pdf.addPage();y=hdr(false)}
   pdf.text(M,y+10,ch.title,{size:10,bold:true,color:INK});y+=20;
@@ -4732,7 +4733,7 @@ function access(){
 function canEditTab(t){var A=access();if(!(A.mode==='ok'&&A.ro))return true;var g=groupOf(t).id,E=A.edits||[];return E.indexOf(g)>=0||E.indexOf(g+'/'+t)>=0}
 function roHere(){var A=access();return!!(A.ro&&!canEditTab(S.tab))}
 function canGroup(id){var A=access();return A.groups.indexOf(id)>=0}
-function canTab(t){var A=access(),gid=groupOf(t).id;if(A.groups.indexOf(gid)<0)return false;var r=A.tabs&&A.tabs[gid];return!r||r.indexOf(t)>=0}
+function canTab(t){var A=access(),gid=groupOf(t).id;if(A.groups.indexOf(gid)<0)return false;var r=A.tabs&&A.tabs[gid],u=tabAl(t);return!r||r.indexOf(u)>=0||r.indexOf(t)>=0}
 function visibleGroups(){return GROUPS.filter(function(g){return canGroup(g.id)})}
 function firstTab(){var g=visibleGroups()[0];return g?gtabs(g)[0][0]:null}
 function curRole(){
@@ -5263,5 +5264,4 @@ function lkInsights(R){
   if(qs.length){best=qs.slice().sort(function(a,b){return b.jual-a.jual})[0];worst=qs.slice().sort(function(a,b){return a.jual-b.jual})[0];
     out.push('Kuartal terbaik adalah Q'+best.n+' dengan pendapatan '+rpShort(best.jual)+(qs.length>1?'; yang terendah Q'+worst.n+' ('+rpShort(worst.jual)+').':'.'))}
   if(fy.yoy!=null)out.push('Pendapatan '+(fy.running?'tahun berjalan ':'tahun '+R.Y+' ')+(fy.yoy>=0?'naik ':'turun ')+dec(Math.abs(fy.yoy)*100)+'% '+(fy.running?'dibanding periode yang sama tahun lalu.':'dibanding tahun sebelumnya.'));
-  if(R.hasGL&&fy.gl){out.push('Laba bersih '+rpShort(fy.gl.laba)+(fy.gl.margin!=null?' dengan margin '+lkPct(fy.gl.margin)+' dari pendapatan.':'.'));
-    var mq=qs.filter(function(q){return q.gl&&q.gl.margin!=null});if(mq.lengt
+  i

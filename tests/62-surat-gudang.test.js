@@ -44,5 +44,5 @@ await pg.evaluate(()=>document.querySelector('[data-sg-ask="tidak"]').click());
 await pg.evaluate(()=>{location.hash='#terima'});await pg.waitForTimeout(700);
 chk('tombol Cetak ada di Penerimaan',await pg.evaluate(()=>!!document.querySelector('[data-sg-cetak="GR-TEST-1"]')));
 const sb=await pg.evaluate(()=>[...document.querySelectorAll('.sbsec')].map(e=>e.textContent));console.log(sb.join('|'));
-chk('Finance, Accounting dan Tax satu kelompok',sb.includes('Finance, Accounting dan Tax')&&!sb.includes('Tax')&&!sb.includes('Accounting'));
+chk('Finance, Accounting dan Tax satu kelompok',sb.includes('Keuangan, Akuntansi dan Pajak')&&!sb.includes('Tax')&&!sb.includes('Accounting'));
 console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

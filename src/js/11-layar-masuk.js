@@ -753,7 +753,7 @@ document.addEventListener('pointerout',function(e){
 
 /* ---------- mulai ---------- */
 $('structBox').innerHTML=SHEETS.map(function(n){return'<div><b>'+esc(n)+'</b>'+SCHEMA[n].cols.map(function(c){return esc(c[0])}).join(' · ')+'</div>'}).join('');
-S.tab=TABS.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):'exec';
+S.tab=TABS.indexOf(tabAl(location.hash.slice(1)))>=0?tabAl(location.hash.slice(1)):'exec';
 S.last[groupOf(S.tab).id]=S.tab;
 renderAll();
 initAuth();
