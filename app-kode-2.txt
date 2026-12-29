@@ -1,4 +1,6 @@
-Days(today,-6),no:'GAR-'+today.getFullYear()+'-0002',pemohon:'Rudi Hartono',divisi:'Warehouse',kode:'SRG-005',qty:2,status:'Selesai',ket:'Karyawan baru',proses:'Admin Contoh',tglProses:addDays(today,-5),alasan:''}];
+Days(today,-(5+i*3+k*9)),no:'GAK-'+today.getFullYear()+'-'+pad(++m,4),jenis:'Keluar',kode:x.kode,qty:-q,penerima:P[(i+k)%P.length],divisi:DV[(i+k)%DV.length],ket:x.kategori==='Seragam'?'Pembagian seragam':'Pemakaian harian',nilai:q*x.harga})}});
+  d.gamutasi=L;
+  d.gaminta=[{tgl:addDays(today,-1),no:'GAR-'+today.getFullYear()+'-0001',pemohon:'Maya Putri',divisi:'Marketing',kode:'ATK-002',qty:10,status:'Diajukan',ket:'Kebutuhan tim marketing',proses:'',tglProses:null,alasan:''},{tgl:addDays(today,-6),no:'GAR-'+today.getFullYear()+'-0002',pemohon:'Rudi Hartono',divisi:'Warehouse',kode:'SRG-005',qty:2,status:'Selesai',ket:'Karyawan baru',proses:'Admin Contoh',tglProses:addDays(today,-5),alasan:''}];
 }
 
 /* ---------- Ringkasan Executive: diagram interaktif ---------- */
@@ -5252,7 +5254,4 @@ function ccGauge(d){
 function ccBars(items,fmt){
   items=items.filter(function(x){return x.v>0});if(!items.length)return'<p class="cc-mut">Belum ada data.</p>';
   var mx=Math.max.apply(null,items.map(function(x){return x.v}));
-  return'<ul class="cc-hb">'+items.map(function(x,i){var col=x.c||CC_COL[i%CC_COL.length];return'<li data-tip="'+esc(x.l+': '+rp(x.v))+'"><span class="cc-hl">'+esc(x.l)+'</span><div class="cc-ht"><i style="width:'+Math.max(2,x.v/mx*100).toFixed(1)+'%;background:'+col+';box-shadow:0 0 10px color-mix(in srgb,'+col+' 40%,transparent)"></i></div><em>'+(fmt?fmt(x):rpShort(x.v).replace('Rp ','Rp '))+'</em></li>'}).join('')+'</ul>';
-}
-function viewCommandCenter(){
-  var d=ccData(),Dm=d.cur,pm=d.pm,pend=Dm.jual,labaM=pm?pm.laba:null,lbl=EX_BLN
+  return'<ul class="cc-hb">'+items.map(function(x,i

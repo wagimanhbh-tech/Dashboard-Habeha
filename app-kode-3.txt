@@ -1,4 +1,7 @@
-[d.M0]+' '+d.Y;
+){var col=x.c||CC_COL[i%CC_COL.length];return'<li data-tip="'+esc(x.l+': '+rp(x.v))+'"><span class="cc-hl">'+esc(x.l)+'</span><div class="cc-ht"><i style="width:'+Math.max(2,x.v/mx*100).toFixed(1)+'%;background:'+col+';box-shadow:0 0 10px color-mix(in srgb,'+col+' 40%,transparent)"></i></div><em>'+(fmt?fmt(x):rpShort(x.v).replace('Rp ','Rp '))+'</em></li>'}).join('')+'</ul>';
+}
+function viewCommandCenter(){
+  var d=ccData(),Dm=d.cur,pm=d.pm,pend=Dm.jual,labaM=pm?pm.laba:null,lbl=EX_BLN[d.M0]+' '+d.Y;
   var mLaba=pm&&pm.pend>0?pm.laba/pm.pend:null,mLabaP=d.pmPrev&&d.pmPrev.pend>0?d.pmPrev.laba/d.pmPrev.pend:null,ebitda=pm?pm.laba+pm.peny:null,ebitdaP=d.pmPrev?d.pmPrev.laba+d.pmPrev.peny:null;
   var pc=d.tYtd>0?d.jYtd/d.tYtd:null,sc=d.sc.score;
   var tiles=ccTile('var(--a1)','Pendapatan '+lbl,rpShort(pend),d.prevM?ccDelta(pend,d.prevM.jual,'vs bulan lalu'):'<small class="cc-mut">bulan pertama</small>')+
@@ -728,7 +731,7 @@ var DEMO_DESC={
  cc:'Papan kendali: 12 angka utama, tren pendapatan lawan target dan laba, capaian tahun berjalan, komposisi kategori, wilayah, dan struktur biaya.',
  lapkuartal:'Deck rapat manajemen Q1 sampai Q4 dan setahun. Pilih tahun, lihat pratinjau slide, lalu unduh PDF atau PowerPoint.',
  ringkasan:'Ringkasan penjualan, laba, dan kas untuk periode yang dipilih di bilah filter.',
- crdash:'Ringkasan Divisi Creative: brief berjalan, terlambat, belum ada PIC, dan beban kerja tiap anggota tim Creative.',crbrief:'Kirim brief video, desain, foto, atau copy ke tim Creative lengkap dengan tenggat; PIC memperbarui status dan mengisi link hasil.',struktur:'Bagan siapa membawahi siapa dan tim masing-masing, terhubung ke Tugas Tim, lonceng pengingat, dan laporan. Bisa diunduh sebagai PDF.',tugassaya:'Tugas yang diberikan atasan kepada Anda, lengkap dengan tenggat dan pembaruan progres.',tugastim:'Beri tugas ke PIC atau tim, pantau progres dan beban kerja tiap orang, serta ingatkan lewat WhatsApp.',
+ crbank:'Perpustakaan hasil konten (video, desain, foto) yang siap dipakai ulang: cari menurut brand, produk, platform, dan tag, catat pemakaian, dan simpan langsung dari brief yang selesai.',crdash:'Ringkasan Divisi Creative: brief berjalan, terlambat, belum ada PIC, dan beban kerja tiap anggota tim Creative.',crbrief:'Kirim brief video, desain, foto, atau copy ke tim Creative lengkap dengan tenggat; PIC memperbarui status dan mengisi link hasil.',struktur:'Bagan siapa membawahi siapa dan tim masing-masing, terhubung ke Tugas Tim, lonceng pengingat, dan laporan. Bisa diunduh sebagai PDF.',tugassaya:'Tugas yang diberikan atasan kepada Anda, lengkap dengan tenggat dan pembaruan progres.',tugastim:'Beri tugas ke PIC atau tim, pantau progres dan beban kerja tiap orang, serta ingatkan lewat WhatsApp.',
  kirimulang:'Sales mengajukan kirim ulang produk ke customer (paket hilang, rusak, atau salah kirim), cetak surat pengajuan, dan lacak sampai dikirim ulang.',
  gantibrg:'Catat barang salah isi atau bocor dari pabrik, cetak surat penggantian, dan lacak sampai barang pengganti diterima.',
  agenda:'Daftar hal yang harus Anda kerjakan hari ini dan yang akan datang.',
@@ -5287,8 +5290,4 @@ function stOutline(n,d){
 }
 function stPanel(){
   var k=stSel&&kryOf(stSel);if(!k)return'';
-  var subs=stSubs(k),direct=(S.data.karyawan||[]).filter(function(x){return stHolders(k).some(function(h){return h.nik===x.atasan})&&(x.status||'Aktif')!=='Nonaktif'}),boss=k.atasan?kryOf(k.atasan):null;
-  var N=subs.map(function(x){return x.nama}).concat([k.nama]),T=(S.data.tugas||[]).filter(function(t){return N.indexOf(t.pic)>=0}),ak=T.filter(tgOpen),lt=T.filter(tgLate);
-  var ku=(S.data.kirimulang||[]).filter(function(x){return N.indexOf(x.sales)>=0}),kuOpen=ku.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui'});
-  var inv=0;N.forEach(function(n){inv+=kryAsetDipegang(n).length});
-  var kp='<div class="kpis">'+kpi('Anggota tim',nf.format(subs.length),'<span>semua tingkat di bawahnya</span>')+kpi('Bawahan langsung',nf.format(direct.length),'')+kpi('Tugas aktif tim',nf.format(ak.length),'<span>termasuk milik '+esc(k.nama)+'</span
+  var subs=stSubs(k),direct=(S.data.karyawan||[]).filter(function(x){return stHolders(k).some(function(h){return h.nik===x.atasan})&&(x.status||'Aktif')!=='Nonaktif'}),boss=k.atasan?

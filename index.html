@@ -1156,6 +1156,11 @@ header.top .logo.img{width:38px;height:44px}
 .stol,.stol ul{list-style:none;margin:4px 0 0;padding-left:20px;border-left:2px solid var(--grid)}
 .stol{border-left:0;padding-left:0}
 .stol li{margin:5px 0;font-size:13px}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.bkc{border:1px solid var(--grid);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.bkc .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+.bkh{display:flex;gap:6px;flex-wrap:wrap}
+.bktag{display:flex;flex-wrap:wrap;gap:4px}.bktag span{font-size:11px;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:99px}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -1251,6 +1256,6 @@ header.top .logo.img{width:38px;height:44px}
 <div id="msheet" class="msheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
-window.DASBOR_VER='aaa9251f';(function(){var N=['app-kode-1.txt', 'app-kode-2.txt', 'app-kode-3.txt', 'app-kode-4.txt'];Promise.all(N.map(function(n){return fetch(n+'?v=aaa9251f').then(function(r){if(!r.ok)throw new Error(n);return r.text()})})).then(function(a){var e=document.createElement('script');e.text=a.join('');document.body.appendChild(e)}).catch(function(){document.body.insertAdjacentHTML('afterbegin','<p style=padding:24px>Gagal memuat aplikasi. Pastikan semua berkas app-kode-*.txt ada di folder yang sama dengan index.html, lalu muat ulang (Ctrl+F5).</p>')})})();</script>
+window.DASBOR_VER='33e0174e';(function(){var N=['app-kode-1.txt', 'app-kode-2.txt', 'app-kode-3.txt', 'app-kode-4.txt'];Promise.all(N.map(function(n){return fetch(n+'?v=33e0174e').then(function(r){if(!r.ok)throw new Error(n);return r.text()})})).then(function(a){var e=document.createElement('script');e.text=a.join('');document.body.appendChild(e)}).catch(function(){document.body.insertAdjacentHTML('afterbegin','<p style=padding:24px>Gagal memuat aplikasi. Pastikan semua berkas app-kode-*.txt ada di folder yang sama dengan index.html, lalu muat ulang (Ctrl+F5).</p>')})})();</script>
 
 </body></html>

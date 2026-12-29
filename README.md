@@ -474,3 +474,7 @@ Menu **Penjualan dan Marketing > Creative** (Ringkasan Creative dan Brief Konten
 - **Ringkasan Creative:** brief berjalan, terlambat, belum ada PIC, selesai bulan ini, beban kerja per anggota, dan tenggat terdekat.
 - **Terhubung:** Struktur Tim (daftar anggota), lonceng pengingat (brief baru, terlambat, dan belum ada PIC untuk Leader), laporan **Rekap Brief Divisi Creative**, dan peran baru **Staf Creative** di menu Pengguna.
 - Sheet baru **BriefCreative**: tekan tombol "Buat sheet Brief Creative" sekali bila diminta.
+
+## Bank Konten
+
+Menu **Creative > Bank Konten** adalah perpustakaan hasil konten (video, desain, foto, copy) yang siap dipakai ulang. Isi: judul, jenis, brand, produk, platform, link file, tag, pembuat, status (Siap pakai, Sudah tayang, Arsip), dan jumlah pemakaian. Bisa dicari dan disaring menurut jenis, brand, platform, dan status. Brief Creative yang selesai dan sudah berisi link hasil otomatis ditawarkan untuk disimpan ke Bank Konten (satu klik). Sheet baru **BankKonten**: tekan "Buat sheet Bank Konten" sekali bila diminta.
