@@ -215,7 +215,7 @@ function agAct(z){
 /* ---------- Pendataan Aset ---------- */
 var AS_KEL={K1:{l:'Kelompok 1',th:4,gl:25,sm:50},K2:{l:'Kelompok 2',th:8,gl:12.5,sm:25},K3:{l:'Kelompok 3',th:16,gl:6.25,sm:12.5},K4:{l:'Kelompok 4',th:20,gl:5,sm:10},BP:{l:'Bangunan permanen',th:20,gl:5,sm:0},BT:{l:'Bangunan tidak permanen',th:10,gl:10,sm:0},TNH:{l:'Tanah (tidak disusutkan)',th:0,gl:0,sm:0}};
 var AS_KAT0=[['MBN','Mebel dan Perlengkapan Kayu','K1',48],['KMP','Komputer dan Peralatan Kantor','K1',48],['ELK','Elektronik dan Perlengkapan Lain','K1',48],['MTR','Sepeda Motor','K1',48],['MLG','Mebel dan Peralatan Logam','K2',96],['ACP','AC dan Pendingin','K2',96],['KND','Mobil, Truk, dan Kendaraan Berat','K2',96],['RAK','Rak dan Perlengkapan Gudang','K2',96],['MSN','Mesin dan Peralatan Produksi','K3',192],['BGP','Bangunan Permanen','BP',240],['BGT','Bangunan Tidak Permanen','BT',120],['TNH','Tanah','TNH',0],['LNN','Lainnya','K3',96]];
-var AS_DIV=['Managerial','Finance','Accounting','Pajak','Warehouse','Fulfillment','Purchasing','Marketing','Sales','Customer Service','Monitoring Paket','Umum'];
+var AS_DIV=['Managerial','Finance','Accounting','Pajak','Warehouse','Fulfillment','Purchasing','Marketing','Creative','Sales','Customer Service','Monitoring Paket','Umum'];
 var AS_KON=['Baik','Rusak Ringan','Rusak Berat','Hilang'];
 function asS(){return S.as||(S.as={kat:'',ent:'',kon:'',st:'Aktif',sel:{}})}
 function asInitials(n){var w=String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(function(x){return x&&x!=='CV'&&x!=='PT'&&x!=='UD'});var s=w.map(function(x){return x.charAt(0)}).join('');return(s||'AST').slice(0,4)}

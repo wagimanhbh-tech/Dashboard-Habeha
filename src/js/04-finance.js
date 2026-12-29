@@ -627,6 +627,7 @@ function notifList(){
     if(tg.today.length)add('tgt|'+tg.today.length,'warn',tg.today.length+' tugas tenggat hari ini: '+tg.today.slice(0,2).map(function(t){return t.judul}).join(', '),'tugassaya');
     if(tg.soon.length)add('tgs|'+tg.soon.length,'','Pengingat tugas: '+tg.soon.length+' tugas mendekati tenggat ('+tg.soon.slice(0,2).map(function(t){return t.judul+' '+fd(t.tenggat)}).join(', ')+')','tugassaya');
     if(tg.baru.length)add('tgb|'+tg.baru.length,'warn',tg.baru.length+' tugas baru dari atasan belum Anda mulai','tugassaya');
+    var cd=crDue();if(cd.late.length)add('crl|'+cd.late.length,'crit',cd.late.length+' brief Creative Anda terlambat','crbrief');if(cd.baru.length)add('crb|'+cd.baru.length,'warn',cd.baru.length+' brief Creative baru untuk Anda','crbrief');if(cd.unassigned.length)add('cru|'+cd.unassigned.length,'warn',cd.unassigned.length+' brief Creative belum ada PIC','crbrief');
     var stl=stTeamLate();if(stl)add('stl|'+stl,'crit',stl+' tugas anggota tim Anda terlambat','struktur');
     if(tg.given.length)add('tgg|'+tg.given.length,'crit',tg.given.length+' tugas yang Anda berikan terlambat dikerjakan PIC','tugastim');
     var ap=D.persetujuan.filter(apAktif);
@@ -673,6 +674,7 @@ var TSUB={
  warehouse:[['Stok',['gudang','stokgudang','kartu']],['Barang Masuk dan Keluar',['terima','terimaretur','keluar','transfer']],['Stok Opname',['opname','opnjadwal']],['Laporan',['gudanglap']]],
  purchasing:[['Ringkasan',['beli']],['Pesanan',['po','terimapo','matchpo']],['Pemasok',['pemasok','returbeli']],['Perencanaan',['prakiraan','rekom']]],
  paket:[['Ringkasan',['pkdash']],['Paket',['pkpeta','pkdaftar','pkclaim','pklacak']],['Analisis',['pkretur','pkongkir','pkkurir','pkplg']]],
+ creative:[['Brief',['crdash','crbrief']]],
  marketing:[['Ringkasan',['mkdash']],['Iklan',['mkiklan','saldoiklan','mkkinerja']],['Brand dan Target',['mktarget','mkbrand']]],
  ga:[['Stok',['gastok']],['Barang Masuk dan Keluar',['gamasuk','gakeluar','gaminta']],['Riwayat dan Jatah',['gariwayat','gajatah']]],
  sdm:[['Data',['karyawan','kryimport']],['Inventaris',['kryserah']]],

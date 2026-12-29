@@ -465,3 +465,12 @@ Menu **Agenda & Pengingat > Struktur Tim** menampilkan bagan jabatan seperti fil
 - Tombol **Muat struktur Habeha** mengisi seluruh bagan dari file Struktur Jabatan CV Habeha (karyawan yang sudah ada hanya diperbarui jabatan, tim, dan atasannya; yang belum ada ditambahkan; posisi kosong ditandai Lowong).
 - Klik nama untuk melihat anggota tim, tugas aktif dan terlambat, kirim ulang berjalan, dan inventaris tim.
 - Tertaut ke: **Tugas Tim** (pemimpin tim otomatis boleh memberi tugas, tetapi hanya ke anggota timnya; Admin tidak dibatasi), **lonceng pengingat** (tugas anggota tim yang terlambat), dan laporan **Struktur Tim dan Jabatan**. Pengguna dihubungkan ke karyawan lewat kesamaan nama.
+
+## Divisi Creative
+
+Menu **Penjualan dan Marketing > Creative** (Ringkasan Creative dan Brief Konten) untuk tim Creative:
+
+- **Brief Konten:** siapa pun (sales, marketing, CS) mengirim kebutuhan video, desain grafis, foto produk, copywriting, atau konten live lengkap dengan brand, tenggat, prioritas, dan arahan. PIC dipilih dari anggota tim Creative (otomatis dari kolom Tim = Creative di Struktur Tim), atau dikosongkan agar Leader Creative yang menentukan. PIC memperbarui status (Baru, Dikerjakan, Revisi, Selesai, Batal) dan mengisi link hasil; peminta bisa meminta revisi.
+- **Ringkasan Creative:** brief berjalan, terlambat, belum ada PIC, selesai bulan ini, beban kerja per anggota, dan tenggat terdekat.
+- **Terhubung:** Struktur Tim (daftar anggota), lonceng pengingat (brief baru, terlambat, dan belum ada PIC untuk Leader), laporan **Rekap Brief Divisi Creative**, dan peran baru **Staf Creative** di menu Pengguna.
+- Sheet baru **BriefCreative**: tekan tombol "Buat sheet Brief Creative" sekali bila diminta.

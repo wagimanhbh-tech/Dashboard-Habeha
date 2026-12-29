@@ -4,7 +4,7 @@ var RPT_GROUPS=[
  ['Audit Internal',['audlap','audprog','audkontrol','audtemuanrpt','audtl','audrisiko','audakses','audjejak','audsampel']],
  ['Penjualan',['fakpenjual','fakbrand','fakhari','jualbulan','rinciretur','jualpic','jualbrand','lapdivisi','rekap']],
  ['Monitoring Paket',['paket','kurir','pkmasalah','retur','claim','kirimplg','pengiriman','pencairan']],
- ['Marketing',['brand','iklan']],
+ ['Marketing',['brand','iklan','creativerep']],
  ['Warehouse',['stokgudang','mutasi','kartustok','reorder','gudanglap']],
  ['Purchasing',['po','pemasok']],
  ['Finance',['saldobank','kasbank','piutang','hutang','anggaran','kalbisnis']],

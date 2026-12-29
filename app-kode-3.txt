@@ -1,4 +1,11 @@
-t>=0?'+':'')+rpShort(d.kNet)+'</small>')+
+[d.M0]+' '+d.Y;
+  var mLaba=pm&&pm.pend>0?pm.laba/pm.pend:null,mLabaP=d.pmPrev&&d.pmPrev.pend>0?d.pmPrev.laba/d.pmPrev.pend:null,ebitda=pm?pm.laba+pm.peny:null,ebitdaP=d.pmPrev?d.pmPrev.laba+d.pmPrev.peny:null;
+  var pc=d.tYtd>0?d.jYtd/d.tYtd:null,sc=d.sc.score;
+  var tiles=ccTile('var(--a1)','Pendapatan '+lbl,rpShort(pend),d.prevM?ccDelta(pend,d.prevM.jual,'vs bulan lalu'):'<small class="cc-mut">bulan pertama</small>')+
+    ccTile('var(--a2)','Laba bersih',labaM!=null?rpShort(labaM):'-',labaM!=null?(d.pmPrev&&d.pmPrev.laba>0?ccDelta(labaM,d.pmPrev.laba,'vs bulan lalu'):'<small class="cc-mut">setelah HPP dan beban</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
+    ccTile('var(--a3)','Margin laba bersih',mLaba!=null?dec(mLaba*100)+'%':'-',mLaba!=null&&mLabaP!=null?'<small class="'+(mLaba>=mLabaP?'cc-up':'cc-dn')+'">'+(mLaba>=mLabaP?'▲ ':'▼ ')+dec(Math.abs(mLaba-mLabaP)*100)+' poin vs bulan lalu</small>':'<small class="cc-mut">dari pendapatan jurnal</small>')+
+    ccTile('var(--a4)','EBITDA',ebitda!=null?rpShort(ebitda):'-',ebitda!=null?(ebitdaP>0?ccDelta(ebitda,ebitdaP,'vs bulan lalu'):'<small class="cc-mut">laba + penyusutan</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
+    ccTile('var(--a5)','Saldo kas dan bank',rpShort(d.kas),'<small class="'+(d.kNet>=0?'cc-up':'cc-dn')+'">Arus bersih bulan ini '+(d.kNet>=0?'+':'')+rpShort(d.kNet)+'</small>')+
     ccTile('var(--a1)','Capaian target YTD',pc!=null?dec(pc*100)+'%':'-','<small class="cc-mut">'+rpShort(d.jYtd)+' dari '+rpShort(d.tYtd)+'</small>')+
     ccTile('var(--a2)','Pertumbuhan YoY (YTD)',d.jPrevYtd>0?(d.jYtd>=d.jPrevYtd?'+':'-')+dec(Math.abs((d.jYtd-d.jPrevYtd)/d.jPrevYtd)*100)+'%':'-','<small class="cc-mut">'+(d.jPrevYtd>0?'vs periode sama tahun lalu':'belum ada data tahun lalu')+'</small>')+
     ccTile('var(--a3)','Piutang beredar',rpShort(d.pTot),d.pOdT>0?'<small class="cc-dn">'+rpShort(d.pOdT)+' terlambat</small>':'<small class="cc-up">tidak ada yang terlambat</small>')+
@@ -721,7 +728,7 @@ var DEMO_DESC={
  cc:'Papan kendali: 12 angka utama, tren pendapatan lawan target dan laba, capaian tahun berjalan, komposisi kategori, wilayah, dan struktur biaya.',
  lapkuartal:'Deck rapat manajemen Q1 sampai Q4 dan setahun. Pilih tahun, lihat pratinjau slide, lalu unduh PDF atau PowerPoint.',
  ringkasan:'Ringkasan penjualan, laba, dan kas untuk periode yang dipilih di bilah filter.',
- struktur:'Bagan siapa membawahi siapa dan tim masing-masing, terhubung ke Tugas Tim, lonceng pengingat, dan laporan. Bisa diunduh sebagai PDF.',tugassaya:'Tugas yang diberikan atasan kepada Anda, lengkap dengan tenggat dan pembaruan progres.',tugastim:'Beri tugas ke PIC atau tim, pantau progres dan beban kerja tiap orang, serta ingatkan lewat WhatsApp.',
+ crdash:'Ringkasan Divisi Creative: brief berjalan, terlambat, belum ada PIC, dan beban kerja tiap anggota tim Creative.',crbrief:'Kirim brief video, desain, foto, atau copy ke tim Creative lengkap dengan tenggat; PIC memperbarui status dan mengisi link hasil.',struktur:'Bagan siapa membawahi siapa dan tim masing-masing, terhubung ke Tugas Tim, lonceng pengingat, dan laporan. Bisa diunduh sebagai PDF.',tugassaya:'Tugas yang diberikan atasan kepada Anda, lengkap dengan tenggat dan pembaruan progres.',tugastim:'Beri tugas ke PIC atau tim, pantau progres dan beban kerja tiap orang, serta ingatkan lewat WhatsApp.',
  kirimulang:'Sales mengajukan kirim ulang produk ke customer (paket hilang, rusak, atau salah kirim), cetak surat pengajuan, dan lacak sampai dikirim ulang.',
  gantibrg:'Catat barang salah isi atau bocor dari pabrik, cetak surat penggantian, dan lacak sampai barang pengganti diterima.',
  agenda:'Daftar hal yang harus Anda kerjakan hari ini dan yang akan datang.',
@@ -1152,7 +1159,7 @@ var RPT_GROUPS=[
  ['Audit Internal',['audlap','audprog','audkontrol','audtemuanrpt','audtl','audrisiko','audakses','audjejak','audsampel']],
  ['Penjualan',['fakpenjual','fakbrand','fakhari','jualbulan','rinciretur','jualpic','jualbrand','lapdivisi','rekap']],
  ['Monitoring Paket',['paket','kurir','pkmasalah','retur','claim','kirimplg','pengiriman','pencairan']],
- ['Marketing',['brand','iklan']],
+ ['Marketing',['brand','iklan','creativerep']],
  ['Warehouse',['stokgudang','mutasi','kartustok','reorder','gudanglap']],
  ['Purchasing',['po','pemasok']],
  ['Finance',['saldobank','kasbank','piutang','hutang','anggaran','kalbisnis']],
@@ -5284,12 +5291,4 @@ function stPanel(){
   var N=subs.map(function(x){return x.nama}).concat([k.nama]),T=(S.data.tugas||[]).filter(function(t){return N.indexOf(t.pic)>=0}),ak=T.filter(tgOpen),lt=T.filter(tgLate);
   var ku=(S.data.kirimulang||[]).filter(function(x){return N.indexOf(x.sales)>=0}),kuOpen=ku.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui'});
   var inv=0;N.forEach(function(n){inv+=kryAsetDipegang(n).length});
-  var kp='<div class="kpis">'+kpi('Anggota tim',nf.format(subs.length),'<span>semua tingkat di bawahnya</span>')+kpi('Bawahan langsung',nf.format(direct.length),'')+kpi('Tugas aktif tim',nf.format(ak.length),'<span>termasuk milik '+esc(k.nama)+'</span>')+kpi('Tugas terlambat',nf.format(lt.length),'',lt.length>0)+kpi('Kirim ulang berjalan',nf.format(kuOpen.length),'<span>diajukan sales tim</span>')+kpi('Inventaris dipegang',nf.format(inv),'')+'</div>';
-  var rows=subs.map(function(x){var a=(S.data.tugas||[]).filter(function(t){return t.pic===x.nama&&tgOpen(t)}),l=a.filter(tgLate);return'<tr><td>'+esc(x.nama)+'</td><td>'+esc(x.jabatan||'')+'</td><td class="r">'+a.length+'</td><td class="r">'+(l.length?'<span class="neg">'+l.length+'</span>':'-')+'</td></tr>'}).join('');
-  return'<section class="card s12"><div class="cardhead ctl"><h2>'+esc(k.nama)+' <small class="dim">'+esc(k.jabatan||'')+(k.tim?' · Tim '+esc(k.tim):'')+'</small></h2><div class="actions"><a class="btn sm" href="#tugastim">Beri tugas ke tim</a> <a class="btn sm" href="#karyawan" data-stkry="'+esc(k.nik)+'">Buka data karyawan</a></div></div>'+
-    '<p class="hint">Atasan langsung: <b>'+(boss?'<a href="#struktur" data-st="'+esc(boss.nik)+'">'+esc(boss.nama)+'</a> ('+esc(boss.jabatan||'')+')':'(puncak struktur)')+'</b>. '+(direct.length?'Membawahi langsung: '+direct.map(function(x){return esc(x.nama)}).join(', ')+'.':'Tidak membawahi siapa pun.')+'</p>'+kp+
-    (rows?'<div class="tablewrap"><table class="rtbl2"><thead><tr><th>Anggota tim</th><th>Jabatan</th><th class="r">Tugas aktif</th><th class="r">Terlambat</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+'</section>';
-}
-function viewStruktur(){
-  var R2=stRows(),T=stTree(),tims=[];R2.forEach(function(x){if(x.tim&&tims.indexOf(x.tim)<0)tims.push(x.tim)});
-  var lowong=(S.data.karyawan||[]).filter(function(x){return x.status=
+  var kp='<div class="kpis">'+kpi('Anggota tim',nf.format(subs.length),'<span>semua tingkat di bawahnya</span>')+kpi('Bawahan langsung',nf.format(direct.length),'')+kpi('Tugas aktif tim',nf.format(ak.length),'<span>termasuk milik '+esc(k.nama)+'</span
