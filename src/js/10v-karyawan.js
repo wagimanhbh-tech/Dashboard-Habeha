@@ -10,7 +10,7 @@ function kryByName(n){var k=kryNk(n);if(!k)return null;return S.data.karyawan.fi
 function kryAsetDipegang(nama){var k=kryNk(nama);return S.data.aset.filter(function(a){return k&&kryNk(a.pic)===k&&a.status!=='Dilepas'})}
 function kryMutasi(nama){var k=kryNk(nama);return S.data.gamutasi.filter(function(x){return x.jenis==='Keluar'&&kryNk(x.penerima)===k}).sort(function(a,b){return b.tgl-a.tgl})}
 function kryMinta(nama){var k=kryNk(nama);return S.data.gaminta.filter(function(x){return kryNk(x.pemohon)===k}).sort(function(a,b){return b.tgl-a.tgl})}
-function kryAktif(){return S.data.karyawan.filter(function(x){return(x.status||'Aktif')!=='Nonaktif'})}
+function kryAktif(){return S.data.karyawan.filter(function(x){var st=x.status||'Aktif';return st!=='Nonaktif'&&st!=='Lowong'})}
 function kryDl(){var L=kryAktif();return L.length?'<datalist id="dlKry">'+L.map(function(x){return'<option value="'+esc(x.nama)+'">'+esc(x.dept||'')+'</option>'}).join('')+'</datalist>':''}
 function kryOpts(arr,cur){var u=[];arr.forEach(function(x){if(x&&u.indexOf(x)<0)u.push(x)});return u.map(function(x){return'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
 function kryBanner(){
@@ -29,7 +29,7 @@ function kryForm(k){
     inp('kyWeb','Website','autocomplete="off" value="'+esc(e.web||'')+'"')+sel('kyWn','Kewarganegaraan','<option'+((e.wn||'Indonesia')==='Indonesia'?' selected':'')+'>Indonesia</option><option'+(e.wn&&e.wn!=='Indonesia'?' selected':'')+'>WNA</option>')+'</div>'+
     '<div class="form-grid">'+
     '<label>ID karyawan *<span class="kyname"><input id="kyNik" autocomplete="off" value="'+esc(e.nik||'')+'"'+(ed?' readonly':'')+' placeholder="'+esc(kryNextNik())+'"></span></label>'+
-    inp('kyJab','Posisi jabatan','autocomplete="off" value="'+esc(e.jabatan||'')+'"')+inp('kyMasuk','Tgl masuk','type="date" value="'+esc(e.masuk?iso(e.masuk):iso(TODAY))+'"')+
+    inp('kyJab','Posisi jabatan','autocomplete="off" value="'+esc(e.jabatan||'')+'"')+'<label for="kyAts">Atasan langsung<select id="kyAts"><option value="">(tidak ada / puncak)</option>'+(S.data.karyawan||[]).filter(function(x){return x.nik!==e.nik}).map(function(x){return'<option value="'+esc(x.nik)+'"'+(x.nik===e.atasan?' selected':'')+'>'+esc(x.nama+(x.jabatan?' - '+x.jabatan:''))+'</option>'}).join('')+'</select></label>'+inp('kyTim','Tim','autocomplete="off" placeholder="Contoh: Meta" value="'+esc(e.tim||'')+'"')+inp('kyMasuk','Tgl masuk','type="date" value="'+esc(e.masuk?iso(e.masuk):iso(TODAY))+'"')+
     '<label for="kyCab">Cabang<input id="kyCab" list="dlKyCab" autocomplete="off" value="'+esc(e.cabang||'JAKARTA')+'"></label><datalist id="dlKyCab">'+cab+'</datalist>'+
     '<label for="kyDept">Departemen<input id="kyDept" list="dlKyDept" autocomplete="off" value="'+esc(e.dept||'')+'"></label><datalist id="dlKyDept">'+dept+'</datalist>'+
     '<label class="kychk"><span>Penjual</span><span><input type="checkbox" id="kyJual"'+(e.penjual==='Ya'?' checked':'')+'> Ya</span></label>'+
@@ -84,7 +84,7 @@ function viewKaryawan(){
 }
 function kryFormVals(){
   var g=function(id){return($(id)||{value:''}).value.trim()};
-  return{sapaan:g('kySap'),nama:g('kyNama'),ktp:g('kyKtp'),email:g('kyEmail'),hp:g('kyHp'),tbis:g('kyTb'),trmh:g('kyTr'),wa:g('kyWa'),web:g('kyWeb'),wn:g('kyWn'),jabatan:g('kyJab'),masuk:pdate(g('kyMasuk')),cabang:g('kyCab'),dept:g('kyDept'),penjual:$('kyJual')&&$('kyJual').checked?'Ya':'',status:g('kySt')||'Aktif',keluar:pdate(g('kyKeluar')),akun:g('kyAkun'),cat:g('kyCat'),alamat:g('kyAlm'),kota:g('kyKota'),prov:g('kyProv'),pos:g('kyPos'),npwp:g('kyNpwp'),ptkp:g('kyPtkp'),gaji:$('kyGaji')?Math.round(num(g('kyGaji'))):undefined,bank:g('kyBank'),norek:g('kyNorek'),atas:g('kyAtas')};
+  return{sapaan:g('kySap'),nama:g('kyNama'),ktp:g('kyKtp'),email:g('kyEmail'),hp:g('kyHp'),tbis:g('kyTb'),trmh:g('kyTr'),wa:g('kyWa'),web:g('kyWeb'),wn:g('kyWn'),jabatan:g('kyJab'),masuk:pdate(g('kyMasuk')),cabang:g('kyCab'),dept:g('kyDept'),penjual:$('kyJual')&&$('kyJual').checked?'Ya':'',status:g('kySt')||'Aktif',keluar:pdate(g('kyKeluar')),akun:g('kyAkun'),cat:g('kyCat'),alamat:g('kyAlm'),kota:g('kyKota'),prov:g('kyProv'),pos:g('kyPos'),npwp:g('kyNpwp'),ptkp:g('kyPtkp'),gaji:$('kyGaji')?Math.round(num(g('kyGaji'))):undefined,bank:g('kyBank'),norek:g('kyNorek'),atas:g('kyAtas'),atasan:$('kyAts')?g('kyAts'):undefined,tim:$('kyTim')?g('kyTim'):undefined};
 }
 function onKry(){
   if(roBlock())return;

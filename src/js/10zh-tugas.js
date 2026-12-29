@@ -2,12 +2,12 @@
 var TG_SHEETS=['Tugas'],TG_ST=['Baru','Dikerjakan','Menunggu','Selesai','Batal'],TG_PRIO=['Normal','Penting','Mendesak'],TG_INGAT=[[0,'Pada hari tenggat'],[1,'1 hari sebelumnya'],[2,'2 hari sebelumnya'],[3,'3 hari sebelumnya'],[7,'7 hari sebelumnya']];
 function tgAll(){return S.data.tugas||[]}
 function tgMe(){return agMe()}
-function tgAtasan(){var A=access();return!!A.admin||/manager|kepala|supervisor|direktur|owner|head/i.test(A.peran||'')}
+function tgAtasan(){var A=access();return!!A.admin||/manager|kepala|supervisor|direktur|owner|head/i.test(A.peran||'')||(typeof stLeader==='function'&&stLeader())}
 function tgOpen(t){return t.status!=='Selesai'&&t.status!=='Batal'}
 function tgDiff(t){return t.tenggat?diffDays(t.tenggat,TODAY):9999}
 function tgLate(t){return tgOpen(t)&&t.tenggat&&tgDiff(t)<0}
 function tgMine(){var me=tgMe();return tgAll().filter(function(t){return t.pic===me})}
-function tgUsers(){var me=tgMe(),L=(S.data.pengguna||[]).filter(function(p){return p.aktif!=='Tidak'&&p.nama}).map(function(p){return p.nama});if(me&&L.indexOf(me)<0)L.push(me);return L}
+function tgUsers(){var me=tgMe(),L=(S.data.pengguna||[]).filter(function(p){return p.aktif!=='Tidak'&&p.nama}).map(function(p){return p.nama});if(me&&L.indexOf(me)<0)L.push(me);return typeof stFilterUsers==='function'?stFilterUsers(L):L}
 function tgSort(a,b){return(tgDiff(a)-tgDiff(b))||((({Mendesak:0,Penting:1,Normal:2})[a.prio]||2)-(({Mendesak:0,Penting:1,Normal:2})[b.prio]||2))}
 function tgBar(p){p=Math.max(0,Math.min(100,+p||0));return'<span class="tgbar" title="'+p+'%"><i style="width:'+p+'%"></i></span> <small class="dim">'+p+'%</small>'}
 function tgStChip(t){var c=t.status==='Selesai'?'ok':t.status==='Batal'?'':tgLate(t)?'crit':t.status==='Menunggu'?'warn':'';return chip(t.status+(tgLate(t)?' (terlambat)':''),c)}
@@ -48,7 +48,7 @@ function viewTugasSaya(){
   return'<div class="grid">'+tgBanner()+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Tugas untuk '+esc(tgMe()||'saya')+'</h2>'+tgList(L,'saya','Belum ada tugas untuk Anda. Tugas dari atasan akan muncul di sini dan di lonceng pengingat.')+'</section></div>';
 }
 function viewTugasTim(){
-  var atasan=tgAtasan(),A=access(),me=tgMe(),L=tgAll().filter(function(t){return A.admin||atasan||t.pemberi===me}),open=L.filter(tgOpen),late=L.filter(tgLate);
+  var atasan=tgAtasan(),A=access(),me=tgMe(),L=tgAll().filter(function(t){return A.admin||(atasan&&stInTeam(t.pic))||t.pemberi===me}),open=L.filter(tgOpen),late=L.filter(tgLate);
   var kp=kpi('Tugas aktif',String(open.length),'<span>Semua PIC</span>')+kpi('Terlambat',String(late.length),'<span>Perlu ditindaklanjuti</span>',late.length>0)+kpi('Menunggu',String(open.filter(function(t){return t.status==='Menunggu'}).length),'<span>Tertahan</span>')+kpi('Selesai',String(L.filter(function(t){return t.status==='Selesai'}).length),'<span>Seluruhnya</span>');
   var pics={};L.forEach(function(t){var p=pics[t.pic]||(pics[t.pic]={pic:t.pic,akt:0,lt:0,sl:0,pg:0,n:0});if(tgOpen(t)){p.akt++;p.pg+=+t.progres||0;p.n++}if(tgLate(t))p.lt++;if(t.status==='Selesai')p.sl++});
   var rows=Object.keys(pics).map(function(k){return pics[k]}).sort(function(a,b){return b.akt-a.akt});
@@ -68,6 +68,7 @@ function onTugasBaru(){
   if(!jd||!tg)return fail('tgForm','Isi judul dan tenggat.');
   if(!pic)return fail('tgForm','Pilih PIC penerima tugas.');
   if(pic!==me&&!tgAtasan())return fail('tgForm','Memberi tugas ke orang lain khusus Admin, General Manager, dan Manager.');
+  if(pic!==me&&stOut(pic))return fail('tgForm','Anda hanya bisa memberi tugas kepada anggota tim Anda (lihat menu Struktur Tim).');
   var no=nextNo(tgAll(),'no','TG-'+TODAY.getFullYear()+'-',4);
   commit('tgForm',{appends:[['Tugas',[{no:no,tgl:TODAY,judul:jd,ket:v('tgKet').trim(),pemberi:me,pic:pic,tenggat:tg,prio:v('tgPrio'),status:pic===me?'Dikerjakan':'Baru',progres:0,catatan:'',selesai:null,ingat:+v('tgIngat')||0}]]],ok:'Tugas '+no+' diberikan kepada '+pic+'.'});
 }

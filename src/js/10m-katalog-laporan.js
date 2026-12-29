@@ -1,6 +1,6 @@
 /* ---------- Katalog laporan: dikelompokkan menurut menu, dengan pencarian ---------- */
 var RPT_GROUPS=[
- ['Karyawan dan GA',['karyawan','kryinv']],
+ ['Karyawan dan GA',['karyawan','kryinv','struktur']],
  ['Audit Internal',['audlap','audprog','audkontrol','audtemuanrpt','audtl','audrisiko','audakses','audjejak','audsampel']],
  ['Penjualan',['fakpenjual','fakbrand','fakhari','jualbulan','rinciretur','jualpic','jualbrand','lapdivisi','rekap']],
  ['Monitoring Paket',['paket','kurir','pkmasalah','retur','claim','kirimplg','pengiriman','pencairan']],

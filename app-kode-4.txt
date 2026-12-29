@@ -1,4 +1,202 @@
-ai. Pilih yang lain.',true);
+=='Lowong'}).length;
+  var kp='<div class="kpis">'+kpi('Orang dalam struktur',nf.format(R2.filter(function(x){return x.status!=='Lowong'}).length),'')+kpi('Tim',nf.format(tims.length),'<span>'+esc(tims.slice(0,4).join(', '))+(tims.length>4?', …':'')+'</span>')+kpi('Jenjang',String(T.depth),'<span>dari Owner sampai staf</span>')+kpi('Posisi lowong',String(lowong),'')+'</div>';
+  var bar='<div class="cardhead ctl"><h2>Struktur tim dan jabatan</h2><div class="actions"><button type="button" class="btn sm'+(stMode==='bagan'?' primary':'')+'" data-stact="mode|bagan">Bagan</button><button type="button" class="btn sm'+(stMode==='daftar'?' primary':'')+'" data-stact="mode|daftar">Daftar</button><button type="button" class="btn sm" data-stact="pdf">Unduh PDF</button><button type="button" class="btn sm" data-stact="muat"'+(S.busy?' disabled':'')+'>Muat struktur Habeha</button></div></div>';
+  var body;
+  if(!T.roots.length)body='<p class="empty">Struktur belum diisi. Tekan <b>Muat struktur Habeha</b> untuk mengisi dari bagan jabatan perusahaan, atau isi kolom <b>Atasan langsung</b> dan <b>Tim</b> di Data Karyawan.</p>';
+  else if(stMode==='daftar')body='<ul class="stol">'+T.roots.map(function(r){return stOutline(r,0)}).join('')+'</ul>';
+  else body='<div class="stwrap"><ul class="stree">'+T.roots.map(stNodeHtml).join('')+'</ul></div>';
+  var m=S.msg.stMsg;
+  return'<div class="grid">'+(kryMissing()?kryBanner():nxColBanner('Karyawan','Struktur tim memakai dua kolom baru di sheet Karyawan: Atasan dan Tim.'))+'<div class="s12">'+kp+'</div><section class="card s12">'+bar+'<p class="msg'+(m&&m.err?' err':'')+'" style="margin:6px 0">'+esc(m?m.t:'')+'</p>'+body+(T.loose.length?'<p class="hint"><b>Belum masuk struktur</b> (belum punya atasan atau bawahan): '+T.loose.map(function(x){return'<a href="#struktur" data-st="'+esc(x.nik)+'" class="stp">'+esc(x.nama)+'</a>'}).join(', ')+'. Isi kolom Atasan langsung di Data Karyawan.</p>':'')+'<p class="hint">Klik nama untuk melihat tim, tugas, dan beban kerjanya. Garis menunjukkan siapa membawahi siapa. Struktur ini dipakai di Tugas Tim (atasan hanya memberi tugas ke timnya), lonceng pengingat, dan Laporan.</p></section>'+stPanel()+'</div>';
+}
+function stMuat(){
+  if(roBlock())return;if(kryMissing())return;
+  if(nxColMissing('Karyawan')){S.msg.stMsg={t:'Tekan dulu tombol "Tambah kolom otomatis" di atas.',err:1};return renderView()}
+  var K=S.data.karyawan,idN=kryNextNikN(),byName={},ups=[],apps=[],made={};
+  K.forEach(function(x){byName[kryNk(x.nama)]=x});
+  var list=ST_PRESET.map(function(p){
+    var ex=byName[kryNk(p[0])],low=/^Lowong:/.test(p[0]),o=ex||made[kryNk(p[0])];
+    if(!o){o={nik:'KRY-'+String(idN++).padStart(4,'0'),nama:p[0],jabatan:p[1],tim:p[2],atasan:'',status:low?'Lowong':'Aktif',cat:p[4]?(/^[WN]$/.test(p[4])?'Kode '+p[4]+' pada bagan jabatan':p[4]):'',gaji:0,cabang:'',dept:p[2],masuk:null};made[kryNk(p[0])]=o;apps.push(o);return{p:p,o:o,isNew:true}}
+    return{p:p,o:o,isNew:false};
+  });
+  var nik={};list.forEach(function(r){nik[kryNk(r.p[0])]=r.o.nik});
+  list.forEach(function(r){var at=r.p[3]?nik[kryNk(r.p[3])]:'';
+    if(r.isNew){r.o.atasan=at;return}
+    [['jabatan',r.p[1]],['tim',r.p[2]],['atasan',at]].forEach(function(f){if(String(r.o[f[0]]||'')!==String(f[1]||''))ups.push({sheet:'Karyawan',obj:r.o,field:f[0],value:f[1]})});
+  });
+  S.msg.stMsg=null;
+  commit('stMsg',{appends:apps.length?[['Karyawan',apps]]:[],updates:ups,ok:'Struktur Habeha dimuat: '+apps.length+' karyawan baru, '+ups.length+' perubahan pada karyawan yang sudah ada.'});
+}
+function stPdf(){
+  var T=stTree(),meta=signMeta();
+  function lc(n){return n.ch.length?n.ch.reduce(function(a,c){return a+lc(c)},0):1}
+  var total=T.roots.reduce(function(a,r){return a+lc(r)},0)||1,M=28,GAP=8,W=Math.max(841.89,total*108+2*M),bw=Math.min(112,(W-2*M)/total-GAP),unit=bw+GAP;
+  var lines=function(n){var mm=n.m.length>1,L=[];n.m.forEach(function(x,i){wrapText(stNm(x,i,mm),bw-8,6.4,false).forEach(function(l){L.push(l)})});return L};
+  var rowH=[];(function meas(n,d){var h=16+4+lines(n).length*8+4;rowH[d]=Math.max(rowH[d]||0,h);n.ch.forEach(function(c){meas(c,d+1)})});
+  T.roots.forEach(function(r){(function meas(n,d){var h=16+4+lines(n).length*8+4;rowH[d]=Math.max(rowH[d]||0,h);n.ch.forEach(function(c){meas(c,d+1)})})(r,0)});
+  var top=86,gapY=30,ys=[],acc=top;rowH.forEach(function(h,i){ys[i]=acc;acc+=h+gapY});
+  var H=Math.max(595.28,acc+40),pdf=makePdf(W,H),INK=[0.08,0.1,0.14],GRAY=[0.42,0.46,0.5];
+  var lg=dataUrlJpeg(meta.logo)||dataUrlJpeg(LOGO_BAWAAN);if(lg)pdf.setImage(lg.bin,lg.w,lg.h);
+  pdf.addPage();pdf.rect(0,0,W,6,[0.043,0.30,0.69]);
+  var tx=M;if(lg){var lh=40,lw=Math.min(70,lg.w/lg.h*lh);pdf.image(M,18,lw,lh);tx=M+lw+10}
+  pdf.text(tx,32,meta.company||'',{size:13,bold:true,color:INK});
+  pdf.text(tx,46,'Struktur Organisasi dan Tim',{size:10,bold:true,color:[0.043,0.30,0.69]});
+  pdf.text(tx,58,'Garis menunjukkan siapa membawahi siapa. Dicetak '+fd(TODAY),{size:7,color:GRAY});
+  var pos=[],slot=0;
+  function place(n,d){
+    if(!n.ch.length){n.cx=M+(slot+.5)*unit+GAP/2;slot++}else{n.ch.forEach(function(c){place(c,d+1)});n.cx=(n.ch[0].cx+n.ch[n.ch.length-1].cx)/2}
+    n.d=d;
+  }
+  T.roots.forEach(function(r){place(r,0)});
+  function edges(n){
+    var y0=ys[n.d]+rowH[n.d];
+    n.ch.forEach(function(c){var mid=y0+gapY/2;pdf.line(n.cx,y0,n.cx,mid,.8,[0.2,0.2,0.2]);pdf.line(n.cx,mid,c.cx,mid,.8,[0.2,0.2,0.2]);pdf.line(c.cx,mid,c.cx,ys[c.d],.8,[0.2,0.2,0.2]);edges(c)});
+  }
+  T.roots.forEach(edges);
+  function draw(n){
+    var x=n.cx-bw/2,y=ys[n.d],L=lines(n),h=16+4+L.length*8+4,c=stColor(n.jab);
+    pdf.rect(x,y,bw,h,[0.88,0.89,0.9]);pdf.rect(x,y,bw,16,c);
+    pdf.text(n.cx,y+10.5,n.jab,{size:7,bold:true,color:[1,1,1],align:'c',maxW:bw-6});
+    L.forEach(function(l,i){pdf.text(x+4,y+16+4+6+i*8,l,{size:6.4,color:INK,maxW:bw-6})});
+    [[x,y,x+bw,y],[x,y+h,x+bw,y+h],[x,y,x,y+h],[x+bw,y,x+bw,y+h]].forEach(function(q){pdf.line(q[0],q[1],q[2],q[3],.6,[0.25,0.25,0.25])});
+    n.ch.forEach(draw);
+  }
+  T.roots.forEach(draw);
+  pdf.text(M,H-14,'Sumber: Data Karyawan (kolom Atasan dan Tim) di Dasbor Usaha.',{size:6.5,color:GRAY});
+  return pdf.finish();
+}
+async function stPdfCetak(){var d;try{d=stPdf()}catch(e){toast('PDF struktur gagal disusun: '+shortMsg(e&&e.message),true);return}await nxSave('Struktur_Tim.pdf',d,'Cetak struktur tim')}
+function rStruktur(D,o){
+  var rep=R('struktur','Struktur Tim dan Jabatan','Per '+fd(TODAY));rep.divisi='General Affairs';
+  var K=(D.karyawan||[]).filter(function(x){return(x.status||'Aktif')!=='Nonaktif'}),by={};K.forEach(function(x){by[x.nik]=x});
+  function subs(k){var out=[],seen={};seen[k.nik]=1;(function go(p){K.forEach(function(x){if(x.atasan===p.nik&&!seen[x.nik]){seen[x.nik]=1;out.push(x);go(x)}})})(k);return out}
+  var T=D.tugas||[],ak=function(x){return x.status!=='Selesai'&&x.status!=='Batal'};
+  rep.kpis=[['Orang',String(K.filter(function(x){return x.status!=='Lowong'}).length)],['Posisi lowong',String(K.filter(function(x){return x.status==='Lowong'}).length)],['Pemimpin tim',String(K.filter(function(x){return K.some(function(y){return y.atasan===x.nik})}).length)],['Tanpa atasan',String(K.filter(function(x){return!x.atasan}).length)]];
+  var rows=K.map(function(x){var s=subs(x),nm=s.map(function(y){return y.nama}).concat([x.nama]),tt=T.filter(function(t){return nm.indexOf(t.pic)>=0&&ak(t)});return{c:[x.nama+(x.status==='Lowong'?' (lowong)':''),x.jabatan||'',x.tim||'',x.atasan&&by[x.atasan]?by[x.atasan].nama:'-',String(K.filter(function(y){return y.atasan===x.nik}).length),String(s.length),String(tt.length)]}});
+  rep.sections.push(SEC('Siapa membawahi siapa',['Nama','Jabatan','Tim','Atasan langsung','Bawahan langsung','Seluruh tim','Tugas aktif tim'],['l','l','l','l','r','r','r'],[2.4,2,1.2,2.2,1.2,1,1.2],rows.length?rows:[{c:['Struktur belum diisi','','','','','','']}]));
+  rep.notes.push('Struktur diambil dari kolom Atasan dan Tim di Data Karyawan. Seluruh tim mencakup bawahan di semua tingkat. Tugas aktif tim = tugas belum selesai milik pemimpin dan seluruh anggota timnya.');
+  return rep;
+}
+rxAdd('struktur','Struktur Tim dan Jabatan','General Affairs','General Affairs','Siapa membawahi siapa, tim masing-masing, jumlah bawahan, dan tugas aktif per tim.',rStruktur);
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-st],[data-stact],[data-stkry]'):null;if(!t)return;
+  if(t.dataset.stkry){kS().id=t.dataset.stkry;S.msg.kryForm=null;return}
+  if(t.dataset.st){e.preventDefault();stSel=stSel===t.dataset.st?'':t.dataset.st;if(location.hash!=='#struktur'){location.hash='#struktur'}else renderView();return}
+  var a=String(t.dataset.stact||'').split('|');
+  if(a[0]==='mode'){stMode=a[1];renderView()}else if(a[0]==='pdf')stPdfCetak();else if(a[0]==='muat')stMuat();
+});
+/* ---------- layar masuk ---------- */
+var memSS={};
+function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
+function ssSet(k,v){memSS[k]=v;try{sessionStorage.setItem(k,v)}catch(_){}}
+function initials(n){var p=String(n||'').replace(/@.*/,'').split(/[\s._-]+/).filter(Boolean);return((p[0]||'?').charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase()}
+function whoName(A){return A.mode==='open'?'Pemilik halaman':(A.mode==='ok'&&A.nama)||'Pengguna'}
+var DEL_ROLES=['Supervisor Sales & Marketing','Manager Operasional','General Manager'];
+function canDelete(){var A=access();if(A.mode==='open')return true;if(A.mode!=='ok')return false;return !!A.admin||DEL_ROLES.indexOf(A.peran)>=0}
+function delDenied(fid){var m='Hapus data hanya untuk peran Supervisor, Manager, dan Admin. Hubungi atasan Anda bila data ini perlu dihapus.';if(fid)fail(fid,m);else toast(m,true);return false}
+function roleLabel(A){return A.mode==='ok'?(A.peran||'Staf')+(A.ro?(A.edits&&A.edits.length?' · Lihat + edit terbatas':' · Lihat saja'):''):(A.mode==='open'?'Admin · pemilik halaman':'')}
+function renderUserChip(){
+  var A=access(),el=$('userChip');if(!el)return;
+  if(A.mode==='wait'||A.mode==='login'){el.innerHTML='';return}
+  var nm=whoName(A);
+  el.innerHTML='<span class="av">'+esc(initials(nm))+'</span><span class="un" title="'+esc(nm+' · '+roleLabel(A))+'"><b>'+esc(nm)+'</b><span>'+esc(roleLabel(A))+'</span></span><button type="button" class="btn sm" data-act="gate-out">Keluar</button>';
+}
+function needBootstrap(){
+  /* belum ada satu pun akun dengan User ID dan sandi di sheet yang tersambung */
+  return S.conn.state==='ok'&&!!S.idx.Pengguna&&!S.data.pengguna.some(function(u){return u.userId&&u.sandi});
+}
+function gmsg(t,err){S.gmsg={t:t,err:!!err};var el=$('gMsg');if(el){el.textContent=t;el.className='msg'+(err?' err':'')}}
+function gpw(id,label,ac){
+  return'<label for="'+id+'"><span>'+label+'<span class="rq">*</span></span><span class="gpw"><input id="'+id+'" type="password" autocomplete="'+ac+'" required><button type="button" class="pwt" data-act="pw-toggle" data-for="'+id+'" aria-label="Tampilkan atau sembunyikan sandi">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'+'</button></span></label>';
+}
+function gstat(c,lockd,demo){
+  var ok=c.state==='ok'||lockd,t=ok?'Terhubung ke penyimpanan online':(c.state==='loading'?'Menghubungkan…':'Belum terhubung');
+  return'<div class="gstat '+(ok?'ok':'off')+'"><i></i>'+t+'</div>';
+}
+function renderGate(){
+  var c=S.conn,h,gm=S.gmsg||{t:'',err:false};
+  var msg='<p class="msg'+(gm.err?' err':'')+'" id="gMsg" role="alert">'+esc(gm.t)+'</p>';
+  var sheetBox='<form class="gsheet" id="gSheetForm" data-gate-conn><label for="gSheet">Tautan Web App Apps Script atau Google Sheets<input id="gSheet" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" value="'+esc($('sheetUrl').value||'')+'"></label><button type="submit" class="btn">Hubungkan</button></form>';
+  var owner=S.auth.isOwner?'<button type="button" class="btn" data-act="gate-owner">Masuk sebagai pemilik halaman</button>':'';
+  var note='<p class="gfoot">Menu yang terbuka mengikuti jabatan Anda. Data dilindungi login server dan dicadangkan otomatis setiap hari.</p>';
+  if(c.state==='loading'||access().mode==='wait'){
+    h='<h2>Memeriksa akun…</h2><p class="hint">Membaca daftar pengguna dari penyimpanan online.</p><button type="button" class="btn primary lg" disabled>Mohon tunggu</button>';
+  }else if(needBootstrap()){
+    h='<h2>Buat Admin pertama</h2><p class="hint">Sheet ini belum punya akun. Akun yang dibuat sekarang menjadi Admin, yang kemudian membuat akun karyawan lain.</p>'+
+      '<form class="gform" id="gBootForm" data-gate-boot><label for="bNama">Nama<input id="bNama" autocomplete="name" required></label><label for="bUser">User ID<input id="bUser" autocomplete="username" placeholder="mis. admin" autocapitalize="none" required></label>'+
+      gpw('bPass','Sandi (minimal 6 karakter)','new-password')+gpw('bPass2','Ulangi sandi','new-password')+msg+
+      '<button type="submit" class="btn primary lg" id="gateGo">Buat dan masuk</button></form>'+(owner?'<div class="actions">'+owner+'</div>':'')+note;
+  }else{
+    var lockd=c.state==='locked',demo=c.state!=='ok'&&!lockd;
+    var noCol=c.state==='ok'&&S.idx.Pengguna&&S.idx.Pengguna.userId===undefined;
+    var noSheet=c.state==='ok'&&!S.idx.Pengguna;
+    var daftar=S.gateMode==='daftar'&&!demo&&!noSheet&&!noCol&&!lockd;
+    var st='';
+    if(demo){
+      if(c.state==='error'&&S.connMsg)st='<p class="msg err" role="alert">Belum terhubung: '+esc(S.connMsg)+'</p>';
+      else st='<p class="hint">Belum terhubung ke data. Buka "Pengaturan koneksi" di bawah untuk menempel tautan Web App Apps Script atau Google Sheets.</p>';
+      if(TETAP)st+='<div class="actions"><button type="button" class="btn primary" data-act="gate-retry">Coba lagi</button></div>';
+    }else if(noSheet)st='<div class="gnotice"><b>Penyimpanan belum berisi akun</b><p>'+(isSupabase()?'Jika sebelumnya Anda memakai Google Sheets, pindahkan akun dan datanya dulu. Setelah itu Anda bisa masuk seperti biasa.':'Sheet Pengguna belum ada. Siapkan sheet kosong untuk mulai dari nol.')+'</p><div class="actions">'+(isSupabase()?'<button type="button" class="btn primary" data-act="gate-migrasi">Salin akun dan data dari Spreadsheet master</button>':'')+'<button type="button" class="btn" data-act="seed-yes">Mulai dari nol</button></div></div>';
+    else if(noCol)st='<p class="hint">Sheet Pengguna belum punya kolom <b>User ID</b> dan <b>Sandi</b>. Tambahkan judul kolom itu di baris 1 (di kanan kolom Aktif), lalu muat ulang.</p>';
+    var form=daftar?
+      '<p class="hint">Isi data di bawah. Akun baru aktif setelah disetujui Admin.</p><form class="gform" id="gRegForm" data-gate-reg><label for="rNama">Nama<input id="rNama" autocomplete="name" required></label><label for="rUser">User ID<input id="rUser" autocomplete="username" placeholder="huruf kecil, angka, titik" autocapitalize="none" spellcheck="false" required></label>'+
+      gpw('rPass','Sandi (minimal 6 karakter)','new-password')+gpw('rPass2','Ulangi sandi','new-password')+msg+
+      '<button type="submit" class="btn primary lg" id="gateGo">Daftar</button></form><p class="gswitch">Sudah punya akun? <button type="button" class="linkbtn" data-act="gate-mode" data-m="login">Masuk</button></p>':
+      '<form class="gform" id="gLoginForm" data-gate-login><label for="lgUser"><span>User ID<span class="rq">*</span></span><input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan User ID Anda" required></label>'+
+      gpw('lgPass','Kata Sandi','current-password')+'<p class="gforgot"><button type="button" class="linkbtn" data-act="gate-forgot">Lupa kata sandi?</button></p>'+msg+
+      '<button type="submit" class="btn primary lg" id="gateGo">Masuk</button></form>'+(demo||noSheet||noCol||lockd?'':'<p class="gswitch">Belum punya akun? <button type="button" class="linkbtn" data-act="gate-mode" data-m="daftar">Daftar Sekarang</button></p>');
+    var conn=(c.state==='ok'||TETAP)?'':'<details class="gconn"'+(demo?' open':'')+'><summary>Pengaturan koneksi</summary>'+sheetBox+'</details>';
+    h='<h2>'+(daftar?'Daftar akun':'Masuk ke akun Anda')+'</h2>'+(daftar?'':'<p class="hint gsub">Gunakan User ID dan kata sandi yang diberikan Admin.</p>')+(c.state==='ok'&&!noSheet&&!noCol&&!daftar?'':st)+form+(owner?'<div class="actions">'+owner+'</div>':'')+conn+gstat(c,lockd,demo)+note;
+  }
+  if(S._gateHtml!==h){S._gateHtml=h;$('gateCard').innerHTML=h}
+}
+function syncGate(){
+  var A=access(),locked=A.mode==='login'||A.mode==='wait';
+  document.body.classList.toggle('locked',locked);
+  if(locked)renderGate();
+  return locked;
+}
+async function doLogin(){
+  if(S.loginBusy)return;
+  var uid=normUid(v('lgUser')),pw=$('lgPass').value;
+  var now=Date.now();
+  if(S.lockUntil&&now<S.lockUntil)return gmsg('Terlalu banyak percobaan. Coba lagi '+Math.ceil((S.lockUntil-now)/1000)+' detik lagi.',true);
+  if(!uid||!pw)return gmsg('Isi User ID dan sandi.',true);
+  if(S.conn.state!=='ok'&&S.conn.state!=='locked'&&!S.demo)return gmsg('Data belum termuat. Periksa Pengaturan koneksi.',true);
+  S.loginBusy=true;gmsg('Memeriksa…');
+  try{
+    if(S.conn.state==='locked'||S.secure){
+      var sv=await getMcp();if(!sv)throw new Error('Belum ada koneksi data.');
+      var sl=payloadOf(await sv.callTool('x','auth_salt',{userId:uid}))||{},hh=b64(await pwDerive(pw,unb64(sl.salt),+sl.iter));
+      var lg;try{lg=payloadOf(await sv.callTool('x','auth_login',{userId:uid,hash:hh}))}catch(le){gmsg(shortMsg(le&&le.message)||'User ID atau sandi salah.',true);return}
+      S.token=lg.token;S.secure=true;try{sessionStorage.setItem('dasbor.token',S.token)}catch(_){}
+      S.busy=false;S.conn={state:'idle'};await loadAll(false);
+      var r2=findUser(uid);
+      if(S.conn.state!=='ok'||!r2)return gmsg('Berhasil masuk, tetapi data belum termuat. Coba lagi.',true);
+      S.fails=0;gmsg('');S.who={u:r2.userId};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';logAdd('Login','');afterAccess();window.scrollTo(0,0);tourAuto();return;
+    }
+    var rec=findUser(uid),ok=false;
+    if(rec&&rec.sandi){ok=S.demo&&rec.sandi===pw?true:await pwVerify(pw,rec.sandi)}
+    else{try{await pwHash(pw)}catch(_){}}
+    if(!ok){
+      S.fails=(S.fails||0)+1;
+      if(S.fails>=5){S.lockUntil=Date.now()+30000;S.fails=0;gmsg('Salah 5 kali. Masuk dikunci 30 detik.',true)}
+      else gmsg('User ID atau sandi salah.',true);
+      return;
+    }
+    S.fails=0;gmsg('');
+    S.who={u:rec.userId};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';logAdd('Login','');
+    afterAccess();window.scrollTo(0,0);tourAuto();
+  }catch(e){gmsg(shortMsg(e&&e.message)||'Gagal memeriksa sandi.',true)}
+  finally{S.loginBusy=false}
+}
+async function doRegister(){
+  var nama=v('rNama').trim(),uid=normUid(v('rUser')),p1=$('rPass').value,p2=$('rPass2').value;
+  if(!nama||!uid)return gmsg('Isi nama dan User ID.',true);
+  if(!/^[a-z0-9._-]{3,30}$/.test(uid))return gmsg('User ID 3-30 karakter: huruf kecil, angka, titik, strip.',true);
+  if(!pwOk(p1))return gmsg('Sandi minimal 6 karakter.',true);
+  if(p1!==p2)return gmsg('Pengulangan sandi tidak sama.',true);
+  if(S.conn.state!=='ok'||!S.idx.Pengguna)return gmsg('Data belum termuat. Periksa Pengaturan koneksi.',true);
+  if(S.data.pengguna.some(function(u){return normUid(u.userId)===uid}))return gmsg('User ID sudah dipakai. Pilih yang lain.',true);
   gmsg('Mengirim pendaftaran…');
   try{
     var hs=await pwHash(p1);

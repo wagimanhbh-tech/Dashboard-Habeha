@@ -1,4 +1,11 @@
- var pts=vals.map(function(v,i){return[Math.round(i/(vals.length-1)*(w-6)+3),Math.round(h-4-(v-mn)/rg*(h-8))]});
+l,function(x){return x.total}),laba:laba,kas:kasNet});
+  }
+  return o;
+}
+function exSpark(vals,col){
+  if(!vals||vals.length<2)return'';
+  var w=96,h=28,mx=Math.max.apply(null,vals),mn=Math.min.apply(null,vals),rg=(mx-mn)||1;
+  var pts=vals.map(function(v,i){return[Math.round(i/(vals.length-1)*(w-6)+3),Math.round(h-4-(v-mn)/rg*(h-8))]});
   var d=pts.map(function(p,i){return(i?'L':'M')+p[0]+' '+p[1]}).join(' '),L=pts[pts.length-1];
   return'<svg class="xsp" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><path d="'+d+' L'+L[0]+' '+h+' L'+pts[0][0]+' '+h+'Z" fill="'+col+'" opacity=".16"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+L[0]+'" cy="'+L[1]+'" r="2.6" fill="'+col+'"/></svg>';
 }
@@ -5242,6 +5249,4 @@ function viewCommandCenter(){
     ccTile('var(--a2)','Laba bersih',labaM!=null?rpShort(labaM):'-',labaM!=null?(d.pmPrev&&d.pmPrev.laba>0?ccDelta(labaM,d.pmPrev.laba,'vs bulan lalu'):'<small class="cc-mut">setelah HPP dan beban</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
     ccTile('var(--a3)','Margin laba bersih',mLaba!=null?dec(mLaba*100)+'%':'-',mLaba!=null&&mLabaP!=null?'<small class="'+(mLaba>=mLabaP?'cc-up':'cc-dn')+'">'+(mLaba>=mLabaP?'▲ ':'▼ ')+dec(Math.abs(mLaba-mLabaP)*100)+' poin vs bulan lalu</small>':'<small class="cc-mut">dari pendapatan jurnal</small>')+
     ccTile('var(--a4)','EBITDA',ebitda!=null?rpShort(ebitda):'-',ebitda!=null?(ebitdaP>0?ccDelta(ebitda,ebitdaP,'vs bulan lalu'):'<small class="cc-mut">laba + penyusutan</small>'):'<small class="cc-mut">belum ada jurnal</small>')+
-    ccTile('var(--a5)','Saldo kas dan bank',rpShort(d.kas),'<small class="'+(d.kNet>=0?'cc-up':'cc-dn')+'">Arus bersih bulan ini '+(d.kNet>=0?'+':'')+rpShort(d.kNet)+'</small>')+
-    ccTile('var(--a1)','Capaian target YTD',pc!=null?dec(pc*100)+'%':'-','<small class="cc-mut">'+rpShort(d.jYtd)+' dari '+rpShort(d.tYtd)+'</small>')+
-    ccTile('var(--a2)','Pertumbuh
+    ccTile('var(--a5)','Saldo kas dan bank',rpShort(d.kas),'<small class="'+(d.kNet>=0?'cc-up':'cc-dn')+'">Arus bersih bulan ini '+(d.kNe

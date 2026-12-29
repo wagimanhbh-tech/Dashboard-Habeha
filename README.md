@@ -456,3 +456,12 @@ Form **Penjualan**, **Invoice manual**, **Reseller**, **Catat pembelian** dan **
 ## Tampilan
 
 Logo Habeha tampil di layar masuk, menu samping, dan kop laporan (bila logo perusahaan belum diunggah di Pengaturan, dipakai logo bawaan). Kop laporan dirapikan (logo di kiri, garis biru), tabel laporan tidak lagi keluar dari kertas, kolom Kredit pada tabel Jurnal tampil lengkap, dan layar masuk lebih ringkas di layar pendek.
+
+## Struktur Tim (siapa membawahi siapa)
+
+Menu **Agenda & Pengingat > Struktur Tim** menampilkan bagan jabatan seperti file contoh (Owner, General Manager, Manager, SPV, Leader, sampai staf), bisa dilihat sebagai **Bagan** atau **Daftar**, dan diunduh sebagai **PDF** (kop dan logo perusahaan, lebar halaman menyesuaikan jumlah tim).
+
+- Data diambil dari **Data Karyawan**: kolom baru **Atasan** (ID karyawan atasan langsung) dan **Tim**, diisi lewat form karyawan (Atasan langsung dan Tim). Tekan **Tambah kolom otomatis** sekali bila diminta.
+- Tombol **Muat struktur Habeha** mengisi seluruh bagan dari file Struktur Jabatan CV Habeha (karyawan yang sudah ada hanya diperbarui jabatan, tim, dan atasannya; yang belum ada ditambahkan; posisi kosong ditandai Lowong).
+- Klik nama untuk melihat anggota tim, tugas aktif dan terlambat, kirim ulang berjalan, dan inventaris tim.
+- Tertaut ke: **Tugas Tim** (pemimpin tim otomatis boleh memberi tugas, tetapi hanya ke anggota timnya; Admin tidak dibatasi), **lonceng pengingat** (tugas anggota tim yang terlambat), dan laporan **Struktur Tim dan Jabatan**. Pengguna dihubungkan ke karyawan lewat kesamaan nama.
