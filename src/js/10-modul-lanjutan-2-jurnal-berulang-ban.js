@@ -599,12 +599,14 @@ function impPlan(){
   pgUp.forEach(function(e){e.ch.forEach(function(c){upds.push({sheet:'Pengiriman',obj:e.obj,field:c[0],value:c[1]})})});
   pp.upd.forEach(function(e){upds.push({sheet:'Paket',obj:e.obj,field:e.field,value:e.value})});
   pl.updates.forEach(function(e){upds.push(e)});
-  return{apps:apps,upds:upds,pp:pp,pl:pl,st:pl.stats,nPg:pgFresh.length,nPgUp:pgUp.length,nPc:fPc.length,nSk:fSk.length};
+  var jf=jualFillPlan(D,allPg);jf.ups.forEach(function(e){upds.push(e)});
+  return{nFill:jf.n,apps:apps,upds:upds,pp:pp,pl:pl,st:pl.stats,nPg:pgFresh.length,nPgUp:pgUp.length,nPc:fPc.length,nSk:fSk.length};
 }
 function planText(P){
   var s=P.st,t=[];
   if(P.nPg)t.push(P.nPg+' baris rekap pengiriman');if(P.nPgUp)t.push(P.nPgUp+' status pengiriman diperbarui');
   if(P.nPc)t.push(P.nPc+' paket cair');if(P.nSk)t.push(P.nSk+' mutasi saldo');
+  if(P.nFill)t.push('rincian '+P.nFill+' faktur diisi dari data master');
   var pb=P.pp.add.length+P.pl.appends.Paket.length;if(pb)t.push(pb+' paket baru');
   var pu=P.pp.upd.filter(function(e){return e.field==='status'}).length;if(pu)t.push(pu+' status paket diperbarui');
   if(s.jual)t.push(s.jual+' penjualan ('+rp(s.jualNilai)+') masuk jurnal');if(s.cair)t.push(s.cair+' pencairan ('+rp(s.cairNilai)+' bersih, potongan '+rp(s.potongan)+') masuk jurnal');
@@ -631,7 +633,7 @@ function viewPkImpor(){
   var cnt=[['Rekap pengiriman',S.data.pengiriman,'tglKirim'],['Paket cair',S.data.pencairan,'tglCair'],['Mutasi saldo',S.data.saldok,'tgl']].map(function(e){return'<span>'+e[0]+' <b>'+e[1].length+'</b> baris'+(last(e[1],e[2])?' · terakhir '+esc(fd(last(e[1],e[2]))):'')+'</span>'}).join('');
   var st='<section class="card s12"><h2>Data yang sudah tersimpan</h2><div class="sumline" style="margin-top:10px">'+cnt+'</div>'+
     (miss?'<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="mk-cair"'+(S.busy?' disabled':'')+'>Buat sheet yang belum ada</button><span class="hint">Sheet Pengiriman, Pencairan, SaldoKurir, Paket, dan Lacak dibuat berisi judul kolom saja, tanpa menyentuh sheet lain.</span></div>':'')+'</section>';
-  return'<div class="grid">'+form+plan+prev+st+'</div>';
+  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+st+'</div>';
 }
 async function onImpFiles(files){
   var items=[];

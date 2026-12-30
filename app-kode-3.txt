@@ -1,4 +1,15 @@
-ambahan). Tidak tertagih: paket yang ongkirnya ditanggung pelanggan, tetapi ongkir di Pesanan lebih kecil dari tagihan kurir.</p></section>'+
+rn rp(x.chg)}},{k:'bocor',l:'Tidak tertagih',al:'r',n:1,v:function(x){return x.bocor},f:function(x){return x.bocor?'<b>'+rp(x.bocor)+'</b>':'-'}}];
+  var CATS=['Tagihan di atas catatan','Ongkir tidak tertagih penuh','Tagihan tanpa paket','Sesuai'];
+  var seg='<div class="seg" role="group" aria-label="Filter">'+[''].concat(CATS).map(function(c){return'<button type="button" class="'+(c===flt?'on':'')+'" data-act="so-cat" data-m="'+esc(c)+'" aria-pressed="'+(c===flt)+'">'+esc(c||'Semua')+' <i>'+(c?R.rows.filter(function(x){return x.cat===c}).length:R.rows.length)+'</i></button>'}).join('')+'</div>';
+  var L=R.rows.filter(function(x){return!flt||x.cat===flt}),
+  rc=[{k:'resi',l:'No Resi',v:function(x){return x.resi},nw:1},{k:'kurir',l:'Kurir',v:function(x){return x.kurir},nw:1},{k:'pel',l:'Pelanggan',v:function(x){return x.pel},f:function(x){return esc(x.pel||'-')+(x.faktur?'<br><span class="dim">'+esc(x.faktur)+'</span>':'')}},
+    {k:'tag',l:'Tagihan kurir',al:'r',n:1,v:function(x){return x.tag},f:function(x){return rp(x.tag)}},{k:'tc',l:'Tercatat',al:'r',n:1,v:function(x){return x.tcat},f:function(x){return x.cat==='Tagihan tanpa paket'?'-':rp(x.tcat)}},
+    {k:'sel',l:'Selisih',al:'r',n:1,v:function(x){return x.selTag},f:function(x){return x.cat==='Tagihan tanpa paket'?'-':(x.selTag>0?'+':'')+rp(x.selTag)}},
+    {k:'tg',l:'Ditanggung',v:function(x){return x.tg},f:function(x){return esc(x.tg||'-')},nw:1},{k:'chg',l:'Ditagih ke pelanggan',al:'r',n:1,v:function(x){return x.chg},f:function(x){return rp(x.chg)}},
+    {k:'cat',l:'Hasil',v:function(x){return CATS.indexOf(x.cat)},f:function(x){return chip(x.cat,x.cat==='Sesuai'?'ok':x.cat==='Tagihan tanpa paket'?'':'crit')},nw:1}];
+  var mc=[{k:'resi',l:'No Resi',v:function(x){return x.resi},nw:1},{k:'tgl',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'kurir',l:'Kurir',v:function(x){return x.kurir}},{k:'pel',l:'Pelanggan',v:function(x){return x.pelanggan}},{k:'ong',l:'Ongkir tercatat',al:'r',n:1,v:function(x){return x.ongkir},f:function(x){return rp(x.ongkir||0)}},{k:'st',l:'Status',v:function(x){return x.status}}];
+  return'<div class="grid">'+up+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+
+    '<section class="card s12"><h2>Per kurir</h2>'+table('soK',kc,R.K,{nosort:true})+'<p class="hint" style="margin-top:8px">Selisih di atas catatan: tagihan kurir lebih besar dari ongkir di Monitoring Paket lebih dari '+rp(SO_TOL)+' (biasanya selisih berat atau biaya tambahan). Tidak tertagih: paket yang ongkirnya ditanggung pelanggan, tetapi ongkir di Pesanan lebih kecil dari tagihan kurir.</p></section>'+
     '<section class="card s12"><div class="cardhead ctl"><h2>Rincian per resi</h2><span class="actions"><button type="button" class="btn sm" data-act="so-csv">Unduh CSV</button></span></div>'+seg+table('soR',rc,L,{empty:'Tidak ada resi pada filter ini.'})+'</section>'+
     (R.miss.length?'<section class="card s12"><h2>Paket belum ada di tagihan</h2><p class="hint">Paket dari kurir dan rentang tanggal yang sama dengan berkas, tetapi resinya tidak ada di tagihan. Bisa belum ditagih, atau resi salah ketik.</p>'+table('soM',mc,R.miss,{nosort:true})+'</section>':'')+'</div>';
 }
@@ -5232,22 +5243,3 @@ function kuWaText(no){
   return'*CLAIM CUSTOMER* '+no+'\nDiajukan oleh: '+(o.sales||'-')+'\nCustomer: '+(o.customer||'-')+'\nProduk: '+(s.nama||o.kode)+' x '+nf.format(o.qty||0)+'\nAlasan: '+(o.alasan||'-')+'\nOngkir ditanggung: '+(o.biaya||'-')+(o.ongkir?' ('+rp(o.ongkir)+')':'')+(lbCount(o)?'\nBukti foto: '+lbCount(o)+' (lihat di sistem)':'')+'\n\n'+(o.status==='Diperiksa'?'Sudah diperiksa Accounting'+(o.periksa?' ('+o.periksa+')':'')+'. Mohon persetujuan':'Mohon diperiksa')+' di Dasbor Usaha, menu Umum > Claim Customer. Terima kasih.';
 }
 function pgWaText(no){
-  var o=pgAll().find(function(x){return x.no===no})||{},s=pgStok(o.kode);
-  return'*KLAIM PENGGANTIAN BARANG* '+no+'\nPemasok: '+(o.pemasok||'-')+'\nBarang: '+(s.nama||o.kode)+' x '+nf.format(o.qty||0)+'\nMasalah: '+(o.masalah||'-')+(o.batch?'\nBatch: '+o.batch:'')+(lbCount(o)?'\nBukti foto: '+lbCount(o)+' (lihat di sistem)':'')+'\n\nMohon diotorisasi dan disetujui di Dasbor Usaha, menu Warehouse > Penggantian Barang. Terima kasih.';
-}
-/* ===== Laporan untuk fitur baru: Kirim Ulang Produk, Penggantian Barang, Tugas per PIC ===== */
-function rxByKey(L,keyFn){var m={},o=[];L.forEach(function(x){var k=keyFn(x)||'(Tidak diisi)';if(!m[k]){m[k]=[];o.push(k)}m[k].push(x)});return o.map(function(k){return[k,m[k]]})}
-function rxHppJurnal(D,jr,akun){return sumArr((D.jurnal||[]).filter(function(l){return jr&&l.no===jr&&l.akun===akun}),function(l){return l.debit-l.kredit})}
-function rxStokD(D,k){return(D.stok||[]).find(function(s){return s.kode===k})||{nama:k,hpp:0}}
-function rKirimUlangRep(D,o){
-  var rep=R('kirimulangrep','Rekap Claim Customer (Kirim Ulang Produk)',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
-  var L=(D.kirimulang||[]).filter(function(x){return rxIn(x.tgl,o)}).sort(function(a,b){return a.tgl-b.tgl});
-  function hpp(x){return x.jr?rxHppJurnal(D,x.jr,'6710'):Math.round(x.qty*(rxStokD(D,x.kode).hpp||0))}
-  function ong(x){return x.jr?rxHppJurnal(D,x.jr,'6410'):0}
-  var kir=L.filter(function(x){return x.status==='Dikirim ulang'}),tH=sumArr(kir,hpp),tO=sumArr(kir,ong);
-  rep.kpis=[['Pengajuan',String(L.length)],['Sudah dikirim ulang',String(kir.length)],['HPP terjurnal',fmtN(tH)],['Ongkir terjurnal',fmtN(tO)]];
-  rep.sections.push(SEC('Menurut status',['Status','Pengajuan','Jumlah barang'],['l','r','r'],[4,2,2],['Diajukan','Diperiksa','Disetujui','Dikirim ulang','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty}))]}})));
-  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var k=g[1].filter(function(x){return x.status==='Dikirim ulang'});return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(k,hpp)),fmtN(sumArr(k,ong))]}});
-    if(rows.length)rep.sections.push(SEC(title,[first,'Pengajuan','Jumlah barang','HPP','Ongkir'],['l','r','r','r','r'],[3.4,1.3,1.5,1.9,1.9],rows))}
-  grp('Menurut alasan',function(x){return x.alasan},'Alasan');
-  

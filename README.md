@@ -516,3 +516,11 @@ Menu baru **HR Generalist** (Umum dan SDM), peran **Staf HR**:
 - **Cuti dan Izin**: pengajuan dengan persetujuan atasan langsung (dari Struktur Tim) atau HR, jatah cuti tahunan 12 hari dengan cek sisa dan tabrakan tanggal. Semua karyawan mengajukan lewat **Agenda & Pengingat > Cuti dan Izin Saya**; atasan dan HR mendapat pengingat di lonceng.
 - **Rekrutmen**: papan alur kandidat (Screening, Interview HR, Interview User, Offering, Diterima), tertaut ke posisi "Lowong" di Struktur Tim.
 - Laporan **Rekap HR Generalist**. Perlu menekan "Buat sheet" (CutiIzin, Rekrutmen) dan "Tambah kolom otomatis" (Karyawan).
+
+## Impor file platform (KiriminAja, BAC, JNE CSS) dan rincian faktur otomatis
+
+- **Perbaikan pembacaan tanggal**: tanggal berbahasa Inggris dengan jam dan spasi ganda ("29 December 2026 15:23:46", "01 DECEMBER  2026 11:28") kini terbaca, sehingga file export KiriminAja dan Laporan Resi JNE CSS tidak lagi dilewati.
+- Unggah di **Master Data > Impor Data**, boleh satu file atau beberapa sekaligus (KiriminAja, BAC "Data Pengiriman", JNE CSS "Laporan Resi Riwayat").
+- Rincian faktur penjualan **terisi otomatis** dari file itu: No HP, provinsi, kota, kecamatan, kode pos, alamat, **Sales** (dari kolom CS atau nama pengirim dan dicocokkan dengan data pengguna atau karyawan; nama "Adm ..." dikosongkan), **Metode bayar** (COD = Y, Non COD = N), dan ekspedisi. Faktur lama yang rinciannya kosong ikut diisi saat file diunggah ulang. Kolom yang sudah terisi tidak ditimpa.
+- Perlu menekan "Tambah kolom otomatis" pada sheet Pengiriman dan Penjualan bila muncul banner.
+- Import Masal Penjualan (template) kini memberi petunjuk bila yang diunggah adalah file platform.
