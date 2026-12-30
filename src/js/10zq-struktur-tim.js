@@ -101,7 +101,7 @@ function stPanel(){
   var k=stSel&&kryOf(stSel);if(!k)return'';
   var subs=stSubs(k),direct=(S.data.karyawan||[]).filter(function(x){return stHolders(k).some(function(h){return h.nik===x.atasan})&&(x.status||'Aktif')!=='Nonaktif'}),boss=k.atasan?kryOf(k.atasan):null;
   var N=subs.map(function(x){return x.nama}).concat([k.nama]),T=(S.data.tugas||[]).filter(function(t){return N.indexOf(t.pic)>=0}),ak=T.filter(tgOpen),lt=T.filter(tgLate);
-  var ku=(S.data.kirimulang||[]).filter(function(x){return N.indexOf(x.sales)>=0}),kuOpen=ku.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui'});
+  var ku=(S.data.kirimulang||[]).filter(function(x){return N.indexOf(x.sales)>=0}),kuOpen=ku.filter(function(x){return x.status==='Diajukan'||x.status==='Diperiksa'||x.status==='Disetujui'});
   var inv=0;N.forEach(function(n){inv+=kryAsetDipegang(n).length});
   var kp='<div class="kpis">'+kpi('Anggota tim',nf.format(subs.length),'<span>semua tingkat di bawahnya</span>')+kpi('Bawahan langsung',nf.format(direct.length),'')+kpi('Tugas aktif tim',nf.format(ak.length),'<span>termasuk milik '+esc(k.nama)+'</span>')+kpi('Tugas terlambat',nf.format(lt.length),'',lt.length>0)+kpi('Kirim ulang berjalan',nf.format(kuOpen.length),'<span>diajukan sales tim</span>')+kpi('Inventaris dipegang',nf.format(inv),'')+'</div>';
   var rows=subs.map(function(x){var a=(S.data.tugas||[]).filter(function(t){return t.pic===x.nama&&tgOpen(t)}),l=a.filter(tgLate);return'<tr><td>'+esc(x.nama)+'</td><td>'+esc(x.jabatan||'')+'</td><td class="r">'+a.length+'</td><td class="r">'+(l.length?'<span class="neg">'+l.length+'</span>':'-')+'</td></tr>'}).join('');

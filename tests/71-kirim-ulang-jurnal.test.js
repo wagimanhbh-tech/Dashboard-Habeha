@@ -14,10 +14,13 @@ async function ajukan(cust,biaya,ong){
   await pg.evaluate(()=>{const e=document.getElementById('kuAsk');if(e&&!e.hidden)document.querySelector('[data-ku-ask="tidak"]').click()});
 }
 async function proses(no){
+  await pg.evaluate(n=>document.querySelector('[data-ku="periksa|'+n+'"]').click(),no);await pg.waitForTimeout(600);
   await pg.evaluate(n=>document.querySelector('[data-ku="setuju|'+n+'"]').click(),no);await pg.waitForTimeout(600);
+  await pg.evaluate(()=>{location.hash='#claimkirim'});await pg.waitForTimeout(600);
   await pg.evaluate(n=>document.querySelector('[data-ku="kirim|'+n+'"]').click(),no);await pg.waitForTimeout(300);
   await pg.fill('#kkResi','RESI-1');await pg.fill('#kkOngkir','25000');
   await pg.evaluate(()=>document.querySelector('[data-ku-k="ok"]').click());await pg.waitForTimeout(1000);
+  await pg.evaluate(()=>{location.hash='#kirimulang'});await pg.waitForTimeout(600);
 }
 const sel0=()=>pg.evaluate(()=>{const c=window.__T.integritas(window.__T.S.data,new Date()).find(x=>x.id==='persediaan');return(c.detail.match(/selisih ([^.]*)/)||['','nol'])[1]});
 const d0=await sel0();
@@ -38,7 +41,9 @@ await ajukan('Cust B','Ekspedisi','');await proses('KU-2026-0002');
 const r2=await pg.evaluate(()=>{const D=window.__T.S.data,x=D.kirimulang[1];return D.jurnal.filter(j=>j.no===x.jr).map(j=>j.akun)});
 chk('ongkir ditanggung ekspedisi: hanya jurnal HPP',r2.length===2&&r2.includes('6710')&&r2.includes('1400'));
 await ajukan('Cust C','Perusahaan','');
+await pg.evaluate(()=>document.querySelector('[data-ku="periksa|KU-2026-0003"]').click());await pg.waitForTimeout(600);
 await pg.evaluate(()=>document.querySelector('[data-ku="setuju|KU-2026-0003"]').click());await pg.waitForTimeout(600);
+await pg.evaluate(()=>{location.hash='#claimkirim'});await pg.waitForTimeout(600);
 await pg.evaluate(()=>document.querySelector('[data-ku="kirim|KU-2026-0003"]').click());await pg.waitForTimeout(300);
 await pg.fill('#kkGud','Gudang Kosong');await pg.evaluate(()=>document.querySelector('[data-ku-k="ok"]').click());await pg.waitForTimeout(500);
 chk('stok gudang tidak cukup ditolak dengan pesan',/hanya 0/.test(await pg.evaluate(()=>document.getElementById('kuKMsg').textContent))&&await pg.evaluate(()=>window.__T.S.data.kirimulang[2].status==='Disetujui'));

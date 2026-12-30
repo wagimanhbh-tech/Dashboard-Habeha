@@ -17,10 +17,10 @@ await pg.evaluate(()=>document.getElementById('kuForm').requestSubmit());await p
 const L=await pg.evaluate(()=>[...document.querySelectorAll('#kuAsk [data-wa-notif]')].map(a=>a.getAttribute('data-wa-notif')+'|'+a.href));
 console.log(JSON.stringify(L).slice(0,400));
 chk('modal menawarkan WA ke Manager Operasional dan Accounting',L.length===2&&/Manager Operasional\|https:\/\/wa\.me\/6281234567890\?text=/.test(L[0])&&/Accounting\|https:\/\/wa\.me\/6285611112222\?text=/.test(L[1]));
-chk('isi pesan memuat nomor pengajuan, customer, dan permintaan persetujuan',await pg.evaluate(()=>{const t=decodeURIComponent(document.querySelector('#kuAsk [data-wa-notif]').href.split('?text=')[1]);return /KU-\d{4}-0001/.test(t)&&/Febrian/.test(t)&&/persetujuan/.test(t)}));
+chk('isi pesan memuat nomor pengajuan, customer, dan permintaan persetujuan',await pg.evaluate(()=>{const t=decodeURIComponent(document.querySelector('#kuAsk [data-wa-notif]').href.split('?text=')[1]);return /KU-\d{4}-0001/.test(t)&&/Febrian/.test(t)&&/diperiksa/.test(t)}));
 await pg.evaluate(()=>document.querySelector('[data-ku-ask="tidak"]').click());await pg.waitForTimeout(200);
 chk('tombol Kabari WA di daftar',await pg.evaluate(()=>!!document.querySelector('[data-ku^="wa|"]')));
-chk('lonceng pengingat memuat pengajuan menunggu persetujuan',await pg.evaluate(()=>window.__T.notifList().some(n=>/pengajuan kirim ulang produk menunggu persetujuan/.test(n.txt))));
+chk('lonceng pengingat memuat pengajuan menunggu persetujuan',await pg.evaluate(()=>window.__T.notifList().some(n=>/claim customer menunggu pemeriksaan Accounting/.test(n.txt))));
 await pg.evaluate(()=>{const D=window.__T.S.data;D.kirimulang[0].status='Dikirim ulang';D.kirimulang[0].jr='';D.kirimulang[0].nomut=''});
 chk('uji rekonsiliasi menandai kirim ulang tanpa jurnal',await pg.evaluate(()=>window.__T.integritas(window.__T.S.data,new Date()).some(c=>c.id==='kirimulang'&&!c.ok)));
 console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

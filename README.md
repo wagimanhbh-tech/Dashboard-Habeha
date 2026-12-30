@@ -478,3 +478,28 @@ Menu **Penjualan dan Marketing > Creative** (Ringkasan Creative dan Brief Konten
 ## Bank Konten
 
 Menu **Creative > Bank Konten** adalah perpustakaan hasil konten (video, desain, foto, copy) yang siap dipakai ulang. Isi: judul, jenis, brand, produk, platform, link file, tag, pembuat, status (Siap pakai, Sudah tayang, Arsip), dan jumlah pemakaian. Bisa dicari dan disaring menurut jenis, brand, platform, dan status. Brief Creative yang selesai dan sudah berisi link hasil otomatis ditawarkan untuk disimpan ke Bank Konten (satu klik). Sheet baru **BankKonten**: tekan "Buat sheet Bank Konten" sekali bila diminta.
+
+## Claim Customer (dulu Pengajuan Kirim Ulang Produk), persetujuan berjenjang
+
+Menu **Umum > Claim Customer**: sales mengajukan claim kirim ulang produk (form, foto bukti, surat A5). Alurnya:
+1. **Diajukan** oleh Sales.
+2. **Diperiksa** oleh Accounting (tombol Periksa; hanya peran Accounting atau Admin).
+3. **Disetujui** oleh Manager Operasional (tombol Setujui; baru aktif setelah diperiksa).
+4. Setelah disetujui, claim otomatis muncul di **Fulfillment > Kirim Ulang Claim**. Fulfillment menekan Catat pengiriman (stok keluar, jurnal HPP dan ongkir otomatis seperti sebelumnya).
+
+Nama pemeriksa dan penyetuju beserta tanggalnya tercatat dan tampil di daftar serta di blok tanda tangan surat. Penolakan bisa dilakukan Accounting (tahap periksa) atau Manager (tahap setuju). Lonceng pengingat: Accounting melihat claim menunggu pemeriksaan, Manager melihat claim menunggu persetujuan, Fulfillment melihat claim siap dikirim. Tombol Kabari WA mengarah ke penyetuju tahap berikutnya. Kolom baru di sheet KirimUlang (Diperiksa Oleh, Tgl Diperiksa, Disetujui Oleh, Tgl Disetujui): tekan "Tambah kolom otomatis" sekali. Pengguna Accounting, Finance, Warehouse, dan Fulfillment otomatis dapat membuka tab Claim Customer saja dari menu Umum.
+
+## Rekonsiliasi Pencairan dan format Uang COD
+
+- **Impor Pencairan** (Master Data) kini juga mengenali laporan **Uang COD** dari kurir (kolom No Resi, Nominal COD, COD Fee, Dana COD Bersih, Tanggal Pembayaran atau Settlement). Baris yang belum punya tanggal pembayaran dilewati. Format lain yang dikenali: Paket Cair, JNE, dan Riwayat Saldo KiriminAja.
+- Tab baru **Monitoring Paket > Rekonsiliasi Pencairan**: ringkasan per sumber (pencairan dan saldo KiriminAja Release, Pending, Return, Cancel), status tiap paket COD (Cocok, Nilai beda, Menunggu cair, Belum cair lebih dari 7 hari, Ditolak atau dikembalikan) dengan filter, dan daftar pencairan yang tidak punya data pengiriman.
+- Tampilan: hasil Kalkulator tidak lagi terpotong di layar sempit (baris nilai turun ke bawah), angka KPI mengecil otomatis, dan tabel tidak lagi melebihi kartu.
+
+## Catatan reviewer dan tampilan laporan profesional
+
+- Di **Laporan**, setiap laporan punya kartu **Catatan pemeriksa, Finance, dan Manager**. Tiap peran hanya bisa mengisi kolomnya sendiri (admin bisa semua). Catatan melekat pada laporan + periode, tersimpan di sheet baru `CatatanLaporan` (pakai banner "Buat sheet"), tampil di layar dan tercetak di PDF sebelum kolom pengesahan.
+- PDF dan tampilan laporan dirapikan: pita warna di kop, judul bagian bergaris biru, kepala tabel biru tua, baris selang-seling, baris total berlatar, kartu ikhtisar. **Laporan Keuangan Lengkap (PSAK 118)** kini memuat ikhtisar (total aset, liabilitas, ekuitas, laba) dan tiap laporan dimulai di halaman baru.
+
+## Laporan Keuangan Lengkap (SAK ETAP)
+
+Laporan baru di Laporan > Accounting: **Laporan Keuangan Lengkap (SAK ETAP)**. Isinya Neraca, Laporan Laba Rugi (menurut fungsi: pendapatan, harga pokok, laba kotor, beban operasional), Perubahan Ekuitas, Arus Kas, dan Catatan atas Laporan Keuangan (dasar penyusunan, kebijakan akuntansi). Memakai istilah "Kewajiban", kartu ikhtisar, catatan pemeriksa, dan bisa diunduh PDF/CSV. Uraian catatan bersifat standar dan perlu disesuaikan oleh akuntan.

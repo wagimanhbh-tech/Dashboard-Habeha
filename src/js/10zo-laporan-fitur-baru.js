@@ -3,13 +3,13 @@ function rxByKey(L,keyFn){var m={},o=[];L.forEach(function(x){var k=keyFn(x)||'(
 function rxHppJurnal(D,jr,akun){return sumArr((D.jurnal||[]).filter(function(l){return jr&&l.no===jr&&l.akun===akun}),function(l){return l.debit-l.kredit})}
 function rxStokD(D,k){return(D.stok||[]).find(function(s){return s.kode===k})||{nama:k,hpp:0}}
 function rKirimUlangRep(D,o){
-  var rep=R('kirimulangrep','Rekap Kirim Ulang Produk ke Customer',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
+  var rep=R('kirimulangrep','Rekap Claim Customer (Kirim Ulang Produk)',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
   var L=(D.kirimulang||[]).filter(function(x){return rxIn(x.tgl,o)}).sort(function(a,b){return a.tgl-b.tgl});
   function hpp(x){return x.jr?rxHppJurnal(D,x.jr,'6710'):Math.round(x.qty*(rxStokD(D,x.kode).hpp||0))}
   function ong(x){return x.jr?rxHppJurnal(D,x.jr,'6410'):0}
   var kir=L.filter(function(x){return x.status==='Dikirim ulang'}),tH=sumArr(kir,hpp),tO=sumArr(kir,ong);
   rep.kpis=[['Pengajuan',String(L.length)],['Sudah dikirim ulang',String(kir.length)],['HPP terjurnal',fmtN(tH)],['Ongkir terjurnal',fmtN(tO)]];
-  rep.sections.push(SEC('Menurut status',['Status','Pengajuan','Jumlah barang'],['l','r','r'],[4,2,2],['Diajukan','Disetujui','Dikirim ulang','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty}))]}})));
+  rep.sections.push(SEC('Menurut status',['Status','Pengajuan','Jumlah barang'],['l','r','r'],[4,2,2],['Diajukan','Diperiksa','Disetujui','Dikirim ulang','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty}))]}})));
   function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var k=g[1].filter(function(x){return x.status==='Dikirim ulang'});return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(k,hpp)),fmtN(sumArr(k,ong))]}});
     if(rows.length)rep.sections.push(SEC(title,[first,'Pengajuan','Jumlah barang','HPP','Ongkir'],['l','r','r','r','r'],[3.4,1.3,1.5,1.9,1.9],rows))}
   grp('Menurut alasan',function(x){return x.alasan},'Alasan');
@@ -44,6 +44,6 @@ function rTugasRep(D,o){
   rep.notes.push('Tugas dihitung menurut tanggal dibuat. Tugas terlambat adalah tugas yang belum selesai dan melewati tenggat.');
   return rep;
 }
-rxAdd('kirimulangrep','Rekap Kirim Ulang Produk','Warehouse','Warehouse','Pengajuan kirim ulang ke customer menurut status, alasan, dan sales, lengkap dengan HPP dan ongkir yang sudah dijurnal.',rKirimUlangRep);
+rxAdd('kirimulangrep','Rekap Claim Customer (Kirim Ulang)','Warehouse','Warehouse','Pengajuan kirim ulang ke customer menurut status, alasan, dan sales, lengkap dengan HPP dan ongkir yang sudah dijurnal.',rKirimUlangRep);
 rxAdd('penggantianrep','Rekap Penggantian Barang','Warehouse','Warehouse','Klaim barang salah isi, bocor, atau rusak dari pabrik menurut status, pemasok, dan jenis masalah.',rPenggantianRep);
 rxAdd('tugasrep','Rekap Tugas per PIC','General Affairs','Karyawan dan GA','Beban kerja, tugas selesai, berjalan, dan terlambat untuk setiap PIC.',rTugasRep);

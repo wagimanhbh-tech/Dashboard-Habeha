@@ -17,10 +17,10 @@ function kcField(c,f){
   return'<label for="'+id+'">'+esc(f.l)+'<input id="'+id+'" type="number" step="any" inputmode="decimal" data-kc="'+c+'" data-k="'+f.k+'" value="'+esc(v)+'"></label>';
 }
 function kcRows(rows){
-  return'<div class="tbl"><table><tbody>'+rows.map(function(r){
-    if(r.h)return'<tr><th colspan="2" class="ns" style="text-align:left">'+esc(r.h)+'</th></tr>';
-    return'<tr'+(r.b?' class="b"':'')+'><td>'+esc(r.l)+'</td><td class="r n">'+(r.b?'<b>'+esc(r.v)+'</b>':esc(r.v))+'</td></tr>';
-  }).join('')+'</tbody></table></div>';
+  return'<div class="kcl">'+rows.map(function(r){
+    if(r.h)return'<div class="kclh">'+esc(r.h)+'</div>';
+    return'<div class="kclr'+(r.b?' b':'')+'"><span class="kl">'+esc(r.l)+'</span><span class="kv">'+(r.b?'<b>'+esc(r.v)+'</b>':esc(r.v))+'</span></div>';
+  }).join('')+'</div>';
 }
 function kcOutHtml(def,c){
   var res;

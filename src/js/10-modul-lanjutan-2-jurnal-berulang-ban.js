@@ -623,7 +623,7 @@ function viewPkImpor(){
     work?'Simpan':'Simpan',
     'Dikenali otomatis: Data Pengiriman (kolom RESI, STATUS, NILAI BARANG, TAGIHAN), Export KiriminAja (ID, AWB, Pencairan COD), DATA PAKET CAIR, Riwayat Saldo, serta format massal JNE: Data Pengiriman JNE (kolom RESI, HARGA COD, ONGKOS KIRIM, STATUS TRANSAKSI) dan Data Pencairan JNE (CNOTE NO, COD AMT, NET AWB AMT). Untuk JNE, unggah Data Pengiriman lebih dulu agar nama pelanggan terisi. Status paket diperbarui lewat nomor resi. Baris yang sudah ada dilewati, jadi file yang sama aman diimpor ulang, dan file baru dengan status yang lebih baru memperbarui status. File dibaca di browser Anda dan hanya dikirim ke Google Sheets Anda. Tanpa file baru, tombol Simpan tetap memposting data yang belum masuk jurnal.','s12');
   var prev=imp.length?'<section class="card s12"><h2>Hasil baca file</h2>'+table('imp',[
-    {k:'f',l:'File',v:function(x){return x.name}},{k:'j',l:'Jenis',v:function(x){return x.kind==='Pencairan'?(x.src==='J'?'Pencairan COD JNE':'Paket cair'):x.kind==='SaldoKurir'?'Saldo kurir':x.kind==='Pengiriman'?(x.src==='E'?'Export KiriminAja':x.src==='J'?'Pengiriman JNE (CSS)':'Data pengiriman'):'-'},nw:1},
+    {k:'f',l:'File',v:function(x){return x.name}},{k:'j',l:'Jenis',v:function(x){return x.kind==='Pencairan'?(x.src==='K'?'Uang COD (laporan kurir)':x.src==='J'?'Pencairan COD JNE':'Paket cair'):x.kind==='SaldoKurir'?'Saldo kurir':x.kind==='Pengiriman'?(x.src==='E'?'Export KiriminAja':x.src==='J'?'Pengiriman JNE (CSS)':'Data pengiriman'):'-'},nw:1},
     {k:'t',l:'Dibaca',al:'r',n:1,v:function(x){return x.total||0},f:function(x){return x.err?'':String(x.total)}},{k:'b',l:'Baru',al:'r',n:1,v:function(x){return x.fresh?x.fresh.length:0},f:function(x){return x.err?'':'<b>'+x.fresh.length+'</b>'}},
     {k:'u',l:'Diperbarui',al:'r',n:1,v:function(x){return x.upd?x.upd.length:0},f:function(x){return x.err?'':String(x.upd?x.upd.length:0)}},
     {k:'d',l:'Sudah ada',al:'r',n:1,v:function(x){return x.dupe||0},f:function(x){return x.err?'':String(x.dupe)}},{k:'s',l:'Catatan',v:function(x){return x.err||''},f:function(x){return x.err?'<span class="chip crit">'+esc(x.err)+'</span>':(x.skipped?esc(x.skipped+' baris dilewati (tanggal tidak terbaca)'):'<span class="chip ok">Siap disimpan</span>')}}
@@ -640,14 +640,14 @@ async function onImpFiles(files){
     try{rows=/\.csv$/i.test(f.name)?parseCsv(await f.text()):await readXlsx(await f.arrayBuffer())}
     catch(e){items.push({name:f.name,err:String(e&&e.message||e)});continue}
     var kind=detectKind(rows);
-    if(!kind){items.push({name:f.name,err:'Format tidak dikenali. Butuh kolom RESI dan TGL CAIR, RESI dan NILAI BARANG, AWB dan Pencairan COD, Tanggal, Keterangan, Kategori, Nominal, atau format JNE (RESI dan HARGA COD, CNOTE NO dan NET AWB AMT).'});continue}
+    if(!kind){items.push({name:f.name,err:'Format tidak dikenali. Butuh kolom RESI dan TGL CAIR, RESI dan NILAI BARANG, AWB dan Pencairan COD, Tanggal, Keterangan, Kategori, Nominal, format JNE (RESI dan HARGA COD, CNOTE NO dan NET AWB AMT), atau laporan Uang COD kurir (No Resi, Nominal COD, Dana COD Bersih).'});continue}
     if(kind==='PengirimanG'||kind==='PengirimanE'||kind==='PengirimanJ'){
       var pg=kind==='PengirimanE'?parsePengirimanE(rows):kind==='PengirimanJ'?parsePengirimanJ(rows):parsePengirimanG(rows),up=pgUpsert(S.data.pengiriman,pg.objs);
       items.push({name:f.name,kind:'Pengiriman',src:kind==='PengirimanE'?'E':kind==='PengirimanJ'?'J':'G',total:pg.objs.length,all:pg.objs,fresh:up.fresh,upd:up.upd,dupe:up.same,skipped:pg.skipped});continue;
     }
-    var pj=kind==='PencairanJ';if(pj)kind='Pencairan';
-    var pr=pj?parsePencairanJ(rows):kind==='Pencairan'?parsePencairan(rows):parseSaldo(rows),dd=pcDedupe(kind,S.data[kind==='Pencairan'?'pencairan':'saldok'],pr.objs);
-    items.push({name:f.name,src:pj?'J':'',kind:kind,total:pr.objs.length,fresh:dd.fresh,upd:[],dupe:dd.dupe,skipped:pr.skipped});
+    var pk=kind==='PencairanK',pj=kind==='PencairanJ'||pk;if(pj)kind='Pencairan';
+    var pr=pk?parsePencairanK(rows):pj?parsePencairanJ(rows):kind==='Pencairan'?parsePencairan(rows):parseSaldo(rows),dd=pcDedupe(kind,S.data[kind==='Pencairan'?'pencairan':'saldok'],pr.objs);
+    items.push({name:f.name,src:pk?'K':pj?'J':'',kind:kind,total:pr.objs.length,fresh:dd.fresh,upd:[],dupe:dd.dupe,skipped:pr.skipped});
   }
   S.imp={items:items};S.msg.impForm=null;renderView();
 }
@@ -1009,6 +1009,7 @@ function accessOf(rec,why){
   if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
   if(g.indexOf('kol')<0&&g.some(function(x){return x==='marketing'||x==='finance'||x==='accounting'||x==='marketplace'}))g.push('kol');delete part.kol;
   if(g.indexOf('ai')<0&&g.some(function(x){return x==='finance'||x==='accounting'||x==='pajak'||x==='mgtarget'}))g.push('ai');delete part.ai;
+  if(g.indexOf('umum')<0&&g.some(function(x){return x==='accounting'||x==='finance'||x==='fulfillment'||x==='warehouse'})){g.push('umum');part.umum=['kirimulang']}/* Claim Customer ada di menu Umum: Accounting dan Fulfillment hanya perlu tab itu */
   if(g.indexOf('creative')<0&&g.some(function(x){return x==='marketing'||x==='marketplace'||x==='umum'}))g.push('creative');delete part.creative;
   if(g.indexOf('mgtarget')<0&&g.some(function(x){return x==='finance'||x==='marketing'}))g.push('mgtarget');delete part.mgtarget;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');

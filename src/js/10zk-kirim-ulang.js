@@ -1,14 +1,24 @@
-/* ===== Pengajuan Kirim Ulang Produk: diajukan Sales untuk customer (paket hilang, rusak, atau salah kirim) ===== */
-var KU_SHEETS=['KirimUlang'],KU_ALASAN=['Paket hilang di ekspedisi','Rusak saat pengiriman','Salah kirim','Salah isi atau bocor','Customer tidak menerima','Lainnya'],KU_BIAYA=['Perusahaan','Ekspedisi','Customer'],KU_ST=['Diajukan','Disetujui','Dikirim ulang','Ditolak'];
+/* ===== Claim Customer (dulu Pengajuan Kirim Ulang Produk), alur: Sales mengajukan, Accounting memeriksa, Manager Operasional menyetujui, lalu Fulfillment mengirim ulang: diajukan Sales untuk customer (paket hilang, rusak, atau salah kirim) ===== */
+var KU_SHEETS=['KirimUlang'],KU_ALASAN=['Paket hilang di ekspedisi','Rusak saat pengiriman','Salah kirim','Salah isi atau bocor','Customer tidak menerima','Lainnya'],KU_BIAYA=['Perusahaan','Ekspedisi','Customer'],KU_ST=['Diajukan','Diperiksa','Disetujui','Dikirim ulang','Ditolak'];
 function kuAll(){return S.data.kirimulang||[]}
 function kuStok(k){return(S.data.stok||[]).find(function(x){return x.kode===k})||{kode:k,nama:k}}
-function kuChip(st){return chip(st,st==='Dikirim ulang'?'ok':st==='Ditolak'?'crit':st==='Disetujui'?'warn':'')}
+function kuChip(st){return chip(st,st==='Dikirim ulang'?'ok':st==='Ditolak'?'crit':(st==='Disetujui'||st==='Diperiksa')?'warn':'')}
+function kuNama(){var A=access();return A.nama||(typeof agMe==='function'?agMe():'')||'Admin'}
+function kuAcc(){var A=access();return!!A.admin||/accounting/i.test(A.peran||'')}
+function kuMgr(){var A=access();return!!A.admin||/manager/i.test(A.peran||'')}
+function kuAlur(x){
+  var s=x.status,o='<small class="dim">';
+  if(s==='Ditolak')return'';
+  o+='Periksa Accounting: '+(x.periksa?esc(x.periksa)+(x.tglperiksa?' ('+esc(fd(x.tglperiksa))+')':''):'<b>menunggu</b>');
+  o+='<br>Setuju Manager Ops: '+(x.setujuoleh?esc(x.setujuoleh)+(x.tglsetuju?' ('+esc(fd(x.tglsetuju))+')':''):(x.periksa?'<b>menunggu</b>':'-'));
+  return o+'</small>';
+}
 function kuAtasan(){var p=String((typeof access==='function'&&access().peran)||'');return p==='Admin'||/manager|kepala|supervisor|direktur|owner|head|accounting/i.test(p)}
 function viewKirimUlang(){
   var L=kuAll().slice().sort(function(a,b){return(b.tgl||0)-(a.tgl||0)}),by=function(s){return L.filter(function(x){return x.status===s}).length};
-  var kp=kpi('Menunggu persetujuan',String(by('Diajukan')),'<span>Belum diputuskan</span>',by('Diajukan')>0)+kpi('Siap dikirim',String(by('Disetujui')),'<span>Sudah disetujui</span>')+kpi('Sudah dikirim ulang',String(by('Dikirim ulang')),'<span>Selesai</span>')+kpi('Ditolak',String(by('Ditolak')),'<span>Tidak dikirim ulang</span>');
+  var kp=kpi('Menunggu pemeriksaan',String(by('Diajukan')),'<span>Oleh Accounting</span>',by('Diajukan')>0)+kpi('Menunggu persetujuan',String(by('Diperiksa')),'<span>Oleh Manager Operasional</span>',by('Diperiksa')>0)+kpi('Siap dikirim ulang',String(by('Disetujui')),'<span>Antrean Fulfillment</span>')+kpi('Sudah dikirim ulang',String(by('Dikirim ulang')),'<span>Selesai</span>')+kpi('Ditolak',String(by('Ditolak')),'<span>Tidak dikirim ulang</span>');
   var brg=(S.data.stok||[]).map(function(s){return'<option value="'+esc(s.kode)+'">'+esc(s.kode+' - '+s.nama)+'</option>'}).join(''),me=(typeof access==='function'&&access().nama)||'';
-  var form=formCard('kuForm','Ajukan kirim ulang produk',
+  var form=formCard('kuForm','Ajukan claim customer',
     inp('kuTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+inp('kuSales','Nama sales atau penjual','autocomplete="off" required value="'+esc(me)+'"')+
     inp('kuCust','Nama customer','autocomplete="off" required')+inp('kuTelp','No. telepon customer','inputmode="tel" autocomplete="off"')+
     inp('kuAlamat','Alamat tujuan kirim ulang','autocomplete="off" required placeholder="Alamat lengkap dan kode pos"','wide')+
@@ -16,13 +26,17 @@ function viewKirimUlang(){
     sel('kuKode','Produk yang dikirim ulang',brg,'wide')+inp('kuQty','Jumlah','inputmode="numeric" required')+
     sel('kuAlasan','Alasan kirim ulang',KU_ALASAN.map(function(m){return'<option>'+m+'</option>'}).join(''))+sel('kuBiaya','Ongkir kirim ulang ditanggung',KU_BIAYA.map(function(m){return'<option>'+m+'</option>'}).join(''))+inp('kuOngkir','Perkiraan biaya ongkir (Rp)','inputmode="numeric" autocomplete="off" placeholder="Boleh dikosongkan"')+
     inp('kuKet','Keterangan','autocomplete="off" placeholder="Contoh: paket tertahan di gudang ekspedisi sejak 10 hari"','wide')+lbInputs('ku'),
-    'Simpan pengajuan','Lampirkan foto bukti (paket rusak atau bocor, tangkapan layar status ekspedisi, resi) bila ada. Foto otomatis diperkecil. Setelah tersimpan, surat pengajuan siap dicetak (A5) untuk diotorisasi Accounting dan disetujui Manager Operasional. Saat status diubah menjadi Dikirim ulang, sistem otomatis mengeluarkan stok dan menjurnal HPP (Beban Kerugian Kirim Ulang terhadap Persediaan), serta ongkir bila ditanggung perusahaan.','s4');
+    'Simpan pengajuan','Lampirkan foto bukti (paket rusak atau bocor, tangkapan layar status ekspedisi, resi) bila ada. Foto otomatis diperkecil. Alur persetujuan: diperiksa Accounting, lalu disetujui Manager Operasional. Setelah keduanya, claim muncul di Fulfillment (Kirim Ulang Claim) untuk dikirim; saat dicatat dikirim, sistem otomatis mengeluarkan stok dan menjurnal HPP serta ongkir bila ditanggung perusahaan.','s4');
   var cols=[{k:'n',l:'No',v:function(x){return x.no},f:function(x){return'<b>'+esc(x.no)+'</b>'}},{k:'t',l:'Tanggal',v:function(x){return+x.tgl},f:function(x){return esc(fd(x.tgl))}},
     {k:'c',l:'Customer',v:function(x){return x.customer},f:function(x){return esc(x.customer)+'<br><small class="dim">Sales: '+esc(x.sales||'-')+'</small>'}},
     {k:'b',l:'Produk',v:function(x){return kuStok(x.kode).nama},f:function(x){return esc(kuStok(x.kode).nama)+'<br><small class="dim">'+esc(x.kode)+'</small>'}},{k:'q',l:'Jumlah',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},{k:'m',l:'Alasan',v:function(x){return x.alasan},f:function(x){return esc(x.alasan)}},
-    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return kuChip(x.status)+(x.resibaru?'<br><small class="dim">Resi: '+esc(x.resibaru)+'</small>':'')+(x.jr?'<br><small class="dim">Jurnal '+esc(x.jr)+'</small>':'')}},
-    {k:'bk',l:'Bukti',ns:1,v:function(x){return lbCount(x)},f:function(x){return lbCell('KirimUlang',x)}},{k:'a',l:'Aksi',v:function(x){return''},f:function(x){var o=x.status==='Diajukan',d=x.status==='Disetujui',ats=kuAtasan();return'<button type="button" class="btn sm" data-ku="cetak|'+esc(x.no)+'">Cetak surat</button>'+(o?'<button type="button" class="btn sm" data-ku="wa|'+esc(x.no)+'">Kabari WA</button>':'')+(o&&ats?'<button type="button" class="btn sm" data-ku="setuju|'+esc(x.no)+'">Setujui</button><button type="button" class="btn sm" data-ku="tolak|'+esc(x.no)+'">Tolak</button>':'')+(d?'<button type="button" class="btn sm primary" data-ku="kirim|'+esc(x.no)+'">Sudah dikirim</button>':'')+'<button type="button" class="btn sm" data-ku="del|'+esc(x.no)+'" aria-label="Hapus">Hapus</button>'}}];
-  return'<div class="grid">'+nxBanner(KU_SHEETS,'Kirim Ulang Produk')+nxColBanner('KirimUlang','Kolom Bukti, Ongkir, Gudang, No Mutasi, dan No Jurnal dipakai untuk foto lampiran dan jurnal otomatis kirim ulang.')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Daftar pengajuan kirim ulang</h2>'+table('kulist',cols,L,{empty:'Belum ada pengajuan kirim ulang.'})+'</section></div>';
+    {k:'s',l:'Status',v:function(x){return x.status},f:function(x){return kuChip(x.status)+(x.status!=='Diajukan'||x.periksa?'<br>'+kuAlur(x):'')+(x.resibaru?'<br><small class="dim">Resi: '+esc(x.resibaru)+'</small>':'')+(x.jr?'<br><small class="dim">Jurnal '+esc(x.jr)+'</small>':'')}},
+    {k:'bk',l:'Bukti',ns:1,v:function(x){return lbCount(x)},f:function(x){return lbCell('KirimUlang',x)}},{k:'a',l:'Aksi',v:function(x){return''},f:function(x){var b=function(a,t,c){return'<button type="button" class="btn sm'+(c?' '+c:'')+'" data-ku="'+a+'|'+esc(x.no)+'">'+t+'</button>'},r=b('cetak','Cetak surat');
+      if(x.status==='Diajukan'){r+=b('wa','Kabari WA Accounting');if(kuAcc())r+=b('periksa','Periksa',' primary')+b('tolak','Tolak')}
+      else if(x.status==='Diperiksa'){r+=b('wa','Kabari WA Manager');if(kuMgr())r+=b('setuju','Setujui','primary')+b('tolak','Tolak')}
+      else if(x.status==='Disetujui')r+='<br><small class="dim">Menunggu Fulfillment</small>';
+      if(x.status==='Diajukan'||x.status==='Ditolak'||access().admin)r+=b('del','Hapus');return r}}];
+  return'<div class="grid">'+nxBanner(KU_SHEETS,'Claim Customer')+nxColBanner('KirimUlang','Kolom Bukti, Ongkir, Gudang, No Mutasi, No Jurnal, dan pemeriksa atau penyetuju dipakai untuk foto lampiran, jurnal otomatis, dan persetujuan berjenjang.')+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+form+'<section class="card s8"><h2>Daftar claim customer</h2>'+table('kulist',cols,L,{empty:'Belum ada claim customer.'})+'</section></div>';
 }
 VIEWS.kirimulang=viewKirimUlang;TF.kirimulang='';
 async function onKirimUlang(){
@@ -41,12 +55,15 @@ async function onKirimUlang(){
 function kuAct(z){
   var a=z.split('|'),k=a[0],o=kuAll().find(function(x){return x.no===a[1]});if(!o||S.busy)return;
   if(k==='cetak')return kuCetak(o.no);
-  if(k==='wa')return waOpen('Manager Operasional',kuWaText(o.no));
+  if(k==='wa')return waOpen(o.status==='Diajukan'?'Accounting':'Manager Operasional',kuWaText(o.no));
   if(k==='del'&&o.jr)return setMsg('kuForm','Pengajuan '+o.no+' sudah dijurnal ('+o.jr+') dan stok sudah keluar. Batalkan lewat Jurnal Pembalik, jangan dihapus.',true),renderView();
   if(k==='del')return commit('kuForm',{deletes:[{sheet:'KirimUlang',objs:[o]}],ok:'Pengajuan '+o.no+' dihapus.'});
   if(k==='kirim')return kuKirimAsk(o);
-  var st={setuju:'Disetujui',tolak:'Ditolak'}[k];if(!st)return;
-  commit('kuForm',{updates:[{sheet:'KirimUlang',obj:o,field:'status',value:st}],ok:'Pengajuan '+o.no+': '+st+'.'});
+  if(nxColMissing('KirimUlang')&&(k==='periksa'||k==='setuju'))return setMsg('kuForm','Kolom persetujuan belum ada di sheet KirimUlang. Tekan "Tambah kolom otomatis" di bagian atas halaman.',true),renderView();
+  var U=function(fld,val){return{sheet:'KirimUlang',obj:o,field:fld,value:val}},nm=kuNama();
+  if(k==='periksa'){if(o.status!=='Diajukan'||!kuAcc())return;return commit('kuForm',{updates:[U('status','Diperiksa'),U('periksa',nm),U('tglperiksa',TODAY)],ok:'Claim '+o.no+' sudah diperiksa Accounting. Menunggu persetujuan Manager Operasional.'})}
+  if(k==='setuju'){if(o.status!=='Diperiksa'||!kuMgr())return;return commit('kuForm',{updates:[U('status','Disetujui'),U('setujuoleh',nm),U('tglsetuju',TODAY)],ok:'Claim '+o.no+' disetujui. Sekarang muncul di Fulfillment > Kirim Ulang Claim.'})}
+  if(k==='tolak'){if(!((o.status==='Diajukan'&&kuAcc())||(o.status==='Diperiksa'&&kuMgr())))return;return commit('kuForm',{updates:[U('status','Ditolak')],ok:'Claim '+o.no+' ditolak.'})}
 }
 function kuPdf(no){
   var o=kuAll().find(function(x){return x.no===no});if(!o)throw new Error('Pengajuan '+no+' tidak ditemukan');
@@ -91,7 +108,7 @@ function kuPdf(no){
   if(o.ket){pdf.text(M+8,yy,'Keterangan',{size:8,color:GRAY});pdf.text(M+92,yy,':',{size:8.5,color:GRAY});kk.forEach(function(l,i){pdf.text(M+99,yy+i*10,l,{size:8.5,color:INK})});yy+=kk.length*10+10;}
   y+=dh+17;
   wrapText('Mohon persetujuan untuk mengirim ulang produk di atas kepada customer. Setelah disetujui, Warehouse menyiapkan barang dan mencatat pengeluarannya, lalu nomor resi baru dicatat pada sistem.',CW,7.5,false).forEach(function(l){pdf.text(M,y,l,{size:7.5,color:INK});y+=9.5});
-  var sy=H-112,bw=CW/3,P=[['Diajukan oleh','Sales',o.sales||''],['Diotorisasi oleh','Accounting',sgNama('Staf Accounting')],['Disetujui oleh','Manager Operasional',sgNama('Manager Operasional')]];
+  var sy=H-112,bw=CW/3,P=[['Diajukan oleh','Sales',o.sales||''],['Diperiksa oleh','Accounting',o.periksa||sgNama('Staf Accounting')],['Disetujui oleh','Manager Operasional',o.setujuoleh||sgNama('Manager Operasional')]];
   box(M,sy-14,CW,92,LINE);
   P.forEach(function(p,i){var x=M+i*bw;if(i)pdf.line(x,sy-14,x,sy+78,.4,LINE);pdf.text(x+bw/2,sy,p[0],{size:8,bold:true,color:INK,align:'c'});pdf.text(x+bw/2,sy+10,p[1],{size:7,color:GRAY,align:'c'});pdf.line(x+12,sy+44,x+bw-12,sy+44,.6,INK);pdf.text(x+bw/2,sy+54,p[2]||'(                            )',{size:8,bold:!!p[2],color:INK,align:'c',maxW:bw-10});pdf.text(x+bw/2,sy+69,'Tanggal: ____/____/______',{size:7,color:GRAY,align:'c'})});
   if(ph.length){
@@ -158,3 +175,14 @@ function kuKSimpan(){
   commit('kuForm',{appends:apps,updates:[{sheet:'Stok',obj:s,field:'stok',value:s.stok-o.qty},U('status','Dikirim ulang'),U('resibaru',resi),U('tglkirim',tgl),U('ongkir',ong),U('gudang',g),U('nomut',no),U('jr',jr)],ok:'Pengajuan '+o.no+' dikirim ulang. Stok keluar '+nf.format(o.qty)+' dan jurnal '+jr+' tercatat (HPP '+rp(hpp)+(prs&&ong>0?', ongkir '+rp(ong):'')+').'});
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ku-k]');if(!b)return;if(b.getAttribute('data-ku-k')==='ok')kuKSimpan();else kuKClose()});
+
+/* ---------- Fulfillment: Kirim Ulang Claim (antrean claim yang sudah disetujui) ---------- */
+function viewClaimKirim(){
+  var A=kuAll(),q=A.filter(function(x){return x.status==='Disetujui'}).sort(function(a,b){return(a.tglsetuju||a.tgl||0)-(b.tglsetuju||b.tgl||0)}),dn=A.filter(function(x){return x.status==='Dikirim ulang'}).sort(function(a,b){return(b.tglkirim||0)-(a.tglkirim||0)});
+  var kp='<div class="kpis">'+kpi('Siap dikirim ulang',String(q.length),'<span>Sudah diperiksa dan disetujui</span>',q.length>0)+kpi('Sudah dikirim ulang',String(dn.length),'<span>Selesai</span>')+kpi('Masih diproses persetujuan',String(A.filter(function(x){return x.status==='Diajukan'||x.status==='Diperiksa'}).length),'<span>Belum masuk antrean</span>')+'</div>';
+  function cols(done){return[{k:'n',l:'No',v:function(x){return x.no},f:function(x){return'<b>'+esc(x.no)+'</b>'}},{k:'c',l:'Customer',v:function(x){return x.customer},f:function(x){return esc(x.customer)+'<br><small class="dim">'+esc(x.telp||'')+'</small>'}},{k:'al',l:'Alamat tujuan',ns:1,v:function(x){return x.alamat},f:function(x){return esc(x.alamat||'')}},{k:'b',l:'Produk',v:function(x){return kuStok(x.kode).nama},f:function(x){return esc(kuStok(x.kode).nama)+' x '+nf.format(x.qty)}},{k:'m',l:'Alasan',v:function(x){return x.alasan},f:function(x){return esc(x.alasan)+'<br><small class="dim">Ongkir: '+esc(x.biaya||'-')+'</small>'}},
+      {k:'p',l:'Persetujuan',ns:1,v:function(x){return''},f:function(x){return kuAlur(x)}},
+      done?{k:'r',l:'Pengiriman',v:function(x){return x.resibaru},f:function(x){return esc(x.resibaru||'-')+'<br><small class="dim">'+esc(x.tglkirim?fd(x.tglkirim):'')+(x.jr?' · '+esc(x.jr):'')+'</small>'}}:{k:'a',l:'Aksi',v:function(x){return''},f:function(x){return'<button type="button" class="btn sm" data-ku="cetak|'+esc(x.no)+'">Cetak surat</button><button type="button" class="btn sm primary" data-ku="kirim|'+esc(x.no)+'">Catat pengiriman</button>'}}]}
+  return'<div class="grid">'+nxBanner(KU_SHEETS,'Claim Customer')+nxColBanner('KirimUlang','Kolom persetujuan dan jurnal dipakai untuk antrean Fulfillment.')+'<div class="s12">'+kp+'</div><section class="card s12"><h2>Antrean kirim ulang claim</h2><p class="hint">Hanya claim yang sudah diperiksa Accounting dan disetujui Manager Operasional yang muncul di sini. Tekan Catat pengiriman untuk mengeluarkan stok dan menjurnal HPP serta ongkir otomatis.</p>'+table('kuqueue',cols(false),q,{empty:'Tidak ada claim yang menunggu pengiriman ulang.'})+'</section><section class="card s12"><h2>Riwayat dikirim ulang</h2>'+table('kudone',cols(true),dn,{empty:'Belum ada claim yang dikirim ulang.'})+'</section></div>';
+}
+VIEWS.claimkirim=viewClaimKirim;TF.claimkirim='';

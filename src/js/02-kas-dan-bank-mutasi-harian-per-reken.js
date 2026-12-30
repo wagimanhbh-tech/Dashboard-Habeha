@@ -150,10 +150,11 @@ function rPajak(D,o){
   rep.notes.push('Taksiran ini hanya perkiraan dari sheet Jurnal tanpa koreksi fiskal. Penghitungan SPT Tahunan tetap perlu ditinjau konsultan pajak.');
   return rep;
 }
-function buildReport(kind,D,o){
+function buildReport(kind,D,o){var r=buildReport0(kind,D,o);try{r.reviews=clFor(kind,r.subtitle)}catch(e){r.reviews=[]}return r}
+function buildReport0(kind,D,o){
   switch(kind){
     case'rekap':return rRekap(D,o);case'brand':return rBrand(D,o);case'jualbrand':return rJualBrand(D,o);case'iklan':return rIklan(D,o);case'pencairan':return rCair(D,o);case'pengiriman':return rPengiriman(D,o);case'kirimplg':return rKirimPlg(D,o);case'paket':return rPaket(D,o);case'kurir':return rKurir(D,o);case'pkmasalah':return rPkMasalah(D,o);
-    case'saldobank':return rKasBank(D,o,'ringkas');case'kasbank':return rKasBank(D,o,'harian');case'labarugi':return rLabaP118(D,o);case'lkpsak':return rLkPsak(D,o);case'ekuitas':return rEkuitasP118(D,o);case'psakcatatan':return rCatatanP118(D,o);case'neraca':return rNeracaP118(D,o);case'aruskas':return rKasP118(D,o);case'saldo':return rSaldo(D,o);
+    case'saldobank':return rKasBank(D,o,'ringkas');case'kasbank':return rKasBank(D,o,'harian');case'labarugi':return rLabaP118(D,o);case'lkpsak':return rLkPsak(D,o);case'lketap':return rLkEtap(D,o);case'ekuitas':return rEkuitasP118(D,o);case'psakcatatan':return rCatatanP118(D,o);case'neraca':return rNeracaP118(D,o);case'aruskas':return rKasP118(D,o);case'saldo':return rSaldo(D,o);
     case'bukubesar':return rBuku(D,o);case'piutang':return rAging('piutang',D,o);case'hutang':return rAging('hutang',D,o);
     case'anggaran':return rAnggaran(D,o);case'rekonperiode':return rRekonPeriode(D,o);case'taxplan':return rTaxPlan(D,o);case'taxkepatuhan':return rTaxKep(D,o);case'taxmasa':return rTaxMasa(D,o);case'audlap':return rAudLap(D,o);case'audprog':return rAudProg(D,o);case'audkontrol':return rAudKontrol(D,o);case'audtemuanrpt':return rAudTemuan(D,o);case'audtl':return rAudTl(D,o);case'karyawan':return rKaryawan(D,o);case'kryinv':return rKryInv(D,o);case'audrisiko':return rAudRisiko(D,o);case'audakses':return rAudAkses(D,o);case'audjejak':return rAudJejak(D,o);case'audsampel':return rAudSampel(D,o);case'aset':return rAset(D,o);case'asetdata':return rAsetData(D,o);case'asetfiskal':return rAsetFiskal(D,o);case'ppn':return rPpn(D,o);case'pajak':return rPajak(D,o);case'spt':return rSpt(D,o);case'gudanglap':return rGudangLap(D,o);case'retur':return rRetur(D,o);case'ppnkeluar':return rPpnKeluaran(D,o);case'ppnmasuk':return rPpnMasukan(D,o);case'ppnrekon':return rPpnRekon(D,o);case'fakjualspt':return lpSptJual(D,o);case'fakbelispt':return lpSptBeli(D,o);case'bpbeli':return rBpBeli(D,o);case'bpjual':return rBpJual(D,o);case'fakpenjual':return rFakPenjual(D,o);case'fakbrand':return rFakBrand(D,o);case'fakhari':return rFakHari(D,o);case'jualbulan':return rJualBulan(D,o);case'rinciretur':return rRincianRetur(D,o);case'jualpic':return rJualPic(D,o);case'lapdivisi':return rLapDivisi(D,o);case'grafiklaba':return rGrafikLaba(D,o);case'kalbisnis':return rKalBisnis(D,o);case'petty':return rPetty(D,o);case'claim':return rClaim(D,o);case'stokgudang':return rStokGudang(D,o);case'mutasi':return rMutasi(D,o);case'kartustok':return rKartu(D,o);case'reorder':return rReorder(D,o);case'po':return rPO(D,o);case'pemasok':return rPemasok(D,o);
   }
@@ -264,7 +265,7 @@ function makePdf(pw,ph){
       return bytes;
     }};
 }
-var KIND_DIV={karyawan:'General Affairs',kryinv:'General Affairs',lkpsak:'Accounting',ekuitas:'Accounting',psakcatatan:'Accounting',taxplan:'Tax',taxkepatuhan:'Tax',taxmasa:'Tax',audlap:'Audit',audprog:'Audit',audkontrol:'Audit',audtemuanrpt:'Audit',audtl:'Audit',audrisiko:'Audit',audakses:'Audit',audjejak:'Audit',audsampel:'Audit',ppnkeluar:'Tax',ppnmasuk:'Tax',ppnrekon:'Tax',fakjualspt:'Tax',fakbelispt:'Tax',bpbeli:'Tax',bpjual:'Tax',fakpenjual:'Umum',fakbrand:'Umum',fakhari:'Umum',jualbulan:'Umum',rinciretur:'Umum',pkmasalah:'Monitoring Paket',grafiklaba:'Accounting',kalbisnis:'Finance',lapdivisi:'Umum',asetdata:'Accounting',asetfiskal:'Tax',jualpic:'Umum',retur:'Monitoring Paket',gudanglap:'Warehouse',petty:'Accounting',claim:'Monitoring Paket',spt:'Tax',saldobank:'Finance',kasbank:'Finance',kirimplg:'Monitoring Paket',jualbrand:'Umum',pengiriman:'Monitoring Paket',pencairan:'Monitoring Paket',brand:'Marketing',iklan:'Marketing',rekap:'Umum',paket:'Monitoring Paket',kurir:'Monitoring Paket',labarugi:'Accounting',neraca:'Accounting',aruskas:'Accounting',saldo:'Accounting',bukubesar:'Accounting',aset:'Accounting',piutang:'Finance',hutang:'Finance',anggaran:'Finance',ppn:'Tax',pajak:'Tax',stokgudang:'Warehouse',mutasi:'Warehouse',kartustok:'Warehouse',reorder:'Warehouse',po:'Purchasing',pemasok:'Purchasing'};
+var KIND_DIV={karyawan:'General Affairs',kryinv:'General Affairs',lkpsak:'Accounting',lketap:'Accounting',ekuitas:'Accounting',psakcatatan:'Accounting',taxplan:'Tax',taxkepatuhan:'Tax',taxmasa:'Tax',audlap:'Audit',audprog:'Audit',audkontrol:'Audit',audtemuanrpt:'Audit',audtl:'Audit',audrisiko:'Audit',audakses:'Audit',audjejak:'Audit',audsampel:'Audit',ppnkeluar:'Tax',ppnmasuk:'Tax',ppnrekon:'Tax',fakjualspt:'Tax',fakbelispt:'Tax',bpbeli:'Tax',bpjual:'Tax',fakpenjual:'Umum',fakbrand:'Umum',fakhari:'Umum',jualbulan:'Umum',rinciretur:'Umum',pkmasalah:'Monitoring Paket',grafiklaba:'Accounting',kalbisnis:'Finance',lapdivisi:'Umum',asetdata:'Accounting',asetfiskal:'Tax',jualpic:'Umum',retur:'Monitoring Paket',gudanglap:'Warehouse',petty:'Accounting',claim:'Monitoring Paket',spt:'Tax',saldobank:'Finance',kasbank:'Finance',kirimplg:'Monitoring Paket',jualbrand:'Umum',pengiriman:'Monitoring Paket',pencairan:'Monitoring Paket',brand:'Marketing',iklan:'Marketing',rekap:'Umum',paket:'Monitoring Paket',kurir:'Monitoring Paket',labarugi:'Accounting',neraca:'Accounting',aruskas:'Accounting',saldo:'Accounting',bukubesar:'Accounting',aset:'Accounting',piutang:'Finance',hutang:'Finance',anggaran:'Finance',ppn:'Tax',pajak:'Tax',stokgudang:'Warehouse',mutasi:'Warehouse',kartustok:'Warehouse',reorder:'Warehouse',po:'Purchasing',pemasok:'Purchasing'};
 
 var PA_DIV=['Finance','Accounting','Tax','Warehouse','Purchasing','Monitoring Paket','Marketing','Creative','Penjualan','Operasional'];
 var PA_ST=['Menunggu Accounting','Menunggu Manager','Menunggu GM','Disetujui','Ditolak'];
@@ -311,8 +312,9 @@ function pdfFromReport(rep,meta){
   var pdf=makePdf(),W=pdf.W,H=pdf.H,M=40,CW=W-2*M,y=0;
   var lg=dataUrlJpeg(meta.logo),lw=0,lh=0;
   if(lg){lh=30;lw=Math.min(100,lg.w/lg.h*lh);if(lw<lg.w/lg.h*lh)lh=lw/(lg.w/lg.h);pdf.setImage(lg.bin,lg.w,lg.h)}
-  var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],ACC=[0.043,0.30,0.69],LINE=[0.72,0.78,0.8],FILL=[0.92,0.94,0.97],HEADF=[0.85,0.91,0.97],GRID=[0.66,0.72,0.74];
+  var INK=[0.07,0.13,0.16],GRAY=[0.4,0.45,0.47],ACC=[0.043,0.30,0.69],LINE=[0.72,0.78,0.8],FILL=[0.92,0.94,0.97],HEADF=[0.85,0.91,0.97],NAVY=[0.04,0.165,0.37],ZEB=[0.965,0.975,0.99],GRID=[0.66,0.72,0.74];
   function header(first){
+    pdf.rect(0,0,W,first?10:5,ACC);
     if(first&&lg)pdf.image(M,24,lw,lh);
     var nx=M+(first&&lg?lw+8:0);
     if(!first){pdf.text(nx,46,meta.company||'',{size:9,bold:true,color:INK,maxW:CW*.55});pdf.text(W-M,46,rep.title,{size:9,align:'r',color:GRAY,maxW:CW*.4});pdf.line(M,54,W-M,54,.5,LINE);return 70}
@@ -331,8 +333,9 @@ function pdfFromReport(rep,meta){
   var LH=10,PAD=5;
   if(rep.kpis&&rep.kpis.length){
     var kw=CW/rep.kpis.length;
-    rep.kpis.forEach(function(k,i){pdf.text(M+kw*i+kw/2,y+20,k[0],{size:22,bold:true,color:ACC,align:'c'});pdf.text(M+kw*i+kw/2,y+36,k[1],{size:7.5,bold:true,color:GRAY,align:'c'})});
-    y+=56;
+    var big=rep.kpis.some(function(k){return String(k[0]).length>9});
+    rep.kpis.forEach(function(k,i){var bx=M+kw*i+3;pdf.rect(bx,y,kw-6,50,FILL);pdf.rect(bx,y,kw-6,3,ACC);pdf.text(M+kw*i+kw/2,y+27,k[0],{size:big?13:20,bold:true,color:ACC,align:'c'});pdf.text(M+kw*i+kw/2,y+42,k[1],{size:7.5,bold:true,color:GRAY,align:'c'})});
+    y+=66;
   }
   (rep.charts||[]).forEach(function(ch){y=chartPdf(pdf,ch,y,M,CW,H,header)});
   rep.sections.forEach(function(sec){
@@ -340,16 +343,16 @@ function pdfFromReport(rep,meta){
     cw.forEach(function(w){xs.push(x);x+=w});
     function thead(){
       var lines=sec.head.map(function(h,i){return wrapText(h,cw[i]-8,8,true)}),n=Math.max.apply(null,lines.map(function(l){return l.length})),h=n*LH+PAD+1;
-      pdf.rect(M,y,CW,h,HEADF);
+      pdf.rect(M,y,CW,h,NAVY);
       sec.head.forEach(function(_,i){
         lines[i].forEach(function(t,j){
           var al=sec.align[i];
-          pdf.text(al==='r'?xs[i]+cw[i]-4:xs[i]+4,y+9+j*LH,t,{size:8,bold:true,color:INK,align:al==='r'?'r':'l'});
+          pdf.text(al==='r'?xs[i]+cw[i]-4:xs[i]+4,y+9+j*LH,t,{size:8,bold:true,color:[1,1,1],align:al==='r'?'r':'l'});
         });
       });
       y+=h;
     }
-    if(sec.heading){if(y>H-120){pdf.addPage();y=header(false)}pdf.text(M,y+10,sec.heading,{size:10,bold:true,color:INK});y+=18}
+    if(sec.heading){if(sec.newPage&&y>110){pdf.addPage();y=header(false)}if(y>H-120){pdf.addPage();y=header(false)}pdf.rect(M,y,3,14,ACC);pdf.text(M+9,y+11,sec.heading,{size:11,bold:true,color:ACC});y+=22}
     if(y>H-100){pdf.addPage();y=header(false)}
     var segTop=y;
     function grid(){
@@ -357,10 +360,10 @@ function pdfFromReport(rep,meta){
       for(var i=1;i<xs.length;i++)pdf.line(xs[i],segTop,xs[i],y,.4,GRID);
     }
     thead();
-    sec.rows.forEach(function(r){
+    sec.rows.forEach(function(r,ri){
       var ind=(r.ind||0)*10,lines=r.c.map(function(t,i){return sec.align[i]==='l'?wrapText(t,cw[i]-8-(i===0?ind:0),8,r.b):[latin(t)]}),n=Math.max.apply(null,lines.map(function(l){return l.length})),h=n*LH+PAD;
       if(y+h>H-52){grid();pdf.addPage();y=header(false);segTop=y;thead()}
-      if(r.fill)pdf.rect(M,y,CW,h,FILL);
+      if(r.fill)pdf.rect(M,y,CW,h,FILL);else if(r.b&&r.rule)pdf.rect(M,y,CW,h,HEADF);else if(ri%2===1)pdf.rect(M,y,CW,h,ZEB);
       if(sec.lab&&!r.fill)pdf.rect(M,y,cw[0],h,FILL);
       if(r.rule)pdf.line(M,y,W-M,y,.6,LINE);
       r.c.forEach(function(_,i){
@@ -385,6 +388,19 @@ function pdfFromReport(rep,meta){
         pdf.text(M,y+8,t,{size:8,color:GRAY});y+=LH;
       });
       y+=3;
+    });
+  }
+  if(rep.reviews&&rep.reviews.length){
+    if(y>H-140){pdf.addPage();y=header(false)}
+    y+=12;pdf.rect(M,y,3,14,ACC);pdf.text(M+9,y+11,'Catatan pemeriksaan',{size:11,bold:true,color:ACC});y+=22;
+    rep.reviews.forEach(function(r){
+      var ls=wrapText(r.txt,CW-20,8.5,false),h=26+ls.length*11;
+      if(y+h>H-52){pdf.addPage();y=header(false)}
+      pdf.rect(M,y,CW,h,FILL);pdf.rect(M,y,3,h,ACC);
+      pdf.text(M+10,y+13,r.lbl,{size:8.5,bold:true,color:INK});
+      if(r.oleh||r.tgl)pdf.text(W-M-8,y+13,[r.oleh,r.tgl].filter(Boolean).join('  |  '),{size:7,color:GRAY,align:'r'});
+      ls.forEach(function(t,j){pdf.text(M+10,y+26+j*11,t,{size:8.5,color:INK})});
+      y+=h+6;
     });
   }
   (function(){
@@ -488,7 +504,24 @@ function parsePencairanJ(rows){
   }
   return{kind:'Pencairan',objs:objs,skipped:skipped};
 }
+/* laporan "Uang COD" dari kurir (kolom No Resi, Nominal COD, COD Fee, Dana COD Bersih, Status Settlement) */
+function parsePencairanK(rows){
+  var hd=findHeader(rows,['no resi','nominal cod','dana cod bersih']);if(!hd)return null;
+  var H=hd.h;function ix(n){return H.indexOf(n)}
+  var C={resi:ix('no resi'),tk:ix('awb date'),pod:ix('tanggal penyampaian'),cust:ix('nama pengirim'),pen:ix('nama penerima'),cod:ix('nominal cod'),fee:ix('cod fee (inc.ppn)')>=0?ix('cod fee (inc.ppn)'):ix('cod fee'),net:ix('dana cod bersih'),pay:ix('tanggal pembayaran'),set:ix('tanggal settlement'),ag:ix('tanggal agregasi'),stset:ix('status settlement')};
+  function g(r,k){return C[k]<0?'':r[C[k]]}
+  var objs=[],skipped=0;
+  for(var i=hd.i+1;i<rows.length;i++){
+    var r=rows[i]||[];if(!r.some(function(x){return x!==''&&x!=null}))continue;
+    var resi=jneResi(g(r,'resi')),tc=jdate(g(r,'pay'))||jdate(g(r,'set'))||jdate(g(r,'ag'));
+    if(!resi||!tc){skipped++;continue}
+    var total=num(g(r,'cod')),fee=num(g(r,'fee')),net=num(g(r,'net')),ong=Math.max(0,total-fee-net);
+    objs.push({tglCair:tc,resi:resi,toko:String(g(r,'cust')||'').trim(),tglKirim:jdate(g(r,'tk')),tglSampai:jdate(g(r,'pod')),penerima:String(g(r,'pen')||'').trim(),telp:'',alamat:'',kab:'',kec:'',isi:'',ongkir:ong,fee:fee,total:total,jenis:'COD',cs:''});
+  }
+  return{kind:'Pencairan',objs:objs,skipped:skipped};
+}
 function detectKind(rows){
+  if(findHeader(rows,['no resi','nominal cod','dana cod bersih']))return'PencairanK';
   if(findHeader(rows,['nama penerima','resi','harga cod','ongkos kirim','status transaksi']))return'PengirimanJ';
   if(findHeader(rows,['cnote no','cod amt','net awb amt','codfee inclvat']))return'PencairanJ';
   if(findHeader(rows,['awb','status','pencairan cod','tgl. dikirim']))return'PengirimanE';

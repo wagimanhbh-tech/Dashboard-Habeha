@@ -266,8 +266,9 @@ function rCatatanP118(D,o){
 /* ---------- Laporan keuangan lengkap ---------- */
 function rLkPsak(D,o){
   var rep=R('lkpsak','Laporan Keuangan Lengkap (PSAK 118)',perLabel(o)),parts=[['Laporan Posisi Keuangan',rNeracaP118(D,o)],['Laporan Laba Rugi',rLabaP118(D,o)],['Laporan Perubahan Ekuitas',rEkuitasP118(D,o)],['Laporan Arus Kas',rKasP118(D,o)],['Catatan atas Laporan Keuangan',rCatatanP118(D,o)]];
-  parts.forEach(function(p){p[1].sections.forEach(function(s,i){var c={heading:(i===0?p[0]:p[0]+': '+s.heading),head:s.head,align:s.align,widths:s.widths,rows:s.rows};rep.sections.push(c)})});
+  parts.forEach(function(p,pi){p[1].sections.forEach(function(s,i){var c={heading:(i===0?p[0]:p[0]+': '+s.heading),head:s.head,align:s.align,widths:s.widths,rows:s.rows,newPage:i===0&&pi>0};rep.sections.push(c)})});
   rep.notes.push('Terdiri atas posisi keuangan, laba rugi, perubahan ekuitas, arus kas, dan catatan sesuai PSAK 118. Disusun dari sheet Jurnal. Pengungkapan kebijakan akuntansi dan catatan naratif perlu dilengkapi manajemen.');
+  rep.kpis=lkKpis(rep);
   parts.slice(0,4).forEach(function(p){p[1].notes.forEach(function(n){if(rep.notes.indexOf(n)<0)rep.notes.push(p[0]+': '+n)})});
   return rep;
 }

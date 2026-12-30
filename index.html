@@ -1161,6 +1161,34 @@ header.top .logo.img{width:38px;height:44px}
 .bkc .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
 .bkh{display:flex;gap:6px;flex-wrap:wrap}
 .bktag{display:flex;flex-wrap:wrap;gap:4px}.bktag span{font-size:11px;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:99px}
+
+/* tampilan tidak terpotong */
+.kcl{display:flex;flex-direction:column}
+.kclr{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:9px 4px;border-bottom:1px solid var(--grid)}
+.kclr .kl{flex:1 1 150px;min-width:0}
+.kclr .kv{margin-left:auto;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kclr.b .kl{font-weight:600}
+.kclh{font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-2);padding:12px 4px 4px}
+.tbl{margin:0}
+.kpi .v{font-size:clamp(16px,1.9vw,22px);overflow-wrap:anywhere;word-break:break-word}
+.card{min-width:0}
+.card .tbl,.card .tablewrap{max-width:100%}
+/* laporan: tampilan profesional */
+.paper .rtbl thead th{background:#0A2A5E;color:#fff;font-weight:600;border:0}
+.paper .rtbl tbody tr:nth-child(even){background:#f5f8fd}
+.paper .rtbl tr.b.rule td{background:#e3ecf8;font-weight:700}
+.paper h3{color:var(--accent);border-left:4px solid var(--accent);padding-left:8px}
+.paper .ptitle{background:linear-gradient(90deg,#0B4DB0,#0A2A5E);color:#fff;border-radius:8px;padding:14px 18px}
+.paper .ptitle h2.rt,.paper .ptitle .sub{color:#fff;margin:0}
+.rkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rkpis .rk{background:#eef3fb;border-top:3px solid var(--accent);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rkpis .rk span{font-size:11px;font-weight:600;color:var(--fg-2);text-transform:uppercase;letter-spacing:.03em}
+.rkpis .rk b{font-size:clamp(15px,1.8vw,20px);color:var(--accent);overflow-wrap:anywhere}
+.clbox{border:1px solid var(--grid);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.clitem{border-left:4px solid var(--accent);background:#f5f8fd;padding:8px 12px;border-radius:0 6px 6px 0}
+.clitem small{margin-left:8px;color:var(--fg-2)}
+.clitem p{margin:4px 0 0;white-space:pre-wrap}
+textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--grid);border-radius:8px;resize:vertical}
 </style>
 <div id="gate" class="gate">
   <div class="gate-brand">
@@ -1256,6 +1284,6 @@ header.top .logo.img{width:38px;height:44px}
 <div id="msheet" class="msheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
-window.DASBOR_VER='33e0174e';(function(){var N=['app-kode-1.txt', 'app-kode-2.txt', 'app-kode-3.txt', 'app-kode-4.txt'];Promise.all(N.map(function(n){return fetch(n+'?v=33e0174e').then(function(r){if(!r.ok)throw new Error(n);return r.text()})})).then(function(a){var e=document.createElement('script');e.text=a.join('');document.body.appendChild(e)}).catch(function(){document.body.insertAdjacentHTML('afterbegin','<p style=padding:24px>Gagal memuat aplikasi. Pastikan semua berkas app-kode-*.txt ada di folder yang sama dengan index.html, lalu muat ulang (Ctrl+F5).</p>')})})();</script>
+window.DASBOR_VER='684deb9b';(function(){var N=['app-kode-1.txt', 'app-kode-2.txt', 'app-kode-3.txt', 'app-kode-4.txt'];Promise.all(N.map(function(n){return fetch(n+'?v=684deb9b').then(function(r){if(!r.ok)throw new Error(n);return r.text()})})).then(function(a){var e=document.createElement('script');e.text=a.join('');document.body.appendChild(e)}).catch(function(){document.body.insertAdjacentHTML('afterbegin','<p style=padding:24px>Gagal memuat aplikasi. Pastikan semua berkas app-kode-*.txt ada di folder yang sama dengan index.html, lalu muat ulang (Ctrl+F5).</p>')})})();</script>
 
 </body></html>

@@ -1,6 +1,129 @@
-kryOf(k.atasan):null;
+al dibuat. Tugas terlambat adalah tugas yang belum selesai dan melewati tenggat.');
+  return rep;
+}
+rxAdd('kirimulangrep','Rekap Claim Customer (Kirim Ulang)','Warehouse','Warehouse','Pengajuan kirim ulang ke customer menurut status, alasan, dan sales, lengkap dengan HPP dan ongkir yang sudah dijurnal.',rKirimUlangRep);
+rxAdd('penggantianrep','Rekap Penggantian Barang','Warehouse','Warehouse','Klaim barang salah isi, bocor, atau rusak dari pabrik menurut status, pemasok, dan jenis masalah.',rPenggantianRep);
+rxAdd('tugasrep','Rekap Tugas per PIC','General Affairs','Karyawan dan GA','Beban kerja, tugas selesai, berjalan, dan terlambat untuk setiap PIC.',rTugasRep);
+/* ===== Ringkasan hutang pada jendela Rincian pemasok (hanya baca) ===== */
+function supHutangInfo(nama){
+  var B=(S.data.pembelian||[]).filter(function(b){return b.pemasok===nama}),open=B.filter(function(b){return sisaHut(b)>0}),
+    late=open.filter(function(b){return b.jatuhTempo&&b.jatuhTempo<TODAY}),next=open.filter(function(b){return b.jatuhTempo&&b.jatuhTempo>=TODAY}).sort(function(a,b){return a.jatuhTempo-b.jatuhTempo})[0];
+  return{beli:sum(B,function(b){return b.dpp+b.ppn}),bayar:sum(B,function(b){return b.dibayar}),sisa:sum(B,sisaHut),nOpen:open.length,nFaktur:B.length,telat:sum(late,sisaHut),nTelat:late.length,next:next,
+    po:poCount((S.data.po||[]).filter(function(p){return p.pemasok===nama&&poOpen(p)}))};
+}
+function edInfoHtml(){
+  if(!S.ed||S.ed.sheet!=='Pemasok')return'';
+  var nm=S.ed.obj.nama,h=supHutangInfo(nm);
+  function it(l,val,cls){return'<div><dt>'+esc(l)+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+val+'</dd></div>'}
+  return'<fieldset class="supinfo"><legend>Data hutang ke pemasok ini (otomatis dari faktur pembelian)</legend><dl class="dg-meta">'+
+    it('Sisa hutang',esc(rp(h.sisa)),h.sisa>0?'supsisa':'')+it('Faktur belum lunas',h.nOpen+' dari '+h.nFaktur+' faktur')+it('Total pembelian',esc(rp(h.beli)))+it('Sudah dibayar',esc(rp(h.bayar)))+
+    it('Hutang terlambat',h.nTelat?esc(rp(h.telat))+' ('+h.nTelat+' faktur)':'Tidak ada',h.nTelat?'supsisa':'')+it('Jatuh tempo terdekat',h.next?esc(fd(h.next.jatuhTempo))+' ('+esc(rp(sisaHut(h.next)))+')':'-')+it('PO masih terbuka',String(h.po))+
+    '</dl></fieldset>';
+}
+/* ===== Struktur Tim: siapa membawahi siapa, bagan, PDF, dan tautan ke tugas tim, notifikasi, laporan ===== */
+var ST_PRESET=[
+['Andi Rusmanto','Owner','Manajemen','',''],
+['Ahmad Rifki Fauzi','General Manager','Manajemen','Andi Rusmanto',''],
+['Dika Tristiani','HR Generalist','Manajemen','Ahmad Rifki Fauzi',''],
+['Febri Kusuma Wardana','Manager Operasional','Operasional','Ahmad Rifki Fauzi',''],
+['Rafi Yoga Pratama','SPV Brand NW','Brand NW','Ahmad Rifki Fauzi','Berkoordinasi juga dengan Manager Operasional'],
+['Tri Hargiyani','Leader Meta','Meta','Rafi Yoga Pratama','W'],
+["Ja'far Rifan Ansori",'Leader Meta','Meta','Rafi Yoga Pratama','N'],
+['Jayakul Usna','CS Support','Meta','Tri Hargiyani',''],
+['Lowong: CS Support','CS Support','Meta','Tri Hargiyani','Posisi baru'],
+['Maldy Eka Saputra','Meta Advertiser','Meta','Tri Hargiyani','W'],
+['Muhammad Akmal','Meta Advertiser','Meta','Tri Hargiyani','W'],
+['Fajar Rizqi','Meta Advertiser','Meta','Tri Hargiyani','N'],
+["Achmaf Rifa'i",'Meta Advertiser','Meta','Tri Hargiyani','N'],
+['Lina Hariyati','CS DM','Meta','Tri Hargiyani','W'],
+['Ade Tya Ningrum','CS DM','Meta','Tri Hargiyani','N'],
+['Anggun Sinatrya','CS DM','Meta','Tri Hargiyani','W'],
+['Mila Dina Nur Khasanah','CS DM','Meta','Tri Hargiyani','W'],
+['Dea Nurlita','CS DM','Meta','Tri Hargiyani','N'],
+['Laraswati','CS DM','Meta','Tri Hargiyani','N'],
+['Muna Syifa Zakaria','CS DL','Meta','Tri Hargiyani','W'],
+['Anggita','CS DL','Meta','Tri Hargiyani','N'],
+['Meliana Zahra','CRM','Meta','Tri Hargiyani','W'],
+['Dwi Cahyati Nugraheni','CRM','Meta','Tri Hargiyani','W'],
+['Fina Fiktoria','CRM','Meta','Tri Hargiyani','N'],
+['Imel','CRM','Meta','Tri Hargiyani','N'],
+['Eryani Adhari','Leader Creative','Creative','Rafi Yoga Pratama',''],
+['Agung Wicaksono','Video Editor','Creative','Eryani Adhari',''],
+['Weli Suko Pangestu','Video Editor','Creative','Eryani Adhari',''],
+['Afi Adani','Design Grafis','Creative','Eryani Adhari',''],
+['Lowong: Leader MP TT','Leader MP TT','MP TT','Rafi Yoga Pratama','Sedang proses rekrut'],
+['Ahmad Tri Fauzi','Spesialis MP','MP TT','Lowong: Leader MP TT','W'],
+['Imam Santoso','Spesialis MP','MP TT','Lowong: Leader MP TT','N'],
+['Chika Prasilia','Affiliate Specialist','MP TT','Lowong: Leader MP TT','W'],
+['Muhammad Farras Anggara','TikTok Spesialist','MP TT','Lowong: Leader MP TT','W'],
+['Dewi Setiani Kusuma','Host Live','MP TT','Lowong: Leader MP TT',''],
+['Nofila','Host Live','MP TT','Lowong: Leader MP TT',''],
+['Faisal Amir','PIC Warehouse','Warehouse','Febri Kusuma Wardana',''],
+['Ardhia Regita Pramesti','Data Entry','Warehouse','Faisal Amir',''],
+['Saiful Anwar','Warehouse','Warehouse','Faisal Amir',''],
+['Riana Dwi Yunian','Finance & Accounting','Finance','Febri Kusuma Wardana',''],
+['Nuraini','Finance & Accounting','Finance','Febri Kusuma Wardana',''],
+['Sudarti','OB','Umum','Febri Kusuma Wardana','']
+];
+var stSel='',stMode='bagan';
+function stRows(){return(S.data.karyawan||[]).filter(function(x){return(x.status||'Aktif')!=='Nonaktif'})}
+function stConfigured(){return(S.data.karyawan||[]).some(function(x){return x.atasan})}
+function stMe(){var n=''; try{n=agMe()}catch(e){}return n?kryByName(n):null}
+function stHolders(k){return(S.data.karyawan||[]).filter(function(x){return x===k||(k.jabatan&&x.jabatan===k.jabatan&&(x.atasan||'')===(k.atasan||''))})}
+function stSubs(k){
+  var out=[],seen={};seen[k.nik]=1;
+  function go(p){stHolders(p).forEach(function(h){(S.data.karyawan||[]).forEach(function(x){if(x.atasan===h.nik&&!seen[x.nik]&&(x.status||'Aktif')!=='Nonaktif'){seen[x.nik]=1;out.push(x);go(x)}})})}
+  go(k);return out;
+}
+function stLeader(){if(!stConfigured())return false;var m=stMe();return!!(m&&stSubs(m).length)}
+/* daftar nama yang boleh diberi tugas oleh pengguna ini; null = tidak dibatasi */
+function stTeamNames(){
+  if(!stConfigured()||access().admin)return null;
+  var m=stMe();if(!m)return null;var s=stSubs(m);if(!s.length)return null;
+  return s.filter(function(x){return x.status!=='Lowong'}).map(function(x){return x.nama}).concat([m.nama]);
+}
+function stFilterUsers(L){var T=stTeamNames();return T?L.filter(function(n){return T.indexOf(n)>=0}):L}
+function stInTeam(pic){var T=stTeamNames();return!T||T.indexOf(pic)>=0}
+function stOut(pic){return!stInTeam(pic)}
+function stTeamLate(){
+  var m=stMe();if(!m||!stConfigured())return 0;var N=stSubs(m).map(function(x){return x.nama});
+  return(S.data.tugas||[]).filter(function(t){return N.indexOf(t.pic)>=0&&tgLate(t)&&t.pemberi!==m.nama}).length;
+}
+function stColor(j){
+  j=String(j||'');
+  if(/owner|pemilik/i.test(j))return[0.13,0.13,0.15];
+  if(/general manager|^gm$/i.test(j))return[0.78,0.05,0.05];
+  if(/manager|manajer/i.test(j))return[0.92,0.15,0.15];
+  if(/^hr/i.test(j))return[0.5,0.02,0.02];
+  if(/spv|supervisor/i.test(j))return[0.96,0.6,0.05];
+  if(/leader|kepala/i.test(j))return[0.22,0.45,0.13];
+  return[0.07,0.3,0.4];
+}
+function stHex(c){return'#'+c.map(function(v){var h=Math.round(v*255).toString(16);return h.length<2?'0'+h:h}).join('')}
+function stTree(){
+  var K=stRows(),by={},memo={},nodes={},order=[];
+  K.forEach(function(x){by[x.nik]=x});
+  function key(x,d){if(memo[x.nik])return memo[x.nik];d=d||0;var p=(x.atasan&&by[x.atasan]&&d<25)?key(by[x.atasan],d+1):'';return memo[x.nik]=(x.jabatan||'(tanpa jabatan)')+'|'+p}
+  K.forEach(function(x){var k=key(x),n=nodes[k];if(!n){n=nodes[k]={key:k,jab:x.jabatan||'(tanpa jabatan)',parent:'',m:[],ch:[]};order.push(n)}n.m.push(x)});
+  var roots=[];
+  order.forEach(function(n){var a=n.m[0].atasan&&by[n.m[0].atasan];n.parent=a?memo[a.nik]:'';if(n.parent&&nodes[n.parent]&&nodes[n.parent]!==n)nodes[n.parent].ch.push(n);else roots.push(n)});
+  var loose=[];if(roots.some(function(r){return r.ch.length})){roots=roots.filter(function(r){if(r.ch.length)return true;loose=loose.concat(r.m);return false})}
+  function depth(n){return 1+Math.max(0,Math.max.apply(null,n.ch.map(depth).concat([0])))}
+  return{roots:roots,loose:loose,nodes:order,depth:Math.max.apply(null,roots.map(depth).concat([0]))};
+}
+function stNm(x,n,multi){return(multi?(n+1)+'. ':'')+(String(x.status)==='Lowong'?(x.nama.replace(/^Lowong:\s*/,'')+' (lowong)'):x.nama)}
+function stNodeHtml(n){
+  var multi=n.m.length>1,c=stHex(stColor(n.jab));
+  return'<li><div class="stn" style="--c:'+c+'"><div class="sth">'+esc(n.jab)+'</div><div class="stb">'+n.m.map(function(x,i){return'<a href="#struktur" data-st="'+esc(x.nik)+'" class="stp'+(stSel===x.nik?' on':'')+(x.status==='Lowong'?' low':'')+'">'+esc(stNm(x,i,multi))+'</a>'}).join('')+'</div></div>'+(n.ch.length?'<ul>'+n.ch.map(stNodeHtml).join('')+'</ul>':'')+'</li>';
+}
+function stOutline(n,d){
+  return'<li><b style="color:'+stHex(stColor(n.jab))+'">'+esc(n.jab)+'</b>: '+n.m.map(function(x,i){return'<a href="#struktur" data-st="'+esc(x.nik)+'" class="stp'+(stSel===x.nik?' on':'')+'">'+esc(stNm(x,i,false))+'</a>'}).join(', ')+(n.ch.length?'<ul>'+n.ch.map(function(c){return stOutline(c,d+1)}).join('')+'</ul>':'')+'</li>';
+}
+function stPanel(){
+  var k=stSel&&kryOf(stSel);if(!k)return'';
+  var subs=stSubs(k),direct=(S.data.karyawan||[]).filter(function(x){return stHolders(k).some(function(h){return h.nik===x.atasan})&&(x.status||'Aktif')!=='Nonaktif'}),boss=k.atasan?kryOf(k.atasan):null;
   var N=subs.map(function(x){return x.nama}).concat([k.nama]),T=(S.data.tugas||[]).filter(function(t){return N.indexOf(t.pic)>=0}),ak=T.filter(tgOpen),lt=T.filter(tgLate);
-  var ku=(S.data.kirimulang||[]).filter(function(x){return N.indexOf(x.sales)>=0}),kuOpen=ku.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui'});
+  var ku=(S.data.kirimulang||[]).filter(function(x){return N.indexOf(x.sales)>=0}),kuOpen=ku.filter(function(x){return x.status==='Diajukan'||x.status==='Diperiksa'||x.status==='Disetujui'});
   var inv=0;N.forEach(function(n){inv+=kryAsetDipegang(n).length});
   var kp='<div class="kpis">'+kpi('Anggota tim',nf.format(subs.length),'<span>semua tingkat di bawahnya</span>')+kpi('Bawahan langsung',nf.format(direct.length),'')+kpi('Tugas aktif tim',nf.format(ak.length),'<span>termasuk milik '+esc(k.nama)+'</span>')+kpi('Tugas terlambat',nf.format(lt.length),'',lt.length>0)+kpi('Kirim ulang berjalan',nf.format(kuOpen.length),'<span>diajukan sales tim</span>')+kpi('Inventaris dipegang',nf.format(inv),'')+'</div>';
   var rows=subs.map(function(x){var a=(S.data.tugas||[]).filter(function(t){return t.pic===x.nama&&tgOpen(t)}),l=a.filter(tgLate);return'<tr><td>'+esc(x.nama)+'</td><td>'+esc(x.jabatan||'')+'</td><td class="r">'+a.length+'</td><td class="r">'+(l.length?'<span class="neg">'+l.length+'</span>':'-')+'</td></tr>'}).join('');
@@ -236,6 +359,107 @@ function bkAct(z){
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bk]');if(b)bkAct(b.getAttribute('data-bk'))});
 document.addEventListener('change',function(e){var t=e.target,m={bkFJ:'jenis',bkFB:'brand',bkFP:'plat',bkFS:'st'};if(t&&m[t.id]){(S.bk||(S.bk={jenis:'all',brand:'all',plat:'all',st:'aktif'}))[m[t.id]]=t.value;renderView()}});
+/* ===== Rekonsiliasi Pencairan: Pengiriman COD vs Pencairan (paket cair, Uang COD, JNE) vs Saldo Kurir (KiriminAja) ===== */
+function rcpData(){
+  var D=S.data,M=pgMaps(D),pg=(D.pengiriman||[]).filter(function(x){return x.jenis==='COD'}),pc=D.pencairan||[],sk=D.saldok||[];
+  var resiPg={};pg.forEach(function(x){if(x.resi)resiPg[String(x.resi).toLowerCase()]=x});
+  var paketR={};(D.paket||[]).forEach(function(p){if(p.resi)paketR[String(p.resi).toLowerCase()]=p});
+  var rows=pg.map(function(x){
+    var c=pgCair(x,M),exp=Math.round((x.cod||0)-(x.tagihan||0)-(x.fee||0)),dif=(c.k==='cair'&&c.nom!=null&&x.cod>0&&x.tagihan>0)?Math.round(exp-c.nom):0;
+    var umur=(x.stPaket==='Diterima'&&x.tglStatus)?diffDays(TODAY,x.tglStatus):0,st;
+    if(c.k==='cair')st=Math.abs(dif)>1?'Nilai beda':'Cocok';
+    else if(c.k==='tunggu')st='Menunggu cair';
+    else if(c.k==='belum')st=umur>7?'Belum cair > 7 hari':'Belum cair';
+    else if(c.k==='gagal')st='Ditolak / dikembalikan';
+    else st=c.t;
+    return{x:x,c:c,exp:exp,dif:dif,umur:umur,st:st};
+  });
+  var orphan=pc.filter(function(p){var k=String(p.resi).toLowerCase();return!resiPg[k]&&!paketR[k]});
+  var skO={};sk.forEach(function(x){if(x.kat==='Pencairan COD')(skO[x.st||'-']=skO[x.st||'-']||{n:0,nom:0}),skO[x.st||'-'].n++,skO[x.st||'-'].nom+=x.nom});
+  return{rows:rows,pc:pc,orphan:orphan,sk:skO,skAll:sk};
+}
+function viewRekonPencairan(){
+  var P=S.rcp||(S.rcp={f:'masalah'}),R=rcpData(),D=S.data;
+  if(!R.rows.length&&!R.pc.length&&!R.skAll.length)return'<div class="grid"><section class="card s12"><h2>Rekonsiliasi Pencairan</h2><p class="empty">Belum ada data. Impor file pengiriman dan pencairan di <a href="#pkimpor">Master Data > Impor Pencairan</a>. Format yang dikenali: Paket Cair, Uang COD kurir, JNE, dan Riwayat Saldo KiriminAja.</p></section></div>';
+  var cnt=function(s){return R.rows.filter(function(r){return r.st===s}).length},sm=function(arr,f){return arr.reduce(function(a,r){return a+f(r)},0)};
+  var pcT=sm(R.pc,function(p){return p.total}),pcF=sm(R.pc,function(p){return p.fee}),pcO=sm(R.pc,function(p){return p.ongkir}),pcB=sm(R.pc,pcBersih);
+  var cair=R.rows.filter(function(r){return r.c.k==='cair'}),belum=R.rows.filter(function(r){return r.st==='Belum cair > 7 hari'});
+  var kp='<div class="kpis">'+kpi('Paket COD',nf.format(R.rows.length),'<span>Pada data pengiriman</span>')+kpi('Sudah cair',nf.format(cair.length),'<span>'+rp(sm(cair,function(r){return r.c.nom||0}))+'</span>')+kpi('Menunggu cair',nf.format(cnt('Menunggu cair')),'<span>Status Pending kurir</span>')+kpi('Belum cair > 7 hari',nf.format(belum.length),'<span>'+rp(sm(belum,function(r){return r.x.cod}))+' tertahan</span>',belum.length>0)+kpi('Nilai beda',nf.format(cnt('Nilai beda')),'<span>Cair tidak sesuai hitungan</span>',cnt('Nilai beda')>0)+'</div>';
+  var src=[['Pencairan (Paket Cair, Uang COD, JNE)',R.pc.length,pcT,pcF+pcO,pcB]];
+  ['Release','Pending','Return','Cancel'].forEach(function(s){if(R.sk[s])src.push(['Saldo KiriminAja: '+s,R.sk[s].n,'','',R.sk[s].nom])});
+  var sTbl='<div class="tablewrap"><table class="rtbl2"><thead><tr><th>Sumber</th><th class="r">Baris</th><th class="r">Nominal COD</th><th class="r">Potongan (ongkir dan biaya COD)</th><th class="r">Diterima bersih</th></tr></thead><tbody>'+src.map(function(r){return'<tr><td>'+esc(r[0])+'</td><td class="r">'+nf.format(r[1])+'</td><td class="r">'+(r[2]===''?'-':rp(r[2]))+'</td><td class="r">'+(r[3]===''?'-':rp(r[3]))+'</td><td class="r"><b>'+rp(r[4])+'</b></td></tr>'}).join('')+'</tbody></table></div>';
+  var opt=[['masalah','Perlu ditindaklanjuti'],['all','Semua paket COD'],['Cocok','Cocok'],['Nilai beda','Nilai beda'],['Menunggu cair','Menunggu cair'],['Belum cair > 7 hari','Belum cair > 7 hari'],['Belum cair','Belum cair (baru)'],['Ditolak / dikembalikan','Ditolak / dikembalikan']];
+  var L=R.rows.filter(function(r){return P.f==='all'||(P.f==='masalah'?(r.st==='Nilai beda'||r.st==='Belum cair > 7 hari'||r.st==='Ditolak / dikembalikan'):r.st===P.f)}).sort(function(a,b){return(b.umur-a.umur)||(Math.abs(b.dif)-Math.abs(a.dif))});
+  var cols=[{k:'r',l:'No Resi',nw:1,v:function(r){return r.x.resi},f:function(r){return esc(r.x.resi)}},{k:'p',l:'Penerima',v:function(r){return r.x.penerima},f:function(r){return esc(r.x.penerima||'-')+'<br><small class="dim">'+esc(r.x.sumber||'')+(r.x.eks?' · '+esc(r.x.eks):'')+'</small>'}},{k:'t',l:'Tgl status',v:function(r){return+(r.x.tglStatus||0)},f:function(r){return r.x.tglStatus?esc(fd(r.x.tglStatus)):'-'}},
+    {k:'c',l:'COD',al:'r',n:1,v:function(r){return r.x.cod},f:function(r){return rp(r.x.cod)}},{k:'e',l:'Seharusnya bersih',al:'r',n:1,v:function(r){return r.exp},f:function(r){return r.x.tagihan>0||r.x.fee>0?rp(r.exp):'<span class="dim">-</span>'}},{k:'n',l:'Diterima',al:'r',n:1,v:function(r){return r.c.nom||0},f:function(r){return r.c.nom!=null?rp(r.c.nom):'<span class="dim">-</span>'}},{k:'d',l:'Selisih',al:'r',n:1,v:function(r){return r.dif},f:function(r){return r.dif?'<span class="neg">'+rp(r.dif)+'</span>':'-'}},
+    {k:'s',l:'Status',nw:1,v:function(r){return r.st},f:function(r){return chip(r.st+(r.umur>7&&r.c.k==='belum'?' ('+r.umur+' hari)':''),r.st==='Cocok'?'ok':r.st==='Nilai beda'||r.st==='Belum cair > 7 hari'||r.st==='Ditolak / dikembalikan'?'crit':'warn')}}];
+  var orp=R.orphan.length?'<section class="card s12"><h2>Pencairan tanpa data pengiriman ('+R.orphan.length+')</h2><p class="hint">Resi ini sudah cair tetapi tidak ditemukan di data Pengiriman maupun Paket. Impor file pengirimannya atau periksa nomor resinya.</p>'+table('rcporp',[{k:'r',l:'No Resi',v:function(p){return p.resi}},{k:'t',l:'Tgl cair',v:function(p){return+p.tglCair},f:function(p){return esc(fd(p.tglCair))}},{k:'c',l:'Penerima',v:function(p){return p.penerima},f:function(p){return esc(p.penerima||'-')}},{k:'n',l:'Diterima bersih',al:'r',n:1,v:pcBersih,f:function(p){return rp(pcBersih(p))}}],R.orphan.slice(0,200),{empty:''})+'</section>':'';
+  return'<div class="grid"><div class="s12">'+kp+'</div><section class="card s12"><h2>Ringkasan menurut sumber</h2>'+sTbl+'<p class="hint">Diterima bersih = nominal COD dikurangi ongkir dan biaya COD. Saldo KiriminAja dibaca per status mutasi: Release sudah masuk saldo, Pending masih menunggu.</p></section>'+
+    '<section class="card s12"><div class="cardhead ctl"><h2>Rekonsiliasi per paket COD</h2>'+sel('rcpF','Tampilkan',opt.map(function(o){return'<option value="'+esc(o[0])+'"'+(P.f===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join(''))+'</div><p class="hint">Seharusnya bersih = COD dikurangi tagihan ongkir dan biaya COD pada data pengiriman. Selisih muncul bila yang diterima berbeda dari hitungan itu.</p>'+table('rcptbl',cols,L.slice(0,500),{nosort:true,empty:'Tidak ada paket pada filter ini.'})+(L.length>500?'<p class="hint">Menampilkan 500 dari '+L.length+' baris. Persempit dengan filter.</p>':'')+'</section>'+orp+'</div>';
+}
+VIEWS.pkrekonc=viewRekonPencairan;TF.pkrekonc='';
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='rcpF'){(S.rcp||(S.rcp={})).f=e.target.value;renderView()}});
+/* ===== Catatan reviewer pada laporan (Pemeriksa/Accounting, Finance, Manager) + ikhtisar Laporan Keuangan Lengkap ===== */
+var CL_ROLES=[['P','Pemeriksa (Accounting)'],['F','Finance'],['M','Manager']],CL_SHEETS=['CatatanLaporan'];
+function clAll(){return S.data.catatanlap||[]}
+function clKey(kind,sub){return kind+'|'+sub}
+function clCan(c){var A=access();if(A.admin)return true;var p=A.peran||'';return c==='P'?/accounting/i.test(p):c==='F'?/finance|keuangan/i.test(p):/manager/i.test(p)}
+function clFor(kind,sub){var k=clKey(kind,sub),L=clAll().filter(function(x){return x.kunci===k});return CL_ROLES.map(function(r){var x=L.filter(function(y){return y.peran===r[0]})[0];return{c:r[0],lbl:r[1],txt:x?x.catatan||'':'',oleh:x?x.oleh||'':'',tgl:x&&x.tgl?fd(x.tgl):''}}).filter(function(r){return r.txt})}
+function clHtml(rep){
+  var R0=rep.reviews||[];if(!R0.length)return'';
+  return'<div class="clbox"><div class="signh">Catatan pemeriksaan</div>'+R0.map(function(r){return'<div class="clitem"><b>'+esc(r.lbl)+'</b>'+(r.oleh||r.tgl?'<small>'+esc([r.oleh,r.tgl].filter(Boolean).join(' · '))+'</small>':'')+'<p>'+esc(r.txt)+'</p></div>'}).join('')+'</div>';
+}
+function rkHtml(rep){
+  if(!rep.kpis||!rep.kpis.length)return'';
+  return'<div class="rkpis">'+rep.kpis.map(function(k){return'<div class="rk"><span>'+esc(k[1])+'</span><b>'+esc(k[0])+'</b></div>'}).join('')+'</div>';
+}
+function lkKpis(rep,etap){
+  var want=etap?[['TOTAL ASET','Total aset'],['TOTAL KEWAJIBAN','Total kewajiban'],['TOTAL EKUITAS','Total ekuitas'],['LABA (RUGI) SEBELUM PAJAK','Laba sebelum pajak']]:[['TOTAL ASET','Total aset'],['TOTAL LIABILITAS','Total liabilitas'],['TOTAL EKUITAS','Total ekuitas'],['LABA (RUGI) PERIODE BERJALAN','Laba (rugi) periode']],out=[];
+  want.forEach(function(w){var f='';rep.sections.forEach(function(s){s.rows.forEach(function(r){if(!f&&String(r.c[0]).trim().toUpperCase()===w[0])f=r.c[1]})});if(f!=='')out.push(['Rp '+f,w[1]])});
+  return out;
+}
+function clCard(rep){
+  var key=clKey(S.rpt,rep.subtitle),can=CL_ROLES.filter(function(r){return clCan(r[0])}),cur={};
+  clAll().filter(function(x){return x.kunci===key}).forEach(function(x){cur[x.peran]=x});
+  var f=CL_ROLES.map(function(r){var x=cur[r[0]]||{},ok=clCan(r[0]);
+    return'<label for="rv'+r[0]+'" class="wide">'+esc(r[1])+(x.oleh?' <small class="dim">terakhir: '+esc(x.oleh)+(x.tgl?' · '+esc(fd(x.tgl)):'')+'</small>':'')+'<textarea id="rv'+r[0]+'" rows="3" maxlength="900"'+(ok?'':' disabled')+' placeholder="'+(ok?'Tulis catatan Anda untuk laporan ini':'Hanya bisa diisi oleh '+esc(r[1]))+'">'+esc(x.catatan||'')+'</textarea></label>'}).join('');
+  return formCard('rvForm','Catatan pemeriksa, Finance, dan Manager',f,can.length?'Simpan catatan':null,'Catatan melekat pada laporan dan periode ini, ikut tercetak di PDF sebelum kolom pengesahan. Setiap peran hanya bisa mengisi kolomnya sendiri.');
+}
+function onCatatanLap(){
+  if(!mkReady('rvForm',CL_SHEETS))return;
+  var rep=buildReport(S.rpt,S.data,repOpts(S.rpt)),key=clKey(S.rpt,rep.subtitle),ap=[],up=[],n=0;
+  CL_ROLES.forEach(function(r){
+    if(!clCan(r[0]))return;var el=$('rv'+r[0]);if(!el)return;var t=el.value.trim();
+    var x=clAll().filter(function(y){return y.kunci===key&&y.peran===r[0]})[0];
+    if(x){if((x.catatan||'')!==t){up.push({sheet:'CatatanLaporan',obj:x,field:'catatan',value:t},{sheet:'CatatanLaporan',obj:x,field:'oleh',value:kuNama()},{sheet:'CatatanLaporan',obj:x,field:'tgl',value:TODAY});n++}}
+    else if(t){ap.push({kunci:key,laporan:S.rpt,periode:rep.subtitle,peran:r[0],catatan:t,oleh:kuNama(),tgl:TODAY});n++}
+  });
+  if(!n)return fail('rvForm','Belum ada perubahan catatan untuk disimpan.');
+  commit('rvForm',{appends:ap.length?[['CatatanLaporan',ap]]:[],updates:up,ok:'Catatan laporan disimpan.'});
+}
+/* ===== Laporan Keuangan Lengkap menurut SAK ETAP: neraca, laba rugi (menurut fungsi), perubahan ekuitas, arus kas, CALK ===== */
+function etapWord(t){return String(t).replace(/Liabilitas/g,'Kewajiban').replace(/LIABILITAS/g,'KEWAJIBAN').replace(/liabilitas/g,'kewajiban').replace(/Laporan Posisi Keuangan/g,'Neraca')}
+function rLkEtap(D,o){
+  var rep=R('lketap','Laporan Keuangan Lengkap (SAK ETAP)',perLabel(o)),
+    parts=[['Neraca',rNeracaP118(D,o)],['Laporan Laba Rugi',rLaba(D,o)],['Laporan Perubahan Ekuitas',rEkuitasP118(D,o)],['Laporan Arus Kas',rKasP118(D,o)]];
+  parts.forEach(function(p,pi){p[1].sections.forEach(function(s,i){
+    rep.sections.push({heading:(i===0?p[0]:p[0]+': '+etapWord(s.heading||'')),head:s.head.map(etapWord),align:s.align,widths:s.widths,rows:s.rows.map(function(r){var x={};for(var k in r)x[k]=r[k];x.c=r.c.map(etapWord);return x}),newPage:i===0&&pi>0});
+  })});
+  var co=S.company||'Perusahaan',lab=function(a,b){return{c:[a,b]}};
+  rep.sections.push({heading:'Catatan atas Laporan Keuangan',head:['Catatan','Uraian'],align:['l','l'],widths:[2.2,6.8],newPage:true,rows:[
+    lab('1. Informasi umum',co+' adalah usaha berbentuk CV yang bergerak di bidang usaha dagang dan jasa multimedia. Laporan ini mencakup periode '+perLabel(o).replace(/^Periode /,'')+'.'),
+    lab('2. Dasar penyusunan','Laporan keuangan disusun berdasarkan Standar Akuntansi Keuangan Entitas Tanpa Akuntabilitas Publik (SAK ETAP) dengan basis akrual dan konsep biaya historis. Mata uang penyajian adalah Rupiah.'),
+    lab('3. Kas dan setara kas','Terdiri atas kas, rekening bank, dan saldo deposit iklan yang dapat dicairkan, dicatat sebesar nilai nominal.'),
+    lab('4. Piutang usaha','Dicatat sebesar nilai tagihan dikurangi penyisihan piutang tak tertagih bila ada. Umur piutang dapat dilihat pada laporan Umur Piutang.'),
+    lab('5. Persediaan','Dinilai sebesar harga perolehan atau nilai realisasi neto, mana yang lebih rendah. Harga pokok dihitung dengan metode rata-rata.'),
+    lab('6. Aset tetap','Dicatat sebesar harga perolehan dikurangi akumulasi penyusutan. Penyusutan memakai metode garis lurus selama umur manfaat.'),
+    lab('7. Pengakuan pendapatan','Pendapatan penjualan diakui pada saat barang diserahkan kepada pelanggan, dan pendapatan jasa saat jasa selesai diberikan.'),
+    lab('8. Perpajakan','Pajak penghasilan badan dan PPN dihitung menurut ketentuan perpajakan yang berlaku. Rincian ada pada laporan Rekap PPN dan Rekap PPh.')]});
+  rep.kpis=lkKpis(rep,true);
+  rep.notes.push('Disusun dari sheet Jurnal mengikuti struktur SAK ETAP: neraca, laba rugi menurut fungsi, perubahan ekuitas, arus kas, dan catatan. Uraian pada Catatan bersifat standar dan perlu disesuaikan oleh manajemen dan akuntan sebelum dipakai di luar perusahaan.');
+  rep.notes.push('SAK ETAP telah digantikan oleh SAK EMKM dan SAK Entitas Privat untuk periode yang dimulai 1 Januari 2025, namun masih dipakai banyak pihak sebagai format pelaporan.');
+  return rep;
+}
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -590,7 +814,7 @@ async function onPw(){
   commit('pwForm',{updates:ups,ok:'Sandi '+nid+' diatur.'});
 }
 
-var FORMS={bkForm:onBkBaru,crForm:onCrBaru,crUpdForm:onCrUpd,kuForm:onKirimUlang,pgForm:onPenggantian,tgForm:onTugasBaru,tgUpdForm:onTugasUpd,rbnForm:onRbn,kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
+var FORMS={rvForm:onCatatanLap,bkForm:onBkBaru,crForm:onCrBaru,crUpdForm:onCrUpd,kuForm:onKirimUlang,pgForm:onPenggantian,tgForm:onTugasBaru,tgUpdForm:onTugasUpd,rbnForm:onRbn,kolDataForm:onKolData,kolKampForm:onKolKamp,kolKampUpd:onKolKampUpd,kolBiayaForm:onKolBiaya,kolBayarForm:onKolBayar,mpJurnalForm:onMpJurnal,mpTarikForm:onMpTarik,jpForm:onJpBuat,jpRevForm:onJpBalik,resForm:onReseller,resMstForm:onResMaster,resHrgForm:onResHarga,kryForm:onKry,libForm:onLibur,psakF:onPsak,txpForm:onTaxPlan,txbForm:onTaxBunga,apForm2:onAudProg,apUpd:onAudProgUpd,audSmpForm:onAudSampel,krForm:onKrForm,rjForm:onReturJual,sabForm:onSab,sdiForm:onDeposit,jbForm:onJbForm,pkForm:onPkForm,apAturForm:onApAtur,bdForm:onBudgetDiv,rcForm:onRekonCod,gsForm:onGaStok,gmForm:onGaMasuk,gkForm:onGaKeluar,nnForm:onRekonNon,nnfForm:onRekonNonFile,gqForm:onGaMintaBuat,gjForm:onGaJatah,rbForm:onRekonBank,opnJadwalForm:onOpnJadwal,opnBatchForm:onOpnBatch,saForm:onSaldoAwal,rbtForm:onReturBeli,dunForm:onDun,audForm:onAudit,audUpd:onAuditUpd,invManForm:onInvMan,invForm:onInvSet,rtrForm:onRetur,asImpForm:onAsImport,asForm:onAsetReg,lepasForm:onAsetLepas,asEntForm:onAsEnt,asKatForm:onAsKat,mpaForm:mpaSave,tokoForm:onToko,accForm:onAcc,agForm:onAg,pindahForm:onPindah,paForm:onPa,paCairForm:onPaCair,paCatForm:function(){},impForm:onImpor,saleForm:onSale,kasForm:onKas,pelForm:onPel,hutForm:onHut,pbForm:onPb,jrnForm:onJrn,pjkForm:onPjk,asetForm:onAset,akunForm:onAkun,terimaForm:onTerima,keluarForm:onKeluar,transferForm:onTransfer,opnameForm:onOpname,brgForm:onBrg,angForm:onAng,edForm:onEdSave,apForm:function(){},userForm:onUser,setCoForm:onSetCo,setSgForm:onSetSg,setUmForm:onSetUm,pwForm:onPw,poForm:onPo,poRecvForm:onPoRecv,poInvForm:onPoInv,supForm:onSup,tpForm:onTargetPic,agForm:onAgenda,clForm:onClaim,clUpForm:onClaimUp,pcForm:onPetty,pcPlForm:onPcPlafon,pkForm:onPk,pkTrackForm:onPkTrack,brandForm:onBrand,targetForm:onTarget,iklanForm:onIklan};
 
 /* ---------- event ---------- */
 window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
