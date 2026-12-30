@@ -503,3 +503,8 @@ Nama pemeriksa dan penyetuju beserta tanggalnya tercatat dan tampil di daftar se
 ## Laporan Keuangan Lengkap (SAK ETAP)
 
 Laporan baru di Laporan > Accounting: **Laporan Keuangan Lengkap (SAK ETAP)**. Isinya Neraca, Laporan Laba Rugi (menurut fungsi: pendapatan, harga pokok, laba kotor, beban operasional), Perubahan Ekuitas, Arus Kas, dan Catatan atas Laporan Keuangan (dasar penyusunan, kebijakan akuntansi). Memakai istilah "Kewajiban", kartu ikhtisar, catatan pemeriksa, dan bisa diunduh PDF/CSV. Uraian catatan bersifat standar dan perlu disesuaikan oleh akuntan.
+
+## Bank Konten: daftar dan data performa, Laporan Perubahan Modal
+
+- **Bank Konten** kini tampil sebagai **Daftar** (tabel yang bisa diurutkan) atau **Kartu**. Tombol **Catat performa** membuka form angka insight: impresi, views, view 3 detik, jangkauan, like, komentar, share, save, klik, order, durasi, rata-rata ditonton, biaya iklan. Dihitung otomatis: **ER**, **Hook rate**, **Hold rate**, **CTR**, **Konversi**, **CPA**, plus rata-rata ER dan hook rate di ringkasan. Perlu menekan "Tambah kolom otomatis" pada sheet BankKonten.
+- Laporan baru **Laporan Perubahan Modal** (Laporan > Accounting): modal disetor, saldo laba, laba rugi periode, penarikan/prive, sampai modal akhir.

@@ -1,4 +1,10 @@
-LAU.forEach(function(P){if(P[1].indexOf(x.prov)>=0)w=P[0]})}byW[w]=(byW[w]||0)+x.total});
+]=1});
+  var out=D.piutang.filter(function(p){return sisaPiut(p)>0}),pTot=sum(out,sisaPiut),pOdT=sum(out.filter(function(p){return late(p)>0}),sisaPiut);
+  var rt=glCalc(D,{from:new Date(Y,M0,1),to:addDays(TODAY,1)}),rate=rt.tS?rt.tR/rt.tS:0;
+  var aud=(typeof audRows==='function'?audRows():[]).filter(function(x){return x.status==='Terbuka'||x.status==='Dalam Tindak Lanjut'});
+  var byK={},byW={};
+  ytdSales.forEach(function(x){byK[x.kategori||'Lainnya']=(byK[x.kategori||'Lainnya']||0)+x.total;
+    var w='Tidak diketahui';if(x.prov){PKP_PULAU.forEach(function(P){if(P[1].indexOf(x.prov)>=0)w=P[0]})}byW[w]=(byW[w]||0)+x.total});
   return{Y:Y,M0:M0,months:months,cur:cur,prevM:prevM,pm:pm,pmPrev:pmPrev,ytd:ytd,tYtd:tYtd,jYtd:jYtd,lYtd:lYtd,jPrevYtd:jPrevYtd,kas:kas,kNet:kNet,nPlg:Object.keys(plg).length,nPlg30:Object.keys(plg30).length,pTot:pTot,pOdT:pOdT,rate:rate,rt:rt,aud:aud,byK:byK,byW:byW,hasGL:hasGL,sc:exScore(exCtx())};
 }
 function ccDelta(a,b,lbl){
@@ -1201,11 +1207,11 @@ var RPT_GROUPS=[
  ['Warehouse',['stokgudang','mutasi','kartustok','reorder','gudanglap']],
  ['Purchasing',['po','pemasok']],
  ['Finance',['saldobank','kasbank','piutang','hutang','anggaran','kalbisnis']],
- ['Accounting',['lkpsak','lketap','labarugi','neraca','ekuitas','aruskas','psakcatatan','saldo','bukubesar','grafiklaba','aset','asetdata','petty']],
+ ['Accounting',['lkpsak','lketap','modal','labarugi','neraca','ekuitas','aruskas','psakcatatan','saldo','bukubesar','grafiklaba','aset','asetdata','petty']],
  ['Pajak',['taxplan','taxkepatuhan','taxmasa','ppnkeluar','ppnmasuk','ppnrekon','fakjualspt','fakbelispt','bpbeli','bpjual','ppn','pajak','spt','asetfiskal']]
 ];
 var RPT_DESC={karyawan:'Daftar karyawan aktif dan nonaktif, jumlah per departemen (tanpa data pribadi).',kryinv:'Inventaris kantor yang dipegang dan seragam atau ATK yang diterima setiap karyawan.',
- lketap:'Satu paket menurut SAK ETAP: neraca, laba rugi, perubahan ekuitas, arus kas, dan catatan atas laporan keuangan.',lkpsak:'Satu paket: posisi keuangan, laba rugi, perubahan ekuitas, arus kas, dan catatan menurut PSAK 118.',ekuitas:'Perubahan modal disetor, saldo laba, dan ekuitas lainnya dengan periode pembanding.',psakcatatan:'Rincian beban menurut sifat, ukuran kinerja tetapan manajemen, dan kategori laba rugi.',
+ modal:'Modal awal, tambahan modal, laba rugi, penarikan (prive atau dividen), sampai modal akhir.',lketap:'Satu paket menurut SAK ETAP: neraca, laba rugi, perubahan ekuitas, arus kas, dan catatan atas laporan keuangan.',lkpsak:'Satu paket: posisi keuangan, laba rugi, perubahan ekuitas, arus kas, dan catatan menurut PSAK 118.',ekuitas:'Perubahan modal disetor, saldo laba, dan ekuitas lainnya dengan periode pembanding.',psakcatatan:'Rincian beban menurut sifat, ukuran kinerja tetapan manajemen, dan kategori laba rugi.',
  taxplan:'Proyeksi PPh Badan, perbandingan skema tarif, skenario biaya dan aset, serta peluang penghematan yang sah.',taxkepatuhan:'Pemeriksaan kepatuhan: setor, lapor, faktur pajak, NPWP, dan SPT.',taxmasa:'Rekap SPT Masa PPh dan PPN per masa beserta estimasi bunga dan denda.',
  audlap:'Laporan lengkap: ringkasan, ruang lingkup, hasil uji, temuan, tindak lanjut, dan kesimpulan.',audprog:'Rencana dan realisasi program audit beserta temuannya.',audkontrol:'Hasil uji pengecualian dan rekonsiliasi buku besar.',audtemuanrpt:'Register temuan audit dalam periode.',audtl:'Umur keterlambatan dan beban tindak lanjut per PIC.',audrisiko:'Skor risiko tiap area untuk menentukan prioritas audit.',audakses:'Pengguna, konflik pemisahan tugas, dan catatan akses.',audjejak:'Aktivitas, login, penghapusan, dan aktivitas di luar jam kerja.',audsampel:'Kertas kerja sampel: populasi, metode, benih, dan daftar sampel.',
  fakpenjual:'Faktur penjualan tiap penjual beserta subtotalnya.',fakbrand:'Faktur penjualan dipecah menurut brand barang.',fakhari:'Faktur penjualan per hari dengan total harian.',
@@ -5229,6 +5235,4 @@ function rTugasRep(D,o){
   var aktif=function(x){return x.status!=='Selesai'&&x.status!=='Batal'},telat=function(x){return aktif(x)&&x.tenggat&&x.tenggat<TODAY};
   rep.kpis=[['Tugas',String(L.length)],['Selesai',String(L.filter(function(x){return x.status==='Selesai'}).length)],['Berjalan',String(L.filter(aktif).length)],['Terlambat',String(L.filter(telat).length)]];
   var rows=rxByKey(L,function(x){return x.pic}).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var a=g[1],sl=a.filter(function(x){return x.status==='Selesai'}),pr=a.length?Math.round(sumArr(a,function(x){return x.status==='Selesai'?100:(+x.progres||0)})/a.length):0;return{c:[g[0],String(a.length),String(sl.length),String(a.filter(aktif).length),String(a.filter(telat).length),pr+'%']}});
-  rep.sections.push(SEC('Beban kerja per PIC',['PIC','Tugas','Selesai','Berjalan','Terlambat','Rata-rata progres'],['l','r','r','r','r','r'],[3.4,1.2,1.2,1.3,1.4,2],rows.length?rows:[{c:['Belum ada tugas pada periode ini.','','','','','']}]));
-  rep.sections.push(SEC('Daftar tugas',['No','Judul','PIC','Pemberi','Tenggat','Prioritas','Status','Progres'],['l','l','l','l','l','l','l','r'],[1.4,3,1.6,1.6,1.3,1.1,1.4,1],L.sort(function(a,b){return(a.tenggat||0)-(b.tenggat||0)}).map(function(x){return{c:[x.no,x.judul||'',x.pic||'',x.pemberi||'',x.tenggat?fd(x.tenggat):'-',x.prio||'',x.status+(telat(x)?' (terlambat)':''),(x.status==='Selesai'?100:(+x.progres||0))+'%']}})));
-  rep.notes.push('Tugas dihitung menurut tangg
+  rep.sections.push(SEC('Beban kerja per PIC',['PIC','Tugas','Selesai'

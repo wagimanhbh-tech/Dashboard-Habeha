@@ -1,4 +1,11 @@
-mit('gqForm',{updates:[{sheet:'GaMinta',obj:m,field:'status',value:'Ditolak'},{sheet:'GaMinta',obj:m,field:'proses',value:curUserName()},{sheet:'GaMinta',obj:m,field:'tglProses',value:TODAY},{sheet:'GaMinta',obj:m,field:'alasan',value:al.trim()}],ok:'Permintaan '+m.no+' ditolak.'});
+.no);
+  commit('gqForm',{appends:sp.appends,updates:sp.updates.concat([{sheet:'GaMinta',obj:m,field:'status',value:'Selesai'},{sheet:'GaMinta',obj:m,field:'proses',value:curUserName()},{sheet:'GaMinta',obj:m,field:'tglProses',value:TODAY}]),ok:'Permintaan '+m.no+' disetujui dan dikeluarkan ('+sp.no+').'});
+}
+function gaMintaNo(no){
+  if(S.busy||roBlock())return;
+  var m=S.data.gaminta.find(function(x){return x.no===no});if(!m||m.status!=='Diajukan')return;
+  var al=window.prompt('Alasan penolakan (opsional):','');if(al===null)return;
+  commit('gqForm',{updates:[{sheet:'GaMinta',obj:m,field:'status',value:'Ditolak'},{sheet:'GaMinta',obj:m,field:'proses',value:curUserName()},{sheet:'GaMinta',obj:m,field:'tglProses',value:TODAY},{sheet:'GaMinta',obj:m,field:'alasan',value:al.trim()}],ok:'Permintaan '+m.no+' ditolak.'});
 }
 /* ----- jatah seragam ----- */
 function viewGaJatah(){
@@ -5241,10 +5248,4 @@ function ccData(){
   var kM=D.kas.filter(function(x){return x.tgl&&x.tgl>=new Date(Y,M0,1)&&x.tgl<=addDays(TODAY,1)}),kNet=sum(kM.filter(function(x){return x.jenis==='Masuk'}),function(x){return x.jumlah})-sum(kM.filter(function(x){return x.jenis==='Keluar'}),function(x){return x.jumlah});
   var ytdSales=D.penjualan.filter(function(x){return x.status!=='Retur'&&x.tgl&&x.tgl>=new Date(Y,0,1)&&x.tgl<=addDays(TODAY,1)});
   var plg={};ytdSales.forEach(function(x){if(x.pelanggan)plg[x.pelanggan]=1});
-  var plg30={};D.penjualan.forEach(function(x){if(x.status!=='Retur'&&x.pelanggan&&x.tgl&&x.tgl>addDays(TODAY,-30)&&x.tgl<=addDays(TODAY,1))plg30[x.pelanggan]=1});
-  var out=D.piutang.filter(function(p){return sisaPiut(p)>0}),pTot=sum(out,sisaPiut),pOdT=sum(out.filter(function(p){return late(p)>0}),sisaPiut);
-  var rt=glCalc(D,{from:new Date(Y,M0,1),to:addDays(TODAY,1)}),rate=rt.tS?rt.tR/rt.tS:0;
-  var aud=(typeof audRows==='function'?audRows():[]).filter(function(x){return x.status==='Terbuka'||x.status==='Dalam Tindak Lanjut'});
-  var byK={},byW={};
-  ytdSales.forEach(function(x){byK[x.kategori||'Lainnya']=(byK[x.kategori||'Lainnya']||0)+x.total;
-    var w='Tidak diketahui';if(x.prov){PKP_PU
+  var plg30={};D.penjualan.forEach(function(x){if(x.status!=='Retur'&&x.pelanggan&&x.tgl&&x.tgl>addDays(TODAY,-30)&&x.tgl<=addDays(TODAY,1))plg30[x.pelanggan

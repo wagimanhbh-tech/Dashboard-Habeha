@@ -19,6 +19,7 @@ chk('tawaran simpan hilang setelah disimpan',(await pg.locator('[data-bk^="simpa
 await pg.evaluate(()=>{document.getElementById('bkJudul').value='Foto serum';document.getElementById('bkJenis').value='Foto Produk';document.getElementById('bkBrand').value='Habeha';document.getElementById('bkTag').value='serum, promo';document.getElementById('bkLink').value='https://contoh.id/f1'});
 await pg.evaluate(()=>document.getElementById('bkForm').requestSubmit());await pg.waitForTimeout(700);
 chk('tambah konten manual',(await pg.evaluate(()=>window.__T.S.data.bankkonten.length))===2);
+await pg.selectOption('#bkFM','kartu');await pg.waitForTimeout(400);
 await pg.click('[data-bk^="pakai|"]');await pg.waitForTimeout(600);
 chk('catat dipakai menambah hitungan',(await pg.evaluate(()=>window.__T.S.data.bankkonten.reduce((a,x)=>a+(+x.dipakai||0),0)))===1);
 await pg.selectOption('#bkFJ','Foto Produk');await pg.waitForTimeout(400);
