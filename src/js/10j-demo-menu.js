@@ -1,5 +1,5 @@
 /* ---------- Demo menu: penelusuran berpemandu semua menu dan sub menu yang ada di akun pengguna ---------- */
-var DEMO_DESC={
+var DEMO_DESC={hrdash:'Jumlah karyawan per tim dan jenis kontrak, kontrak yang segera berakhir, ulang tahun bulan ini, dan cuti yang menunggu.',hrcuti:'Pengajuan cuti dan izin dengan persetujuan atasan langsung atau HR, serta sisa cuti tahunan setiap karyawan.',cutiku:'Ajukan cuti atau izin, lihat sisa cuti, dan setujui pengajuan anggota tim Anda.',hrrekrut:'Alur rekrutmen kandidat dari screening, interview, offering sampai diterima, terhubung ke posisi lowong di Struktur Tim.',
  kryimport:'Unduh template, isi data karyawan banyak sekaligus, dan unggah dengan pratinjau sebelum disimpan.',
  kryserah:'Riwayat serah dan kembali inventaris kantor per karyawan.',
  karyawan:'Data karyawan (identitas, alamat, pajak, rekening gaji) beserta inventaris kantor yang dibawa, seragam dan ATK yang diterima.',

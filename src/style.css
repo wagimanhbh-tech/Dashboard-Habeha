@@ -1178,3 +1178,7 @@ header.top .logo.img{width:38px;height:44px}
 textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--grid);border-radius:8px;resize:vertical}
 .bkmet{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--fg-2);background:#eef3fb;border-radius:6px;padding:6px 10px;margin:4px 0}
 .bkmet b{color:var(--accent)}
+.rkboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rkcol{background:#f5f8fd;border-radius:8px;padding:8px;min-width:0}
+.rkcol h3{font-size:13px;margin:0 0 6px;border:0;padding:0}
+.rkc{background:#fff;border:1px solid var(--grid);border-radius:6px;padding:8px;margin-bottom:6px;overflow-wrap:anywhere}

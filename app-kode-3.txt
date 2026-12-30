@@ -1,4 +1,21 @@
-]=1});
+')o.pend+=v;else if(ac.tipe==='HPP')o.hpp+=v;
+      else if(ac.tipe==='Beban'){o.beban+=v;if(k==='6500')o.peny+=v;else if(/^68/.test(k))o.mkt+=v;else if(k==='6100')o.gaji+=v;else o.lain+=v}});
+    o.laba=o.pend-o.hpp-o.beban;return o;
+  }
+  var tYtd=0,jYtd=0,lYtd=0;
+  for(i=0;i<12;i++){
+    var a=new Date(Y,i,1),b=new Date(Y,i+1,1),started=i<=M0,tg=started?ccTarget(mtStr(a)).t:0,pl=started?plOf(a,b):null,jv=started?jual(a,b):0;
+    months.push({l:EX_BLN[i],jual:jv,target:tg,laba:pl?pl.laba:null,on:i===M0,started:started});
+    if(started){tYtd+=tg;jYtd+=jv;if(pl)lYtd+=pl.laba}
+  }
+  var cur=months[M0],prevM=M0>0?months[M0-1]:null,pm=plOf(new Date(Y,M0,1),new Date(Y,M0+1,1)),pmPrev=M0>0?plOf(new Date(Y,M0-1,1),new Date(Y,M0,1)):null;
+  var ytd=plOf(new Date(Y,0,1),addDays(TODAY,1));
+  var yEnd=new Date(Y-1,M0,TODAY.getDate()+1),jPrevYtd=jual(new Date(Y-1,0,1),yEnd);
+  var bl=balAll(),kas=sum(cashAccts(D.akun),function(x){return balOf(bl,x.kode)});
+  var kM=D.kas.filter(function(x){return x.tgl&&x.tgl>=new Date(Y,M0,1)&&x.tgl<=addDays(TODAY,1)}),kNet=sum(kM.filter(function(x){return x.jenis==='Masuk'}),function(x){return x.jumlah})-sum(kM.filter(function(x){return x.jenis==='Keluar'}),function(x){return x.jumlah});
+  var ytdSales=D.penjualan.filter(function(x){return x.status!=='Retur'&&x.tgl&&x.tgl>=new Date(Y,0,1)&&x.tgl<=addDays(TODAY,1)});
+  var plg={};ytdSales.forEach(function(x){if(x.pelanggan)plg[x.pelanggan]=1});
+  var plg30={};D.penjualan.forEach(function(x){if(x.status!=='Retur'&&x.pelanggan&&x.tgl&&x.tgl>addDays(TODAY,-30)&&x.tgl<=addDays(TODAY,1))plg30[x.pelanggan]=1});
   var out=D.piutang.filter(function(p){return sisaPiut(p)>0}),pTot=sum(out,sisaPiut),pOdT=sum(out.filter(function(p){return late(p)>0}),sisaPiut);
   var rt=glCalc(D,{from:new Date(Y,M0,1),to:addDays(TODAY,1)}),rate=rt.tS?rt.tR/rt.tS:0;
   var aud=(typeof audRows==='function'?audRows():[]).filter(function(x){return x.status==='Terbuka'||x.status==='Dalam Tindak Lanjut'});
@@ -763,7 +780,7 @@ function krAct(a,t){
   if(a==='kr-codes'){krSaveEdits()}
 }
 /* ---------- Demo menu: penelusuran berpemandu semua menu dan sub menu yang ada di akun pengguna ---------- */
-var DEMO_DESC={
+var DEMO_DESC={hrdash:'Jumlah karyawan per tim dan jenis kontrak, kontrak yang segera berakhir, ulang tahun bulan ini, dan cuti yang menunggu.',hrcuti:'Pengajuan cuti dan izin dengan persetujuan atasan langsung atau HR, serta sisa cuti tahunan setiap karyawan.',cutiku:'Ajukan cuti atau izin, lihat sisa cuti, dan setujui pengajuan anggota tim Anda.',hrrekrut:'Alur rekrutmen kandidat dari screening, interview, offering sampai diterima, terhubung ke posisi lowong di Struktur Tim.',
  kryimport:'Unduh template, isi data karyawan banyak sekaligus, dan unggah dengan pratinjau sebelum disimpan.',
  kryserah:'Riwayat serah dan kembali inventaris kantor per karyawan.',
  karyawan:'Data karyawan (identitas, alamat, pajak, rekening gaji) beserta inventaris kantor yang dibawa, seragam dan ATK yang diterima.',
@@ -5222,17 +5239,4 @@ function rPenggantianRep(D,o){
   var ter=L.filter(function(x){return x.status==='Pengganti diterima'});
   rep.kpis=[['Klaim',String(L.length)],['Pengganti diterima',String(ter.length)],['Nilai barang bermasalah',fmtN(sumArr(L,nilai))],['Masih berjalan',String(L.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui pabrik'}).length)]];
   rep.sections.push(SEC('Menurut status',['Status','Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],['Diajukan','Disetujui pabrik','Pengganti diterima','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty})),fmtN(sumArr(a,nilai))]}})));
-  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return sumArr(b[1],nilai)-sumArr(a[1],nilai)}).map(function(g){return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(g[1],nilai))]}});if(rows.length)rep.sections.push(SEC(title,[first,'Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],rows))}
-  grp('Menurut pemasok atau pabrik',function(x){return x.pemasok},'Pemasok');
-  grp('Menurut jenis masalah',function(x){return x.masalah},'Masalah');
-  rep.sections.push(SEC('Daftar klaim',['No','Tanggal','Pemasok','Barang','Batch','Jml','Masalah','Status'],['l','l','l','l','l','r','l','l'],[1.5,1.3,2,2.4,1.2,.7,1.6,1.6],L.map(function(x){return{c:[x.no,fd(x.tgl),x.pemasok||'',rxStokD(D,x.kode).nama,x.batch||'-',fmtN(x.qty),x.masalah||'',x.status]}}).concat(L.length?[]:[{c:['Belum ada klaim pada periode ini.','','','','','','','']}])));
-  rep.notes.push('Nilai dihitung dari jumlah dikali harga pokok saat ini. Klaim penggantian tidak mengubah stok dan jurnal otomatis; barang rusak dikeluarkan lewat Barang Keluar dan barang pengganti dicatat lewat Penerimaan.');
-  return rep;
-}
-function rTugasRep(D,o){
-  var rep=R('tugasrep','Rekap Tugas per PIC',perLabel(o));rep.divisi='General Affairs';
-  var L=(D.tugas||[]).filter(function(x){return rxIn(x.tgl,o)});
-  var aktif=function(x){return x.status!=='Selesai'&&x.status!=='Batal'},telat=function(x){return aktif(x)&&x.tenggat&&x.tenggat<TODAY};
-  rep.kpis=[['Tugas',String(L.length)],['Selesai',String(L.filter(function(x){return x.status==='Selesai'}).length)],['Berjalan',String(L.filter(aktif).length)],['Terlambat',String(L.filter(telat).length)]];
-  var rows=rxByKey(L,function(x){return x.pic}).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var a=g[1],sl=a.filter(function(x){return x.status==='Selesai'}),pr=a.length?Math.round(sumArr(a,function(x){return x.status==='Selesai'?100:(+x.progres||0)})/a.length):0;return{c:[g[0],String(a.length),String(sl.length),String(a.filter(aktif).length),String(a.filter(telat).length),pr+'%']}});
-  rep.sections.push(SEC('Beban kerja per PIC',['PIC','Tugas','Selesai'
+  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return sumArr(b[1],nilai

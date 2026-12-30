@@ -508,3 +508,11 @@ Laporan baru di Laporan > Accounting: **Laporan Keuangan Lengkap (SAK ETAP)**. I
 
 - **Bank Konten** kini tampil sebagai **Daftar** (tabel yang bisa diurutkan) atau **Kartu**. Tombol **Catat performa** membuka form angka insight: impresi, views, view 3 detik, jangkauan, like, komentar, share, save, klik, order, durasi, rata-rata ditonton, biaya iklan. Dihitung otomatis: **ER**, **Hook rate**, **Hold rate**, **CTR**, **Konversi**, **CPA**, plus rata-rata ER dan hook rate di ringkasan. Perlu menekan "Tambah kolom otomatis" pada sheet BankKonten.
 - Laporan baru **Laporan Perubahan Modal** (Laporan > Accounting): modal disetor, saldo laba, laba rugi periode, penarikan/prive, sampai modal akhir.
+
+## Divisi HR Generalist
+
+Menu baru **HR Generalist** (Umum dan SDM), peran **Staf HR**:
+- **Ringkasan HR**: karyawan per tim dan jenis kontrak, kontrak yang akan berakhir (60 hari), ulang tahun bulan ini, cuti menunggu; form data HR (tanggal lahir, jenis kontrak, akhir kontrak) di sheet Karyawan.
+- **Cuti dan Izin**: pengajuan dengan persetujuan atasan langsung (dari Struktur Tim) atau HR, jatah cuti tahunan 12 hari dengan cek sisa dan tabrakan tanggal. Semua karyawan mengajukan lewat **Agenda & Pengingat > Cuti dan Izin Saya**; atasan dan HR mendapat pengingat di lonceng.
+- **Rekrutmen**: papan alur kandidat (Screening, Interview HR, Interview User, Offering, Diterima), tertaut ke posisi "Lowong" di Struktur Tim.
+- Laporan **Rekap HR Generalist**. Perlu menekan "Buat sheet" (CutiIzin, Rekrutmen) dan "Tambah kolom otomatis" (Karyawan).

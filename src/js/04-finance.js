@@ -631,6 +631,7 @@ function notifList(){
     if(tg.soon.length)add('tgs|'+tg.soon.length,'','Pengingat tugas: '+tg.soon.length+' tugas mendekati tenggat ('+tg.soon.slice(0,2).map(function(t){return t.judul+' '+fd(t.tenggat)}).join(', ')+')','tugassaya');
     if(tg.baru.length)add('tgb|'+tg.baru.length,'warn',tg.baru.length+' tugas baru dari atasan belum Anda mulai','tugassaya');
     var cd=crDue();if(cd.late.length)add('crl|'+cd.late.length,'crit',cd.late.length+' brief Creative Anda terlambat','crbrief');if(cd.baru.length)add('crb|'+cd.baru.length,'warn',cd.baru.length+' brief Creative baru untuk Anda','crbrief');if(cd.unassigned.length)add('cru|'+cd.unassigned.length,'warn',cd.unassigned.length+' brief Creative belum ada PIC','crbrief');
+    var hd=hrDue();if(hd.wait.length)add('hrw|'+hd.wait.length,'warn',hd.wait.length+' pengajuan cuti atau izin menunggu keputusan Anda','cutiku');if(hd.kon.length)add('hrk|'+hd.kon.length,'crit',hd.kon.length+' kontrak karyawan berakhir dalam 30 hari','hrdash');
     var stl=stTeamLate();if(stl)add('stl|'+stl,'crit',stl+' tugas anggota tim Anda terlambat','struktur');
     if(tg.given.length)add('tgg|'+tg.given.length,'crit',tg.given.length+' tugas yang Anda berikan terlambat dikerjakan PIC','tugastim');
     var ap=D.persetujuan.filter(apAktif);
@@ -680,6 +681,7 @@ var TSUB={
  creative:[['Brief',['crdash','crbrief']],['Pustaka',['crbank']]],
  marketing:[['Ringkasan',['mkdash']],['Iklan',['mkiklan','saldoiklan','mkkinerja']],['Brand dan Target',['mktarget','mkbrand']]],
  ga:[['Stok',['gastok']],['Barang Masuk dan Keluar',['gamasuk','gakeluar','gaminta']],['Riwayat dan Jatah',['gariwayat','gajatah']]],
+ hr:[['Ringkasan',['hrdash']],['Cuti dan rekrutmen',['hrcuti','hrrekrut']]],
  sdm:[['Data',['karyawan','kryimport']],['Inventaris',['kryserah']]],
  mgtarget:[['Target',['mgtarget','mgtpic']]],
  pajak:[['Pajak Masa',['ppn','pph','faktur']],['Tahunan dan Fiskal',['spt','asetfiskal']],['Kalender',['kalender']]],

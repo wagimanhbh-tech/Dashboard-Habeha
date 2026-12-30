@@ -360,7 +360,7 @@ function onRekonNon(){
 }
 
 /* ---------- General Affairs: stok ATK dan Seragam ---------- */
-var GA_KAT=['ATK','Seragam'],GA_DIV=['Finance','Accounting','Tax','Warehouse','Purchasing','Monitoring Paket','Marketing','Creative','Penjualan','Customer Service','CRM','General Affairs','Manajemen'];
+var GA_KAT=['ATK','Seragam'],GA_DIV=['HR Generalist','Finance','Accounting','Tax','Warehouse','Purchasing','Monitoring Paket','Marketing','Creative','Penjualan','Customer Service','CRM','General Affairs','Manajemen'];
 function gaMissing(){return!S.demo&&(!S.idx.GaStok||!S.idx.GaMutasi)}
 function gqMissing(){return!S.demo&&!S.idx.GaMinta}
 function gaBanner(){return gaMissing()?'<section class="card s12"><h2>Sheet GA belum ada</h2><p class="hint">Stok ATK dan seragam disimpan di sheet <b>GaStok</b>, <b>GaMutasi</b>, dan <b>GaMinta</b>. Sheet lain tidak diubah.</p><div class="actions"><button type="button" class="btn primary" data-act="mk-sheets" data-n="GaStok,GaMutasi,GaMinta"'+(S.busy?' disabled':'')+'>Buat sheet GA</button></div></section>':''}
