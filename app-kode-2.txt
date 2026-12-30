@@ -1,4 +1,4 @@
-pan>')+'</div></div>'+form+
+kpi('Ditolak',nf.format(S.data.gaminta.filter(function(x){return x.status==='Ditolak'}).length),'<span>Tidak dipenuhi</span>')+'</div></div>'+form+
     '<section class="card s12"><h2>Daftar permintaan</h2><div style="margin-top:12px">'+table('gaminta',cols,L,{empty:'Belum ada permintaan barang.'})+'</div></section></div>';
 }
 function onGaMintaBuat(){
@@ -4692,7 +4692,21 @@ function paDetail(h){
     {k:'c',l:'Pencairan',v:function(x){return x.noCair},f:function(x){return x.noCair?chip('Cair '+fd(x.tglCair),'ok')+' <span class="dim">'+esc(x.noCair)+'</span>':'<span class="dim">Belum</span>'}}];
   return'<section class="card s12"><div class="cardhead ctl"><h2>'+esc(h.no)+' · '+esc(h.divisi)+'</h2><div class="actions"><button type="button" class="btn sm primary" data-pa="print|'+esc(h.no)+'">Cetak form PDF</button><button type="button" class="btn sm" data-pa="lihat|'+esc(h.no)+'">Tutup</button></div></div>'+
     '<div class="sumline"><span>'+paChip(h)+'</span><span><b>'+c.n+'</b> item</span><span>Total <b>'+rp(c.total)+'</b></span><span>Cair <b>'+rp(c.totalCair)+'</b></span><span>Sisa <b>'+rp(c.sisa)+'</b></span></div>'+paSteps(h)+
-    (h.cat?'<p class="msg err" style="margin:8px 0">'+esc(h.cat)+'</p>':'')+table('paDet'+h.no,cols,it,{nosort:true,empty:'Tidak ada item.'})+'</section>';
+    (nxColMissing('Pengajuan')?nxColBanner('Pengajuan','Catatan per tahap (Accounting, Manager, GM) memakai kolom baru di sheet Pengajuan.'):'')+table('paDet'+h.no,cols,it,{nosort:true,empty:'Tidak ada item.'})+paNotesBox(h)+'</section>';
+}
+var PA_NOTE={periksa:['catAcc','Catatan Accounting (pemeriksa)','periksa','tglPeriksa'],setuju:['catMgr','Catatan Manager Operasional','setuju','tglSetuju'],tahu:['catGm','Catatan General Manager','tahu','tglTahu']};
+function paNotesBox(h){
+  var items=Object.keys(PA_NOTE).map(function(k){var n=PA_NOTE[k],t=h[n[0]];return t?'<div class="clitem"><b>'+esc(n[1])+'</b><small>'+esc([h[n[2]],h[n[3]]?fd(h[n[3]]):''].filter(Boolean).join(' · '))+'</small><p>'+esc(t)+'</p></div>':''}).join('');
+  if(!items&&h.cat&&(h.status==='Ditolak'||!PA_NOTE.periksa[0]||true))items='<div class="clitem"><b>Catatan</b><p>'+esc(h.cat)+'</p></div>';
+  var s=paNextStep(h.status),act='';
+  if(s&&paCan(s)){var lbl=s==='periksa'?'Periksa':s==='setuju'?'Setujui':'Ketahui';
+    act='<div class="form-grid" id="paCatDForm" style="margin-top:10px"><label for="paCatD" class="wide">'+esc(PA_NOTE[s][1])+' <small class="dim">(wajib bila menolak)</small><textarea id="paCatD" rows="3" maxlength="900" placeholder="Tulis hasil pemeriksaan atau alasan, tampil di bawah rincian ini"></textarea></label><div class="actions wide"><button type="button" class="btn primary" data-pa="'+s+'|'+esc(h.no)+'">'+lbl+' pengajuan</button><button type="button" class="btn danger" data-pa="tolak|'+esc(h.no)+'">Tolak</button></div><p class="msg wide" data-for="paCatForm"></p></div>'}
+  return'<div class="clbox" style="margin-top:12px"><div class="signh">Catatan pemeriksaan</div>'+(items||'<p class="dim">Belum ada catatan.</p>')+act+'</div>';
+}
+function paNoteUps(h,step,text){
+  var u=[{sheet:'Pengajuan',obj:h,field:'cat',value:text}],n=PA_NOTE[step],ix=S.idx&&S.idx.Pengajuan;
+  if(S.demo||(ix&&ix[n[0]]!==undefined))u.push({sheet:'Pengajuan',obj:h,field:n[0],value:text});
+  return u;
 }
 function paActBtns(h){
   var st=h.status,s=paNextStep(st),b='';
@@ -4725,12 +4739,12 @@ function paAct(act,no){
   if(act==='lihat'){S.paSel=S.paSel===no?'':no;renderView();return}
   if(act==='print'){paPrint(no);return}
   if(!paReady('paCatForm'))return;
-  var cat=($('paCat')||{value:''}).value.trim(),s=paNextStep(h.status),ups=[];
+  var cat=(($('paCatD')||$('paCat')||{value:''}).value||'').trim(),s=paNextStep(h.status),ups=[];
   if(!s)return fail('paCatForm','Pengajuan '+no+' sudah tidak dalam tahap persetujuan.');
   if(act==='tolak'){
     if(!paCan(s))return fail('paCatForm','Pengajuan ini menunggu '+PA_STEP[h.status]+'.');
     if(!cat)return fail('paCatForm','Isi catatan alasan penolakan.');
-    ups=[{sheet:'Pengajuan',obj:h,field:'status',value:'Ditolak'},{sheet:'Pengajuan',obj:h,field:'cat',value:'Ditolak oleh '+paNama(s)+' ('+PA_STEP[h.status]+'): '+cat}];
+    ups=[{sheet:'Pengajuan',obj:h,field:'status',value:'Ditolak'}].concat(paNoteUps(h,s,'Ditolak oleh '+paNama(s)+' ('+PA_STEP[h.status]+'): '+cat));
   }else{
     if(act!==s)return fail('paCatForm','Tahap pengajuan ini adalah '+PA_STEP[h.status]+'.');
     if(!paCan(s))return fail('paCatForm','Hanya '+PA_STEP[h.status]+' yang dapat melakukan tahap ini.');
@@ -4740,7 +4754,7 @@ function paAct(act,no){
     else ups=[{sheet:'Pengajuan',obj:h,field:'status',value:'Disetujui'},{sheet:'Pengajuan',obj:h,field:'tahu',value:nm},{sheet:'Pengajuan',obj:h,field:'tglTahu',value:TODAY}];
     var fin=(s==='periksa'&&patSkipMgr(h))||(s==='setuju'&&patSkipGm(h));
     if(fin&&!cat)cat='Selesai di tahap '+PA_STEP[h.status]+' (nominal di bawah batas jenjang persetujuan).';
-    if(cat)ups.push({sheet:'Pengajuan',obj:h,field:'cat',value:cat});
+    if(cat)ups=ups.concat(paNoteUps(h,s,cat));
   }
   commit('paCatForm',{updates:ups,ok:(act==='tolak'?'Ditolak':act==='periksa'?'Diperiksa Accounting'+(patSkipMgr(h)?', nominal di bawah batas sehingga siap dicairkan Finance':''):act==='setuju'?'Disetujui Manager Operasional'+(patSkipGm(h)?', nominal di bawah batas GM sehingga siap dicairkan Finance':''):'Diketahui General Manager, siap dicairkan Finance')+': '+no+'.',after:function(){var e=$('paCat');if(e)e.value=''}});
 }
@@ -4806,7 +4820,7 @@ function paRep(h){
   var rows=it.map(function(x){return{c:[String(x.item),x.desk,fmtN(x.qty),fmtN(x.harga),fmtN(x.total),x.tglButuh?fd(x.tglButuh):'-',x.manfaat||'-',x.noCair?'Cair':'-']}});
   rows.push({c:['','Total Biaya','','',fmtN(c.total),'','',''],b:1,rule:1,fill:1});
   rep.sections.push(SEC('Rincian pengajuan',['No','Deskripsi Barang / Jasa','Qty','Harga Satuan (Rp)','Total Biaya (Rp)','Tgl Dibutuhkan','Manfaat','Cair'],['l','l','r','r','r','l','l','l'],[.6,3.2,.8,1.6,1.8,1.7,2.4,.9],rows));
-  if(h.cat)rep.notes.push('Catatan: '+h.cat);
+  var pn=Object.keys(PA_NOTE).filter(function(k){return h[PA_NOTE[k][0]]});if(pn.length)pn.forEach(function(k){rep.notes.push(PA_NOTE[k][1]+': '+h[PA_NOTE[k][0]])});else if(h.cat)rep.notes.push('Catatan: '+h.cat);
   if(c.cair){
     var g={};it.filter(function(x){return x.noCair}).forEach(function(x){(g[x.noCair]=g[x.noCair]||[]).push(x)});
     Object.keys(g).sort().forEach(function(k){rep.notes.push('Pencairan '+k+' ('+fd(g[k][0].tglCair)+'): item '+g[k].map(function(x){return x.item}).join(', ')+', '+rp(sum(g[k],function(x){return x.total}))+'.')});
@@ -5224,28 +5238,4 @@ function viewSelisihOngkir(){
     {k:'cat',l:'Hasil',v:function(x){return CATS.indexOf(x.cat)},f:function(x){return chip(x.cat,x.cat==='Sesuai'?'ok':x.cat==='Tagihan tanpa paket'?'':'crit')},nw:1}];
   var mc=[{k:'resi',l:'No Resi',v:function(x){return x.resi},nw:1},{k:'tgl',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'kurir',l:'Kurir',v:function(x){return x.kurir}},{k:'pel',l:'Pelanggan',v:function(x){return x.pelanggan}},{k:'ong',l:'Ongkir tercatat',al:'r',n:1,v:function(x){return x.ongkir},f:function(x){return rp(x.ongkir||0)}},{k:'st',l:'Status',v:function(x){return x.status}}];
   return'<div class="grid">'+up+'<div class="s12"><div class="kpis">'+kp+'</div></div>'+
-    '<section class="card s12"><h2>Per kurir</h2>'+table('soK',kc,R.K,{nosort:true})+'<p class="hint" style="margin-top:8px">Selisih di atas catatan: tagihan kurir lebih besar dari ongkir di Monitoring Paket lebih dari '+rp(SO_TOL)+' (biasanya selisih berat atau biaya tambahan). Tidak tertagih: paket yang ongkirnya ditanggung pelanggan, tetapi ongkir di Pesanan lebih kecil dari tagihan kurir.</p></section>'+
-    '<section class="card s12"><div class="cardhead ctl"><h2>Rincian per resi</h2><span class="actions"><button type="button" class="btn sm" data-act="so-csv">Unduh CSV</button></span></div>'+seg+table('soR',rc,L,{empty:'Tidak ada resi pada filter ini.'})+'</section>'+
-    (R.miss.length?'<section class="card s12"><h2>Paket belum ada di tagihan</h2><p class="hint">Paket dari kurir dan rentang tanggal yang sama dengan berkas, tetapi resinya tidak ada di tagihan. Bisa belum ditagih, atau resi salah ketik.</p>'+table('soM',mc,R.miss,{nosort:true})+'</section>':'')+'</div>';
-}
-async function onSoCsv(){
-  var R=soCompute();if(!R||R.err)return;
-  var rows=[['No Resi','Kurir','Pelanggan','Faktur','Tagihan Kurir','Tercatat','Selisih','Ditanggung','Ditagih ke Pelanggan','Tidak Tertagih','Hasil']];
-  R.rows.forEach(function(x){rows.push([x.resi,x.kurir,x.pel,x.faktur,x.tag,x.tcat,x.selTag,x.tg,x.chg,x.bocor,x.cat])});
-  await saveFile('selisih-ongkir-'+iso(TODAY)+'.csv',rowsToCsv(rows));
-}
-/* ---------- Command Center: ringkasan eksekutif bergaya papan gelap (Ringkasan Executive > Command Center) ---------- */
-var CC_COL=['var(--a1)','var(--a2)','var(--a3)','var(--a4)','var(--a5)','var(--a6)'];
-function ccTarget(key){
-  var p=mtState().plans[key];
-  if(p&&p.basis){var B=mtActual(p.basis);return{t:Math.round(B.jual*(1+((p.pct&&p.pct.jual)||0)/100)),plan:true}}
-  var pv=mtActual(mtPrev(key)).jual;return{t:pv,plan:false};
-}
-function ccData(){
-  var D=S.data,Y=TODAY.getFullYear(),M0=TODAY.getMonth(),hasGL=D.jurnal.length>0,am=acctMap(D.akun),months=[],i;
-  function jual(a,b){return sum(D.penjualan.filter(function(x){return x.status!=='Retur'&&x.tgl&&x.tgl>=a&&x.tgl<b}),function(x){return x.total})}
-  function plOf(a,b){
-    if(!hasGL)return null;
-    var bal=glBal(D.jurnal,a,b),o={pend:0,hpp:0,beban:0,peny:0,mkt:0,gaji:0,lain:0};
-    Object.keys(bal).forEach(function(k){var ac=acct(am,k),v=nat(ac,bal[k]);
-      if(ac.tipe==='Pendapatan
+    '<section class="card s12"><h2>Per kurir</h2>'+table('soK',kc,R.K,{nosort:true})+'<p class="hint" style="margin-top:8px">Selisih di atas catatan: tagihan kurir lebih besar dari ongkir di Monitoring Paket lebih dari '+rp(SO_TOL)+' (biasanya selisih berat atau biaya t

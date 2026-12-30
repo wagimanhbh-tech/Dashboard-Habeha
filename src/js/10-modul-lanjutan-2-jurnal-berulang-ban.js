@@ -848,7 +848,21 @@ function paDetail(h){
     {k:'c',l:'Pencairan',v:function(x){return x.noCair},f:function(x){return x.noCair?chip('Cair '+fd(x.tglCair),'ok')+' <span class="dim">'+esc(x.noCair)+'</span>':'<span class="dim">Belum</span>'}}];
   return'<section class="card s12"><div class="cardhead ctl"><h2>'+esc(h.no)+' · '+esc(h.divisi)+'</h2><div class="actions"><button type="button" class="btn sm primary" data-pa="print|'+esc(h.no)+'">Cetak form PDF</button><button type="button" class="btn sm" data-pa="lihat|'+esc(h.no)+'">Tutup</button></div></div>'+
     '<div class="sumline"><span>'+paChip(h)+'</span><span><b>'+c.n+'</b> item</span><span>Total <b>'+rp(c.total)+'</b></span><span>Cair <b>'+rp(c.totalCair)+'</b></span><span>Sisa <b>'+rp(c.sisa)+'</b></span></div>'+paSteps(h)+
-    (h.cat?'<p class="msg err" style="margin:8px 0">'+esc(h.cat)+'</p>':'')+table('paDet'+h.no,cols,it,{nosort:true,empty:'Tidak ada item.'})+'</section>';
+    (nxColMissing('Pengajuan')?nxColBanner('Pengajuan','Catatan per tahap (Accounting, Manager, GM) memakai kolom baru di sheet Pengajuan.'):'')+table('paDet'+h.no,cols,it,{nosort:true,empty:'Tidak ada item.'})+paNotesBox(h)+'</section>';
+}
+var PA_NOTE={periksa:['catAcc','Catatan Accounting (pemeriksa)','periksa','tglPeriksa'],setuju:['catMgr','Catatan Manager Operasional','setuju','tglSetuju'],tahu:['catGm','Catatan General Manager','tahu','tglTahu']};
+function paNotesBox(h){
+  var items=Object.keys(PA_NOTE).map(function(k){var n=PA_NOTE[k],t=h[n[0]];return t?'<div class="clitem"><b>'+esc(n[1])+'</b><small>'+esc([h[n[2]],h[n[3]]?fd(h[n[3]]):''].filter(Boolean).join(' · '))+'</small><p>'+esc(t)+'</p></div>':''}).join('');
+  if(!items&&h.cat&&(h.status==='Ditolak'||!PA_NOTE.periksa[0]||true))items='<div class="clitem"><b>Catatan</b><p>'+esc(h.cat)+'</p></div>';
+  var s=paNextStep(h.status),act='';
+  if(s&&paCan(s)){var lbl=s==='periksa'?'Periksa':s==='setuju'?'Setujui':'Ketahui';
+    act='<div class="form-grid" id="paCatDForm" style="margin-top:10px"><label for="paCatD" class="wide">'+esc(PA_NOTE[s][1])+' <small class="dim">(wajib bila menolak)</small><textarea id="paCatD" rows="3" maxlength="900" placeholder="Tulis hasil pemeriksaan atau alasan, tampil di bawah rincian ini"></textarea></label><div class="actions wide"><button type="button" class="btn primary" data-pa="'+s+'|'+esc(h.no)+'">'+lbl+' pengajuan</button><button type="button" class="btn danger" data-pa="tolak|'+esc(h.no)+'">Tolak</button></div><p class="msg wide" data-for="paCatForm"></p></div>'}
+  return'<div class="clbox" style="margin-top:12px"><div class="signh">Catatan pemeriksaan</div>'+(items||'<p class="dim">Belum ada catatan.</p>')+act+'</div>';
+}
+function paNoteUps(h,step,text){
+  var u=[{sheet:'Pengajuan',obj:h,field:'cat',value:text}],n=PA_NOTE[step],ix=S.idx&&S.idx.Pengajuan;
+  if(S.demo||(ix&&ix[n[0]]!==undefined))u.push({sheet:'Pengajuan',obj:h,field:n[0],value:text});
+  return u;
 }
 function paActBtns(h){
   var st=h.status,s=paNextStep(st),b='';
@@ -881,12 +895,12 @@ function paAct(act,no){
   if(act==='lihat'){S.paSel=S.paSel===no?'':no;renderView();return}
   if(act==='print'){paPrint(no);return}
   if(!paReady('paCatForm'))return;
-  var cat=($('paCat')||{value:''}).value.trim(),s=paNextStep(h.status),ups=[];
+  var cat=(($('paCatD')||$('paCat')||{value:''}).value||'').trim(),s=paNextStep(h.status),ups=[];
   if(!s)return fail('paCatForm','Pengajuan '+no+' sudah tidak dalam tahap persetujuan.');
   if(act==='tolak'){
     if(!paCan(s))return fail('paCatForm','Pengajuan ini menunggu '+PA_STEP[h.status]+'.');
     if(!cat)return fail('paCatForm','Isi catatan alasan penolakan.');
-    ups=[{sheet:'Pengajuan',obj:h,field:'status',value:'Ditolak'},{sheet:'Pengajuan',obj:h,field:'cat',value:'Ditolak oleh '+paNama(s)+' ('+PA_STEP[h.status]+'): '+cat}];
+    ups=[{sheet:'Pengajuan',obj:h,field:'status',value:'Ditolak'}].concat(paNoteUps(h,s,'Ditolak oleh '+paNama(s)+' ('+PA_STEP[h.status]+'): '+cat));
   }else{
     if(act!==s)return fail('paCatForm','Tahap pengajuan ini adalah '+PA_STEP[h.status]+'.');
     if(!paCan(s))return fail('paCatForm','Hanya '+PA_STEP[h.status]+' yang dapat melakukan tahap ini.');
@@ -896,7 +910,7 @@ function paAct(act,no){
     else ups=[{sheet:'Pengajuan',obj:h,field:'status',value:'Disetujui'},{sheet:'Pengajuan',obj:h,field:'tahu',value:nm},{sheet:'Pengajuan',obj:h,field:'tglTahu',value:TODAY}];
     var fin=(s==='periksa'&&patSkipMgr(h))||(s==='setuju'&&patSkipGm(h));
     if(fin&&!cat)cat='Selesai di tahap '+PA_STEP[h.status]+' (nominal di bawah batas jenjang persetujuan).';
-    if(cat)ups.push({sheet:'Pengajuan',obj:h,field:'cat',value:cat});
+    if(cat)ups=ups.concat(paNoteUps(h,s,cat));
   }
   commit('paCatForm',{updates:ups,ok:(act==='tolak'?'Ditolak':act==='periksa'?'Diperiksa Accounting'+(patSkipMgr(h)?', nominal di bawah batas sehingga siap dicairkan Finance':''):act==='setuju'?'Disetujui Manager Operasional'+(patSkipGm(h)?', nominal di bawah batas GM sehingga siap dicairkan Finance':''):'Diketahui General Manager, siap dicairkan Finance')+': '+no+'.',after:function(){var e=$('paCat');if(e)e.value=''}});
 }
@@ -962,7 +976,7 @@ function paRep(h){
   var rows=it.map(function(x){return{c:[String(x.item),x.desk,fmtN(x.qty),fmtN(x.harga),fmtN(x.total),x.tglButuh?fd(x.tglButuh):'-',x.manfaat||'-',x.noCair?'Cair':'-']}});
   rows.push({c:['','Total Biaya','','',fmtN(c.total),'','',''],b:1,rule:1,fill:1});
   rep.sections.push(SEC('Rincian pengajuan',['No','Deskripsi Barang / Jasa','Qty','Harga Satuan (Rp)','Total Biaya (Rp)','Tgl Dibutuhkan','Manfaat','Cair'],['l','l','r','r','r','l','l','l'],[.6,3.2,.8,1.6,1.8,1.7,2.4,.9],rows));
-  if(h.cat)rep.notes.push('Catatan: '+h.cat);
+  var pn=Object.keys(PA_NOTE).filter(function(k){return h[PA_NOTE[k][0]]});if(pn.length)pn.forEach(function(k){rep.notes.push(PA_NOTE[k][1]+': '+h[PA_NOTE[k][0]])});else if(h.cat)rep.notes.push('Catatan: '+h.cat);
   if(c.cair){
     var g={};it.filter(function(x){return x.noCair}).forEach(function(x){(g[x.noCair]=g[x.noCair]||[]).push(x)});
     Object.keys(g).sort().forEach(function(k){rep.notes.push('Pencairan '+k+' ('+fd(g[k][0].tglCair)+'): item '+g[k].map(function(x){return x.item}).join(', ')+', '+rp(sum(g[k],function(x){return x.total}))+'.')});

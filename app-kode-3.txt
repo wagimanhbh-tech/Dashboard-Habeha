@@ -1,4 +1,28 @@
-')o.pend+=v;else if(ac.tipe==='HPP')o.hpp+=v;
+ambahan). Tidak tertagih: paket yang ongkirnya ditanggung pelanggan, tetapi ongkir di Pesanan lebih kecil dari tagihan kurir.</p></section>'+
+    '<section class="card s12"><div class="cardhead ctl"><h2>Rincian per resi</h2><span class="actions"><button type="button" class="btn sm" data-act="so-csv">Unduh CSV</button></span></div>'+seg+table('soR',rc,L,{empty:'Tidak ada resi pada filter ini.'})+'</section>'+
+    (R.miss.length?'<section class="card s12"><h2>Paket belum ada di tagihan</h2><p class="hint">Paket dari kurir dan rentang tanggal yang sama dengan berkas, tetapi resinya tidak ada di tagihan. Bisa belum ditagih, atau resi salah ketik.</p>'+table('soM',mc,R.miss,{nosort:true})+'</section>':'')+'</div>';
+}
+async function onSoCsv(){
+  var R=soCompute();if(!R||R.err)return;
+  var rows=[['No Resi','Kurir','Pelanggan','Faktur','Tagihan Kurir','Tercatat','Selisih','Ditanggung','Ditagih ke Pelanggan','Tidak Tertagih','Hasil']];
+  R.rows.forEach(function(x){rows.push([x.resi,x.kurir,x.pel,x.faktur,x.tag,x.tcat,x.selTag,x.tg,x.chg,x.bocor,x.cat])});
+  await saveFile('selisih-ongkir-'+iso(TODAY)+'.csv',rowsToCsv(rows));
+}
+/* ---------- Command Center: ringkasan eksekutif bergaya papan gelap (Ringkasan Executive > Command Center) ---------- */
+var CC_COL=['var(--a1)','var(--a2)','var(--a3)','var(--a4)','var(--a5)','var(--a6)'];
+function ccTarget(key){
+  var p=mtState().plans[key];
+  if(p&&p.basis){var B=mtActual(p.basis);return{t:Math.round(B.jual*(1+((p.pct&&p.pct.jual)||0)/100)),plan:true}}
+  var pv=mtActual(mtPrev(key)).jual;return{t:pv,plan:false};
+}
+function ccData(){
+  var D=S.data,Y=TODAY.getFullYear(),M0=TODAY.getMonth(),hasGL=D.jurnal.length>0,am=acctMap(D.akun),months=[],i;
+  function jual(a,b){return sum(D.penjualan.filter(function(x){return x.status!=='Retur'&&x.tgl&&x.tgl>=a&&x.tgl<b}),function(x){return x.total})}
+  function plOf(a,b){
+    if(!hasGL)return null;
+    var bal=glBal(D.jurnal,a,b),o={pend:0,hpp:0,beban:0,peny:0,mkt:0,gaji:0,lain:0};
+    Object.keys(bal).forEach(function(k){var ac=acct(am,k),v=nat(ac,bal[k]);
+      if(ac.tipe==='Pendapatan')o.pend+=v;else if(ac.tipe==='HPP')o.hpp+=v;
       else if(ac.tipe==='Beban'){o.beban+=v;if(k==='6500')o.peny+=v;else if(/^68/.test(k))o.mkt+=v;else if(k==='6100')o.gaji+=v;else o.lain+=v}});
     o.laba=o.pend-o.hpp-o.beban;return o;
   }
@@ -5226,17 +5250,4 @@ function rKirimUlangRep(D,o){
   function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return b[1].length-a[1].length}).map(function(g){var k=g[1].filter(function(x){return x.status==='Dikirim ulang'});return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(k,hpp)),fmtN(sumArr(k,ong))]}});
     if(rows.length)rep.sections.push(SEC(title,[first,'Pengajuan','Jumlah barang','HPP','Ongkir'],['l','r','r','r','r'],[3.4,1.3,1.5,1.9,1.9],rows))}
   grp('Menurut alasan',function(x){return x.alasan},'Alasan');
-  grp('Menurut sales yang mengajukan',function(x){return x.sales},'Sales');
-  grp('Menurut penanggung ongkir',function(x){return x.biaya},'Ditanggung');
-  rep.sections.push(SEC('Daftar pengajuan',['No','Tanggal','Customer','Produk','Jml','Status','HPP','Ongkir','Jurnal'],['l','l','l','l','r','l','r','r','l'],[1.5,1.3,2,2.4,.7,1.4,1.3,1.2,1.3],L.map(function(x){var k=x.status==='Dikirim ulang';return{c:[x.no,fd(x.tgl),x.customer||'',rxStokD(D,x.kode).nama,fmtN(x.qty),x.status,k?fmtN(hpp(x)):'-',k?fmtN(ong(x)):'-',x.jr||'-']}}).concat(L.length?[{c:['TOTAL','','','',fmtN(sumArr(L,function(x){return x.qty})),'',fmtN(tH),fmtN(tO),''],b:1,rule:1,fill:1}]:[{c:['Belum ada pengajuan pada periode ini.','','','','','','','','']}])));
-  rep.notes.push('HPP dan ongkir dibaca dari jurnal otomatis saat pengajuan dicatat Dikirim ulang (akun 6710 Beban Kerugian Kirim Ulang Produk dan 6410 Beban Ongkir Kirim Ulang). Pengajuan yang belum dikirim belum menimbulkan biaya.');
-  return rep;
-}
-function rPenggantianRep(D,o){
-  var rep=R('penggantianrep','Rekap Penggantian Barang dari Pabrik',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
-  var L=(D.penggantian||[]).filter(function(x){return rxIn(x.tgl,o)}).sort(function(a,b){return a.tgl-b.tgl});
-  function nilai(x){return Math.round(x.qty*(rxStokD(D,x.kode).hpp||0))}
-  var ter=L.filter(function(x){return x.status==='Pengganti diterima'});
-  rep.kpis=[['Klaim',String(L.length)],['Pengganti diterima',String(ter.length)],['Nilai barang bermasalah',fmtN(sumArr(L,nilai))],['Masih berjalan',String(L.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui pabrik'}).length)]];
-  rep.sections.push(SEC('Menurut status',['Status','Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],['Diajukan','Disetujui pabrik','Pengganti diterima','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty})),fmtN(sumArr(a,nilai))]}})));
-  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return sumArr(b[1],nilai
+  

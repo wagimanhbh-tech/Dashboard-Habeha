@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#pjdaftar'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+await pg.waitForTimeout(500);
+await pg.evaluate(()=>{const S=window.__T.S;S.period='semua';S.data.pengajuan=[{no:'PA-2026-0001',tgl:new Date(),divisi:'Creative',pemohon:'Eri',status:'Menunggu Accounting',periksa:'',tglPeriksa:null,setuju:'',tglSetuju:null,tahu:'',tglTahu:null,pencair:'',tglCair:null,cat:''}];S.data.pengajuanItem=[{no:'PA-2026-0001',item:1,desk:'MONITOR',qty:1,harga:1000000,total:1000000,tglButuh:new Date(),manfaat:'Desain',tglCair:null,noCair:'',pencair:''}];S.paSel='PA-2026-0001';window.__T.renderView()});await pg.waitForTimeout(600);
+chk('kolom catatan muncul di bawah rincian',(await pg.locator('#paCatD').count())===1);
+await pg.click('[data-pa^="tolak|"]');await pg.waitForTimeout(500);
+chk('tolak tanpa catatan ditolak',(await pg.evaluate(()=>window.__T.S.data.pengajuan[0].status))==='Menunggu Accounting');
+await pg.fill('#paCatD','Harga sesuai, spesifikasi dicek dengan vendor.');
+await pg.click('[data-pa^="periksa|"]');await pg.waitForTimeout(900);
+const h=await pg.evaluate(()=>{const x=window.__T.S.data.pengajuan[0];return[x.status,x.catAcc,x.cat,x.periksa]});console.log(JSON.stringify(h));
+chk('status maju dan catatan Accounting tersimpan',h[0]!=='Menunggu Accounting'&&h[1]==='Harga sesuai, spesifikasi dicek dengan vendor.');
+chk('catatan tampil di bawah rincian',/spesifikasi dicek/.test(await pg.locator('.clbox').first().innerText()));
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

@@ -1,4 +1,17 @@
-)-sumArr(a[1],nilai)}).map(function(g){return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(g[1],nilai))]}});if(rows.length)rep.sections.push(SEC(title,[first,'Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],rows))}
+grp('Menurut sales yang mengajukan',function(x){return x.sales},'Sales');
+  grp('Menurut penanggung ongkir',function(x){return x.biaya},'Ditanggung');
+  rep.sections.push(SEC('Daftar pengajuan',['No','Tanggal','Customer','Produk','Jml','Status','HPP','Ongkir','Jurnal'],['l','l','l','l','r','l','r','r','l'],[1.5,1.3,2,2.4,.7,1.4,1.3,1.2,1.3],L.map(function(x){var k=x.status==='Dikirim ulang';return{c:[x.no,fd(x.tgl),x.customer||'',rxStokD(D,x.kode).nama,fmtN(x.qty),x.status,k?fmtN(hpp(x)):'-',k?fmtN(ong(x)):'-',x.jr||'-']}}).concat(L.length?[{c:['TOTAL','','','',fmtN(sumArr(L,function(x){return x.qty})),'',fmtN(tH),fmtN(tO),''],b:1,rule:1,fill:1}]:[{c:['Belum ada pengajuan pada periode ini.','','','','','','','','']}])));
+  rep.notes.push('HPP dan ongkir dibaca dari jurnal otomatis saat pengajuan dicatat Dikirim ulang (akun 6710 Beban Kerugian Kirim Ulang Produk dan 6410 Beban Ongkir Kirim Ulang). Pengajuan yang belum dikirim belum menimbulkan biaya.');
+  return rep;
+}
+function rPenggantianRep(D,o){
+  var rep=R('penggantianrep','Rekap Penggantian Barang dari Pabrik',perLabel(o)+' (dalam Rupiah)');rep.divisi='Warehouse';
+  var L=(D.penggantian||[]).filter(function(x){return rxIn(x.tgl,o)}).sort(function(a,b){return a.tgl-b.tgl});
+  function nilai(x){return Math.round(x.qty*(rxStokD(D,x.kode).hpp||0))}
+  var ter=L.filter(function(x){return x.status==='Pengganti diterima'});
+  rep.kpis=[['Klaim',String(L.length)],['Pengganti diterima',String(ter.length)],['Nilai barang bermasalah',fmtN(sumArr(L,nilai))],['Masih berjalan',String(L.filter(function(x){return x.status==='Diajukan'||x.status==='Disetujui pabrik'}).length)]];
+  rep.sections.push(SEC('Menurut status',['Status','Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],['Diajukan','Disetujui pabrik','Pengganti diterima','Ditolak'].map(function(s){var a=L.filter(function(x){return x.status===s});return{c:[s,String(a.length),fmtN(sumArr(a,function(x){return x.qty})),fmtN(sumArr(a,nilai))]}})));
+  function grp(title,keyFn,first){var rows=rxByKey(L,keyFn).sort(function(a,b){return sumArr(b[1],nilai)-sumArr(a[1],nilai)}).map(function(g){return{c:[g[0],String(g[1].length),fmtN(sumArr(g[1],function(x){return x.qty})),fmtN(sumArr(g[1],nilai))]}});if(rows.length)rep.sections.push(SEC(title,[first,'Klaim','Jumlah barang','Nilai (HPP)'],['l','r','r','r'],[4,1.5,2,2.5],rows))}
   grp('Menurut pemasok atau pabrik',function(x){return x.pemasok},'Pemasok');
   grp('Menurut jenis masalah',function(x){return x.masalah},'Masalah');
   rep.sections.push(SEC('Daftar klaim',['No','Tanggal','Pemasok','Barang','Batch','Jml','Masalah','Status'],['l','l','l','l','l','r','l','l'],[1.5,1.3,2,2.4,1.2,.7,1.6,1.6],L.map(function(x){return{c:[x.no,fd(x.tgl),x.pemasok||'',rxStokD(D,x.kode).nama,x.batch||'-',fmtN(x.qty),x.masalah||'',x.status]}}).concat(L.length?[]:[{c:['Belum ada klaim pada periode ini.','','','','','','','']}])));
