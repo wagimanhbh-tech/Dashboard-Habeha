@@ -1,4 +1,4 @@
-kode][gd]<-0.5)neg.push(s.kode+' di '+gd)})});
+gd){if(by[s.kode][gd]<-0.5)neg.push(s.kode+' di '+gd)})});
   add('stokGdNeg','Persediaan','Stok negatif per gudang',neg,'Tinggi','stokgudang','Biasanya karena transfer atau mutasi yang belum lengkap.');
   // 5. Data kosong
   add('hppKosong','Persediaan','Barang tanpa harga pokok (HPP nol)',D.stok.filter(function(s){return!(s.hpp>0)}).map(function(s){return s.kode+' '+s.nama}),'Sedang','stok','Penjualan barang ini akan tercatat tanpa beban pokok.');
@@ -5213,4 +5213,4 @@ function salesGroupCols(){
   return[
     {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
     {k:'faktur',l:'No Faktur',v:function(g){return g.first.faktur},f:function(g){return g.key?dgLink('Penjualan',g.key):esc(g.first.faktur||'')},nw:1},
-    {k:'pelanggan',l:'Pelanggan',v:function(g){return g.first.pelanggan},f:function(g){var x=g.first;return esc(x.pelanggan)+(x.catatan?'<br><small class="dim" title="'+esc(x.catatan)+'">Catatan: '+esc(x.catatan.length>60?x.catatan.slice(0,60)+'…':x.catatan)+'</sma
+    {k:'pelanggan',l:'Pelanggan',v:function(g){return g.first.pelanggan},f:function(g){var x=g.first;return esc(x.pelanggan)+(x.catatan?'<br><small class="dim" title="'+esc(x.catatan)+'">Catatan: '+esc(x.catatan.length>60?x.catatan.slice(0,60)+'…':x.cat

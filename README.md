@@ -539,3 +539,6 @@ Menu Impor Data kini menampilkan kartu "Rincian" per file: nomor baris, ID/resi,
 ## Membaca isi paket dan tanggal tanpa tahun
 - Isi paket dibaca per bagian (dipisah `+`, koma, atau "dan"), dengan jumlah di depan ("2 NEXTUGO 60") atau di belakang ("Produk x3"). "VOUCHER", "bonus", dan "gratis" dikenali sebagai bonus, bukan barang. Alias: "Vitamin 30/60" dan "NTG" = Jossvit Nextugo isi 30/60 Kapsul; "Vitamin 100/200" = Jossvit Waraso isi 100/200 Kapsul. Dipakai untuk potong stok, teks produk, brand, dan Import Masal Penjualan (satu baris berisi beberapa barang dipecah otomatis).
 - Tanggal tanpa tahun ("01-Jun", "Jun 1") memakai tahun berjalan, tidak lagi menjadi 2001.
+
+## Perbaikan massal tanggal 2001
+Master Data > Impor Data memuat kartu "Perbaikan tanggal tahun 2001": memindai semua sheet, menampilkan jumlah tanggal bertahun sebelum 2015 per sheet, dan tombol "Perbaiki semua tanggal" mengganti tahunnya ke tahun berjalan (tanggal dan bulan tetap). Periode yang sudah ditutup buku tidak bisa diubah.

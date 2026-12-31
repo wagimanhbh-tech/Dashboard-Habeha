@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#laporan'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+await pg.evaluate(()=>{const S=window.__T.S;S.data.penjualan.push({tgl:new Date(2001,5,1),faktur:'INV-UJI-1',pelanggan:'Uji',produk:'x',qty:1,harga:1,total:1,status:'Lunas'});S.data.pengiriman.push({sumber:'KiriminAja',id:'U1',resi:'U1',tglKirim:new Date(2001,3,1),tglStatus:new Date(2001,5,1),status:'x'});location.hash='#pkimpor';window.__T.renderView()});
+await pg.waitForTimeout(600);
+chk('kartu perbaikan tampil',/Perbaiki semua tanggal/.test(await pg.evaluate(()=>document.getElementById('view').innerText)));
+const n0=await pg.evaluate(()=>window.__T.tgFixScan().tot);chk('3 sel terdeteksi',n0>=3);
+await pg.click('[data-act="tg-fix"]');await pg.waitForTimeout(900);
+const r=await pg.evaluate(()=>{const S=window.__T.S;return[S.data.penjualan.find(x=>x.faktur==='INV-UJI-1').tgl.getFullYear(),S.data.pengiriman.find(x=>x.id==='U1').tglKirim.getMonth(),window.__T.tgFixScan().tot]});
+console.log(JSON.stringify(r));
+chk('tahun diganti 2026, bulan tetap, sisa 0',r[0]===2026&&r[1]===3&&r[2]===0);
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();
