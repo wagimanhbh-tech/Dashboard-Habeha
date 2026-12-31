@@ -628,12 +628,19 @@ function viewPkImpor(){
     {k:'f',l:'File',v:function(x){return x.name}},{k:'j',l:'Jenis',v:function(x){return x.kind==='Pencairan'?(x.src==='K'?'Uang COD (laporan kurir)':x.src==='J'?'Pencairan COD JNE':'Paket cair'):x.kind==='SaldoKurir'?'Saldo kurir':x.kind==='Pengiriman'?(x.src==='E'?'Export KiriminAja':x.src==='J'?'Pengiriman JNE (CSS)':'Data pengiriman'):'-'},nw:1},
     {k:'t',l:'Dibaca',al:'r',n:1,v:function(x){return x.total||0},f:function(x){return x.err?'':String(x.total)}},{k:'b',l:'Baru',al:'r',n:1,v:function(x){return x.fresh?x.fresh.length:0},f:function(x){return x.err?'':'<b>'+x.fresh.length+'</b>'}},
     {k:'u',l:'Diperbarui',al:'r',n:1,v:function(x){return x.upd?x.upd.length:0},f:function(x){return x.err?'':String(x.upd?x.upd.length:0)}},
-    {k:'d',l:'Sudah ada',al:'r',n:1,v:function(x){return x.dupe||0},f:function(x){return x.err?'':String(x.dupe)}},{k:'s',l:'Catatan',v:function(x){return x.err||''},f:function(x){return x.err?'<span class="chip crit">'+esc(x.err)+'</span>':(x.skipped?esc(x.skipped+' baris dilewati (tanggal tidak terbaca)'):'<span class="chip ok">Siap disimpan</span>')}}
+    {k:'d',l:'Sudah ada',al:'r',n:1,v:function(x){return x.dupe||0},f:function(x){return x.err?'':String(x.dupe)}},{k:'s',l:'Catatan',v:function(x){return x.err||''},f:function(x){return x.err?'<span class="chip crit">'+esc(x.err)+'</span>':(x.skipped?'<span class="chip crit">'+esc(x.skipped+' baris dilewati')+'</span> <span class="dim">lihat rincian di bawah</span>':'<span class="chip ok">Siap disimpan</span>')}}
   ],imp,{nosort:true})+'</section>':'';
+
+  var detail=imp.filter(function(x){return!x.err&&((x.skips&&x.skips.length)||(x.sameList&&x.sameList.length))}).map(function(x){
+    function rowsT(arr,h){var L=arr.slice(0,300);return'<div class="tbl"><table><thead><tr>'+h.map(function(c){return'<th class="ns">'+c+'</th>'}).join('')+'</tr></thead><tbody>'+L.map(function(z){return'<tr>'+(z.baris!==undefined?'<td class="n">'+z.baris+'</td>':'')+'<td>'+esc(z.id||'-')+'</td><td>'+esc(z.alasan)+'</td><td class="dim">'+esc(z.isi||'')+'</td></tr>'}).join('')+'</tbody></table></div>'+(arr.length>300?'<p class="hint">Menampilkan 300 pertama dari '+arr.length+'.</p>':'')}
+    var h='<section class="card s12"><h2>Rincian: '+esc(x.name)+'</h2>';
+    if(x.skips&&x.skips.length)h+='<h3 style="margin:10px 0 4px">Baris tidak terbaca ('+x.skips.length+')</h3><p class="hint">Baris ini tidak dimasukkan. Perbaiki di file (nomor baris sesuai nomor baris di Excel) lalu unggah ulang.</p>'+rowsT(x.skips,['Baris','ID / Resi','Alasan','Isi baris']);
+    if(x.sameList&&x.sameList.length)h+='<h3 style="margin:14px 0 4px">Tidak diperbarui ('+x.sameList.length+')</h3><p class="hint">Baris ini sudah ada dan tidak ada perubahan, jadi tidak ditulis ulang.</p>'+rowsT(x.sameList,['ID / Resi','Alasan','Keterangan']);
+    return h+'</section>'}).join('');
   var cnt=[['Rekap pengiriman',S.data.pengiriman,'tglKirim'],['Paket cair',S.data.pencairan,'tglCair'],['Mutasi saldo',S.data.saldok,'tgl']].map(function(e){return'<span>'+e[0]+' <b>'+e[1].length+'</b> baris'+(last(e[1],e[2])?' · terakhir '+esc(fd(last(e[1],e[2]))):'')+'</span>'}).join('');
   var st='<section class="card s12"><h2>Data yang sudah tersimpan</h2><div class="sumline" style="margin-top:10px">'+cnt+'</div>'+
     (miss?'<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="mk-cair"'+(S.busy?' disabled':'')+'>Buat sheet yang belum ada</button><span class="hint">Sheet Pengiriman, Pencairan, SaldoKurir, Paket, dan Lacak dibuat berisi judul kolom saja, tanpa menyentuh sheet lain.</span></div>':'')+'</section>';
-  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+st+'</div>';
+  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+detail+st+'</div>';
 }
 async function onImpFiles(files){
   var items=[];
@@ -645,11 +652,11 @@ async function onImpFiles(files){
     if(!kind){items.push({name:f.name,err:'Format tidak dikenali. Butuh kolom RESI dan TGL CAIR, RESI dan NILAI BARANG, AWB dan Pencairan COD, Tanggal, Keterangan, Kategori, Nominal, format JNE (RESI dan HARGA COD, CNOTE NO dan NET AWB AMT), atau laporan Uang COD kurir (No Resi, Nominal COD, Dana COD Bersih).'});continue}
     if(kind==='PengirimanG'||kind==='PengirimanE'||kind==='PengirimanJ'){
       var pg=kind==='PengirimanE'?parsePengirimanE(rows):kind==='PengirimanJ'?parsePengirimanJ(rows):parsePengirimanG(rows),up=pgUpsert(S.data.pengiriman,pg.objs);
-      items.push({name:f.name,kind:'Pengiriman',src:kind==='PengirimanE'?'E':kind==='PengirimanJ'?'J':'G',total:pg.objs.length,all:pg.objs,fresh:up.fresh,upd:up.upd,dupe:up.same,skipped:pg.skipped});continue;
+      items.push({name:f.name,kind:'Pengiriman',src:kind==='PengirimanE'?'E':kind==='PengirimanJ'?'J':'G',total:pg.objs.length,all:pg.objs,fresh:up.fresh,upd:up.upd,dupe:up.same,sameList:up.sameList,skips:pg.skips||[],skipped:pg.skipped});continue;
     }
     var pk=kind==='PencairanK',pj=kind==='PencairanJ'||pk;if(pj)kind='Pencairan';
     var pr=pk?parsePencairanK(rows):pj?parsePencairanJ(rows):kind==='Pencairan'?parsePencairan(rows):parseSaldo(rows),dd=pcDedupe(kind,S.data[kind==='Pencairan'?'pencairan':'saldok'],pr.objs);
-    items.push({name:f.name,src:pk?'K':pj?'J':'',kind:kind,total:pr.objs.length,fresh:dd.fresh,upd:[],dupe:dd.dupe,skipped:pr.skipped});
+    items.push({name:f.name,src:pk?'K':pj?'J':'',kind:kind,total:pr.objs.length,fresh:dd.fresh,upd:[],dupe:dd.dupe,sameList:dd.dupeList||[],skips:[],skipped:pr.skipped});
   }
   S.imp={items:items};S.msg.impForm=null;renderView();
 }

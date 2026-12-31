@@ -1,4 +1,16 @@
-ormat(rows.length),'<span>'+periodName()+'</span>')+kpi('Barang masuk',nf.format(masuk),'<span>Total qty</span>')+kpi('Barang keluar',nf.format(keluar),'<span>Total qty</span>')+kpi('Beban pemakaian',rpShort(pakai),'<span>Nilai barang keluar</span>')+'</div></div>'+
+k':'warn')},nw:1},
+    {k:'brg',l:'Barang',v:function(x){var i=gaItem(x.kode);return i?gaNm(i):x.kode},f:function(x){var i=gaItem(x.kode);return esc(x.kode+' '+(i?gaNm(i):''))}},
+    {k:'qty',l:'Qty',al:'r',n:1,v:function(x){return x.qty},f:function(x){return(x.qty>0?'+':'')+nf.format(x.qty)}},
+    {k:'nil',l:'Nilai',al:'r',n:1,v:function(x){return x.nilai||0},f:function(x){return x.nilai?rp(x.nilai):'<span class="dim">-</span>'}},
+    {k:'pen',l:'Penerima',v:function(x){return x.penerima||''},f:function(x){return x.penerima?esc(x.penerima)+(x.divisi?'<br><small class="dim">'+esc(x.divisi)+'</small>':''):'<span class="dim">-</span>'}},
+    {k:'ket',l:'Keterangan',v:function(x){return x.ket},dim:1}];
+}
+function viewGaRiwayat(){
+  var r=range(),rows=S.data.gamutasi.filter(function(x){return inR(x.tgl,r)&&qmatch(x.no,x.kode,x.penerima,x.divisi,x.ket,(gaItem(x.kode)||{}).nama)}).sort(function(a,b){return b.tgl-a.tgl||(b.no<a.no?-1:1)});
+  var masuk=sum(rows.filter(function(x){return x.qty>0}),function(x){return x.qty}),keluar=-sum(rows.filter(function(x){return x.qty<0}),function(x){return x.qty}),pakai=sum(rows.filter(function(x){return x.qty<0}),function(x){return x.nilai||0});
+  var dv={};rows.filter(function(x){return x.qty<0}).forEach(function(x){var k=x.divisi||'(tanpa divisi)';dv[k]=(dv[k]||0)+(pakai>0?(x.nilai||0):-x.qty)});
+  var bars=Object.keys(dv).sort(function(a,b){return dv[b]-dv[a]}).slice(0,10).map(function(k,i){return{l:k,v:dv[k],t:pakai>0?rpShort(dv[k]):nf.format(dv[k]),c:'var(--c'+(i%3+1)+')'}});
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kpi('Transaksi',nf.format(rows.length),'<span>'+periodName()+'</span>')+kpi('Barang masuk',nf.format(masuk),'<span>Total qty</span>')+kpi('Barang keluar',nf.format(keluar),'<span>Total qty</span>')+kpi('Beban pemakaian',rpShort(pakai),'<span>Nilai barang keluar</span>')+'</div></div>'+
     '<section class="card s6"><h2>Pemakaian per divisi'+(pakai>0?' (nilai)':' (qty)')+'</h2>'+hbars(bars,{empty:'Belum ada pengeluaran pada periode ini.'})+'</section>'+
     '<section class="card s6"><h2>Perlu dibeli</h2>'+(function(){var l=S.data.gastok.filter(function(x){return x.stok<=x.min});return l.length?'<ul class="plain">'+l.map(function(x){return'<li><b>'+esc(gaNm(x))+'</b> <span class="dim">stok '+nf.format(x.stok)+', minimum '+nf.format(x.min)+'</span></li>'}).join('')+'</ul>':'<p class="empty">Semua stok GA aman.</p>'})()+'</section>'+
     '<section class="card s12"><h2>Riwayat mutasi GA</h2><div style="margin-top:12px">'+table('gariwayat',gaMutCols(),rows,{empty:'Belum ada mutasi pada periode ini.'})+'</div></section></div>';
@@ -4490,12 +4502,19 @@ function viewPkImpor(){
     {k:'f',l:'File',v:function(x){return x.name}},{k:'j',l:'Jenis',v:function(x){return x.kind==='Pencairan'?(x.src==='K'?'Uang COD (laporan kurir)':x.src==='J'?'Pencairan COD JNE':'Paket cair'):x.kind==='SaldoKurir'?'Saldo kurir':x.kind==='Pengiriman'?(x.src==='E'?'Export KiriminAja':x.src==='J'?'Pengiriman JNE (CSS)':'Data pengiriman'):'-'},nw:1},
     {k:'t',l:'Dibaca',al:'r',n:1,v:function(x){return x.total||0},f:function(x){return x.err?'':String(x.total)}},{k:'b',l:'Baru',al:'r',n:1,v:function(x){return x.fresh?x.fresh.length:0},f:function(x){return x.err?'':'<b>'+x.fresh.length+'</b>'}},
     {k:'u',l:'Diperbarui',al:'r',n:1,v:function(x){return x.upd?x.upd.length:0},f:function(x){return x.err?'':String(x.upd?x.upd.length:0)}},
-    {k:'d',l:'Sudah ada',al:'r',n:1,v:function(x){return x.dupe||0},f:function(x){return x.err?'':String(x.dupe)}},{k:'s',l:'Catatan',v:function(x){return x.err||''},f:function(x){return x.err?'<span class="chip crit">'+esc(x.err)+'</span>':(x.skipped?esc(x.skipped+' baris dilewati (tanggal tidak terbaca)'):'<span class="chip ok">Siap disimpan</span>')}}
+    {k:'d',l:'Sudah ada',al:'r',n:1,v:function(x){return x.dupe||0},f:function(x){return x.err?'':String(x.dupe)}},{k:'s',l:'Catatan',v:function(x){return x.err||''},f:function(x){return x.err?'<span class="chip crit">'+esc(x.err)+'</span>':(x.skipped?'<span class="chip crit">'+esc(x.skipped+' baris dilewati')+'</span> <span class="dim">lihat rincian di bawah</span>':'<span class="chip ok">Siap disimpan</span>')}}
   ],imp,{nosort:true})+'</section>':'';
+
+  var detail=imp.filter(function(x){return!x.err&&((x.skips&&x.skips.length)||(x.sameList&&x.sameList.length))}).map(function(x){
+    function rowsT(arr,h){var L=arr.slice(0,300);return'<div class="tbl"><table><thead><tr>'+h.map(function(c){return'<th class="ns">'+c+'</th>'}).join('')+'</tr></thead><tbody>'+L.map(function(z){return'<tr>'+(z.baris!==undefined?'<td class="n">'+z.baris+'</td>':'')+'<td>'+esc(z.id||'-')+'</td><td>'+esc(z.alasan)+'</td><td class="dim">'+esc(z.isi||'')+'</td></tr>'}).join('')+'</tbody></table></div>'+(arr.length>300?'<p class="hint">Menampilkan 300 pertama dari '+arr.length+'.</p>':'')}
+    var h='<section class="card s12"><h2>Rincian: '+esc(x.name)+'</h2>';
+    if(x.skips&&x.skips.length)h+='<h3 style="margin:10px 0 4px">Baris tidak terbaca ('+x.skips.length+')</h3><p class="hint">Baris ini tidak dimasukkan. Perbaiki di file (nomor baris sesuai nomor baris di Excel) lalu unggah ulang.</p>'+rowsT(x.skips,['Baris','ID / Resi','Alasan','Isi baris']);
+    if(x.sameList&&x.sameList.length)h+='<h3 style="margin:14px 0 4px">Tidak diperbarui ('+x.sameList.length+')</h3><p class="hint">Baris ini sudah ada dan tidak ada perubahan, jadi tidak ditulis ulang.</p>'+rowsT(x.sameList,['ID / Resi','Alasan','Keterangan']);
+    return h+'</section>'}).join('');
   var cnt=[['Rekap pengiriman',S.data.pengiriman,'tglKirim'],['Paket cair',S.data.pencairan,'tglCair'],['Mutasi saldo',S.data.saldok,'tgl']].map(function(e){return'<span>'+e[0]+' <b>'+e[1].length+'</b> baris'+(last(e[1],e[2])?' · terakhir '+esc(fd(last(e[1],e[2]))):'')+'</span>'}).join('');
   var st='<section class="card s12"><h2>Data yang sudah tersimpan</h2><div class="sumline" style="margin-top:10px">'+cnt+'</div>'+
     (miss?'<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="mk-cair"'+(S.busy?' disabled':'')+'>Buat sheet yang belum ada</button><span class="hint">Sheet Pengiriman, Pencairan, SaldoKurir, Paket, dan Lacak dibuat berisi judul kolom saja, tanpa menyentuh sheet lain.</span></div>':'')+'</section>';
-  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+st+'</div>';
+  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+detail+st+'</div>';
 }
 async function onImpFiles(files){
   var items=[];
@@ -4507,11 +4526,11 @@ async function onImpFiles(files){
     if(!kind){items.push({name:f.name,err:'Format tidak dikenali. Butuh kolom RESI dan TGL CAIR, RESI dan NILAI BARANG, AWB dan Pencairan COD, Tanggal, Keterangan, Kategori, Nominal, format JNE (RESI dan HARGA COD, CNOTE NO dan NET AWB AMT), atau laporan Uang COD kurir (No Resi, Nominal COD, Dana COD Bersih).'});continue}
     if(kind==='PengirimanG'||kind==='PengirimanE'||kind==='PengirimanJ'){
       var pg=kind==='PengirimanE'?parsePengirimanE(rows):kind==='PengirimanJ'?parsePengirimanJ(rows):parsePengirimanG(rows),up=pgUpsert(S.data.pengiriman,pg.objs);
-      items.push({name:f.name,kind:'Pengiriman',src:kind==='PengirimanE'?'E':kind==='PengirimanJ'?'J':'G',total:pg.objs.length,all:pg.objs,fresh:up.fresh,upd:up.upd,dupe:up.same,skipped:pg.skipped});continue;
+      items.push({name:f.name,kind:'Pengiriman',src:kind==='PengirimanE'?'E':kind==='PengirimanJ'?'J':'G',total:pg.objs.length,all:pg.objs,fresh:up.fresh,upd:up.upd,dupe:up.same,sameList:up.sameList,skips:pg.skips||[],skipped:pg.skipped});continue;
     }
     var pk=kind==='PencairanK',pj=kind==='PencairanJ'||pk;if(pj)kind='Pencairan';
     var pr=pk?parsePencairanK(rows):pj?parsePencairanJ(rows):kind==='Pencairan'?parsePencairan(rows):parseSaldo(rows),dd=pcDedupe(kind,S.data[kind==='Pencairan'?'pencairan':'saldok'],pr.objs);
-    items.push({name:f.name,src:pk?'K':pj?'J':'',kind:kind,total:pr.objs.length,fresh:dd.fresh,upd:[],dupe:dd.dupe,skipped:pr.skipped});
+    items.push({name:f.name,src:pk?'K':pj?'J':'',kind:kind,total:pr.objs.length,fresh:dd.fresh,upd:[],dupe:dd.dupe,sameList:dd.dupeList||[],skips:[],skipped:pr.skipped});
   }
   S.imp={items:items};S.msg.impForm=null;renderView();
 }
@@ -5199,28 +5218,4 @@ function kdChecks(){
 }
 function kdRows(C){var r=[['Risiko','Area','Pemeriksaan','Jumlah','Contoh']];C.forEach(function(c){if(c.n)c.list.forEach(function(x){r.push([c.risk,c.area,c.judul,c.n,x])})});return r}
 function viewKualData(){
-  var C=kdChecks(),o=nxS(),bad=C.filter(function(c){return c.n}),tot=bad.reduce(function(a,c){return a+c.n},0),hi=bad.filter(function(c){return c.risk==='Tinggi'}).length,skor=Math.round((C.length-bad.length)/C.length*100);
-  var kp=kpi('Skor kualitas data',skor+'%','<span>'+(C.length-bad.length)+' dari '+C.length+' pemeriksaan bersih</span>',skor<80)+kpi('Pemeriksaan bermasalah',nf.format(bad.length),'<span>'+hi+' berisiko tinggi</span>',hi>0)+kpi('Total temuan',nf.format(tot),'<span>baris data yang perlu dicek</span>',tot>0);
-  var cols=[{k:'r',l:'Risiko',v:function(x){return AUD_RISK.indexOf(x.risk)},f:function(x){return chip(x.risk,x.risk==='Tinggi'?'crit':x.risk==='Sedang'?'warn':'')},nw:1},{k:'a',l:'Area',v:function(x){return x.area},nw:1},
-    {k:'j',l:'Pemeriksaan',v:function(x){return x.judul},f:function(x){return'<b>'+esc(x.judul)+'</b><br><span class="dim">'+esc(x.desc)+'</span><br><span class="dim">'+esc(x.list.slice(0,5).join('; '))+(x.n>5?'; +'+(x.n-5)+' lagi':'')+'</span>'}},
-    {k:'n',l:'Jumlah',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
-    {k:'t',l:'Tindakan',ns:1,v:function(){return 0},f:function(x){return(x.tab&&canTab(x.tab)?'<a class="btn sm" href="#'+x.tab+'">Buka</a> ':'')+(x.fix?'<button type="button" class="btn sm primary" data-act="kd-fix" data-id="'+esc(x.id)+'"'+(S.busy?' disabled':'')+'>Perbaiki</button>':'')}}];
-  var ok=C.filter(function(c){return!c.n});
-  return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+
-    '<section class="card s12"><div class="cardhead ctl"><h2>Temuan kualitas data</h2><span class="actions"><button type="button" class="btn sm" data-act="kd-csv">Unduh CSV</button></span></div>'+
-    table('kdtbl',cols,bad.sort(function(a,b){return AUD_RISK.indexOf(a.risk)-AUD_RISK.indexOf(b.risk)}),{nosort:true,empty:'Semua pemeriksaan bersih. Tidak ada data yang mencurigakan.'})+
-    '<p class="hint" style="margin-top:8px">Tombol Perbaiki hanya ada untuk koreksi yang aman (mengisi tanggal yang kosong) dan meminta konfirmasi. Data ganda, stok negatif, dan harga di bawah HPP harus diputuskan manusia, jadi tombolnya membuka menu terkait.</p></section>'+
-    (ok.length?'<section class="card s12"><h2>Pemeriksaan yang bersih</h2><p class="dim">'+ok.map(function(c){return esc(c.judul)}).join(' · ')+'</p></section>':'')+'</div>';
-}
-async function onKdFix(id){
-  var c=kdChecks().find(function(x){return x.id===id});if(!c||!c.fix||!c.n)return;
-  var f=c.fix();if(!f.updates.length){toast('Tidak ada yang bisa diperbaiki otomatis.',true);return}
-  if(!confirm('Perbaiki '+f.updates.length+' data?\n\n'+c.judul+'\n\n'+f.ok))return;
-  await commit('kdFix',{updates:f.updates,ok:f.ok});
-}
-async function onKdCsv(){await saveFile('kualitas-data-'+iso(TODAY)+'.csv',rowsToCsv(kdRows(kdChecks())))}
-/* ---------- Selisih ongkir: ongkir ditagih ke pelanggan vs tagihan kurir (Monitoring Paket > Selisih Ongkir) ---------- */
-var SO_TOL=500;
-function soCompute(){
-  var f=nxS().so,c=nxCsv(f&&f.txt);if(!c)return null;
-  var ci={resi:c.col('noresi','resi
+  var C=kdChecks(),o

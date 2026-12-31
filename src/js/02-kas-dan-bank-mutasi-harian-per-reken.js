@@ -475,20 +475,23 @@ function jneStPaket(st){
   if(/masih di kamu|pickup|jemput|menunggu|dikemas|pending|input/.test(s))return'Dikemas';
   return'';
 }
+function skRow(r){return r.filter(function(x){return x!==''&&x!=null&&x!=='-'}).slice(0,3).map(function(x){return String(x instanceof Date?fd(x):x).slice(0,40)}).join(' | ')}
+function skFooter(r,id){var t=String(id||'').trim();return!!t&&/(paket|total|jumlah|baris|data)\s*$/i.test(t)&&!r.slice(1).some(function(x){return x!==''&&x!=null&&x!=='-'})}
+function skPush(list,no,id,why,r){list.push({baris:no,id:String(id||'').trim(),alasan:why,isi:skRow(r)})}
 function parsePengirimanJ(rows){
   var hd=findHeader(rows,['nama penerima','resi','harga cod','ongkos kirim','status transaksi']);if(!hd)return null;
   var H=hd.h;function ix(n){return H.indexOf(n)}
   var C={pen:ix('nama penerima'),telp:ix('no handphone penerima'),kab:ix('kota penerima'),isi:ix('deskripsi barang'),qty:ix('jumlah packing'),nilai:ix('harga barang'),cod:ix('cod'),hcod:ix('harga cod'),ong:ix('ongkos kirim'),cs:ix('nama pengirim'),kota:ix('kota pengirim'),resi:ix('resi'),st:ix('status transaksi'),st2:ix('status pickup'),tgl:ix('tanggal entry'),ts:ix('tanggal serah terima'),alm:ix('alamat penerima'),prov:ix('provinsi penerima'),kec:ix('kecamatan penerima'),pos:ix('kode pos penerima')};
   function g(r,k){return C[k]<0?'':r[C[k]]}
-  var objs=[],skipped=0;
+  var objs=[],skipped=0,skl=[];
   for(var i=hd.i+1;i<rows.length;i++){
     var r=rows[i]||[];if(!r.some(function(x){return x!==''&&x!=null}))continue;
     var resi=jneResi(g(r,'resi')),tk=jdate(g(r,'tgl'));
-    if(!resi||!tk){skipped++;continue}
+    if(!resi||!tk){if(skFooter(r,resi||r[0]))continue;skipped++;skPush(skl,i+1,resi,!resi?'Kolom RESI kosong':'Tanggal pengiriman kosong atau formatnya tidak dikenali ("'+String(g(r,'tgl')).slice(0,30)+'")',r);continue}
     var isCod=/^(y|ya|yes|1|true)$/i.test(String(g(r,'cod')).trim()),st=String(g(r,'st')||g(r,'st2')||'').trim(),nilai=num(g(r,'nilai')),hcod=num(g(r,'hcod'));
     objs.push({sumber:'JNE',id:resi,resi:resi,tglKirim:tk,tglStatus:jdate(g(r,'ts')),status:st,stPaket:jneStPaket(st),penerima:String(g(r,'pen')||'').trim(),telp:cleanPhone(g(r,'telp')),kab:String(g(r,'kab')||'').trim(),isi:String(g(r,'isi')||'').trim(),qty:Math.max(1,num(g(r,'qty'))||1),nilai:nilai,cod:isCod?(hcod>0?hcod:nilai):0,tagihan:num(g(r,'ong')),fee:0,pencairan:0,jenis:isCod?'COD':'NON COD',cs:String(g(r,'cs')||'').replace(/^cs\s+/i,'').trim(),eks:'JNE',kota:String(g(r,'kota')||'').trim(),alamat:String(g(r,'alm')||'').trim(),kec:String(g(r,'kec')||'').trim(),prov:String(g(r,'prov')||'').trim(),pos:String(g(r,'pos')||'').replace(/\D/g,'').slice(0,5)||pgPos(g(r,'alm'))});
   }
-  return{kind:'Pengiriman',objs:objs,skipped:skipped};
+  return{kind:'Pengiriman',objs:objs,skipped:skipped,skips:skl};
 }
 function parsePencairanJ(rows){
   var hd=findHeader(rows,['cnote no','cod amt','net awb amt','codfee inclvat']);if(!hd)return null;
@@ -564,13 +567,13 @@ function parseSaldo(rows){
 function pcDedupe(kind,existing,incoming){
   var key=kind==='Pencairan'?function(o){return String(o.resi).toLowerCase()}:function(o){return iso(o.tgl)+'|'+o.ket+'|'+o.nom};
   var have={};existing.forEach(function(o){var k=key(o);have[k]=(have[k]||0)+1});
-  var fresh=[],dupe=0,seen={};
+  var fresh=[],dupe=0,seen={},dl=[];
   incoming.forEach(function(o){
     var k=key(o);
-    if(kind==='Pencairan'){if(have[k]||seen[k]){dupe++;return}seen[k]=1;fresh.push(o)}
-    else{if(have[k]>0){have[k]--;dupe++;return}fresh.push(o)}
+    if(kind==='Pencairan'){if(have[k]||seen[k]){dupe++;dl.push({id:o.resi,alasan:have[k]?'Resi ini sudah tercatat cair sebelumnya':'Resi ganda di dalam file yang sama',isi:''});return}seen[k]=1;fresh.push(o)}
+    else{if(have[k]>0){have[k]--;dupe++;dl.push({id:iso(o.tgl),alasan:'Mutasi yang sama (tanggal, keterangan, nominal) sudah tersimpan',isi:String(o.ket||'').slice(0,40)});return}fresh.push(o)}
   });
-  return{fresh:fresh,dupe:dupe};
+  return{fresh:fresh,dupe:dupe,dupeList:dl};
 }
 function pcStats(rows){
   var T={n:0,total:0,ongkir:0,fee:0,bersih:0,hKC:0,nKC:0,hSC:0,nSC:0,hKS:0,nKS:0},cs={},kab={},isi={},day={},km=kabMap(rows);
@@ -655,37 +658,37 @@ function parsePengirimanG(rows){
   var H=hd.h;function ix(n){return H.indexOf(n)}
   var C={st:ix('status'),tk:ix('tgl kirim'),ts:ix('tgl status'),resi:ix('resi'),pen:ix('penerima'),telp:ix('telp'),kab:ix('kabupaten'),isi:ix('isi'),qty:ix('qty'),nilai:ix('nilai barang'),tag:ix('tagihan'),cs:ix('cs'),jenis:ix('jenis'),kota:ix('kota pengirim'),alm:ix('alamat'),kec:ix('kecamatan'),pos:ix('kodepos')};
   function g(r,k){return C[k]<0?'':r[C[k]]}
-  var objs=[],skipped=0;
+  var objs=[],skipped=0,skl=[];
   for(var i=hd.i+1;i<rows.length;i++){
     var r=rows[i]||[];if(!r.some(function(x){return x!==''&&x!=null}))continue;
     var resi=String(g(r,'resi')||'').trim(),tk=pdateId(g(r,'tk'));
-    if(!resi||!tk){if(String(r[0]||'').toUpperCase().indexOf('TOTAL')<0&&String(r[0]||'').indexOf('NB')<0)skipped++;continue}
+    if(!resi||!tk){if(String(r[0]||'').toUpperCase().indexOf('TOTAL')<0&&String(r[0]||'').indexOf('NB')<0&&!skFooter(r,resi||r[0])){skipped++;skPush(skl,i+1,resi,!resi?'Kolom RESI kosong':'Tgl. Kirim kosong atau formatnya tidak dikenali ("'+String(g(r,'tk')).slice(0,30)+'")',r)}continue}
     var jenis=/non/i.test(String(g(r,'jenis')))?'NON COD':'COD',nilai=num(g(r,'nilai')),st=String(g(r,'st')||'').trim();
     objs.push({sumber:'Data Pengiriman',id:resi,resi:resi,tglKirim:tk,tglStatus:pdateId(g(r,'ts')),status:st,stPaket:pgStPaket('Data Pengiriman',st),penerima:String(g(r,'pen')||'').trim(),telp:cleanPhone(g(r,'telp')),kab:String(g(r,'kab')||'').trim(),isi:String(g(r,'isi')||'').trim(),qty:num(g(r,'qty')),nilai:nilai,cod:jenis==='COD'?nilai:0,tagihan:num(g(r,'tag')),fee:0,pencairan:0,jenis:jenis,cs:String(g(r,'cs')||'').trim(),eks:'',kota:String(g(r,'kota')||'').trim(),alamat:String(g(r,'alm')||'').trim(),kec:String(g(r,'kec')||'').trim(),prov:'',pos:String(g(r,'pos')||'').replace(/\D/g,'').slice(0,5)});
   }
-  return{kind:'Pengiriman',objs:objs,skipped:skipped};
+  return{kind:'Pengiriman',objs:objs,skipped:skipped,skips:skl};
 }
 function parsePengirimanE(rows){
   var hd=findHeader(rows,['awb','status','pencairan cod','tgl. dikirim']);if(!hd)return null;
   var H=hd.h;function ix(n){return H.indexOf(n)}
   var C={id:ix('id'),pen:ix('penerima'),telp:ix('no. hp'),kab:ix('kabupaten penerima'),isi:ix('isi paket'),nilai:ix('nilai barang'),qty:ix('qty'),eks:ix('expedisi'),awb:ix('awb'),type:ix('type'),cod:ix('cod'),fee:ix('biaya cod'),pc:ix('pencairan cod'),ong:ix('ongkir'),tot:ix('total ongkir'),st:ix('status'),by:ix('dibuat oleh'),buat:ix('tgl. dibuat'),kirim:ix('tgl. dikirim'),sel:ix('tgl. diterima/selesai'),rts:ix('tgl. retur selesai'),kota:ix('kabupaten pengirim'),alm:ix('alamat penerima'),kec:ix('kecamatan penerima'),prov:ix('provinsi penerima')};
   function g(r,k){return C[k]<0?'':r[C[k]]}
-  var objs=[],skipped=0;
+  var objs=[],skipped=0,skl=[];
   for(var i=hd.i+1;i<rows.length;i++){
     var r=rows[i]||[];if(!r.some(function(x){return x!==''&&x!=null}))continue;
     var id=String(g(r,'id')||'').trim(),tk=pdateId(g(r,'kirim'))||pdateId(g(r,'buat'));
-    if(!id||!tk){skipped++;continue}
+    if(!id||!tk){if(skFooter(r,id||r[0]))continue;skipped++;skPush(skl,i+1,id,!id?'Kolom ID kosong':'Tgl. Dikirim dan Tgl. Dibuat kosong atau formatnya tidak dikenali ("'+String(g(r,'kirim')).slice(0,25)+'" / "'+String(g(r,'buat')).slice(0,25)+'")',r);continue}
     var st=String(g(r,'st')||'').trim(),jenis=/^non/i.test(String(g(r,'type')))?'NON COD':'COD',fee=num(g(r,'fee')),tot=num(g(r,'tot'))||num(g(r,'ong'));
     objs.push({sumber:'KiriminAja',id:id,resi:String(g(r,'awb')||'').trim(),tglKirim:tk,tglStatus:pdateId(g(r,'sel'))||pdateId(g(r,'rts')),status:st,stPaket:pgStPaket('KiriminAja',st),penerima:String(g(r,'pen')||'').trim(),telp:cleanPhone(g(r,'telp')),kab:String(g(r,'kab')||'').trim(),isi:String(g(r,'isi')||'').trim(),qty:num(g(r,'qty')),nilai:num(g(r,'nilai')),cod:jenis==='COD'?num(g(r,'cod')):0,tagihan:tot+fee,fee:fee,pencairan:num(g(r,'pc')),jenis:jenis,cs:String(g(r,'by')||'').trim(),eks:String(g(r,'eks')||'').trim(),kota:String(g(r,'kota')||'').trim(),alamat:String(g(r,'alm')||'').trim(),kec:String(g(r,'kec')||'').trim(),prov:String(g(r,'prov')||'').trim(),pos:pgPos(g(r,'alm'))});
   }
-  return{kind:'Pengiriman',objs:objs,skipped:skipped};
+  return{kind:'Pengiriman',objs:objs,skipped:skipped,skips:skl};
 }
 function pgKey(o){return o.sumber+'|'+String(o.id).toLowerCase()}
 function pgUpsert(existing,incoming){
   var have={};existing.forEach(function(o){have[pgKey(o)]=o});
-  var fresh=[],upd=[],same=0,seen={};
+  var fresh=[],upd=[],same=0,seen={},sl=[];
   incoming.forEach(function(o){
-    var k=pgKey(o);if(seen[k])return;seen[k]=1;
+    var k=pgKey(o);if(seen[k]){same++;sl.push({id:o.id,alasan:'ID ganda di dalam file yang sama; hanya baris pertama dipakai',isi:o.status});return}seen[k]=1;
     var e=have[k];
     if(!e){fresh.push(o);return}
     var ch=[];
@@ -694,9 +697,9 @@ function pgUpsert(existing,incoming){
     if(String(+(e.tglStatus||0))!==String(+(o.tglStatus||0))&&o.tglStatus)ch.push(['tglStatus',o.tglStatus]);
     if(o.pencairan&&e.pencairan!==o.pencairan)ch.push(['pencairan',o.pencairan]);
     ['alamat','kec','prov','pos'].forEach(function(f){if(o[f]&&!e[f]&&(S.demo||(S.idx&&S.idx.Pengiriman&&S.idx.Pengiriman[f]!==undefined)))ch.push([f,o[f]])});
-    if(ch.length)upd.push({obj:e,ch:ch});else same++;
+    if(ch.length)upd.push({obj:e,ch:ch});else{same++;sl.push({id:o.id,alasan:'Sudah tersimpan dan datanya sama persis (status "'+e.status+'"), tidak ada yang perlu diperbarui',isi:o.penerima||''})}
   });
-  return{fresh:fresh,upd:upd,same:same};
+  return{fresh:fresh,upd:upd,same:same,sameList:sl};
 }
 function pgMaps(D){
   var pcm={},skm={};

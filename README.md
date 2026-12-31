@@ -528,3 +528,6 @@ Menu baru **HR Generalist** (Umum dan SDM), peran **Staf HR**:
 ## Pencairan sebagian dan ubah saldo awal
 - **Pencairan** (menu Pencairan): tiap item punya kolom "Nominal cair". Isi angka lebih kecil dari sisa bila dicairkan sebagian; item tetap menunggu dengan sisanya. Memakai kolom baru `Sudah Cair` dan `Riwayat Cair` di sheet PengajuanItem (tekan "Tambah kolom otomatis").
 - **Saldo awal kas dan bank**: kartu "Saldo awal kas dan bank" kini juga mengubah jurnal berketerangan "Saldo awal" (dua baris).
+
+## Rincian baris yang dilewati saat impor
+Menu Impor Data kini menampilkan kartu "Rincian" per file: nomor baris, ID/resi, alasan baris tidak terbaca, serta daftar baris yang tidak diperbarui karena sudah ada dan sama persis. Baris total di akhir file (contoh "1.994 Paket") diabaikan tanpa dihitung sebagai kesalahan.

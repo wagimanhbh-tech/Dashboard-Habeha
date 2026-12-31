@@ -1,4 +1,28 @@
-','awb','nomorresi','nomorawb'),tag:c.col('tagihan','totaltagihan','biayakirim','ongkir','totalbiaya','biaya','total','jumlah'),kurir:c.col('kurir','ekspedisi','courier'),tgl:c.col('tanggal','tgl','tglkirim','tanggalkirim'),berat:c.col('beratditagih','berat','weight','beratkg')};
+=nxS(),bad=C.filter(function(c){return c.n}),tot=bad.reduce(function(a,c){return a+c.n},0),hi=bad.filter(function(c){return c.risk==='Tinggi'}).length,skor=Math.round((C.length-bad.length)/C.length*100);
+  var kp=kpi('Skor kualitas data',skor+'%','<span>'+(C.length-bad.length)+' dari '+C.length+' pemeriksaan bersih</span>',skor<80)+kpi('Pemeriksaan bermasalah',nf.format(bad.length),'<span>'+hi+' berisiko tinggi</span>',hi>0)+kpi('Total temuan',nf.format(tot),'<span>baris data yang perlu dicek</span>',tot>0);
+  var cols=[{k:'r',l:'Risiko',v:function(x){return AUD_RISK.indexOf(x.risk)},f:function(x){return chip(x.risk,x.risk==='Tinggi'?'crit':x.risk==='Sedang'?'warn':'')},nw:1},{k:'a',l:'Area',v:function(x){return x.area},nw:1},
+    {k:'j',l:'Pemeriksaan',v:function(x){return x.judul},f:function(x){return'<b>'+esc(x.judul)+'</b><br><span class="dim">'+esc(x.desc)+'</span><br><span class="dim">'+esc(x.list.slice(0,5).join('; '))+(x.n>5?'; +'+(x.n-5)+' lagi':'')+'</span>'}},
+    {k:'n',l:'Jumlah',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'t',l:'Tindakan',ns:1,v:function(){return 0},f:function(x){return(x.tab&&canTab(x.tab)?'<a class="btn sm" href="#'+x.tab+'">Buka</a> ':'')+(x.fix?'<button type="button" class="btn sm primary" data-act="kd-fix" data-id="'+esc(x.id)+'"'+(S.busy?' disabled':'')+'>Perbaiki</button>':'')}}];
+  var ok=C.filter(function(c){return!c.n});
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+
+    '<section class="card s12"><div class="cardhead ctl"><h2>Temuan kualitas data</h2><span class="actions"><button type="button" class="btn sm" data-act="kd-csv">Unduh CSV</button></span></div>'+
+    table('kdtbl',cols,bad.sort(function(a,b){return AUD_RISK.indexOf(a.risk)-AUD_RISK.indexOf(b.risk)}),{nosort:true,empty:'Semua pemeriksaan bersih. Tidak ada data yang mencurigakan.'})+
+    '<p class="hint" style="margin-top:8px">Tombol Perbaiki hanya ada untuk koreksi yang aman (mengisi tanggal yang kosong) dan meminta konfirmasi. Data ganda, stok negatif, dan harga di bawah HPP harus diputuskan manusia, jadi tombolnya membuka menu terkait.</p></section>'+
+    (ok.length?'<section class="card s12"><h2>Pemeriksaan yang bersih</h2><p class="dim">'+ok.map(function(c){return esc(c.judul)}).join(' · ')+'</p></section>':'')+'</div>';
+}
+async function onKdFix(id){
+  var c=kdChecks().find(function(x){return x.id===id});if(!c||!c.fix||!c.n)return;
+  var f=c.fix();if(!f.updates.length){toast('Tidak ada yang bisa diperbaiki otomatis.',true);return}
+  if(!confirm('Perbaiki '+f.updates.length+' data?\n\n'+c.judul+'\n\n'+f.ok))return;
+  await commit('kdFix',{updates:f.updates,ok:f.ok});
+}
+async function onKdCsv(){await saveFile('kualitas-data-'+iso(TODAY)+'.csv',rowsToCsv(kdRows(kdChecks())))}
+/* ---------- Selisih ongkir: ongkir ditagih ke pelanggan vs tagihan kurir (Monitoring Paket > Selisih Ongkir) ---------- */
+var SO_TOL=500;
+function soCompute(){
+  var f=nxS().so,c=nxCsv(f&&f.txt);if(!c)return null;
+  var ci={resi:c.col('noresi','resi','awb','nomorresi','nomorawb'),tag:c.col('tagihan','totaltagihan','biayakirim','ongkir','totalbiaya','biaya','total','jumlah'),kurir:c.col('kurir','ekspedisi','courier'),tgl:c.col('tanggal','tgl','tglkirim','tanggalkirim'),berat:c.col('beratditagih','berat','weight','beratkg')};
   if(ci.resi<0||ci.tag<0)return{err:'Berkas harus punya kolom No Resi dan Tagihan (atau Biaya Kirim / Total).'};
   var pk={},ps={},pf={},seen={},rows=[],dupe=0,dmin=null,dmax=null,kur={};
   S.data.paket.forEach(function(p){if(p.resi)pk[String(p.resi).toUpperCase()]=p});
@@ -5197,40 +5221,4 @@ function dgBody(sheet,L){
     head=[['Kode'],['Barang'],['Gudang'],['Qty','r']];
     rows=L.map(function(x){return[esc(x.kode),esc(brgName(x.kode)),esc(x.gudang||''),(x.qty>0?'+':'')+nf.format(x.qty)]});
     foot=['','Total ('+L.length+' barang)','',nf.format(dgSum(L,function(x){return x.qty}))];
-    if(f.jenis==='Penerimaan'||f.jenis==='Pengeluaran')btn='<button type="button" class="btn sm" data-sg-cetak="'+esc(f.no)+'">Cetak surat A5</button> ';
-  }else{
-    title='Faktur Penjualan';meta=[['Tanggal',fd(f.tgl)],['Pelanggan',f.pelanggan],['Sales',f.sales||'-'],['Metode',f.metode||'-'],['Status',f.status]];
-    head=[['Produk'],['Kategori'],['Qty','r'],['Harga','r'],['Diskon','r'],['Total (DPP)','r']];
-    rows=L.map(function(x){return[esc(x.produk),esc(x.kategori||''),nf.format(x.qty),rp(x.harga),rp(x.diskon||0),rp(x.total)]});
-    foot=['Total ('+L.length+' baris)','',nf.format(dgSum(L,function(x){return x.qty})),'','',rp(dgSum(L,function(x){return x.total}))];
-  }
-  return{title:title,meta:meta,table:dgTable(head,rows,foot),btn:btn};
-}
-function dgOpen(z){
-  var a=z.split('|'),sheet=a[0],key=a.slice(1).join('|'),d=DOCS[sheet];if(!d)return;
-  var L=S.data[keyOf(sheet)].filter(function(r){return r[d.g]===key});if(!L.length)return;
-  var B=dgBody(sheet,L),ed=editCol(sheet).f(L[0]);
-  var el=document.getElementById('dgDlg');if(!el){el=document.createElement('div');el.id='dgDlg';el.className='modal';document.body.appendChild(el)}
-  el.hidden=false;
-  el.innerHTML='<div class="modal-back" data-dg-close="1"></div><section class="modal-card wide" role="dialog" aria-modal="true" aria-label="Rincian '+esc(key)+'"><div class="cardhead"><div><h2 style="margin:0">'+esc(B.title)+' <span class="mono">'+esc(key)+'</span></h2></div><button type="button" class="btn sm" data-dg-close="1" aria-label="Tutup">&times;</button></div>'+
-    '<dl class="mpd-g dg-meta">'+B.meta.map(function(m){return'<div><dt>'+esc(m[0])+'</dt><dd>'+esc(m[1])+'</dd></div>'}).join('')+'</dl>'+B.table+'<div class="actions" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" data-dg-close-on-click="1">'+B.btn+ed+'</div></section>';
-  var c=el.querySelector('[data-dg-close]');if(c)c.focus();
-}
-function dgClose(){var el=document.getElementById('dgDlg');if(el){el.hidden=true;el.innerHTML=''}}
-document.addEventListener('click',function(e){
-  var t=e.target;if(!t.closest)return;
-  var b=t.closest('[data-dg]');if(b){dgOpen(b.getAttribute('data-dg'));return}
-  if(t.closest('[data-dg-close]')){dgClose();return}
-  if(t.closest('[data-dg-close-on-click]')&&t.closest('button'))setTimeout(dgClose,0);
-});
-document.addEventListener('keydown',function(e){var el=document.getElementById('dgDlg');if(e.key==='Escape'&&el&&!el.hidden)dgClose()});
-/* ===== Lampiran foto bukti (maksimal 2 foto per pengajuan), disimpan di sel sheet sebagai gambar JPEG kecil ===== */
-function lbFromFile(file){
-  return new Promise(function(res,rej){
-    var url=URL.createObjectURL(file),im=new Image();
-    im.onload=function(){
-      try{
-        var best=null,sizes=[1000,820,680,560,440,340,260];
-        for(var i=0;i<sizes.length&&!best;i++){
-          var sc=Math.min(1,sizes[i]/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement('canvas');
-          c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w
+    if(f.jenis==='Penerimaan'||f.jenis===

@@ -1,4 +1,40 @@
-,h);x.drawImage(im,0,0,w,h);
+'Pengeluaran')btn='<button type="button" class="btn sm" data-sg-cetak="'+esc(f.no)+'">Cetak surat A5</button> ';
+  }else{
+    title='Faktur Penjualan';meta=[['Tanggal',fd(f.tgl)],['Pelanggan',f.pelanggan],['Sales',f.sales||'-'],['Metode',f.metode||'-'],['Status',f.status]];
+    head=[['Produk'],['Kategori'],['Qty','r'],['Harga','r'],['Diskon','r'],['Total (DPP)','r']];
+    rows=L.map(function(x){return[esc(x.produk),esc(x.kategori||''),nf.format(x.qty),rp(x.harga),rp(x.diskon||0),rp(x.total)]});
+    foot=['Total ('+L.length+' baris)','',nf.format(dgSum(L,function(x){return x.qty})),'','',rp(dgSum(L,function(x){return x.total}))];
+  }
+  return{title:title,meta:meta,table:dgTable(head,rows,foot),btn:btn};
+}
+function dgOpen(z){
+  var a=z.split('|'),sheet=a[0],key=a.slice(1).join('|'),d=DOCS[sheet];if(!d)return;
+  var L=S.data[keyOf(sheet)].filter(function(r){return r[d.g]===key});if(!L.length)return;
+  var B=dgBody(sheet,L),ed=editCol(sheet).f(L[0]);
+  var el=document.getElementById('dgDlg');if(!el){el=document.createElement('div');el.id='dgDlg';el.className='modal';document.body.appendChild(el)}
+  el.hidden=false;
+  el.innerHTML='<div class="modal-back" data-dg-close="1"></div><section class="modal-card wide" role="dialog" aria-modal="true" aria-label="Rincian '+esc(key)+'"><div class="cardhead"><div><h2 style="margin:0">'+esc(B.title)+' <span class="mono">'+esc(key)+'</span></h2></div><button type="button" class="btn sm" data-dg-close="1" aria-label="Tutup">&times;</button></div>'+
+    '<dl class="mpd-g dg-meta">'+B.meta.map(function(m){return'<div><dt>'+esc(m[0])+'</dt><dd>'+esc(m[1])+'</dd></div>'}).join('')+'</dl>'+B.table+'<div class="actions" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" data-dg-close-on-click="1">'+B.btn+ed+'</div></section>';
+  var c=el.querySelector('[data-dg-close]');if(c)c.focus();
+}
+function dgClose(){var el=document.getElementById('dgDlg');if(el){el.hidden=true;el.innerHTML=''}}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t.closest)return;
+  var b=t.closest('[data-dg]');if(b){dgOpen(b.getAttribute('data-dg'));return}
+  if(t.closest('[data-dg-close]')){dgClose();return}
+  if(t.closest('[data-dg-close-on-click]')&&t.closest('button'))setTimeout(dgClose,0);
+});
+document.addEventListener('keydown',function(e){var el=document.getElementById('dgDlg');if(e.key==='Escape'&&el&&!el.hidden)dgClose()});
+/* ===== Lampiran foto bukti (maksimal 2 foto per pengajuan), disimpan di sel sheet sebagai gambar JPEG kecil ===== */
+function lbFromFile(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      try{
+        var best=null,sizes=[1000,820,680,560,440,340,260];
+        for(var i=0;i<sizes.length&&!best;i++){
+          var sc=Math.min(1,sizes[i]/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement('canvas');
+          c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
           for(var q=.8;q>=.4;q-=.1){var u=c.toDataURL('image/jpeg',q);if(u.length<=46000){best=u;break}}
         }
         URL.revokeObjectURL(url);best?res(best):rej(new Error('Foto terlalu rumit untuk diperkecil. Coba foto lain.'));
