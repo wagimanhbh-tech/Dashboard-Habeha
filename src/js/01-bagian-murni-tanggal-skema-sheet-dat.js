@@ -28,7 +28,7 @@ function num(v){
   return isNaN(n)?0:(neg?-n:n);
 }
 function pdate(v){
-  if(v instanceof Date)return v;
+  if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
   if(v==null||v==='')return null;
   if(typeof v==='number'){
     if(v>20000&&v<80000){var d=new Date(Date.UTC(1899,11,30)+v*864e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
@@ -36,7 +36,7 @@ function pdate(v){
   }
   var s=String(v).trim().replace(/^'/,''),m;
   if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return new Date(+m[1],+m[2]-1,+m[3]);
-  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))){
+  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:[ T,]+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?.*)?$/))){
     var a=+m[1],b=+m[2],day=a,mon=b;
     if(b>12&&a<=12){day=b;mon=a}
     return new Date(+m[3],mon-1,day);

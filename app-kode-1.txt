@@ -30,7 +30,7 @@ function num(v){
   return isNaN(n)?0:(neg?-n:n);
 }
 function pdate(v){
-  if(v instanceof Date)return v;
+  if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
   if(v==null||v==='')return null;
   if(typeof v==='number'){
     if(v>20000&&v<80000){var d=new Date(Date.UTC(1899,11,30)+v*864e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
@@ -38,7 +38,7 @@ function pdate(v){
   }
   var s=String(v).trim().replace(/^'/,''),m;
   if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return new Date(+m[1],+m[2]-1,+m[3]);
-  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))){
+  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:[ T,]+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?.*)?$/))){
     var a=+m[1],b=+m[2],day=a,mon=b;
     if(b>12&&a<=12){day=b;mon=a}
     return new Date(+m[3],mon-1,day);
@@ -1509,7 +1509,7 @@ function findHeader(rows,need){
 /* ---------- format massal JNE (CSS): Data Pengiriman dan Data Pencairan COD ---------- */
 var BLN_ABBR={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:10+1,dec:11};
 function dtFlex(v){
-  if(v instanceof Date)return isNaN(v)?null:v;
+  if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
   if(typeof v==='number')return pdate(v);
   var s=String(v==null?'':v).replace(/\u00a0/g,' ').trim().replace(/^'+/,'');if(!s||s==='-')return null;
   var m=s.match(/^(\d{1,2})[-\/\s.]+([A-Za-z]{3,})[-\/\s.,]+(\d{2,4})/);
@@ -5953,4 +5953,4 @@ function viewGaRiwayat(){
   var masuk=sum(rows.filter(function(x){return x.qty>0}),function(x){return x.qty}),keluar=-sum(rows.filter(function(x){return x.qty<0}),function(x){return x.qty}),pakai=sum(rows.filter(function(x){return x.qty<0}),function(x){return x.nilai||0});
   var dv={};rows.filter(function(x){return x.qty<0}).forEach(function(x){var k=x.divisi||'(tanpa divisi)';dv[k]=(dv[k]||0)+(pakai>0?(x.nilai||0):-x.qty)});
   var bars=Object.keys(dv).sort(function(a,b){return dv[b]-dv[a]}).slice(0,10).map(function(k,i){return{l:k,v:dv[k],t:pakai>0?rpShort(dv[k]):nf.format(dv[k]),c:'var(--c'+(i%3+1)+')'}});
-  return'<div class="grid"><div class="s12"><div class="kpis">'+kpi('Transaksi',nf.format(rows.length),'<span>'+periodName()+'</span>')+kpi('Barang masuk',nf.format(masuk),'<span>Total qty</span>')+kpi('Barang keluar',nf.format(keluar),'<s
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kpi('Transaksi',nf.f

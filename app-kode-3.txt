@@ -1,4 +1,4 @@
-isi','courier'),tgl:c.col('tanggal','tgl','tglkirim','tanggalkirim'),berat:c.col('beratditagih','berat','weight','beratkg')};
+','awb','nomorresi','nomorawb'),tag:c.col('tagihan','totaltagihan','biayakirim','ongkir','totalbiaya','biaya','total','jumlah'),kurir:c.col('kurir','ekspedisi','courier'),tgl:c.col('tanggal','tgl','tglkirim','tanggalkirim'),berat:c.col('beratditagih','berat','weight','beratkg')};
   if(ci.resi<0||ci.tag<0)return{err:'Berkas harus punya kolom No Resi dan Tagihan (atau Biaya Kirim / Total).'};
   var pk={},ps={},pf={},seen={},rows=[],dupe=0,dmin=null,dmax=null,kur={};
   S.data.paket.forEach(function(p){if(p.resi)pk[String(p.resi).toUpperCase()]=p});
@@ -5233,7 +5233,4 @@ function lbFromFile(file){
         var best=null,sizes=[1000,820,680,560,440,340,260];
         for(var i=0;i<sizes.length&&!best;i++){
           var sc=Math.min(1,sizes[i]/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement('canvas');
-          c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
-          for(var q=.8;q>=.4;q-=.1){var u=c.toDataURL('image/jpeg',q);if(u.length<=46000){best=u;break}}
-        }
-        URL
+          c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w

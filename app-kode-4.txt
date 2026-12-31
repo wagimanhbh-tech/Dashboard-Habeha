@@ -1,4 +1,7 @@
-.revokeObjectURL(url);best?res(best):rej(new Error('Foto terlalu rumit untuk diperkecil. Coba foto lain.'));
+,h);x.drawImage(im,0,0,w,h);
+          for(var q=.8;q>=.4;q-=.1){var u=c.toDataURL('image/jpeg',q);if(u.length<=46000){best=u;break}}
+        }
+        URL.revokeObjectURL(url);best?res(best):rej(new Error('Foto terlalu rumit untuk diperkecil. Coba foto lain.'));
       }catch(e){rej(e)}
     };
     im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('File foto tidak bisa dibaca. Pakai file JPG atau PNG.'))};

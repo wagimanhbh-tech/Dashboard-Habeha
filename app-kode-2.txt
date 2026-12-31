@@ -1,4 +1,4 @@
-pan>Total qty</span>')+kpi('Beban pemakaian',rpShort(pakai),'<span>Nilai barang keluar</span>')+'</div></div>'+
+ormat(rows.length),'<span>'+periodName()+'</span>')+kpi('Barang masuk',nf.format(masuk),'<span>Total qty</span>')+kpi('Barang keluar',nf.format(keluar),'<span>Total qty</span>')+kpi('Beban pemakaian',rpShort(pakai),'<span>Nilai barang keluar</span>')+'</div></div>'+
     '<section class="card s6"><h2>Pemakaian per divisi'+(pakai>0?' (nilai)':' (qty)')+'</h2>'+hbars(bars,{empty:'Belum ada pengeluaran pada periode ini.'})+'</section>'+
     '<section class="card s6"><h2>Perlu dibeli</h2>'+(function(){var l=S.data.gastok.filter(function(x){return x.stok<=x.min});return l.length?'<ul class="plain">'+l.map(function(x){return'<li><b>'+esc(gaNm(x))+'</b> <span class="dim">stok '+nf.format(x.stok)+', minimum '+nf.format(x.min)+'</span></li>'}).join('')+'</ul>':'<p class="empty">Semua stok GA aman.</p>'})()+'</section>'+
     '<section class="card s12"><h2>Riwayat mutasi GA</h2><div style="margin-top:12px">'+table('gariwayat',gaMutCols(),rows,{empty:'Belum ada mutasi pada periode ini.'})+'</div></section></div>';
@@ -5223,4 +5223,4 @@ async function onKdCsv(){await saveFile('kualitas-data-'+iso(TODAY)+'.csv',rowsT
 var SO_TOL=500;
 function soCompute(){
   var f=nxS().so,c=nxCsv(f&&f.txt);if(!c)return null;
-  var ci={resi:c.col('noresi','resi','awb','nomorresi','nomorawb'),tag:c.col('tagihan','totaltagihan','biayakirim','ongkir','totalbiaya','biaya','total','jumlah'),kurir:c.col('kurir','eksped
+  var ci={resi:c.col('noresi','resi

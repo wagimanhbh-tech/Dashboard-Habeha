@@ -454,7 +454,7 @@ function findHeader(rows,need){
 /* ---------- format massal JNE (CSS): Data Pengiriman dan Data Pencairan COD ---------- */
 var BLN_ABBR={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:10+1,dec:11};
 function dtFlex(v){
-  if(v instanceof Date)return isNaN(v)?null:v;
+  if(v instanceof Date)return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
   if(typeof v==='number')return pdate(v);
   var s=String(v==null?'':v).replace(/\u00a0/g,' ').trim().replace(/^'+/,'');if(!s||s==='-')return null;
   var m=s.match(/^(\d{1,2})[-\/\s.]+([A-Za-z]{3,})[-\/\s.,]+(\d{2,4})/);
