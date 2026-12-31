@@ -42,6 +42,7 @@ function pdate(v){
     return new Date(+m[3],mon-1,day);
   }
   var t=Date.parse(s);
+  if(!isNaN(t)&&!/\d{4}/.test(s)&&new Date(t).getFullYear()<2015)return typeof dtFlex==='function'?dtFlex(s):null;/* tanpa tahun, JavaScript memberi 2001 */
   return isNaN(t)?null:startOfDay(new Date(t));
 }
 function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ')}

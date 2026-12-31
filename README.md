@@ -531,3 +531,11 @@ Menu baru **HR Generalist** (Umum dan SDM), peran **Staf HR**:
 
 ## Rincian baris yang dilewati saat impor
 Menu Impor Data kini menampilkan kartu "Rincian" per file: nomor baris, ID/resi, alasan baris tidak terbaca, serta daftar baris yang tidak diperbarui karena sudah ada dan sama persis. Baris total di akhir file (contoh "1.994 Paket") diabaikan tanpa dihitung sebagai kesalahan.
+
+## Menu HR dan potong stok saat impor
+- **Cuti dan Izin Saya** serta **Struktur Tim** kini berada di menu **HR Generalist**, bukan lagi di Agenda & Pengingat. Semua karyawan tetap bisa membukanya; tab HR lain (Ringkasan, Cuti dan Izin, Rekrutmen) hanya untuk Admin, Staf HR, dan manajer.
+- **Impor data penjualan** (Master Data > Impor Data) kini memotong stok: isi paket dicocokkan dengan kode atau nama barang di sheet Stok, lalu dibuat baris Mutasi (Pengeluaran), stok berkurang, dan jurnal HPP (Dr 5100 / Cr 1400). Penjualan yang isinya tidak cocok dilaporkan dan stoknya tidak dipotong. Bisa dimatikan lewat kotak centang "Potong stok barang otomatis".
+
+## Membaca isi paket dan tanggal tanpa tahun
+- Isi paket dibaca per bagian (dipisah `+`, koma, atau "dan"), dengan jumlah di depan ("2 NEXTUGO 60") atau di belakang ("Produk x3"). "VOUCHER", "bonus", dan "gratis" dikenali sebagai bonus, bukan barang. Alias: "Vitamin 30/60" dan "NTG" = Jossvit Nextugo isi 30/60 Kapsul; "Vitamin 100/200" = Jossvit Waraso isi 100/200 Kapsul. Dipakai untuk potong stok, teks produk, brand, dan Import Masal Penjualan (satu baris berisi beberapa barang dipecah otomatis).
+- Tanggal tanpa tahun ("01-Jun", "Jun 1") memakai tahun berjalan, tidak lagi menjadi 2001.

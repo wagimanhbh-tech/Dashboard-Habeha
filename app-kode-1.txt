@@ -44,6 +44,7 @@ function pdate(v){
     return new Date(+m[3],mon-1,day);
   }
   var t=Date.parse(s);
+  if(!isNaN(t)&&!/\d{4}/.test(s)&&new Date(t).getFullYear()<2015)return typeof dtFlex==='function'?dtFlex(s):null;/* tanpa tahun, JavaScript memberi 2001 */
   return isNaN(t)?null:startOfDay(new Date(t));
 }
 function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ')}
@@ -1516,6 +1517,11 @@ function dtFlex(v){
   if(m){var mo=BLN_ABBR[m[2].slice(0,3).toLowerCase()],y=+m[3];if(mo!=null){if(y<100)y+=2000;return new Date(y,mo,+m[1])}}
   m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);
   m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){var y2=+m[3];if(y2<100)y2+=2000;return new Date(y2,+m[2]-1,+m[1])}
+  /* tanggal tanpa tahun ("01-Jun", "Jun 1"): tahun diambil dari tahun berjalan, atau tahun lalu bila hasilnya jauh di depan */
+  var dd=null,mm2=null;
+  m=s.match(/^(\d{1,2})[-\/\s.]+([A-Za-z]{3,})\.?$/);if(m){dd=+m[1];mm2=BLN_ABBR[m[2].slice(0,3).toLowerCase()]}
+  else{m=s.match(/^([A-Za-z]{3,})[-\/\s.]+(\d{1,2})$/);if(m){dd=+m[2];mm2=BLN_ABBR[m[1].slice(0,3).toLowerCase()]}}
+  if(dd&&mm2!=null){var yy=TODAY.getFullYear(),dt=new Date(yy,mm2,dd);if(dt-TODAY>40*864e5)dt=new Date(yy-1,mm2,dd);return dt}
   return null;
 }
 function jdate(v){var d=dtFlex(v);return d||pdateId(v)}
@@ -1996,7 +2002,7 @@ function planPosting(D,pgObjs,opt){
   var fk=lastNo(D.penjualan,'faktur','INV-'+(opt.year||new Date().getFullYear())+'-',4),jk=lastNo(D.jurnal,'no','JU-',4);
   function nf(){fk.n++;return fk.pre+pad(fk.n,fk.w)}
   function nj(){jk.n++;return jk.pre+pad(jk.n,jk.w)}
-  var A={Paket:[],Penjualan:[],Piutang:[],Kas:[],Jurnal:[]},U=[],st={paketBaru:0,paketUbah:0,jual:0,jualNilai:0,cair:0,cairNilai:0,potongan:0,lewat:0};
+  var A={Paket:[],Penjualan:[],Piutang:[],Kas:[],Jurnal:[],Mutasi:[]},U=[],run={},st={stokQty:0,stokFaktur:0,stokTanpa:[],paketBaru:0,paketUbah:0,jual:0,jualNilai:0,cair:0,cairNilai:0,potongan:0,lewat:0};
   function jl(tgl,ket,lines){var no=nj();lines.filter(function(l){return l[1]||l[2]}).forEach(function(l){A.Jurnal.push({tgl:tgl,no:no,ket:ket,akun:l[0],debit:l[1],kredit:l[2]})})}
   all.forEach(function(r){
     var k=r.resi.toLowerCase(),pk=pkBy[k],pkNew=null,faktur=pk?pk.faktur:'',tglT=(r.jne&&cairBy[k]&&cairBy[k].tglSampai)||r.tglSelesai||r.tglKirim;
@@ -2011,10 +2017,24 @@ function planPosting(D,pgObjs,opt){
     var pj=faktur?pjBy[faktur]:null,pi=faktur?piBy[faktur]:null,newPj=null,newPi=null;
     if(!faktur||!pj){
       faktur=nf();
-      var kat=brandKat(r.isi,D.stok,wfix),ket='Penjualan '+faktur+' - '+r.penerima;
-      newPj={tgl:tglT,faktur:faktur,pelanggan:r.penerima,kategori:kat,produk:r.isi,qty:r.qty,harga:Math.round(r.gt/r.qty),total:r.gt,status:r.cod?'Belum Lunas':'Lunas',kenaPpn:'Tidak'};
+      var pr0=prParse(r.isi,D.stok,r.qty),kat=(pr0.items[0]&&pr0.items[0].s.kategori)||brandKat(r.isi,D.stok,wfix),ket='Penjualan '+faktur+' - '+r.penerima;
+      newPj={tgl:tglT,faktur:faktur,pelanggan:r.penerima,kategori:kat,produk:prText(r.isi,D.stok,r.qty),qty:r.qty,harga:Math.round(r.gt/r.qty),total:r.gt,status:r.cod?'Belum Lunas':'Lunas',kenaPpn:'Tidak'};
       if(r.src!=='CAIR'){var dd=pgDetail({cs:r.cs,telp:r.telp,alamat:r.alamat,kec:r.kec,prov:r.prov,pos:r.pos,kab:r.kab,jenis:r.cod?'COD':'NON COD',eks:r.kurir,resi:r.resi});for(var ff in dd)if(dd[ff])newPj[ff]=dd[ff]}
       A.Penjualan.push(newPj);pj=newPj;
+      if(opt.stok!==false){
+        var sm=stokMatch(r.isi,D.stok,r.qty);
+        if(!sm.length)st.stokTanpa.push({faktur:faktur,isi:r.isi,resi:r.resi});
+        else{
+          var cg=0;
+          sm.forEach(function(z){
+            var cur=run[z.s.kode]!=null?run[z.s.kode]:z.s.stok;run[z.s.kode]=cur-z.q;cg+=Math.round(z.q*(z.s.hpp||0));
+            A.Mutasi.push({tgl:tglT,no:faktur,jenis:'Pengeluaran',kode:z.s.kode,gudang:opt.gudang||GUDANG0,qty:-z.q,ket:'Penjualan '+faktur+' - '+r.penerima+' (impor)'});
+            U.push({sheet:'Stok',obj:z.s,field:'stok',value:cur-z.q});st.stokQty+=z.q;
+          });
+          st.stokFaktur++;
+          if(cg>0)jl(tglT,'HPP '+faktur+' - '+r.penerima,[['5100',cg,0],['1400',0,cg]]);
+        }
+      }
       if(pkNew)pkNew.faktur=faktur;else U.push({sheet:'Paket',obj:pk,field:'faktur',value:faktur});
       if(r.cod){
         newPi={faktur:faktur,pelanggan:r.penerima,tglFaktur:tglT,jatuhTempo:addDays(tglT,7),jumlah:r.gt,dibayar:0};A.Piutang.push(newPi);pi=newPi;
@@ -2263,14 +2283,14 @@ function parseFrac(s){s=String(s).trim().replace(',','.');var m=s.match(/^(\d+(?
 
 var GROUPS=[
  {id:'executive',l:'Ringkasan Executive',tabs:[['exec','Ikhtisar Eksekutif'],['cc','Command Center'],['lapkuartal','Laporan Kuartalan'],['ringkasan','Ringkasan Penjualan']]},
- {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya'],['tugassaya','Tugas Saya'],['tugastim','Tugas Tim'],['struktur','Struktur Tim'],['cutiku','Cuti dan Izin Saya'],['pengingat','Pusat Pengingat'],['aturanalert','Aturan Peringatan']]},
+ {id:'agenda',l:'Agenda & Pengingat',tabs:[['agenda','Agenda Saya'],['tugassaya','Tugas Saya'],['tugastim','Tugas Tim'],['pengingat','Pusat Pengingat'],['aturanalert','Aturan Peringatan']]},
  {id:'audit',l:'Audit Internal',tabs:[['audit','Ringkasan Audit'],['audprogram','Program Audit'],['audtemuan','Temuan dan Tindak Lanjut'],['audsampel','Pengujian Sampel'],['audakses','Review Akses'],['kualdata','Kualitas Data'],['auditlog','Jejak Aktivitas'],['audlaporan','Laporan Audit']]},
  {id:'umum',l:'Umum',tabs:[['penjualan','Penjualan'],['reseller','Penjualan Reseller'],['hargareseller','Harga Reseller'],['resmaster','Data Reseller'],['invoice','Invoice'],['pelanggan','Pelanggan'],['jualbrand','Rekap per Brand'],['jualpic','Rekap PIC Sales'],['pkkirim','Rekap Pengiriman'],['crm','Analisis CRM'],['inputcepat','Input Cepat'],['returjual','Retur Penjualan'],['kirimulang','Claim Customer']]},
  {id:'marketplace',l:'Penjualan Marketplace',tabs:[['mphub','Pusat Integrasi'],['mpjurnal','Jurnal Marketplace'],['mpsemua','Semua Pesanan'],['mpshopee','Pesanan Shopee'],['mptiktok','Pesanan TikTok & Tokopedia'],['mplazada','Pesanan Lazada'],['mpcair','Pencairan Dana'],['mpmutasi','Audit Mutasi Saldo'],['mprekon','Rekonsiliasi Pencairan']]},
  {id:'master',l:'Master Data',tabs:[['mdhome','Ringkasan'],['mdagregator','Agregator'],['pkimpor','Impor Data'],['mdekspor','Ekspor Data']]},
  {id:'finance',l:'Finance',tabs:[['kas','Kas dan Bank'],['buktikas','Bukti Kas (BKM/BKK)'],['kasbank','Laporan Kas Bank'],['pindahkas','Pemindahan Kas'],['piutang','Piutang'],['penagihan','Penagihan Piutang'],['rekoncod','Rekonsiliasi COD'],['hutang','Hutang'],['anggaran','Anggaran'],['budgetdiv','Anggaran Divisi'],['pkcair','Pencairan COD'],['pksaldo','Saldo Kurir'],['kasskenario','Skenario Arus Kas'],['rekonnon','Rekonsiliasi Non COD']]},
  {id:'ga',l:'General Affairs (GA)',tabs:[['gastok','Stok ATK dan Seragam'],['gamasuk','Barang Masuk'],['gakeluar','Pengeluaran / Pembagian'],['gariwayat','Riwayat dan Ringkasan'],['gaminta','Permintaan Barang'],['gajatah','Jatah Seragam']]},
- {id:'hr',l:'HR Generalist',tabs:[['hrdash','Ringkasan HR'],['hrcuti','Cuti dan Izin'],['hrrekrut','Rekrutmen']]},
+ {id:'hr',l:'HR Generalist',tabs:[['hrdash','Ringkasan HR'],['hrcuti','Cuti dan Izin'],['hrrekrut','Rekrutmen'],['cutiku','Cuti dan Izin Saya'],['struktur','Struktur Tim']]},
  {id:'sdm',l:'Karyawan',tabs:[['karyawan','Data Karyawan'],['kryimport','Import Massal'],['kryserah','Serah Terima Inventaris']]},
  {id:'mgtarget',l:'Management Target',tabs:[['mgtarget','Form Target Bulanan'],['mgtpic','Target per PIC dan Marketplace']]},
  {id:'kalk',l:'Kalkulator',tabs:[['kalpajak','Kalkulator Pajak'],['kalusaha','Kalkulator Bisnis'],['kalroi','Kalkulator ROI'],['kalbisnis','Batas Aman Anggaran']]},
@@ -5608,6 +5628,7 @@ function islMatch(nama){
   if(c.length>1){var L=function(s){return islNorm(s.nama).split(' ').length},b=c.slice().sort(function(x,y){return L(x)-L(y)});if(L(b[0])<L(b[1]))return{k:b[0].kode}}
   var inp=' '+n+' ',c2=st.filter(function(s){var t=islNorm(s.nama).split(' ').filter(function(w){return w!=='isi'&&w!=='kapsul'});return t.length&&t.every(function(w){return inp.indexOf(' '+w+' ')>=0})});
   if(c2.length===1)return{k:c2[0].kode};
+  var pr=prResolve(nama,S.data.stok);if(pr.s&&!pr.many)return{k:pr.s.kode};
   return{k:'',why:(c.length>1||c2.length>1)?'cocok dengan lebih dari satu barang':'tidak ada di sheet Stok'};
 }
 function islHead(rows){
@@ -5663,6 +5684,12 @@ function islPlan(){
       var ong=Math.max.apply(null,g.rows.map(function(r){return r.ong||0})),pot=Math.max.apply(null,g.rows.map(function(r){return r.pot||0}));
       g.rows.forEach(function(r){
         if(!(r.qty>0)){errs.push('Qty baris '+r.row+' tidak valid');return}
+        if(prParts(r.produk).length>1){
+          var pr=prParse(r.produk,S.data.stok,r.qty);
+          if(pr.unk.length||!pr.items.length){var bad=pr.unk[0]||r.produk;errs.push('Produk "'+bad+'" tidak cocok dengan barang di sheet Stok');unm[islNorm(bad).replace(/ /g,'')]=bad;return}
+          var tot=r.harga>=0?(I.harga==='satuan'?r.harga*r.qty:r.harga):0,wt=pr.items.reduce(function(a,z){return a+(z.s.hjual||1)*z.q},0)||1;
+          pr.items.forEach(function(z){items.push({kode:z.s.kode,qty:z.q,harga:tot*((z.s.hjual||1)*z.q)/wt/z.q,bonus:''})});return;
+        }
         var m=islMatch(r.produk);
         if(!m.k){errs.push('Produk "'+r.produk+'" '+(m.why||'tidak cocok'));unm[islNorm(r.produk).replace(/ /g,'')]=r.produk;return}
         if(!(r.harga>=0)){errs.push('Harga baris '+r.row+' tidak valid');return}
@@ -5927,21 +5954,4 @@ function onGaMasuk(){
 function viewGaKeluar(){
   var recent=S.data.gamutasi.filter(function(x){return x.jenis==='Keluar'}).slice(-15).reverse();
   var form=formCard('gkForm','Catat pengeluaran atau pembagian',inp('gkTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('gkBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gkQty','Jumlah keluar','type="number" min="1" step="1" required')+
-    inp('gkPen','Penerima (nama staf)','required autocomplete="off"')+'<label for="gkDiv" class="pf">Divisi<input id="gkDiv" list="dlGaDiv" autocomplete="off"></label>'+gaDivList()+inp('gkKet','Keterangan','autocomplete="off"','wide')+
-    '<label class="chk wide" for="gkLanjut" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="gkLanjut"> Tetap berikan seragam meski belum waktunya jatah</label>',
-    'Simpan pengeluaran','Stok berkurang dan tidak boleh minus. Bila barang punya harga satuan, tercatat jurnal Dr Beban ATK dan Seragam (6350), Cr Persediaan (1450). Seragam yang sama untuk penerima yang sama dibatasi oleh interval jatah (lihat tab Jatah Seragam).','s12');
-  return'<div class="grid">'+gaBanner()+form+'<section class="card s12"><h2>Pengeluaran terakhir</h2><div style="margin-top:12px">'+table('gakeluar',gaMutCols(),recent,{empty:'Belum ada pengeluaran.',nosort:true})+'</div></section></div>';
-}
-function onGaKeluar(){
-  if(roBlock())return;
-  if(gaMissing())return fail('gkForm','Sheet GA belum ada.');
-  var it=gaItem(v('gkBrg')),q=Math.round(num(v('gkQty'))),tgl=pdate(v('gkTgl')),pen=v('gkPen').trim();
-  if(!it||!tgl)return fail('gkForm','Pilih barang dan tanggal.');if(!(q>0))return fail('gkForm','Jumlah harus lebih dari 0.');if(!pen)return fail('gkForm','Isi nama penerima.');
-  if(q>it.stok)return fail('gkForm','Stok '+gaNm(it)+' hanya '+nf.format(it.stok)+' '+(it.satuan||'')+'.');
-  var jt=gaJatahCek(it,pen,tgl);if(jt&&!($('gkLanjut')&&$('gkLanjut').checked))return fail('gkForm',pen+' sudah menerima '+gaNm(it)+' pada '+fd(gaTerakhir(it.kode,pen))+'. Jatah berikutnya '+fd(jt)+'. Centang "Tetap berikan" bila memang perlu.');
-  var sp=gaKeluarSpec(it,q,tgl,pen,v('gkDiv').trim(),v('gkKet').trim());
-  commit('gkForm',{appends:sp.appends,updates:sp.updates,ok:sp.no+': '+nf.format(q)+' '+gaNm(it)+' diberikan kepada '+pen+(sp.nilai?', beban '+rp(sp.nilai):'')+'.'});
-}
-function gaMutCols(){
-  return[{k:'tgl',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'no',l:'No Dokumen',v:function(x){return x.no},nw:1},
-    {k:'jenis',l:'Jenis',v:function(x){return x.jenis},f:function(x){return chip(x.jenis,x.jenis==='Masuk'?'o
+    inp('gkPen','Pe

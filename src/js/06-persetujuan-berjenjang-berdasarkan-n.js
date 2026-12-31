@@ -114,6 +114,7 @@ function islMatch(nama){
   if(c.length>1){var L=function(s){return islNorm(s.nama).split(' ').length},b=c.slice().sort(function(x,y){return L(x)-L(y)});if(L(b[0])<L(b[1]))return{k:b[0].kode}}
   var inp=' '+n+' ',c2=st.filter(function(s){var t=islNorm(s.nama).split(' ').filter(function(w){return w!=='isi'&&w!=='kapsul'});return t.length&&t.every(function(w){return inp.indexOf(' '+w+' ')>=0})});
   if(c2.length===1)return{k:c2[0].kode};
+  var pr=prResolve(nama,S.data.stok);if(pr.s&&!pr.many)return{k:pr.s.kode};
   return{k:'',why:(c.length>1||c2.length>1)?'cocok dengan lebih dari satu barang':'tidak ada di sheet Stok'};
 }
 function islHead(rows){
@@ -169,6 +170,12 @@ function islPlan(){
       var ong=Math.max.apply(null,g.rows.map(function(r){return r.ong||0})),pot=Math.max.apply(null,g.rows.map(function(r){return r.pot||0}));
       g.rows.forEach(function(r){
         if(!(r.qty>0)){errs.push('Qty baris '+r.row+' tidak valid');return}
+        if(prParts(r.produk).length>1){
+          var pr=prParse(r.produk,S.data.stok,r.qty);
+          if(pr.unk.length||!pr.items.length){var bad=pr.unk[0]||r.produk;errs.push('Produk "'+bad+'" tidak cocok dengan barang di sheet Stok');unm[islNorm(bad).replace(/ /g,'')]=bad;return}
+          var tot=r.harga>=0?(I.harga==='satuan'?r.harga*r.qty:r.harga):0,wt=pr.items.reduce(function(a,z){return a+(z.s.hjual||1)*z.q},0)||1;
+          pr.items.forEach(function(z){items.push({kode:z.s.kode,qty:z.q,harga:tot*((z.s.hjual||1)*z.q)/wt/z.q,bonus:''})});return;
+        }
         var m=islMatch(r.produk);
         if(!m.k){errs.push('Produk "'+r.produk+'" '+(m.why||'tidak cocok'));unm[islNorm(r.produk).replace(/ /g,'')]=r.produk;return}
         if(!(r.harga>=0)){errs.push('Harga baris '+r.row+' tidak valid');return}

@@ -3,7 +3,7 @@ var HR_SHEETS=['CutiIzin','Rekrutmen'],HR_JENIS=['Cuti Tahunan','Cuti Sakit','Iz
 function hrCuti(){return S.data.cutiizin||[]}
 function hrRek(){return S.data.rekrutmen||[]}
 function hrBanner(){return nxBanner(HR_SHEETS,'HR Generalist')||(nxColMissing('Karyawan')?nxColBanner('Karyawan','Data HR (tanggal lahir, jenis kontrak, akhir kontrak) memakai kolom baru di sheet Karyawan.'):'')}
-function hrIsHr(){var A=access();return!!A.admin||/hr/i.test(A.peran||'')||canGroup('hr')}
+function hrIsHr(){var A=access();return!!A.admin||/hr/i.test(A.peran||'')||!!access().hrFull}
 function hrMe(){try{return stMe()}catch(e){return null}}
 function hrCan(c){var m=hrMe(),k=kryOf(c.nik);return hrIsHr()||!!(m&&k&&k.atasan&&k.atasan===m.nik)}
 function hrSisaCuti(nik,th){

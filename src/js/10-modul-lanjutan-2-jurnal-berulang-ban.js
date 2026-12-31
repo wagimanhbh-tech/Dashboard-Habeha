@@ -582,7 +582,7 @@ function viewPkSaldo(){
     '<p class="hint" style="margin-top:8px">Penarikan dicocokkan dengan kas masuk bernominal sama (selisih tanggal paling lama 5 hari). Yang belum tercatat bisa dicatat di Finance, menu Kas dan Bank.</p></section></div>';
 }
 var CAIR_SHEETS=['Pengiriman','Pencairan','SaldoKurir','Paket','Lacak'];
-function impOpt(){return S.impOpt||(S.impOpt={post:true,akun:'1200'})}
+function impOpt(){return S.impOpt||(S.impOpt={post:true,akun:'1200',stok:true})}
 function impPlan(){
   var o=impOpt(),items=(S.imp&&S.imp.items)||[],fPc=[],fSk=[],pgIn_=[],pgUp=[],pgFresh=[],pgOver={};
   items.forEach(function(x){
@@ -593,8 +593,8 @@ function impPlan(){
   });
   var D=S.data,D2={stok:D.stok,paket:D.paket,penjualan:D.penjualan,piutang:D.piutang,jurnal:D.jurnal,kas:D.kas,pencairan:D.pencairan.concat(fPc),saldok:D.saldok.concat(fSk)};
   var allPg=D.pengiriman.map(function(r){return pgOver[pgKey(r)]||r}).concat(pgFresh);
-  var pp=pgPlan(D.paket,allPg,D2.pencairan,TODAY),pl=planPosting(D2,allPg,{post:o.post,akunNon:o.akun,newPaket:pp.add,nameOf:accName,year:TODAY.getFullYear()});
-  var A=pl.appends,apps=[['Pengiriman',pgFresh],['Pencairan',fPc],['SaldoKurir',fSk],['Paket',pp.add.concat(A.Paket)],['Lacak',pp.lac],['Penjualan',A.Penjualan],['Piutang',A.Piutang],['Kas',A.Kas],['Jurnal',A.Jurnal]].filter(function(a){return a[1].length});
+  var pp=pgPlan(D.paket,allPg,D2.pencairan,TODAY),pl=planPosting(D2,allPg,{post:o.post,akunNon:o.akun,newPaket:pp.add,nameOf:accName,year:TODAY.getFullYear(),stok:o.stok!==false});
+  var A=pl.appends,apps=[['Pengiriman',pgFresh],['Pencairan',fPc],['SaldoKurir',fSk],['Paket',pp.add.concat(A.Paket)],['Lacak',pp.lac],['Penjualan',A.Penjualan],['Piutang',A.Piutang],['Kas',A.Kas],['Jurnal',A.Jurnal],['Mutasi',A.Mutasi]].filter(function(a){return a[1].length});
   var upds=[];
   pgUp.forEach(function(e){e.ch.forEach(function(c){upds.push({sheet:'Pengiriman',obj:e.obj,field:c[0],value:c[1]})})});
   pp.upd.forEach(function(e){upds.push({sheet:'Paket',obj:e.obj,field:e.field,value:e.value})});
@@ -609,18 +609,18 @@ function planText(P){
   if(P.nFill)t.push('rincian '+P.nFill+' faktur diisi dari data master');
   var pb=P.pp.add.length+P.pl.appends.Paket.length;if(pb)t.push(pb+' paket baru');
   var pu=P.pp.upd.filter(function(e){return e.field==='status'}).length;if(pu)t.push(pu+' status paket diperbarui');
-  if(s.jual)t.push(s.jual+' penjualan ('+rp(s.jualNilai)+') masuk jurnal');if(s.cair)t.push(s.cair+' pencairan ('+rp(s.cairNilai)+' bersih, potongan '+rp(s.potongan)+') masuk jurnal');
+  if(s.jual)t.push(s.jual+' penjualan ('+rp(s.jualNilai)+') masuk jurnal');if(s.stokFaktur)t.push('stok dipotong '+nf.format(s.stokQty)+' pcs dari '+s.stokFaktur+' faktur');if(s.cair)t.push(s.cair+' pencairan ('+rp(s.cairNilai)+' bersih, potongan '+rp(s.potongan)+') masuk jurnal');
   return t.join(', ');
 }
 function viewPkImpor(){
   var imp=S.imp&&S.imp.items||[],miss=S.conn.state==='ok'&&CAIR_SHEETS.some(function(n){return S.missing.indexOf(n)>=0}),o=impOpt();
   var P=impPlan(),jl=P.pl.appends.Jurnal.length,work=P.apps.length||P.upds.length;
   var last=function(a,f){var m=null;a.forEach(function(x){if(x[f]&&(!m||x[f]>m))m=x[f]});return m};
-  var plan=work?'<section class="card s12"><h2>Rencana penyimpanan</h2><div class="sumline" style="margin-top:10px"><span>'+esc(planText(P)||'-')+'</span></div>'+
+  var plan=work?'<section class="card s12"><h2>Rencana penyimpanan</h2><div class="sumline" style="margin-top:10px"><span>'+esc(planText(P)||'-')+'</span></div>'+(P.st.stokTanpa&&P.st.stokTanpa.length?'<p class="hint" style="margin-top:8px"><b>'+P.st.stokTanpa.length+' penjualan tidak cocok dengan barang di sheet Stok</b>, jadi stoknya tidak dipotong. Samakan nama atau kode barang di Stok dengan isi paket. Contoh: '+P.st.stokTanpa.slice(0,5).map(function(z){return esc(z.faktur+' ('+String(z.isi||'-').slice(0,40)+')')}).join('; ')+(P.st.stokTanpa.length>5?', dan lainnya':'')+'.</p>':'')+
     '<div class="kpis" style="margin-top:12px">'+kpi('Penjualan baru',String(P.st.jual),'<span>'+rpShort(P.st.jualNilai)+'</span>')+kpi('Pencairan diposting',String(P.st.cair),'<span>Bersih '+rpShort(P.st.cairNilai)+'</span>')+kpi('Potongan ongkir dan COD',rpShort(P.st.potongan),'<span>Ke akun 6400</span>')+kpi('Baris jurnal',String(jl),'<span>'+(o.post?'Akan dibuat':'Posting dimatikan')+'</span>')+kpi('COD selesai belum cair',String(P.st.lewat),'<span>Tetap di piutang 1300</span>')+'</div></section>':'';
   var form=formCard('impForm','Impor rekap pengiriman, pencairan, dan saldo',
     '<label class="wide" for="impFiles">File (.xlsx atau .csv), boleh beberapa sekaligus<input id="impFiles" type="file" multiple accept=".xlsx,.csv"></label>'+
-    '<fieldset class="wide chks"><legend>Posting ke jurnal</legend><label class="chk"><input type="checkbox" id="impPost"'+(o.post?' checked':'')+'> Otomatis buat penjualan, piutang, dan jurnal untuk paket selesai, lalu jurnal pencairan untuk yang sudah cair</label></fieldset>'+
+    '<fieldset class="wide chks"><legend>Posting ke jurnal</legend><label class="chk"><input type="checkbox" id="impPost"'+(o.post?' checked':'')+'> Otomatis buat penjualan, piutang, dan jurnal untuk paket selesai, lalu jurnal pencairan untuk yang sudah cair</label><label class="chk"><input type="checkbox" id="impStok"'+(o.stok!==false?' checked':'')+'> Potong stok barang otomatis (isi paket dicocokkan dengan kode atau nama barang di Stok, jurnal HPP ikut dibuat)</label></fieldset>'+
     sel('impAkun','Akun penerimaan dan ongkir untuk penjualan Non-COD',cashOptions().replace('value="'+o.akun+'"','value="'+o.akun+'" selected'),'wide'),
     work?'Simpan':'Simpan',
     'Dikenali otomatis: Data Pengiriman (kolom RESI, STATUS, NILAI BARANG, TAGIHAN), Export KiriminAja (ID, AWB, Pencairan COD), DATA PAKET CAIR, Riwayat Saldo, serta format massal JNE: Data Pengiriman JNE (kolom RESI, HARGA COD, ONGKOS KIRIM, STATUS TRANSAKSI) dan Data Pencairan JNE (CNOTE NO, COD AMT, NET AWB AMT). Untuk JNE, unggah Data Pengiriman lebih dulu agar nama pelanggan terisi. Status paket diperbarui lewat nomor resi. Baris yang sudah ada dilewati, jadi file yang sama aman diimpor ulang, dan file baru dengan status yang lebih baru memperbarui status. File dibaca di browser Anda dan hanya dikirim ke Google Sheets Anda. Tanpa file baru, tombol Simpan tetap memposting data yang belum masuk jurnal.','s12');
@@ -1049,6 +1049,8 @@ function accessOf(rec,why){
   if(admin){['pengguna','pengaturan'].forEach(function(x){if(g.indexOf(x)<0)g.push(x);delete part[x]})}
   else{g=g.filter(function(x){return x!=='pengguna'&&x!=='pengaturan'});delete part.pengguna;delete part.pengaturan}
   if(g.indexOf('pengajuan')<0)g.push('pengajuan');delete part.pengajuan;
+  var hrFull=g.indexOf('hr')>=0;
+  if(!hrFull){g.push('hr');part.hr=['cutiku','struktur']}else if(part.hr&&part.hr.indexOf('cutiku')<0)part.hr=part.hr.concat(['cutiku','struktur']);/* semua karyawan memakai Cuti dan Izin Saya serta Struktur Tim di menu HR */
   if(g.indexOf('agenda')<0)g.push('agenda');delete part.agenda;
   if(g.indexOf('kalk')<0)g.push('kalk');delete part.kalk;
   if(g.indexOf('kol')<0&&g.some(function(x){return x==='marketing'||x==='finance'||x==='accounting'||x==='marketplace'}))g.push('kol');delete part.kol;
@@ -1058,7 +1060,7 @@ function accessOf(rec,why){
   if(g.indexOf('mgtarget')<0&&g.some(function(x){return x==='finance'||x==='marketing'}))g.push('mgtarget');delete part.mgtarget;
   if(g.indexOf('master')<0&&(admin||g.some(function(x){return x==='finance'||x==='accounting'||x==='paket'||x==='purchasing'})))g.push('master');
   var fullA=admin||rec.peran==='General Manager'||rec.peran==='Manager Operasional'||rec.peran==='Auditor Internal',aud=rec.peran==='Auditor Internal';
-  return{mode:'ok',rec:rec,groups:g,tabs:admin?{}:part,admin:admin,ro:aud||String(rec.mode).toLowerCase()==='lihat',edits:aud?['audit']:splitAkses(rec.aksesEdit),peran:rec.peran,nama:rec.nama,full:fullA,why:why||''};
+  return{mode:'ok',rec:rec,groups:g,tabs:admin?{}:part,admin:admin,ro:aud||String(rec.mode).toLowerCase()==='lihat',edits:aud?['audit']:splitAkses(rec.aksesEdit),peran:rec.peran,nama:rec.nama,full:fullA,hrFull:hrFull,why:why||''};
 }
 function openAccess(note){return{mode:'open',groups:GROUP_IDS.concat(['pengguna','pengaturan']),admin:true,ro:false,peran:'Admin',full:true,note:note||''}}
 var LOGIN={mode:'login',groups:[],admin:false,ro:true,full:false};

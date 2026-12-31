@@ -467,6 +467,7 @@ document.addEventListener('change',function(e){
   if(t.id==='soFile'){nxFile('so',t.files&&t.files[0]);return}
   if(t.id==='asImpFile'){asImpFile(t.files&&t.files[0]);return}
   if(t.id==='sLogo'){onLogoFile(t.files&&t.files[0]);t.value='';return}
+  if(t.id==='impStok'){impOpt().stok=t.checked;renderView();return}
   if(t.id==='impPost'){impOpt().post=t.checked;renderView();return}
   if(t.id==='impAkun'){impOpt().akun=t.value;renderView();return}
   if(t.id==='rptKind'){S.rpt=t.value;renderView();return}

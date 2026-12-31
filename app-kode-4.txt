@@ -1,4 +1,32 @@
-'Pengeluaran')btn='<button type="button" class="btn sm" data-sg-cetak="'+esc(f.no)+'">Cetak surat A5</button> ';
+ll>':'')}},
+    {k:'produk',l:'Produk',v:function(g){return g.first.produk},f:function(g){return dgItems(g,function(x){return x.produk})}},
+    {k:'brand',l:'Brand',v:function(g){return brandOfKat(S.data,g.first.kategori)},f:function(g){var u=[];g.lines.forEach(function(x){var b=brandOfKat(S.data,x.kategori);if(b&&u.indexOf(b)<0)u.push(b)});return u.length?esc(u.join(', ')):'<span class="dim">-</span>'}},
+    {k:'sales',l:'Sales',v:function(g){return g.first.sales||''},f:function(g){return g.first.sales?esc(g.first.sales):'<span class="dim">-</span>'}},
+    {k:'metode',l:'Metode',v:function(g){return g.first.metode||''},f:function(g){return g.first.metode?chip(g.first.metode,g.first.metode==='COD'?'warn':''):'<span class="dim">-</span>'}},
+    {k:'ship',l:'Pengiriman',v:function(g){var e=SM[g.first.faktur];return e&&e.kirim?+e.kirim:0},f:function(g){return shipCell(SM[g.first.faktur])}},
+    {k:'qty',l:'Jml',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.qty}))}},
+    {k:'total',l:'Total (DPP)',al:'r',n:1,v:tot,f:function(g){return rp(tot(g))}},
+    {k:'status',l:'Status',v:function(g){return g.first.status},f:function(g){var x=g.first;return chip(x.status,x.status==='Lunas'?'ok':x.status==='Retur'?'crit':'warn')+(x.kenaPpn==='Tidak'?' '+chip('Tanpa PPN',''):'')}},
+    editCol('Penjualan',function(g){return g.first})
+  ];
+}
+/* ---------- jendela rincian ---------- */
+function dgTable(head,rows,foot){
+  return'<div class="tbl"><table><thead><tr>'+head.map(function(h){return'<th class="ns '+(h[1]||'')+'">'+esc(h[0])+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return'<tr>'+r.map(function(c,i){return'<td class="'+(head[i][1]||'')+(head[i][1]==='r'?' n':'')+'">'+c+'</td>'}).join('')+'</tr>'}).join('')+(foot?'<tr class="dgfoot">'+foot.map(function(c,i){return'<td class="'+(head[i][1]||'')+(head[i][1]==='r'?' n':'')+'"><b>'+c+'</b></td>'}).join('')+'</tr>':'')+'</tbody></table></div>';
+}
+function dgBody(sheet,L){
+  var f=L[0],head,rows,foot,meta,title,btn='';
+  if(sheet==='PO'){
+    title='Purchase Order';meta=[['Tanggal',fd(f.tgl)],['Pemasok',f.pemasok],['Tgl kirim',f.tglKirim?fd(f.tglKirim):'-'],['Status',poGroupStatus(L)],['Keterangan',f.ket||'-']];
+    head=[['Kode'],['Barang'],['Qty','r'],['Harga','r'],['Nilai','r'],['Diterima','r'],['Status']];
+    rows=L.map(function(x){return[esc(x.kode),esc(brgName(x.kode)),nf.format(x.qty),rp(x.harga),rp(x.qty*x.harga),nf.format(x.diterima)+' / '+nf.format(x.qty),poStatusChip(x)]});
+    foot=['','Total ('+L.length+' barang)',nf.format(dgSum(L,function(x){return x.qty})),'',rp(dgSum(L,function(x){return x.qty*x.harga})),nf.format(dgSum(L,function(x){return x.diterima}))+' / '+nf.format(dgSum(L,function(x){return x.qty})),''];
+  }else if(sheet==='Mutasi'){
+    title='Dokumen Gudang';meta=[['Tanggal',fd(f.tgl)],['Jenis',f.jenis],['Keterangan',f.ket||'-']];
+    head=[['Kode'],['Barang'],['Gudang'],['Qty','r']];
+    rows=L.map(function(x){return[esc(x.kode),esc(brgName(x.kode)),esc(x.gudang||''),(x.qty>0?'+':'')+nf.format(x.qty)]});
+    foot=['','Total ('+L.length+' barang)','',nf.format(dgSum(L,function(x){return x.qty}))];
+    if(f.jenis==='Penerimaan'||f.jenis==='Pengeluaran')btn='<button type="button" class="btn sm" data-sg-cetak="'+esc(f.no)+'">Cetak surat A5</button> ';
   }else{
     title='Faktur Penjualan';meta=[['Tanggal',fd(f.tgl)],['Pelanggan',f.pelanggan],['Sales',f.sales||'-'],['Metode',f.metode||'-'],['Status',f.status]];
     head=[['Produk'],['Kategori'],['Qty','r'],['Harga','r'],['Diskon','r'],['Total (DPP)','r']];
@@ -667,7 +695,7 @@ var HR_SHEETS=['CutiIzin','Rekrutmen'],HR_JENIS=['Cuti Tahunan','Cuti Sakit','Iz
 function hrCuti(){return S.data.cutiizin||[]}
 function hrRek(){return S.data.rekrutmen||[]}
 function hrBanner(){return nxBanner(HR_SHEETS,'HR Generalist')||(nxColMissing('Karyawan')?nxColBanner('Karyawan','Data HR (tanggal lahir, jenis kontrak, akhir kontrak) memakai kolom baru di sheet Karyawan.'):'')}
-function hrIsHr(){var A=access();return!!A.admin||/hr/i.test(A.peran||'')||canGroup('hr')}
+function hrIsHr(){var A=access();return!!A.admin||/hr/i.test(A.peran||'')||!!access().hrFull}
 function hrMe(){try{return stMe()}catch(e){return null}}
 function hrCan(c){var m=hrMe(),k=kryOf(c.nik);return hrIsHr()||!!(m&&k&&k.atasan&&k.atasan===m.nik)}
 function hrSisaCuti(nik,th){
@@ -827,6 +855,51 @@ function jualFillPlan(D,pgAll){
   });
   return{ups:ups,n:n};
 }
+
+/* ===== Membaca isi paket: "1 JOSSVIT WARASO 200 + 1 NEXTUGO 60 + VOUCHER", "Vitamin 30", "VITAMIN NTG 60" ===== */
+var PR_DROP={isi:1,kapsul:1,kaps:1,pcs:1,pc:1,botol:1,box:1,pak:1,buah:1,unit:1,jossvit:1,vitamin:1,x:1};
+function prToks(t){return String(t==null?'':t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean)}
+function prAlias(w,size){
+  var n=w.map(function(x){return x==='ntg'||x==='nextugo'||x==='nextu'?'nextugo':x==='wrs'||x==='waraso'?'waraso':x});
+  var rest=n.filter(function(x){return!PR_DROP[x]});
+  if(!rest.length){if(size===30||size===60)return['nextugo'];if(size===100||size===200)return['waraso']}
+  return rest;
+}
+function prResolve(part,stok){
+  var q=null,tm=String(part).match(/\s[x×]\s*(\d+)\s*$/i);if(tm){q=+tm[1];part=String(part).slice(0,tm.index)}
+  var tk=prToks(part);
+  if(tk.length>1&&/^\d+$/.test(tk[0])&&!/^\d+$/.test(tk[1])&&tk[1]!=='x'){q=+tk[0];tk=tk.slice(1)}
+  else if(tk.length>2&&/^\d+$/.test(tk[0])&&tk[1]==='x'){q=+tk[0];tk=tk.slice(2)}
+  var nums=tk.filter(function(x){return/^\d+$/.test(x)}),size=nums.length?+nums[nums.length-1]:null;
+  var words=prAlias(tk.filter(function(x){return!/^\d+$/.test(x)}),size);
+  var hits=(stok||[]).filter(function(st){
+    var kt=prToks(st.nama),kn=kt.filter(function(x){return/^\d+$/.test(x)}),kw=kt.filter(function(x){return!/^\d+$/.test(x)&&!PR_DROP[x]});
+    if(String(st.kode||'').toLowerCase()===String(part).trim().toLowerCase())return true;
+    if(!words.length)return false;
+    if(!words.every(function(w){return kw.indexOf(w)>=0}))return false;
+    if(size!=null)return kn.indexOf(String(size))>=0;
+    return true;
+  }).sort(function(a,b){return prToks(a.nama).length-prToks(b.nama).length});
+  return{s:hits[0]||null,q:q,many:hits.length>1&&size==null};
+}
+function prParts(isi){return String(isi==null?'':isi).split(/\s*(?:\+|,|;|\||\n|\sdan\s)\s*/i).map(function(x){return x.trim()}).filter(Boolean)}
+function prParse(isi,stok,qty){
+  var parts=prParts(isi),out=[],voucher=false,unk=[];
+  parts.forEach(function(pt){
+    if(/\b(voucher|gratis|bonus|free)\b/i.test(pt)&&!/\d{2,}\s*(kapsul|isi)/i.test(pt)&&!prResolve(pt,stok).s){voucher=true;return}
+    var r=prResolve(pt,stok);
+    if(!r.s){unk.push(pt);return}
+    var q=r.q>0?r.q:(parts.filter(function(z){return!/\b(voucher|gratis|bonus|free)\b/i.test(z)}).length===1?Math.max(1,Math.round(qty||1)):1);
+    var ex=out.filter(function(z){return z.s===r.s})[0];if(ex)ex.q+=q;else out.push({s:r.s,q:q});
+  });
+  return{items:out,voucher:voucher,unk:unk};
+}
+/* Teks produk yang dirapikan memakai nama resmi di sheet Stok; bila ada bagian yang tidak dikenal, teks asli dipakai. */
+function prText(isi,stok,qty){
+  var r=prParse(isi,stok,qty);if(!r.items.length||r.unk.length)return String(isi||'');
+  return r.items.map(function(z){return z.q+' '+z.s.nama}).join(' + ')+(r.voucher?' + Voucher':'');
+}
+function stokMatch(isi,stok,qty){return prParse(isi,stok,qty).items}
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -1296,6 +1369,7 @@ document.addEventListener('change',function(e){
   if(t.id==='soFile'){nxFile('so',t.files&&t.files[0]);return}
   if(t.id==='asImpFile'){asImpFile(t.files&&t.files[0]);return}
   if(t.id==='sLogo'){onLogoFile(t.files&&t.files[0]);t.value='';return}
+  if(t.id==='impStok'){impOpt().stok=t.checked;renderView();return}
   if(t.id==='impPost'){impOpt().post=t.checked;renderView();return}
   if(t.id==='impAkun'){impOpt().akun=t.value;renderView();return}
   if(t.id==='rptKind'){S.rpt=t.value;renderView();return}
