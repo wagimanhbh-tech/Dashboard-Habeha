@@ -271,9 +271,10 @@ var PA_DIV=['HR Generalist','Finance','Accounting','Tax','Warehouse','Purchasing
 var PA_ST=['Menunggu Accounting','Menunggu Manager','Menunggu GM','Disetujui','Ditolak'];
 function paItems(d,no){return(d.pengajuanItem||[]).filter(function(x){return x.no===no}).sort(function(a,b){return a.item-b.item})}
 function paTotal(items){var s=0;items.forEach(function(x){s+=x.total});return s}
+function paCairAmt(x){var s=+x.sudahCair||0;return s>0?Math.min(s,x.total):(x.noCair?x.total:0)}
 function paCair(d,h){
-  var it=paItems(d,h.no),c=it.filter(function(x){return x.noCair}),tc=0;c.forEach(function(x){tc+=x.total});
-  var st=h.status!=='Disetujui'?h.status:!c.length?'Siap dicairkan':c.length<it.length?'Sebagian cair':'Selesai cair';
+  var it=paItems(d,h.no),c=it.filter(function(x){return x.noCair}),tc=0;it.forEach(function(x){tc+=paCairAmt(x)});
+  var st=h.status!=='Disetujui'?h.status:tc<=0?'Siap dicairkan':tc<paTotal(it)-0.5?'Sebagian cair':'Selesai cair';
   return{n:it.length,cair:c.length,total:paTotal(it),totalCair:tc,sisa:paTotal(it)-tc,label:st};
 }
 function paNextStep(st){return st==='Menunggu Accounting'?'periksa':st==='Menunggu Manager'?'setuju':st==='Menunggu GM'?'tahu':''}

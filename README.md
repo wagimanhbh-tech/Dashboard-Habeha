@@ -524,3 +524,7 @@ Menu baru **HR Generalist** (Umum dan SDM), peran **Staf HR**:
 - Rincian faktur penjualan **terisi otomatis** dari file itu: No HP, provinsi, kota, kecamatan, kode pos, alamat, **Sales** (dari kolom CS atau nama pengirim dan dicocokkan dengan data pengguna atau karyawan; nama "Adm ..." dikosongkan), **Metode bayar** (COD = Y, Non COD = N), dan ekspedisi. Faktur lama yang rinciannya kosong ikut diisi saat file diunggah ulang. Kolom yang sudah terisi tidak ditimpa.
 - Perlu menekan "Tambah kolom otomatis" pada sheet Pengiriman dan Penjualan bila muncul banner.
 - Import Masal Penjualan (template) kini memberi petunjuk bila yang diunggah adalah file platform.
+
+## Pencairan sebagian dan ubah saldo awal
+- **Pencairan** (menu Pencairan): tiap item punya kolom "Nominal cair". Isi angka lebih kecil dari sisa bila dicairkan sebagian; item tetap menunggu dengan sisanya. Memakai kolom baru `Sudah Cair` dan `Riwayat Cair` di sheet PengajuanItem (tekan "Tambah kolom otomatis").
+- **Saldo awal kas dan bank**: kartu "Saldo awal kas dan bank" kini juga mengubah jurnal berketerangan "Saldo awal" (dua baris).

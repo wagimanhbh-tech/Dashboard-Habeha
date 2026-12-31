@@ -1,4 +1,55 @@
-
+.revokeObjectURL(url);best?res(best):rej(new Error('Foto terlalu rumit untuk diperkecil. Coba foto lain.'));
+      }catch(e){rej(e)}
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('File foto tidak bisa dibaca. Pakai file JPG atau PNG.'))};
+    im.src=url;
+  });
+}
+function lbInputs(p){
+  return'<label for="'+p+'F1" class="wide">Foto bukti 1 (opsional)<input id="'+p+'F1" type="file" accept="image/*"></label><label for="'+p+'F2" class="wide">Foto bukti 2 (opsional)<input id="'+p+'F2" type="file" accept="image/*"></label>';
+}
+async function lbRead(id){
+  var el=document.getElementById(id),f=el&&el.files&&el.files[0];if(!f)return'';
+  if(!/^image\//.test(f.type))throw new Error('Lampiran harus berupa foto (JPG atau PNG).');
+  return await lbFromFile(f);
+}
+function lbCount(o){return(o.bukti1?1:0)+(o.bukti2?1:0)}
+function lbCell(sheet,o){
+  var n=lbCount(o);
+  return n?'<button type="button" class="btn sm" data-lb="'+sheet+'|'+esc(o.no)+'">Lihat bukti ('+n+')</button>':'<span class="dim">-</span>';
+}
+function lbShow(z){
+  var a=z.split('|'),sheet=a[0],no=a.slice(1).join('|'),o=(S.data[keyOf(sheet)]||[]).find(function(x){return x.no===no});if(!o)return;
+  var imgs=[o.bukti1,o.bukti2].filter(function(u){return/^data:image\//.test(String(u||''))});if(!imgs.length)return;
+  var el=document.getElementById('lbDlg');if(!el){el=document.createElement('div');el.id='lbDlg';el.className='modal';document.body.appendChild(el)}
+  el.hidden=false;
+  el.innerHTML='<div class="modal-back" data-lb-close="1"></div><section class="modal-card wide" role="dialog" aria-modal="true" aria-label="Foto bukti '+esc(no)+'"><div class="cardhead"><h2 style="margin:0">Foto bukti <span class="mono">'+esc(no)+'</span></h2><button type="button" class="btn sm" data-lb-close="1" aria-label="Tutup">&times;</button></div><div class="lb-imgs">'+imgs.map(function(u,i){return'<figure><img alt="Foto bukti '+(i+1)+'" src="'+esc(u)+'"><figcaption>Bukti '+(i+1)+'</figcaption></figure>'}).join('')+'</div></section>';
+  var c=el.querySelector('[data-lb-close]');if(c)c.focus();
+}
+function lbClose(){var el=document.getElementById('lbDlg');if(el){el.hidden=true;el.innerHTML=''}}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t.closest)return;
+  var b=t.closest('[data-lb]');if(b){lbShow(b.getAttribute('data-lb'));return}
+  if(t.closest('[data-lb-close]'))lbClose();
+});
+document.addEventListener('keydown',function(e){var el=document.getElementById('lbDlg');if(e.key==='Escape'&&el&&!el.hidden)lbClose()});
+/* ===== Notifikasi WhatsApp ke penyetuju saat ada pengajuan. Nomor penyetuju diisi di Pengaturan > Pengesahan. ===== */
+function waApprovers(){return[{peran:'Manager Operasional',hp:getSet('waMgr','')},{peran:'Accounting',hp:getSet('waAcc','')}]}
+function waOpen(peran,text){
+  var a=waApprovers().find(function(x){return x.peran===peran})||{hp:''};
+  window.open(nxWa(a.hp,text),'_blank','noopener');
+}
+function waNotifHtml(text){
+  var A=waApprovers(),kosong=A.filter(function(x){return!nxPhone(x.hp)}).length;
+  return'<div class="wa-notif" style="margin-top:12px"><p class="hint" style="margin:0 0 6px">Kabari penyetuju lewat WhatsApp (pesan sudah terisi, tinggal tekan Kirim):</p><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">'+
+    A.map(function(x){return'<a class="btn sm" href="'+esc(nxWa(x.hp,text))+'" target="_blank" rel="noopener" data-wa-notif="'+esc(x.peran)+'">WA ke '+esc(x.peran)+'</a>'}).join('')+'</div>'+
+    (kosong?'<p class="hint" style="margin:6px 0 0">Nomor WhatsApp penyetuju belum diisi di Pengaturan, Pengesahan. Tanpa nomor, WhatsApp meminta Anda memilih kontak.</p>':'')+'</div>';
+}
+function kuWaText(no){
+  var o=kuAll().find(function(x){return x.no===no})||{},s=kuStok(o.kode);
+  return'*CLAIM CUSTOMER* '+no+'\nDiajukan oleh: '+(o.sales||'-')+'\nCustomer: '+(o.customer||'-')+'\nProduk: '+(s.nama||o.kode)+' x '+nf.format(o.qty||0)+'\nAlasan: '+(o.alasan||'-')+'\nOngkir ditanggung: '+(o.biaya||'-')+(o.ongkir?' ('+rp(o.ongkir)+')':'')+(lbCount(o)?'\nBukti foto: '+lbCount(o)+' (lihat di sistem)':'')+'\n\n'+(o.status==='Diperiksa'?'Sudah diperiksa Accounting'+(o.periksa?' ('+o.periksa+')':'')+'. Mohon persetujuan':'Mohon diperiksa')+' di Dasbor Usaha, menu Umum > Claim Customer. Terima kasih.';
+}
+function pgWaText(no){
   var o=pgAll().find(function(x){return x.no===no})||{},s=pgStok(o.kode);
   return'*KLAIM PENGGANTIAN BARANG* '+no+'\nPemasok: '+(o.pemasok||'-')+'\nBarang: '+(s.nama||o.kode)+' x '+nf.format(o.qty||0)+'\nMasalah: '+(o.masalah||'-')+(o.batch?'\nBatch: '+o.batch:'')+(lbCount(o)?'\nBukti foto: '+lbCount(o)+' (lihat di sistem)':'')+'\n\nMohon diotorisasi dan disetujui di Dasbor Usaha, menu Warehouse > Penggantian Barang. Terima kasih.';
 }
@@ -1179,6 +1230,7 @@ document.addEventListener('input',function(e){
   if(t.closest&&t.closest('#poLines'))updatePoTot();
   if(t.closest&&t.closest('#paLines'))updatePaTot();
   if(t.classList&&t.classList.contains('pck'))updatePaSel();
+  if(t.classList&&t.classList.contains('pnom')){var rc=t.closest('tr').querySelector('.pck');if(rc&&!rc.checked&&t.value!=='')rc.checked=true;updatePaSel()}
   if(t.closest&&t.closest('#opnameForm'))calcOp();
   if(t.dataset&&t.dataset.jf){S.jf[t.dataset.jf]=t.value}
   if(t.dataset&&t.dataset.jl){

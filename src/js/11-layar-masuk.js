@@ -440,6 +440,7 @@ document.addEventListener('input',function(e){
   if(t.closest&&t.closest('#poLines'))updatePoTot();
   if(t.closest&&t.closest('#paLines'))updatePaTot();
   if(t.classList&&t.classList.contains('pck'))updatePaSel();
+  if(t.classList&&t.classList.contains('pnom')){var rc=t.closest('tr').querySelector('.pck');if(rc&&!rc.checked&&t.value!=='')rc.checked=true;updatePaSel()}
   if(t.closest&&t.closest('#opnameForm'))calcOp();
   if(t.dataset&&t.dataset.jf){S.jf[t.dataset.jf]=t.value}
   if(t.dataset&&t.dataset.jl){

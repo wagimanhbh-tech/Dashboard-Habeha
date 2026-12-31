@@ -228,10 +228,10 @@ function sabCard(){
     return'<tr><td><b>'+esc(a.nama)+'</b><br><small class="dim">'+esc(a.kode)+'</small></td><td>'+(i.tgl?esc(fd(i.tgl)):'<span class="dim">-</span>')+'</td><td class="r n">'+(i.cash?rp(i.jml):'<span class="dim">belum diisi</span>')+'</td><td class="r n">'+(i.other?rp(i.other)+'<br><small class="dim">dari jurnal Saldo awal '+esc(i.otherNo)+'</small>':'<span class="dim">-</span>')+'</td><td class="r n"><b>'+rp(i.jml+i.other)+'</b></td><td>'+(ro?'':'<button type="button" class="btn sm" data-act="sab-edit" data-k="'+esc(a.kode)+'">'+(i.cash?'Ubah':'Isi')+'</button>')+'</td></tr>'}).join('');
   var m=S.msg.sabForm;
   var form=ro||!kode?'':'<form class="form-grid" id="sabForm" data-form="sabForm" style="margin-top:14px">'+sel('sabRek','Rekening',cs.map(function(a){return'<option value="'+esc(a.kode)+'"'+(a.kode===kode?' selected':'')+'>'+esc(a.kode+' '+a.nama)+'</option>'}).join(''))+
-    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:'')+'" placeholder="0"')+
-    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
+    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:(inf.other>0?inf.other:''))+'" placeholder="0"')+
+    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash||inf.other>0?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
   return'<section class="card" style="margin-bottom:16px"><div class="cardhead"><h2>Saldo awal kas dan bank</h2></div><div class="tbl"><table><thead><tr><th class="ns">Rekening</th><th class="ns">Tanggal</th><th class="ns r">Saldo awal (form ini)</th><th class="ns r">Saldo awal jurnal lain</th><th class="ns r">Total saldo awal</th><th class="ns"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">Belum ada akun kas dan bank.</td></tr>')+'</tbody></table></div>'+form+
-    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" tidak diubah di sini; ubah lewat menu Jurnal.</p></section>';
+    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" (dua baris) juga bisa diubah di sini; pilih rekeningnya, ganti angkanya, lalu simpan.</p></section>';
 }
 function onSab(){
   var kode=v('sabRek'),tgl=pdate(v('sabTgl')),jml=Math.round(num(v('sabJml')));
@@ -247,6 +247,20 @@ function onSab(){
     if(inf.eq&&inf.eq.kredit!==jml)ups.push({sheet:'Jurnal',obj:inf.eq,field:'kredit',value:jml});
     if(!ups.length)return setMsg('sabForm','Tidak ada perubahan.');
     return commit('sabForm',{updates:ups,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
+  }
+  var ol=S.data.jurnal.filter(function(l){return l.akun===kode&&l.ket==='Saldo awal'});
+  if(ol.length){
+    var jl=S.data.jurnal.filter(function(l){return l.no===ol[0].no});
+    if(ol.length>1||jl.length!==2||!(ol[0].debit>0)||ol[0].kredit>0)return fail('sabForm','Saldo awal rekening ini ada di jurnal yang rumit (lebih dari dua baris). Ubah lewat menu Jurnal.');
+    var ct=jl.find(function(l){return l!==ol[0]});
+    if(jml===0)return commit('sabForm',{deletes:[{sheet:'Jurnal',objs:jl}],ok:'Saldo awal '+accName(kode)+' dihapus.'});
+    var u2=[];
+    jl.forEach(function(l){if(+l.tgl!==+tgl)u2.push({sheet:'Jurnal',obj:l,field:'tgl',value:tgl})});
+    if(ol[0].debit!==jml)u2.push({sheet:'Jurnal',obj:ol[0],field:'debit',value:jml});
+    if(ct.kredit!==ol[0].debit&&ct.debit===0)return fail('sabForm','Jurnal saldo awal ini tidak seimbang dua baris. Ubah lewat menu Jurnal.');
+    if(ct.kredit!==jml)u2.push({sheet:'Jurnal',obj:ct,field:'kredit',value:jml});
+    if(!u2.length)return setMsg('sabForm','Tidak ada perubahan.');
+    return commit('sabForm',{updates:u2,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
   }
   if(jml===0)return fail('sabForm','Isi saldo awal lebih dari 0.');
   commit('sabForm',{appends:[['Jurnal',jLines(tgl,ket,[[kode,jml,0],['3100',0,jml]])]],ok:'Saldo awal '+accName(kode)+' sebesar '+rp(jml)+' tercatat.'});

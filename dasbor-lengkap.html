@@ -1375,7 +1375,7 @@ var SCHEMA={
   Pemasok:{key:'pemasok',need:null,cols:[['Kode','kode','str'],['Nama Pemasok','nama','str'],['Kontak','kontak','str'],['Telepon','telp','str'],['Email','email','str'],['Alamat','alamat','str'],['Termin Hari','termin','num']]},
   PO:{key:'po',need:'tgl',cols:[['Tanggal','tgl','date'],['No PO','no','str'],['Pemasok','pemasok','str'],['Kode Barang','kode','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Diterima','diterima','num'],['Status','status','str'],['Tgl Kirim','tglKirim','date'],['No Faktur','faktur','str'],['Keterangan','ket','str']]},
   Pengajuan:{key:'pengajuan',need:'no',cols:[['No Pengajuan','no','str'],['Tanggal','tgl','date'],['Divisi','divisi','str'],['Pemohon','pemohon','str'],['Status','status','str'],['Diperiksa Oleh','periksa','str'],['Tgl Periksa','tglPeriksa','date'],['Disetujui Oleh','setuju','str'],['Tgl Setuju','tglSetuju','date'],['Diketahui Oleh','tahu','str'],['Tgl Diketahui','tglTahu','date'],['Dicairkan Oleh','pencair','str'],['Tgl Cair','tglCair','date'],['Catatan','cat','str'],['Catatan Accounting','catAcc','str','opt'],['Catatan Manager','catMgr','str','opt'],['Catatan GM','catGm','str','opt']]},
-  PengajuanItem:{key:'pengajuanItem',need:'no',rows:20000,cols:[['No Pengajuan','no','str'],['No Item','item','num'],['Deskripsi','desk','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Total Biaya','total','num'],['Tgl Dibutuhkan','tglButuh','date'],['Manfaat','manfaat','str'],['Tgl Cair','tglCair','date'],['No Pencairan','noCair','str'],['Dicairkan Oleh','pencair','str']]},
+  PengajuanItem:{key:'pengajuanItem',need:'no',rows:20000,cols:[['No Pengajuan','no','str'],['No Item','item','num'],['Deskripsi','desk','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Total Biaya','total','num'],['Tgl Dibutuhkan','tglButuh','date'],['Manfaat','manfaat','str'],['Tgl Cair','tglCair','date'],['No Pencairan','noCair','str'],['Dicairkan Oleh','pencair','str'],['Sudah Cair','sudahCair','num','opt'],['Riwayat Cair','rwCair','str','opt']]},
   Persetujuan:{key:'persetujuan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Pengajuan','no','str'],['Dokumen','dok','str'],['No Dokumen','ref','str'],['Divisi','divisi','str'],['Ringkasan','ring','str'],['Diajukan Oleh','oleh','str'],['Status','status','str'],['Manager Operasional','mgr','str'],['Tgl Manager','tglMgr','date'],['General Manager','gm','str'],['Tgl GM','tglGm','date'],['Catatan','cat','str']]},
   Paket:{rows:20000,key:'paket',need:'tgl',cols:[['Tanggal','tgl','date'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Tujuan','tujuan','str'],['Kurir','kurir','str'],['Layanan','layanan','str'],['Berat Kg','berat','num'],['Ongkir','ongkir','num'],['Status','status','str'],['Estimasi Tiba','est','date'],['Tgl Diterima','tglTerima','date'],['Penerima','penerima','str'],['Ditanggung','tanggung','str'],['Catatan','ket','str']]},
   ClaimPaket:{key:'claim',need:'no',rows:20000,cols:[['Tanggal','tgl','date'],['No Claim','no','str'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Kurir','kurir','str'],['Jenis','jenis','str'],['Nilai Claim','nilai','num'],['Status','status','str'],['Tgl Cair','tglCair','date'],['Nilai Cair','cair','num'],['Diterima di','akun','str'],['Keterangan','ket','str'],['Dibuat Oleh','oleh','str']]},
@@ -2618,9 +2618,10 @@ var PA_DIV=['HR Generalist','Finance','Accounting','Tax','Warehouse','Purchasing
 var PA_ST=['Menunggu Accounting','Menunggu Manager','Menunggu GM','Disetujui','Ditolak'];
 function paItems(d,no){return(d.pengajuanItem||[]).filter(function(x){return x.no===no}).sort(function(a,b){return a.item-b.item})}
 function paTotal(items){var s=0;items.forEach(function(x){s+=x.total});return s}
+function paCairAmt(x){var s=+x.sudahCair||0;return s>0?Math.min(s,x.total):(x.noCair?x.total:0)}
 function paCair(d,h){
-  var it=paItems(d,h.no),c=it.filter(function(x){return x.noCair}),tc=0;c.forEach(function(x){tc+=x.total});
-  var st=h.status!=='Disetujui'?h.status:!c.length?'Siap dicairkan':c.length<it.length?'Sebagian cair':'Selesai cair';
+  var it=paItems(d,h.no),c=it.filter(function(x){return x.noCair}),tc=0;it.forEach(function(x){tc+=paCairAmt(x)});
+  var st=h.status!=='Disetujui'?h.status:tc<=0?'Siap dicairkan':tc<paTotal(it)-0.5?'Sebagian cair':'Selesai cair';
   return{n:it.length,cair:c.length,total:paTotal(it),totalCair:tc,sisa:paTotal(it)-tc,label:st};
 }
 function paNextStep(st){return st==='Menunggu Accounting'?'periksa':st==='Menunggu Manager'?'setuju':st==='Menunggu GM'?'tahu':''}
@@ -4890,10 +4891,10 @@ function sabCard(){
     return'<tr><td><b>'+esc(a.nama)+'</b><br><small class="dim">'+esc(a.kode)+'</small></td><td>'+(i.tgl?esc(fd(i.tgl)):'<span class="dim">-</span>')+'</td><td class="r n">'+(i.cash?rp(i.jml):'<span class="dim">belum diisi</span>')+'</td><td class="r n">'+(i.other?rp(i.other)+'<br><small class="dim">dari jurnal Saldo awal '+esc(i.otherNo)+'</small>':'<span class="dim">-</span>')+'</td><td class="r n"><b>'+rp(i.jml+i.other)+'</b></td><td>'+(ro?'':'<button type="button" class="btn sm" data-act="sab-edit" data-k="'+esc(a.kode)+'">'+(i.cash?'Ubah':'Isi')+'</button>')+'</td></tr>'}).join('');
   var m=S.msg.sabForm;
   var form=ro||!kode?'':'<form class="form-grid" id="sabForm" data-form="sabForm" style="margin-top:14px">'+sel('sabRek','Rekening',cs.map(function(a){return'<option value="'+esc(a.kode)+'"'+(a.kode===kode?' selected':'')+'>'+esc(a.kode+' '+a.nama)+'</option>'}).join(''))+
-    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:'')+'" placeholder="0"')+
-    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
+    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:(inf.other>0?inf.other:''))+'" placeholder="0"')+
+    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash||inf.other>0?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
   return'<section class="card" style="margin-bottom:16px"><div class="cardhead"><h2>Saldo awal kas dan bank</h2></div><div class="tbl"><table><thead><tr><th class="ns">Rekening</th><th class="ns">Tanggal</th><th class="ns r">Saldo awal (form ini)</th><th class="ns r">Saldo awal jurnal lain</th><th class="ns r">Total saldo awal</th><th class="ns"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">Belum ada akun kas dan bank.</td></tr>')+'</tbody></table></div>'+form+
-    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" tidak diubah di sini; ubah lewat menu Jurnal.</p></section>';
+    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" (dua baris) juga bisa diubah di sini; pilih rekeningnya, ganti angkanya, lalu simpan.</p></section>';
 }
 function onSab(){
   var kode=v('sabRek'),tgl=pdate(v('sabTgl')),jml=Math.round(num(v('sabJml')));
@@ -4909,6 +4910,20 @@ function onSab(){
     if(inf.eq&&inf.eq.kredit!==jml)ups.push({sheet:'Jurnal',obj:inf.eq,field:'kredit',value:jml});
     if(!ups.length)return setMsg('sabForm','Tidak ada perubahan.');
     return commit('sabForm',{updates:ups,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
+  }
+  var ol=S.data.jurnal.filter(function(l){return l.akun===kode&&l.ket==='Saldo awal'});
+  if(ol.length){
+    var jl=S.data.jurnal.filter(function(l){return l.no===ol[0].no});
+    if(ol.length>1||jl.length!==2||!(ol[0].debit>0)||ol[0].kredit>0)return fail('sabForm','Saldo awal rekening ini ada di jurnal yang rumit (lebih dari dua baris). Ubah lewat menu Jurnal.');
+    var ct=jl.find(function(l){return l!==ol[0]});
+    if(jml===0)return commit('sabForm',{deletes:[{sheet:'Jurnal',objs:jl}],ok:'Saldo awal '+accName(kode)+' dihapus.'});
+    var u2=[];
+    jl.forEach(function(l){if(+l.tgl!==+tgl)u2.push({sheet:'Jurnal',obj:l,field:'tgl',value:tgl})});
+    if(ol[0].debit!==jml)u2.push({sheet:'Jurnal',obj:ol[0],field:'debit',value:jml});
+    if(ct.kredit!==ol[0].debit&&ct.debit===0)return fail('sabForm','Jurnal saldo awal ini tidak seimbang dua baris. Ubah lewat menu Jurnal.');
+    if(ct.kredit!==jml)u2.push({sheet:'Jurnal',obj:ct,field:'kredit',value:jml});
+    if(!u2.length)return setMsg('sabForm','Tidak ada perubahan.');
+    return commit('sabForm',{updates:u2,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
   }
   if(jml===0)return fail('sabForm','Isi saldo awal lebih dari 0.');
   commit('sabForm',{appends:[['Jurnal',jLines(tgl,ket,[[kode,jml,0],['3100',0,jml]])]],ok:'Saldo awal '+accName(kode)+' sebesar '+rp(jml)+' tercatat.'});
@@ -11941,7 +11956,7 @@ function paDetail(h){
   var cols=[{k:'i',l:'No',v:function(x){return x.item},nw:1},{k:'d',l:'Deskripsi Barang / Jasa',v:function(x){return x.desk}},{k:'q',l:'Qty',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},
     {k:'h',l:'Harga Satuan',al:'r',n:1,v:function(x){return x.harga},f:function(x){return rp(x.harga)}},{k:'t',l:'Total Biaya',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},
     {k:'w',l:'Tgl Dibutuhkan',v:function(x){return x.tglButuh||0},f:function(x){return x.tglButuh?esc(fd(x.tglButuh)):'-'},nw:1},{k:'m',l:'Manfaat',v:function(x){return x.manfaat}},
-    {k:'c',l:'Pencairan',v:function(x){return x.noCair},f:function(x){return x.noCair?chip('Cair '+fd(x.tglCair),'ok')+' <span class="dim">'+esc(x.noCair)+'</span>':'<span class="dim">Belum</span>'}}];
+    {k:'c',l:'Pencairan',v:function(x){return paCairAmt(x)},f:function(x){var a=paCairAmt(x);return x.noCair&&a>=x.total-0.5?chip('Cair '+fd(x.tglCair),'ok')+' <span class="dim">'+esc(x.noCair)+'</span>':a>0?chip('Sebagian '+rp(a),'warn')+'<br><span class="dim">sisa '+rp(x.total-a)+'</span>':'<span class="dim">Belum</span>'}}];
   return'<section class="card s12"><div class="cardhead ctl"><h2>'+esc(h.no)+' · '+esc(h.divisi)+'</h2><div class="actions"><button type="button" class="btn sm primary" data-pa="print|'+esc(h.no)+'">Cetak form PDF</button><button type="button" class="btn sm" data-pa="lihat|'+esc(h.no)+'">Tutup</button></div></div>'+
     '<div class="sumline"><span>'+paChip(h)+'</span><span><b>'+c.n+'</b> item</span><span>Total <b>'+rp(c.total)+'</b></span><span>Cair <b>'+rp(c.totalCair)+'</b></span><span>Sisa <b>'+rp(c.sisa)+'</b></span></div>'+paSteps(h)+
     (nxColMissing('Pengajuan')?nxColBanner('Pengajuan','Catatan per tahap (Accounting, Manager, GM) memakai kolom baru di sheet Pengajuan.'):'')+table('paDet'+h.no,cols,it,{nosort:true,empty:'Tidak ada item.'})+paNotesBox(h)+'</section>';
@@ -12012,57 +12027,78 @@ function paAct(act,no){
 }
 function paOpenItems(){
   var ok={};S.data.pengajuan.forEach(function(h){if(h.status==='Disetujui')ok[h.no]=h});
-  return S.data.pengajuanItem.filter(function(x){return ok[x.no]&&!x.noCair}).map(function(x){return{h:ok[x.no],x:x}});
+  return S.data.pengajuanItem.filter(function(x){return ok[x.no]&&!x.noCair&&paCairAmt(x)<x.total-0.5}).map(function(x){return{h:ok[x.no],x:x}});
 }
 function paSelRead(){
   return[].slice.call(document.querySelectorAll('#paCairForm .pck:checked')).map(function(c){return c.value});
 }
+function paSisa(x){return Math.max(0,x.total-paCairAmt(x))}
+function paNomEl(k){return document.querySelector('#paCairForm .pnom[data-k="'+String(k).replace(/"/g,'')+'"]')}
+function paNomRead(k,x){var el=paNomEl(k),n=el&&el.value!==''?Math.round(+el.value):paSisa(x);return isNaN(n)?0:n}
+function paRwParse(x){return String(x.rwCair||'').split(';').filter(Boolean).map(function(s){var a=s.split('|');return{tgl:pdate(a[0]),no:a[1],nom:+a[2]||0,oleh:a[3]||''}})}
+function paRiwayat(){
+  var hm={};S.data.pengajuan.forEach(function(h){hm[h.no]=h});var out=[];
+  S.data.pengajuanItem.forEach(function(x){
+    var rw=paRwParse(x);
+    if(rw.length)rw.forEach(function(r){out.push({tgl:r.tgl,pc:r.no,no:x.no,item:x.item,desk:x.desk,nom:r.nom,total:x.total,oleh:r.oleh,divisi:(hm[x.no]||{}).divisi||''})});
+    else if(x.noCair)out.push({tgl:x.tglCair,pc:x.noCair,no:x.no,item:x.item,desk:x.desk,nom:x.total,total:x.total,oleh:x.pencair,divisi:(hm[x.no]||{}).divisi||''});
+  });
+  return out;
+}
 function updatePaSel(){
   var el=$('paSelTot');if(!el)return;
   var keys=paSelRead(),t=0,m={};paOpenItems().forEach(function(e){m[e.x.no+'|'+e.x.item]=e.x});
-  keys.forEach(function(k){if(m[k])t+=m[k].total});
+  keys.forEach(function(k){if(m[k])t+=paNomRead(k,m[k])});
   el.textContent=keys.length?keys.length+' item terpilih · '+rp(t):'Belum ada item dipilih';
 }
 function viewPaCair(){
   var open=paOpenItems(),can=paCan('cair'),divs={};
   open.forEach(function(e){(divs[e.h.divisi||'Tanpa divisi']=divs[e.h.divisi||'Tanpa divisi']||[]).push(e)});
   var names=Object.keys(divs).sort();
-  var paid=S.data.pengajuanItem.filter(function(x){return x.noCair});
+  var paid=paRiwayat();
   var hmap={};S.data.pengajuan.forEach(function(h){hmap[h.no]=h});
   // ringkasan per divisi
-  var sm={};S.data.pengajuan.filter(function(h){return h.status==='Disetujui'}).forEach(function(h){var d=h.divisi||'Tanpa divisi',o=sm[d]||(sm[d]={d:d,n:0,tot:0,cair:0});o.n++;paItems(S.data,h.no).forEach(function(x){o.tot+=x.total;if(x.noCair)o.cair+=x.total})});
+  var sm={};S.data.pengajuan.filter(function(h){return h.status==='Disetujui'}).forEach(function(h){var d=h.divisi||'Tanpa divisi',o=sm[d]||(sm[d]={d:d,n:0,tot:0,cair:0});o.n++;paItems(S.data,h.no).forEach(function(x){o.tot+=x.total;o.cair+=paCairAmt(x)})});
   var scols=[{k:'d',l:'Divisi',v:function(x){return x.d}},{k:'n',l:'Pengajuan disetujui',al:'r',n:1,v:function(x){return x.n},f:function(x){return String(x.n)}},{k:'t',l:'Nilai disetujui',al:'r',n:1,v:function(x){return x.tot},f:function(x){return rp(x.tot)}},{k:'c',l:'Sudah cair',al:'r',n:1,v:function(x){return x.cair},f:function(x){return rp(x.cair)}},{k:'s',l:'Sisa belum cair',al:'r',n:1,v:function(x){return x.tot-x.cair},f:function(x){return rp(x.tot-x.cair)}}];
   var sums=Object.keys(sm).sort().map(function(k){return sm[k]});
   var totOpen=sum(open,function(e){return e.x.total});
   var secs=names.map(function(d){
     var L=divs[d].sort(function(a,b){return(a.x.tglButuh||0)-(b.x.tglButuh||0)||(a.x.no<b.x.no?-1:1)||a.x.item-b.x.item}),sub=sum(L,function(e){return e.x.total});
     return'<section class="card s12 pacd" data-d="'+esc(d)+'"><div class="cardhead ctl"><h2>'+esc(d)+'</h2><span class="note">'+L.length+' item · '+rp(sub)+' belum cair</span>'+(can?'<label class="chk"><input type="checkbox" data-act="pa-all" data-d="'+esc(d)+'"> Pilih semua divisi ini</label>':'')+'</div>'+
-      '<div class="tbl"><table><thead><tr>'+(can?'<th class="ns" scope="col">Cair</th>':'')+'<th class="ns" scope="col">Deskripsi Barang / Jasa</th><th class="ns" scope="col">Pengajuan</th><th class="ns r" scope="col">Qty</th><th class="ns r" scope="col">Total Biaya</th><th class="ns" scope="col">Dibutuhkan</th><th class="ns" scope="col">Manfaat</th></tr></thead><tbody>'+
-      L.map(function(e){var k=e.x.no+'|'+e.x.item;return'<tr>'+(can?'<td><input type="checkbox" class="pck" value="'+esc(k)+'" aria-label="Cairkan '+esc(e.x.desk)+'"></td>':'')+'<td>'+esc(e.x.desk)+'</td><td class="nw">'+esc(e.x.no)+' <span class="dim">#'+e.x.item+'</span></td><td class="r n">'+nf.format(e.x.qty)+'</td><td class="r n">'+rp(e.x.total)+'</td><td class="nw">'+(e.x.tglButuh?esc(fd(e.x.tglButuh)):'-')+'</td><td class="dim">'+esc(e.x.manfaat)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+      '<div class="tbl"><table><thead><tr>'+(can?'<th class="ns" scope="col">Cair</th>':'')+'<th class="ns" scope="col">Deskripsi Barang / Jasa</th><th class="ns" scope="col">Pengajuan</th><th class="ns r" scope="col">Qty</th><th class="ns r" scope="col">Total Biaya</th><th class="ns r" scope="col">Sisa belum cair</th>'+(can?'<th class="ns r" scope="col">Nominal cair (Rp)</th>':'')+'<th class="ns" scope="col">Dibutuhkan</th><th class="ns" scope="col">Manfaat</th></tr></thead><tbody>'+
+      L.map(function(e){var k=e.x.no+'|'+e.x.item;return'<tr>'+(can?'<td><input type="checkbox" class="pck" value="'+esc(k)+'" aria-label="Cairkan '+esc(e.x.desk)+'"></td>':'')+'<td>'+esc(e.x.desk)+'</td><td class="nw">'+esc(e.x.no)+' <span class="dim">#'+e.x.item+'</span></td><td class="r n">'+nf.format(e.x.qty)+'</td><td class="r n">'+rp(e.x.total)+'</td><td class="r n">'+rp(paSisa(e.x))+(paCairAmt(e.x)>0?'<br><small class="dim">sudah cair '+rp(paCairAmt(e.x))+'</small>':'')+'</td>'+(can?'<td class="r"><input class="pnom" type="number" min="1" max="'+paSisa(e.x)+'" step="1" data-k="'+esc(k)+'" value="'+paSisa(e.x)+'" aria-label="Nominal cair '+esc(e.x.desk)+'" style="width:130px;text-align:right"></td>':'')+'<td class="nw">'+(e.x.tglButuh?esc(fd(e.x.tglButuh)):'-')+'</td><td class="dim">'+esc(e.x.manfaat)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   }).join('');
-  var pcols=[{k:'tc',l:'Tgl cair',v:function(x){return x.tglCair||0},f:function(x){return esc(fd(x.tglCair))},nw:1},{k:'pc',l:'No Pencairan',v:function(x){return x.noCair},nw:1},{k:'no',l:'Pengajuan',v:function(x){return x.no},nw:1},{k:'dv',l:'Divisi',v:function(x){return(hmap[x.no]||{}).divisi||''}},
-    {k:'d',l:'Deskripsi',v:function(x){return x.desk}},{k:'t',l:'Total biaya',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},{k:'o',l:'Dicairkan oleh',v:function(x){return x.pencair},dim:1}];
+  var pcols=[{k:'tc',l:'Tgl cair',v:function(x){return x.tgl||0},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'pc',l:'No Pencairan',v:function(x){return x.pc},nw:1},{k:'no',l:'Pengajuan',v:function(x){return x.no},nw:1},{k:'dv',l:'Divisi',v:function(x){return x.divisi}},
+    {k:'d',l:'Deskripsi',v:function(x){return x.desk}},{k:'t',l:'Total biaya',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},{k:'nm',l:'Nominal cair',al:'r',n:1,v:function(x){return x.nom},f:function(x){return rp(x.nom)+(x.nom<x.total-0.5?'<br><small class="dim">sebagian</small>':'')}},{k:'o',l:'Dicairkan oleh',v:function(x){return x.oleh},dim:1}];
   var bar=can?'<div class="pabar"><b id="paSelTot">Belum ada item dipilih</b><button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Cairkan item terpilih</button></div>':'<p class="hint">Hanya Finance (atau Admin) yang dapat mencairkan. Anda dapat melihat daftar tunggu pencairan di sini.</p>';
   var m=S.msg.paCairForm;
-  return'<div class="grid">'+paSetupCard()+
+  return'<div class="grid">'+paSetupCard()+(nxColMissing('PengajuanItem')?nxColBanner('PengajuanItem','Pencairan sebagian (nominal cair) memakai kolom baru di sheet PengajuanItem.'):'')+
     '<section class="card s12"><div class="cardhead"><h2>Pencairan bertahap</h2><span class="note">Pengajuan berstatus Disetujui</span></div><div class="sumline"><span><b>'+open.length+'</b> item belum cair</span><span>Nilai <b>'+rp(totOpen)+'</b></span><span><b>'+names.length+'</b> divisi</span></div>'+
     '<p class="hint">Item dikelompokkan per divisi dari semua pengajuan yang sudah disetujui dan diurutkan menurut tanggal dibutuhkan. Centang item yang dicairkan terlebih dahulu, lalu tekan Cairkan. Sisanya tetap menunggu untuk tahap berikutnya.</p>'+(sums.length?table('paSum',scols,sums,{nosort:true}):'')+'</section>'+
     '<form id="paCairForm" data-form="paCairForm" class="s12 paform">'+(secs||'<section class="card s12"><p class="empty">Tidak ada item yang menunggu pencairan.</p></section>')+(names.length?bar:'')+'<p class="msg'+(m&&m.err?' err':'')+'" data-for="paCairForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p></form>'+
-    '<section class="card s12"><div class="cardhead"><h2>Riwayat pencairan</h2><span class="note">'+paid.length+' item · '+rp(sum(paid,function(x){return x.total}))+'</span></div>'+table('paPaid',pcols,paid.sort(function(a,b){return(b.tglCair||0)-(a.tglCair||0)}),{nosort:true,empty:'Belum ada pencairan.'})+'</section></div>';
+    '<section class="card s12"><div class="cardhead"><h2>Riwayat pencairan</h2><span class="note">'+paid.length+' pencairan · '+rp(sum(paid,function(x){return x.nom}))+'</span></div>'+table('paPaid',pcols,paid.sort(function(a,b){return(b.tgl||0)-(a.tgl||0)}),{nosort:true,empty:'Belum ada pencairan.'})+'</section></div>';
 }
 function onPaCair(){
   if(!paCan('cair'))return fail('paCairForm','Hanya Finance atau Admin yang dapat mencairkan.');
   if(!paReady('paCairForm'))return;
   var keys=paSelRead();if(!keys.length)return fail('paCairForm','Centang minimal satu item.');
   var map={};paOpenItems().forEach(function(e){map[e.x.no+'|'+e.x.item]=e});
-  var sel0=keys.map(function(k){return map[k]}).filter(Boolean);
+  var sel0=keys.map(function(k){return{k:k,e:map[k]}}).filter(function(z){return z.e});
   if(!sel0.length)return fail('paCairForm','Item yang dipilih sudah tidak tersedia. Muat ulang halaman.');
-  var no=nextNo(S.data.pengajuanItem.filter(function(x){return x.noCair}),'noCair','PC-'+TODAY.getFullYear()+'-',4),nm=paNama('cair'),ups=[],seen={};
-  sel0.forEach(function(e){
-    ups.push({sheet:'PengajuanItem',obj:e.x,field:'tglCair',value:TODAY},{sheet:'PengajuanItem',obj:e.x,field:'noCair',value:no},{sheet:'PengajuanItem',obj:e.x,field:'pencair',value:nm});
-    if(!seen[e.h.no]){seen[e.h.no]=1;ups.push({sheet:'Pengajuan',obj:e.h,field:'pencair',value:nm},{sheet:'Pengajuan',obj:e.h,field:'tglCair',value:TODAY})}
+  if(!S.demo&&(!S.idx.PengajuanItem||S.idx.PengajuanItem.sudahCair===undefined||S.idx.PengajuanItem.rwCair===undefined))return fail('paCairForm','Kolom "Sudah Cair" dan "Riwayat Cair" belum ada di sheet PengajuanItem. Tekan "Tambah kolom otomatis" di halaman ini.');
+  var bad='';
+  sel0.forEach(function(z){var sisa=paSisa(z.e.x),n=paNomRead(z.k,z.e.x);z.n=n;if(!(n>0))bad=bad||'Nominal "'+z.e.x.desk+'" harus lebih dari 0.';else if(n>sisa+0.5)bad=bad||'Nominal "'+z.e.x.desk+'" melebihi sisa ('+rp(sisa)+').'});
+  if(bad)return fail('paCairForm',bad);
+  var pool=[];S.data.pengajuanItem.forEach(function(x){if(x.noCair)pool.push({n:x.noCair});paRwParse(x).forEach(function(r){if(r.no)pool.push({n:r.no})})});
+  var no=nextNo(pool,'n','PC-'+TODAY.getFullYear()+'-',4),nm=paNama('cair'),ups=[],seen={},tot=0,part=0;
+  sel0.forEach(function(z){
+    var x=z.e.x,baru=paCairAmt(x)+z.n,full=baru>=x.total-0.5;tot+=z.n;if(!full)part++;
+    var rw=(x.rwCair?String(x.rwCair)+';':'')+iso(TODAY)+'|'+no+'|'+z.n+'|'+String(nm).replace(/[|;]/g,' ');
+    ups.push({sheet:'PengajuanItem',obj:x,field:'sudahCair',value:full?x.total:baru},{sheet:'PengajuanItem',obj:x,field:'rwCair',value:rw},{sheet:'PengajuanItem',obj:x,field:'pencair',value:nm},{sheet:'PengajuanItem',obj:x,field:'tglCair',value:TODAY});
+    if(full)ups.push({sheet:'PengajuanItem',obj:x,field:'noCair',value:no});
+    if(!seen[z.e.h.no]){seen[z.e.h.no]=1;ups.push({sheet:'Pengajuan',obj:z.e.h,field:'pencair',value:nm},{sheet:'Pengajuan',obj:z.e.h,field:'tglCair',value:TODAY})}
   });
-  commit('paCairForm',{updates:ups,ok:'Pencairan '+no+': '+sel0.length+' item, '+rp(sum(sel0,function(e){return e.x.total}))+' dari '+Object.keys(seen).length+' pengajuan.'});
+  commit('paCairForm',{updates:ups,ok:'Pencairan '+no+': '+sel0.length+' item, '+rp(tot)+' dari '+Object.keys(seen).length+' pengajuan'+(part?' ('+part+' item dicairkan sebagian, sisanya tetap menunggu)':'')+'.'});
 }
 function paRep(h){
   var it=paItems(S.data,h.no),c=paCair(S.data,h),rep=R('form','Form Pengajuan Anggaran','No. '+h.no+' | '+fd(h.tgl)+' | '+h.divisi);
@@ -18904,6 +18940,7 @@ document.addEventListener('input',function(e){
   if(t.closest&&t.closest('#poLines'))updatePoTot();
   if(t.closest&&t.closest('#paLines'))updatePaTot();
   if(t.classList&&t.classList.contains('pck'))updatePaSel();
+  if(t.classList&&t.classList.contains('pnom')){var rc=t.closest('tr').querySelector('.pck');if(rc&&!rc.checked&&t.value!=='')rc.checked=true;updatePaSel()}
   if(t.closest&&t.closest('#opnameForm'))calcOp();
   if(t.dataset&&t.dataset.jf){S.jf[t.dataset.jf]=t.value}
   if(t.dataset&&t.dataset.jl){

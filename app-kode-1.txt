@@ -83,7 +83,7 @@ var SCHEMA={
   Pemasok:{key:'pemasok',need:null,cols:[['Kode','kode','str'],['Nama Pemasok','nama','str'],['Kontak','kontak','str'],['Telepon','telp','str'],['Email','email','str'],['Alamat','alamat','str'],['Termin Hari','termin','num']]},
   PO:{key:'po',need:'tgl',cols:[['Tanggal','tgl','date'],['No PO','no','str'],['Pemasok','pemasok','str'],['Kode Barang','kode','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Diterima','diterima','num'],['Status','status','str'],['Tgl Kirim','tglKirim','date'],['No Faktur','faktur','str'],['Keterangan','ket','str']]},
   Pengajuan:{key:'pengajuan',need:'no',cols:[['No Pengajuan','no','str'],['Tanggal','tgl','date'],['Divisi','divisi','str'],['Pemohon','pemohon','str'],['Status','status','str'],['Diperiksa Oleh','periksa','str'],['Tgl Periksa','tglPeriksa','date'],['Disetujui Oleh','setuju','str'],['Tgl Setuju','tglSetuju','date'],['Diketahui Oleh','tahu','str'],['Tgl Diketahui','tglTahu','date'],['Dicairkan Oleh','pencair','str'],['Tgl Cair','tglCair','date'],['Catatan','cat','str'],['Catatan Accounting','catAcc','str','opt'],['Catatan Manager','catMgr','str','opt'],['Catatan GM','catGm','str','opt']]},
-  PengajuanItem:{key:'pengajuanItem',need:'no',rows:20000,cols:[['No Pengajuan','no','str'],['No Item','item','num'],['Deskripsi','desk','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Total Biaya','total','num'],['Tgl Dibutuhkan','tglButuh','date'],['Manfaat','manfaat','str'],['Tgl Cair','tglCair','date'],['No Pencairan','noCair','str'],['Dicairkan Oleh','pencair','str']]},
+  PengajuanItem:{key:'pengajuanItem',need:'no',rows:20000,cols:[['No Pengajuan','no','str'],['No Item','item','num'],['Deskripsi','desk','str'],['Qty','qty','num'],['Harga Satuan','harga','num'],['Total Biaya','total','num'],['Tgl Dibutuhkan','tglButuh','date'],['Manfaat','manfaat','str'],['Tgl Cair','tglCair','date'],['No Pencairan','noCair','str'],['Dicairkan Oleh','pencair','str'],['Sudah Cair','sudahCair','num','opt'],['Riwayat Cair','rwCair','str','opt']]},
   Persetujuan:{key:'persetujuan',need:'tgl',cols:[['Tanggal','tgl','date'],['No Pengajuan','no','str'],['Dokumen','dok','str'],['No Dokumen','ref','str'],['Divisi','divisi','str'],['Ringkasan','ring','str'],['Diajukan Oleh','oleh','str'],['Status','status','str'],['Manager Operasional','mgr','str'],['Tgl Manager','tglMgr','date'],['General Manager','gm','str'],['Tgl GM','tglGm','date'],['Catatan','cat','str']]},
   Paket:{rows:20000,key:'paket',need:'tgl',cols:[['Tanggal','tgl','date'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Tujuan','tujuan','str'],['Kurir','kurir','str'],['Layanan','layanan','str'],['Berat Kg','berat','num'],['Ongkir','ongkir','num'],['Status','status','str'],['Estimasi Tiba','est','date'],['Tgl Diterima','tglTerima','date'],['Penerima','penerima','str'],['Ditanggung','tanggung','str'],['Catatan','ket','str']]},
   ClaimPaket:{key:'claim',need:'no',rows:20000,cols:[['Tanggal','tgl','date'],['No Claim','no','str'],['No Resi','resi','str'],['No Faktur','faktur','str'],['Pelanggan','pelanggan','str'],['Kurir','kurir','str'],['Jenis','jenis','str'],['Nilai Claim','nilai','num'],['Status','status','str'],['Tgl Cair','tglCair','date'],['Nilai Cair','cair','num'],['Diterima di','akun','str'],['Keterangan','ket','str'],['Dibuat Oleh','oleh','str']]},
@@ -1326,9 +1326,10 @@ var PA_DIV=['HR Generalist','Finance','Accounting','Tax','Warehouse','Purchasing
 var PA_ST=['Menunggu Accounting','Menunggu Manager','Menunggu GM','Disetujui','Ditolak'];
 function paItems(d,no){return(d.pengajuanItem||[]).filter(function(x){return x.no===no}).sort(function(a,b){return a.item-b.item})}
 function paTotal(items){var s=0;items.forEach(function(x){s+=x.total});return s}
+function paCairAmt(x){var s=+x.sudahCair||0;return s>0?Math.min(s,x.total):(x.noCair?x.total:0)}
 function paCair(d,h){
-  var it=paItems(d,h.no),c=it.filter(function(x){return x.noCair}),tc=0;c.forEach(function(x){tc+=x.total});
-  var st=h.status!=='Disetujui'?h.status:!c.length?'Siap dicairkan':c.length<it.length?'Sebagian cair':'Selesai cair';
+  var it=paItems(d,h.no),c=it.filter(function(x){return x.noCair}),tc=0;it.forEach(function(x){tc+=paCairAmt(x)});
+  var st=h.status!=='Disetujui'?h.status:tc<=0?'Siap dicairkan':tc<paTotal(it)-0.5?'Sebagian cair':'Selesai cair';
   return{n:it.length,cair:c.length,total:paTotal(it),totalCair:tc,sisa:paTotal(it)-tc,label:st};
 }
 function paNextStep(st){return st==='Menunggu Accounting'?'periksa':st==='Menunggu Manager'?'setuju':st==='Menunggu GM'?'tahu':''}
@@ -3598,10 +3599,10 @@ function sabCard(){
     return'<tr><td><b>'+esc(a.nama)+'</b><br><small class="dim">'+esc(a.kode)+'</small></td><td>'+(i.tgl?esc(fd(i.tgl)):'<span class="dim">-</span>')+'</td><td class="r n">'+(i.cash?rp(i.jml):'<span class="dim">belum diisi</span>')+'</td><td class="r n">'+(i.other?rp(i.other)+'<br><small class="dim">dari jurnal Saldo awal '+esc(i.otherNo)+'</small>':'<span class="dim">-</span>')+'</td><td class="r n"><b>'+rp(i.jml+i.other)+'</b></td><td>'+(ro?'':'<button type="button" class="btn sm" data-act="sab-edit" data-k="'+esc(a.kode)+'">'+(i.cash?'Ubah':'Isi')+'</button>')+'</td></tr>'}).join('');
   var m=S.msg.sabForm;
   var form=ro||!kode?'':'<form class="form-grid" id="sabForm" data-form="sabForm" style="margin-top:14px">'+sel('sabRek','Rekening',cs.map(function(a){return'<option value="'+esc(a.kode)+'"'+(a.kode===kode?' selected':'')+'>'+esc(a.kode+' '+a.nama)+'</option>'}).join(''))+
-    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:'')+'" placeholder="0"')+
-    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
+    inp('sabTgl','Tanggal saldo awal','type="date" required value="'+iso(inf.tgl||sabDefaultTgl())+'"')+inp('sabJml','Saldo awal (Rp)','type="number" min="0" step="1" required value="'+(inf.cash?inf.jml:(inf.other>0?inf.other:''))+'" placeholder="0"')+
+    '<button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>'+(inf.cash||inf.other>0?'Simpan perubahan':'Simpan saldo awal')+'</button></form><p class="msg'+(m&&m.err?' err':'')+'" data-for="sabForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p>';
   return'<section class="card" style="margin-bottom:16px"><div class="cardhead"><h2>Saldo awal kas dan bank</h2></div><div class="tbl"><table><thead><tr><th class="ns">Rekening</th><th class="ns">Tanggal</th><th class="ns r">Saldo awal (form ini)</th><th class="ns r">Saldo awal jurnal lain</th><th class="ns r">Total saldo awal</th><th class="ns"></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="empty">Belum ada akun kas dan bank.</td></tr>')+'</tbody></table></div>'+form+
-    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" tidak diubah di sini; ubah lewat menu Jurnal.</p></section>';
+    '<p class="hint" style="margin-top:8px">Saldo awal dicatat sebagai satu jurnal: debit rekening, kredit Modal Disetor (3100). Isi 0 untuk menghapus saldo awal rekening. Tanggalnya sebaiknya sebelum atau tepat di awal periode laporan supaya muncul di kolom Saldo Awal, bukan sebagai penerimaan. Saldo awal yang sudah ada di jurnal dengan keterangan "Saldo awal" (dua baris) juga bisa diubah di sini; pilih rekeningnya, ganti angkanya, lalu simpan.</p></section>';
 }
 function onSab(){
   var kode=v('sabRek'),tgl=pdate(v('sabTgl')),jml=Math.round(num(v('sabJml')));
@@ -3617,6 +3618,20 @@ function onSab(){
     if(inf.eq&&inf.eq.kredit!==jml)ups.push({sheet:'Jurnal',obj:inf.eq,field:'kredit',value:jml});
     if(!ups.length)return setMsg('sabForm','Tidak ada perubahan.');
     return commit('sabForm',{updates:ups,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
+  }
+  var ol=S.data.jurnal.filter(function(l){return l.akun===kode&&l.ket==='Saldo awal'});
+  if(ol.length){
+    var jl=S.data.jurnal.filter(function(l){return l.no===ol[0].no});
+    if(ol.length>1||jl.length!==2||!(ol[0].debit>0)||ol[0].kredit>0)return fail('sabForm','Saldo awal rekening ini ada di jurnal yang rumit (lebih dari dua baris). Ubah lewat menu Jurnal.');
+    var ct=jl.find(function(l){return l!==ol[0]});
+    if(jml===0)return commit('sabForm',{deletes:[{sheet:'Jurnal',objs:jl}],ok:'Saldo awal '+accName(kode)+' dihapus.'});
+    var u2=[];
+    jl.forEach(function(l){if(+l.tgl!==+tgl)u2.push({sheet:'Jurnal',obj:l,field:'tgl',value:tgl})});
+    if(ol[0].debit!==jml)u2.push({sheet:'Jurnal',obj:ol[0],field:'debit',value:jml});
+    if(ct.kredit!==ol[0].debit&&ct.debit===0)return fail('sabForm','Jurnal saldo awal ini tidak seimbang dua baris. Ubah lewat menu Jurnal.');
+    if(ct.kredit!==jml)u2.push({sheet:'Jurnal',obj:ct,field:'kredit',value:jml});
+    if(!u2.length)return setMsg('sabForm','Tidak ada perubahan.');
+    return commit('sabForm',{updates:u2,ok:'Saldo awal '+accName(kode)+' diperbarui menjadi '+rp(jml)+'.'});
   }
   if(jml===0)return fail('sabForm','Isi saldo awal lebih dari 0.');
   commit('sabForm',{appends:[['Jurnal',jLines(tgl,ket,[[kode,jml,0],['3100',0,jml]])]],ok:'Saldo awal '+accName(kode)+' sebesar '+rp(jml)+' tercatat.'});
@@ -5938,13 +5953,4 @@ function viewGaRiwayat(){
   var masuk=sum(rows.filter(function(x){return x.qty>0}),function(x){return x.qty}),keluar=-sum(rows.filter(function(x){return x.qty<0}),function(x){return x.qty}),pakai=sum(rows.filter(function(x){return x.qty<0}),function(x){return x.nilai||0});
   var dv={};rows.filter(function(x){return x.qty<0}).forEach(function(x){var k=x.divisi||'(tanpa divisi)';dv[k]=(dv[k]||0)+(pakai>0?(x.nilai||0):-x.qty)});
   var bars=Object.keys(dv).sort(function(a,b){return dv[b]-dv[a]}).slice(0,10).map(function(k,i){return{l:k,v:dv[k],t:pakai>0?rpShort(dv[k]):nf.format(dv[k]),c:'var(--c'+(i%3+1)+')'}});
-  return'<div class="grid"><div class="s12"><div class="kpis">'+kpi('Transaksi',nf.format(rows.length),'<span>'+periodName()+'</span>')+kpi('Barang masuk',nf.format(masuk),'<span>Total qty</span>')+kpi('Barang keluar',nf.format(keluar),'<span>Total qty</span>')+kpi('Beban pemakaian',rpShort(pakai),'<span>Nilai barang keluar</span>')+'</div></div>'+
-    '<section class="card s6"><h2>Pemakaian per divisi'+(pakai>0?' (nilai)':' (qty)')+'</h2>'+hbars(bars,{empty:'Belum ada pengeluaran pada periode ini.'})+'</section>'+
-    '<section class="card s6"><h2>Perlu dibeli</h2>'+(function(){var l=S.data.gastok.filter(function(x){return x.stok<=x.min});return l.length?'<ul class="plain">'+l.map(function(x){return'<li><b>'+esc(gaNm(x))+'</b> <span class="dim">stok '+nf.format(x.stok)+', minimum '+nf.format(x.min)+'</span></li>'}).join('')+'</ul>':'<p class="empty">Semua stok GA aman.</p>'})()+'</section>'+
-    '<section class="card s12"><h2>Riwayat mutasi GA</h2><div style="margin-top:12px">'+table('gariwayat',gaMutCols(),rows,{empty:'Belum ada mutasi pada periode ini.'})+'</div></section></div>';
-}
-/* ----- permintaan barang GA ----- */
-function viewGaMinta(){
-  var ro=roHere(),L=S.data.gaminta.slice().sort(function(a,b){return(b.tgl-a.tgl)||(b.no<a.no?-1:1)});
-  var form=formCard('gqForm','Ajukan permintaan barang',inp('gqTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('gqBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gqQty','Jumlah diminta','type="number" min="1" step="1" required')+
-    inp('gqPem','Pemohon','required autocomplete="off" value="'+esc(curUserName()==='S
+  return'<div class="grid"><div class="s12"><div class="kpis">'+kpi('Transaksi',nf.format(rows.length),'<span>'+periodName()+'</span>')+kpi('Barang masuk',nf.format(masuk),'<span>Total qty</span>')+kpi('Barang keluar',nf.format(keluar),'<s

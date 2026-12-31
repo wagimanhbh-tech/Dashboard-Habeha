@@ -1,4 +1,49 @@
-rn rp(x.chg)}},{k:'bocor',l:'Tidak tertagih',al:'r',n:1,v:function(x){return x.bocor},f:function(x){return x.bocor?'<b>'+rp(x.bocor)+'</b>':'-'}}];
+isi','courier'),tgl:c.col('tanggal','tgl','tglkirim','tanggalkirim'),berat:c.col('beratditagih','berat','weight','beratkg')};
+  if(ci.resi<0||ci.tag<0)return{err:'Berkas harus punya kolom No Resi dan Tagihan (atau Biaya Kirim / Total).'};
+  var pk={},ps={},pf={},seen={},rows=[],dupe=0,dmin=null,dmax=null,kur={};
+  S.data.paket.forEach(function(p){if(p.resi)pk[String(p.resi).toUpperCase()]=p});
+  (S.data.pesanan||[]).forEach(function(x){if(x.resi)ps[String(x.resi).toUpperCase()]=x;if(x.faktur&&!pf[x.faktur])pf[x.faktur]=x});
+  c.rows.forEach(function(r){
+    var resi=nxG(r,ci.resi).toUpperCase();if(!resi)return;
+    if(seen[resi]){dupe++;return}seen[resi]=1;
+    var tag=Math.round(num(nxG(r,ci.tag))),p=pk[resi]||null,o=ps[resi]||(p&&p.faktur?pf[p.faktur]:null)||null,tgl=nxDate(nxG(r,ci.tgl)),kr=(nxG(r,ci.kurir)||(p&&p.kurir)||'-'),brt=num(nxG(r,ci.berat));
+    if(tgl){if(!dmin||tgl<dmin)dmin=tgl;if(!dmax||tgl>dmax)dmax=tgl}
+    kur[String(kr).toUpperCase()]=1;
+    var cat,tcat=p?Math.round(p.ongkir||0):0,chg=o?Math.round(o.ongkir||0):0,tg=p?p.tanggung:'';
+    var selTag=p?tag-tcat:0,bocor=0;
+    if(!p){cat='Tagihan tanpa paket'}
+    else{
+      bocor=tg==='Pelanggan'?Math.max(0,tag-chg):0;
+      if(selTag>SO_TOL)cat='Tagihan di atas catatan';
+      else if(bocor>SO_TOL)cat='Ongkir tidak tertagih penuh';
+      else cat='Sesuai';
+    }
+    rows.push({resi:resi,kurir:kr,tgl:tgl,tag:tag,cat:cat,tcat:tcat,chg:chg,tg:tg,selTag:selTag,bocor:bocor,brt:brt,pel:p?p.pelanggan:'',faktur:p?p.faktur:'',pkBrt:p?p.berat:0});
+  });
+  var miss=[];
+  if(dmin&&dmax)S.data.paket.forEach(function(p){if(p.resi&&!seen[String(p.resi).toUpperCase()]&&kur[String(p.kurir||'').toUpperCase()]&&p.tgl>=dmin&&p.tgl<=dmax&&p.status!=='Dikemas')miss.push(p)});
+  var T={n:rows.length,tag:0,cat:0,chg:0,sel:0,bocor:0,diatas:0,tanpa:0,tidak:0,dupe:dupe,miss:miss.length,missNilai:0},K={};
+  miss.forEach(function(p){T.missNilai+=p.ongkir||0});
+  rows.forEach(function(x){
+    T.tag+=x.tag;T.cat+=x.tcat;T.chg+=x.chg;T.bocor+=x.bocor;if(x.cat==='Tagihan di atas catatan'){T.diatas++;T.sel+=x.selTag}if(x.cat==='Tagihan tanpa paket')T.tanpa++;if(x.cat==='Ongkir tidak tertagih penuh')T.tidak++;
+    var k=K[x.kurir]||(K[x.kurir]={kurir:x.kurir,n:0,tag:0,cat:0,chg:0,sel:0,bocor:0,diatas:0});k.n++;k.tag+=x.tag;k.cat+=x.tcat;k.chg+=x.chg;k.bocor+=x.bocor;if(x.cat==='Tagihan di atas catatan'){k.diatas++;k.sel+=x.selTag}
+  });
+  return{rows:rows,T:T,K:Object.keys(K).map(function(k){return K[k]}),miss:miss};
+}
+function viewSelisihOngkir(){
+  var R=soCompute(),sample='No Resi;Kurir;Tanggal;Berat;Tagihan',
+    up=nxFileCard('so','soFile','Impor tagihan kurir','Kolom wajib: No Resi dan Tagihan (boleh juga bernama Biaya Kirim atau Total). Kolom opsional: Kurir, Tanggal, Berat. Contoh header: '+sample+'. Setiap resi dicocokkan dengan Monitoring Paket. Ongkir yang ditagih ke pelanggan diambil dari Pesanan. Halaman ini hanya menganalisis dan tidak mengubah data atau jurnal.');
+  if(!R)return'<div class="grid">'+up+'</div>';
+  if(R.err)return'<div class="grid">'+up+'<section class="card s12"><p class="msg err">'+esc(R.err)+'</p></section></div>';
+  var T=R.T,o=nxS(),flt=o.soCat||'';
+  var kp=kpi('Total tagihan kurir',rp(T.tag),'<span>'+nf.format(T.n)+' resi'+(T.dupe?', '+T.dupe+' baris ganda diabaikan':'')+'</span>')+
+    kpi('Tagihan di atas catatan',rp(T.sel),'<span>'+nf.format(T.diatas)+' resi, kurir menagih lebih</span>',T.diatas>0)+
+    kpi('Ongkir tidak tertagih',rp(T.bocor),'<span>'+nf.format(T.tidak)+' resi yang seharusnya dibayar pelanggan</span>',T.bocor>0)+
+    kpi('Paket belum ditagih',nf.format(T.miss),'<span>Estimasi '+rp(T.missNilai)+'</span>',T.miss>0);
+  var kc=[{k:'kurir',l:'Kurir',v:function(x){return x.kurir}},{k:'n',l:'Resi',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},
+    {k:'tag',l:'Tagihan kurir',al:'r',n:1,v:function(x){return x.tag},f:function(x){return rp(x.tag)}},{k:'cat',l:'Tercatat di sistem',al:'r',n:1,v:function(x){return x.cat},f:function(x){return rp(x.cat)}},
+    {k:'sel',l:'Selisih di atas catatan',al:'r',n:1,v:function(x){return x.sel},f:function(x){return x.sel?'<b>'+rp(x.sel)+'</b> <span class="dim">('+x.diatas+' resi)</span>':'-'}},
+    {k:'chg',l:'Ditagih ke pelanggan',al:'r',n:1,v:function(x){return x.chg},f:function(x){return rp(x.chg)}},{k:'bocor',l:'Tidak tertagih',al:'r',n:1,v:function(x){return x.bocor},f:function(x){return x.bocor?'<b>'+rp(x.bocor)+'</b>':'-'}}];
   var CATS=['Tagihan di atas catatan','Ongkir tidak tertagih penuh','Tagihan tanpa paket','Sesuai'];
   var seg='<div class="seg" role="group" aria-label="Filter">'+[''].concat(CATS).map(function(c){return'<button type="button" class="'+(c===flt?'on':'')+'" data-act="so-cat" data-m="'+esc(c)+'" aria-pressed="'+(c===flt)+'">'+esc(c||'Semua')+' <i>'+(c?R.rows.filter(function(x){return x.cat===c}).length:R.rows.length)+'</i></button>'}).join('')+'</div>';
   var L=R.rows.filter(function(x){return!flt||x.cat===flt}),
@@ -5191,55 +5236,4 @@ function lbFromFile(file){
           c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
           for(var q=.8;q>=.4;q-=.1){var u=c.toDataURL('image/jpeg',q);if(u.length<=46000){best=u;break}}
         }
-        URL.revokeObjectURL(url);best?res(best):rej(new Error('Foto terlalu rumit untuk diperkecil. Coba foto lain.'));
-      }catch(e){rej(e)}
-    };
-    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('File foto tidak bisa dibaca. Pakai file JPG atau PNG.'))};
-    im.src=url;
-  });
-}
-function lbInputs(p){
-  return'<label for="'+p+'F1" class="wide">Foto bukti 1 (opsional)<input id="'+p+'F1" type="file" accept="image/*"></label><label for="'+p+'F2" class="wide">Foto bukti 2 (opsional)<input id="'+p+'F2" type="file" accept="image/*"></label>';
-}
-async function lbRead(id){
-  var el=document.getElementById(id),f=el&&el.files&&el.files[0];if(!f)return'';
-  if(!/^image\//.test(f.type))throw new Error('Lampiran harus berupa foto (JPG atau PNG).');
-  return await lbFromFile(f);
-}
-function lbCount(o){return(o.bukti1?1:0)+(o.bukti2?1:0)}
-function lbCell(sheet,o){
-  var n=lbCount(o);
-  return n?'<button type="button" class="btn sm" data-lb="'+sheet+'|'+esc(o.no)+'">Lihat bukti ('+n+')</button>':'<span class="dim">-</span>';
-}
-function lbShow(z){
-  var a=z.split('|'),sheet=a[0],no=a.slice(1).join('|'),o=(S.data[keyOf(sheet)]||[]).find(function(x){return x.no===no});if(!o)return;
-  var imgs=[o.bukti1,o.bukti2].filter(function(u){return/^data:image\//.test(String(u||''))});if(!imgs.length)return;
-  var el=document.getElementById('lbDlg');if(!el){el=document.createElement('div');el.id='lbDlg';el.className='modal';document.body.appendChild(el)}
-  el.hidden=false;
-  el.innerHTML='<div class="modal-back" data-lb-close="1"></div><section class="modal-card wide" role="dialog" aria-modal="true" aria-label="Foto bukti '+esc(no)+'"><div class="cardhead"><h2 style="margin:0">Foto bukti <span class="mono">'+esc(no)+'</span></h2><button type="button" class="btn sm" data-lb-close="1" aria-label="Tutup">&times;</button></div><div class="lb-imgs">'+imgs.map(function(u,i){return'<figure><img alt="Foto bukti '+(i+1)+'" src="'+esc(u)+'"><figcaption>Bukti '+(i+1)+'</figcaption></figure>'}).join('')+'</div></section>';
-  var c=el.querySelector('[data-lb-close]');if(c)c.focus();
-}
-function lbClose(){var el=document.getElementById('lbDlg');if(el){el.hidden=true;el.innerHTML=''}}
-document.addEventListener('click',function(e){
-  var t=e.target;if(!t.closest)return;
-  var b=t.closest('[data-lb]');if(b){lbShow(b.getAttribute('data-lb'));return}
-  if(t.closest('[data-lb-close]'))lbClose();
-});
-document.addEventListener('keydown',function(e){var el=document.getElementById('lbDlg');if(e.key==='Escape'&&el&&!el.hidden)lbClose()});
-/* ===== Notifikasi WhatsApp ke penyetuju saat ada pengajuan. Nomor penyetuju diisi di Pengaturan > Pengesahan. ===== */
-function waApprovers(){return[{peran:'Manager Operasional',hp:getSet('waMgr','')},{peran:'Accounting',hp:getSet('waAcc','')}]}
-function waOpen(peran,text){
-  var a=waApprovers().find(function(x){return x.peran===peran})||{hp:''};
-  window.open(nxWa(a.hp,text),'_blank','noopener');
-}
-function waNotifHtml(text){
-  var A=waApprovers(),kosong=A.filter(function(x){return!nxPhone(x.hp)}).length;
-  return'<div class="wa-notif" style="margin-top:12px"><p class="hint" style="margin:0 0 6px">Kabari penyetuju lewat WhatsApp (pesan sudah terisi, tinggal tekan Kirim):</p><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">'+
-    A.map(function(x){return'<a class="btn sm" href="'+esc(nxWa(x.hp,text))+'" target="_blank" rel="noopener" data-wa-notif="'+esc(x.peran)+'">WA ke '+esc(x.peran)+'</a>'}).join('')+'</div>'+
-    (kosong?'<p class="hint" style="margin:6px 0 0">Nomor WhatsApp penyetuju belum diisi di Pengaturan, Pengesahan. Tanpa nomor, WhatsApp meminta Anda memilih kontak.</p>':'')+'</div>';
-}
-function kuWaText(no){
-  var o=kuAll().find(function(x){return x.no===no})||{},s=kuStok(o.kode);
-  return'*CLAIM CUSTOMER* '+no+'\nDiajukan oleh: '+(o.sales||'-')+'\nCustomer: '+(o.customer||'-')+'\nProduk: '+(s.nama||o.kode)+' x '+nf.format(o.qty||0)+'\nAlasan: '+(o.alasan||'-')+'\nOngkir ditanggung: '+(o.biaya||'-')+(o.ongkir?' ('+rp(o.ongkir)+')':'')+(lbCount(o)?'\nBukti foto: '+lbCount(o)+' (lihat di sistem)':'')+'\n\n'+(o.status==='Diperiksa'?'Sudah diperiksa Accounting'+(o.periksa?' ('+o.periksa+')':'')+'. Mohon persetujuan':'Mohon diperiksa')+' di Dasbor Usaha, menu Umum > Claim Customer. Terima kasih.';
-}
-function pgWaText(no){
+        URL

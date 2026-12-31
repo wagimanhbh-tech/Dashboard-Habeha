@@ -847,7 +847,7 @@ function paDetail(h){
   var cols=[{k:'i',l:'No',v:function(x){return x.item},nw:1},{k:'d',l:'Deskripsi Barang / Jasa',v:function(x){return x.desk}},{k:'q',l:'Qty',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},
     {k:'h',l:'Harga Satuan',al:'r',n:1,v:function(x){return x.harga},f:function(x){return rp(x.harga)}},{k:'t',l:'Total Biaya',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},
     {k:'w',l:'Tgl Dibutuhkan',v:function(x){return x.tglButuh||0},f:function(x){return x.tglButuh?esc(fd(x.tglButuh)):'-'},nw:1},{k:'m',l:'Manfaat',v:function(x){return x.manfaat}},
-    {k:'c',l:'Pencairan',v:function(x){return x.noCair},f:function(x){return x.noCair?chip('Cair '+fd(x.tglCair),'ok')+' <span class="dim">'+esc(x.noCair)+'</span>':'<span class="dim">Belum</span>'}}];
+    {k:'c',l:'Pencairan',v:function(x){return paCairAmt(x)},f:function(x){var a=paCairAmt(x);return x.noCair&&a>=x.total-0.5?chip('Cair '+fd(x.tglCair),'ok')+' <span class="dim">'+esc(x.noCair)+'</span>':a>0?chip('Sebagian '+rp(a),'warn')+'<br><span class="dim">sisa '+rp(x.total-a)+'</span>':'<span class="dim">Belum</span>'}}];
   return'<section class="card s12"><div class="cardhead ctl"><h2>'+esc(h.no)+' · '+esc(h.divisi)+'</h2><div class="actions"><button type="button" class="btn sm primary" data-pa="print|'+esc(h.no)+'">Cetak form PDF</button><button type="button" class="btn sm" data-pa="lihat|'+esc(h.no)+'">Tutup</button></div></div>'+
     '<div class="sumline"><span>'+paChip(h)+'</span><span><b>'+c.n+'</b> item</span><span>Total <b>'+rp(c.total)+'</b></span><span>Cair <b>'+rp(c.totalCair)+'</b></span><span>Sisa <b>'+rp(c.sisa)+'</b></span></div>'+paSteps(h)+
     (nxColMissing('Pengajuan')?nxColBanner('Pengajuan','Catatan per tahap (Accounting, Manager, GM) memakai kolom baru di sheet Pengajuan.'):'')+table('paDet'+h.no,cols,it,{nosort:true,empty:'Tidak ada item.'})+paNotesBox(h)+'</section>';
@@ -918,57 +918,78 @@ function paAct(act,no){
 }
 function paOpenItems(){
   var ok={};S.data.pengajuan.forEach(function(h){if(h.status==='Disetujui')ok[h.no]=h});
-  return S.data.pengajuanItem.filter(function(x){return ok[x.no]&&!x.noCair}).map(function(x){return{h:ok[x.no],x:x}});
+  return S.data.pengajuanItem.filter(function(x){return ok[x.no]&&!x.noCair&&paCairAmt(x)<x.total-0.5}).map(function(x){return{h:ok[x.no],x:x}});
 }
 function paSelRead(){
   return[].slice.call(document.querySelectorAll('#paCairForm .pck:checked')).map(function(c){return c.value});
 }
+function paSisa(x){return Math.max(0,x.total-paCairAmt(x))}
+function paNomEl(k){return document.querySelector('#paCairForm .pnom[data-k="'+String(k).replace(/"/g,'')+'"]')}
+function paNomRead(k,x){var el=paNomEl(k),n=el&&el.value!==''?Math.round(+el.value):paSisa(x);return isNaN(n)?0:n}
+function paRwParse(x){return String(x.rwCair||'').split(';').filter(Boolean).map(function(s){var a=s.split('|');return{tgl:pdate(a[0]),no:a[1],nom:+a[2]||0,oleh:a[3]||''}})}
+function paRiwayat(){
+  var hm={};S.data.pengajuan.forEach(function(h){hm[h.no]=h});var out=[];
+  S.data.pengajuanItem.forEach(function(x){
+    var rw=paRwParse(x);
+    if(rw.length)rw.forEach(function(r){out.push({tgl:r.tgl,pc:r.no,no:x.no,item:x.item,desk:x.desk,nom:r.nom,total:x.total,oleh:r.oleh,divisi:(hm[x.no]||{}).divisi||''})});
+    else if(x.noCair)out.push({tgl:x.tglCair,pc:x.noCair,no:x.no,item:x.item,desk:x.desk,nom:x.total,total:x.total,oleh:x.pencair,divisi:(hm[x.no]||{}).divisi||''});
+  });
+  return out;
+}
 function updatePaSel(){
   var el=$('paSelTot');if(!el)return;
   var keys=paSelRead(),t=0,m={};paOpenItems().forEach(function(e){m[e.x.no+'|'+e.x.item]=e.x});
-  keys.forEach(function(k){if(m[k])t+=m[k].total});
+  keys.forEach(function(k){if(m[k])t+=paNomRead(k,m[k])});
   el.textContent=keys.length?keys.length+' item terpilih · '+rp(t):'Belum ada item dipilih';
 }
 function viewPaCair(){
   var open=paOpenItems(),can=paCan('cair'),divs={};
   open.forEach(function(e){(divs[e.h.divisi||'Tanpa divisi']=divs[e.h.divisi||'Tanpa divisi']||[]).push(e)});
   var names=Object.keys(divs).sort();
-  var paid=S.data.pengajuanItem.filter(function(x){return x.noCair});
+  var paid=paRiwayat();
   var hmap={};S.data.pengajuan.forEach(function(h){hmap[h.no]=h});
   // ringkasan per divisi
-  var sm={};S.data.pengajuan.filter(function(h){return h.status==='Disetujui'}).forEach(function(h){var d=h.divisi||'Tanpa divisi',o=sm[d]||(sm[d]={d:d,n:0,tot:0,cair:0});o.n++;paItems(S.data,h.no).forEach(function(x){o.tot+=x.total;if(x.noCair)o.cair+=x.total})});
+  var sm={};S.data.pengajuan.filter(function(h){return h.status==='Disetujui'}).forEach(function(h){var d=h.divisi||'Tanpa divisi',o=sm[d]||(sm[d]={d:d,n:0,tot:0,cair:0});o.n++;paItems(S.data,h.no).forEach(function(x){o.tot+=x.total;o.cair+=paCairAmt(x)})});
   var scols=[{k:'d',l:'Divisi',v:function(x){return x.d}},{k:'n',l:'Pengajuan disetujui',al:'r',n:1,v:function(x){return x.n},f:function(x){return String(x.n)}},{k:'t',l:'Nilai disetujui',al:'r',n:1,v:function(x){return x.tot},f:function(x){return rp(x.tot)}},{k:'c',l:'Sudah cair',al:'r',n:1,v:function(x){return x.cair},f:function(x){return rp(x.cair)}},{k:'s',l:'Sisa belum cair',al:'r',n:1,v:function(x){return x.tot-x.cair},f:function(x){return rp(x.tot-x.cair)}}];
   var sums=Object.keys(sm).sort().map(function(k){return sm[k]});
   var totOpen=sum(open,function(e){return e.x.total});
   var secs=names.map(function(d){
     var L=divs[d].sort(function(a,b){return(a.x.tglButuh||0)-(b.x.tglButuh||0)||(a.x.no<b.x.no?-1:1)||a.x.item-b.x.item}),sub=sum(L,function(e){return e.x.total});
     return'<section class="card s12 pacd" data-d="'+esc(d)+'"><div class="cardhead ctl"><h2>'+esc(d)+'</h2><span class="note">'+L.length+' item · '+rp(sub)+' belum cair</span>'+(can?'<label class="chk"><input type="checkbox" data-act="pa-all" data-d="'+esc(d)+'"> Pilih semua divisi ini</label>':'')+'</div>'+
-      '<div class="tbl"><table><thead><tr>'+(can?'<th class="ns" scope="col">Cair</th>':'')+'<th class="ns" scope="col">Deskripsi Barang / Jasa</th><th class="ns" scope="col">Pengajuan</th><th class="ns r" scope="col">Qty</th><th class="ns r" scope="col">Total Biaya</th><th class="ns" scope="col">Dibutuhkan</th><th class="ns" scope="col">Manfaat</th></tr></thead><tbody>'+
-      L.map(function(e){var k=e.x.no+'|'+e.x.item;return'<tr>'+(can?'<td><input type="checkbox" class="pck" value="'+esc(k)+'" aria-label="Cairkan '+esc(e.x.desk)+'"></td>':'')+'<td>'+esc(e.x.desk)+'</td><td class="nw">'+esc(e.x.no)+' <span class="dim">#'+e.x.item+'</span></td><td class="r n">'+nf.format(e.x.qty)+'</td><td class="r n">'+rp(e.x.total)+'</td><td class="nw">'+(e.x.tglButuh?esc(fd(e.x.tglButuh)):'-')+'</td><td class="dim">'+esc(e.x.manfaat)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+      '<div class="tbl"><table><thead><tr>'+(can?'<th class="ns" scope="col">Cair</th>':'')+'<th class="ns" scope="col">Deskripsi Barang / Jasa</th><th class="ns" scope="col">Pengajuan</th><th class="ns r" scope="col">Qty</th><th class="ns r" scope="col">Total Biaya</th><th class="ns r" scope="col">Sisa belum cair</th>'+(can?'<th class="ns r" scope="col">Nominal cair (Rp)</th>':'')+'<th class="ns" scope="col">Dibutuhkan</th><th class="ns" scope="col">Manfaat</th></tr></thead><tbody>'+
+      L.map(function(e){var k=e.x.no+'|'+e.x.item;return'<tr>'+(can?'<td><input type="checkbox" class="pck" value="'+esc(k)+'" aria-label="Cairkan '+esc(e.x.desk)+'"></td>':'')+'<td>'+esc(e.x.desk)+'</td><td class="nw">'+esc(e.x.no)+' <span class="dim">#'+e.x.item+'</span></td><td class="r n">'+nf.format(e.x.qty)+'</td><td class="r n">'+rp(e.x.total)+'</td><td class="r n">'+rp(paSisa(e.x))+(paCairAmt(e.x)>0?'<br><small class="dim">sudah cair '+rp(paCairAmt(e.x))+'</small>':'')+'</td>'+(can?'<td class="r"><input class="pnom" type="number" min="1" max="'+paSisa(e.x)+'" step="1" data-k="'+esc(k)+'" value="'+paSisa(e.x)+'" aria-label="Nominal cair '+esc(e.x.desk)+'" style="width:130px;text-align:right"></td>':'')+'<td class="nw">'+(e.x.tglButuh?esc(fd(e.x.tglButuh)):'-')+'</td><td class="dim">'+esc(e.x.manfaat)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   }).join('');
-  var pcols=[{k:'tc',l:'Tgl cair',v:function(x){return x.tglCair||0},f:function(x){return esc(fd(x.tglCair))},nw:1},{k:'pc',l:'No Pencairan',v:function(x){return x.noCair},nw:1},{k:'no',l:'Pengajuan',v:function(x){return x.no},nw:1},{k:'dv',l:'Divisi',v:function(x){return(hmap[x.no]||{}).divisi||''}},
-    {k:'d',l:'Deskripsi',v:function(x){return x.desk}},{k:'t',l:'Total biaya',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},{k:'o',l:'Dicairkan oleh',v:function(x){return x.pencair},dim:1}];
+  var pcols=[{k:'tc',l:'Tgl cair',v:function(x){return x.tgl||0},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'pc',l:'No Pencairan',v:function(x){return x.pc},nw:1},{k:'no',l:'Pengajuan',v:function(x){return x.no},nw:1},{k:'dv',l:'Divisi',v:function(x){return x.divisi}},
+    {k:'d',l:'Deskripsi',v:function(x){return x.desk}},{k:'t',l:'Total biaya',al:'r',n:1,v:function(x){return x.total},f:function(x){return rp(x.total)}},{k:'nm',l:'Nominal cair',al:'r',n:1,v:function(x){return x.nom},f:function(x){return rp(x.nom)+(x.nom<x.total-0.5?'<br><small class="dim">sebagian</small>':'')}},{k:'o',l:'Dicairkan oleh',v:function(x){return x.oleh},dim:1}];
   var bar=can?'<div class="pabar"><b id="paSelTot">Belum ada item dipilih</b><button class="btn primary" type="submit"'+(S.busy?' disabled':'')+'>Cairkan item terpilih</button></div>':'<p class="hint">Hanya Finance (atau Admin) yang dapat mencairkan. Anda dapat melihat daftar tunggu pencairan di sini.</p>';
   var m=S.msg.paCairForm;
-  return'<div class="grid">'+paSetupCard()+
+  return'<div class="grid">'+paSetupCard()+(nxColMissing('PengajuanItem')?nxColBanner('PengajuanItem','Pencairan sebagian (nominal cair) memakai kolom baru di sheet PengajuanItem.'):'')+
     '<section class="card s12"><div class="cardhead"><h2>Pencairan bertahap</h2><span class="note">Pengajuan berstatus Disetujui</span></div><div class="sumline"><span><b>'+open.length+'</b> item belum cair</span><span>Nilai <b>'+rp(totOpen)+'</b></span><span><b>'+names.length+'</b> divisi</span></div>'+
     '<p class="hint">Item dikelompokkan per divisi dari semua pengajuan yang sudah disetujui dan diurutkan menurut tanggal dibutuhkan. Centang item yang dicairkan terlebih dahulu, lalu tekan Cairkan. Sisanya tetap menunggu untuk tahap berikutnya.</p>'+(sums.length?table('paSum',scols,sums,{nosort:true}):'')+'</section>'+
     '<form id="paCairForm" data-form="paCairForm" class="s12 paform">'+(secs||'<section class="card s12"><p class="empty">Tidak ada item yang menunggu pencairan.</p></section>')+(names.length?bar:'')+'<p class="msg'+(m&&m.err?' err':'')+'" data-for="paCairForm" style="margin-top:8px">'+esc(m?m.t:'')+'</p></form>'+
-    '<section class="card s12"><div class="cardhead"><h2>Riwayat pencairan</h2><span class="note">'+paid.length+' item · '+rp(sum(paid,function(x){return x.total}))+'</span></div>'+table('paPaid',pcols,paid.sort(function(a,b){return(b.tglCair||0)-(a.tglCair||0)}),{nosort:true,empty:'Belum ada pencairan.'})+'</section></div>';
+    '<section class="card s12"><div class="cardhead"><h2>Riwayat pencairan</h2><span class="note">'+paid.length+' pencairan · '+rp(sum(paid,function(x){return x.nom}))+'</span></div>'+table('paPaid',pcols,paid.sort(function(a,b){return(b.tgl||0)-(a.tgl||0)}),{nosort:true,empty:'Belum ada pencairan.'})+'</section></div>';
 }
 function onPaCair(){
   if(!paCan('cair'))return fail('paCairForm','Hanya Finance atau Admin yang dapat mencairkan.');
   if(!paReady('paCairForm'))return;
   var keys=paSelRead();if(!keys.length)return fail('paCairForm','Centang minimal satu item.');
   var map={};paOpenItems().forEach(function(e){map[e.x.no+'|'+e.x.item]=e});
-  var sel0=keys.map(function(k){return map[k]}).filter(Boolean);
+  var sel0=keys.map(function(k){return{k:k,e:map[k]}}).filter(function(z){return z.e});
   if(!sel0.length)return fail('paCairForm','Item yang dipilih sudah tidak tersedia. Muat ulang halaman.');
-  var no=nextNo(S.data.pengajuanItem.filter(function(x){return x.noCair}),'noCair','PC-'+TODAY.getFullYear()+'-',4),nm=paNama('cair'),ups=[],seen={};
-  sel0.forEach(function(e){
-    ups.push({sheet:'PengajuanItem',obj:e.x,field:'tglCair',value:TODAY},{sheet:'PengajuanItem',obj:e.x,field:'noCair',value:no},{sheet:'PengajuanItem',obj:e.x,field:'pencair',value:nm});
-    if(!seen[e.h.no]){seen[e.h.no]=1;ups.push({sheet:'Pengajuan',obj:e.h,field:'pencair',value:nm},{sheet:'Pengajuan',obj:e.h,field:'tglCair',value:TODAY})}
+  if(!S.demo&&(!S.idx.PengajuanItem||S.idx.PengajuanItem.sudahCair===undefined||S.idx.PengajuanItem.rwCair===undefined))return fail('paCairForm','Kolom "Sudah Cair" dan "Riwayat Cair" belum ada di sheet PengajuanItem. Tekan "Tambah kolom otomatis" di halaman ini.');
+  var bad='';
+  sel0.forEach(function(z){var sisa=paSisa(z.e.x),n=paNomRead(z.k,z.e.x);z.n=n;if(!(n>0))bad=bad||'Nominal "'+z.e.x.desk+'" harus lebih dari 0.';else if(n>sisa+0.5)bad=bad||'Nominal "'+z.e.x.desk+'" melebihi sisa ('+rp(sisa)+').'});
+  if(bad)return fail('paCairForm',bad);
+  var pool=[];S.data.pengajuanItem.forEach(function(x){if(x.noCair)pool.push({n:x.noCair});paRwParse(x).forEach(function(r){if(r.no)pool.push({n:r.no})})});
+  var no=nextNo(pool,'n','PC-'+TODAY.getFullYear()+'-',4),nm=paNama('cair'),ups=[],seen={},tot=0,part=0;
+  sel0.forEach(function(z){
+    var x=z.e.x,baru=paCairAmt(x)+z.n,full=baru>=x.total-0.5;tot+=z.n;if(!full)part++;
+    var rw=(x.rwCair?String(x.rwCair)+';':'')+iso(TODAY)+'|'+no+'|'+z.n+'|'+String(nm).replace(/[|;]/g,' ');
+    ups.push({sheet:'PengajuanItem',obj:x,field:'sudahCair',value:full?x.total:baru},{sheet:'PengajuanItem',obj:x,field:'rwCair',value:rw},{sheet:'PengajuanItem',obj:x,field:'pencair',value:nm},{sheet:'PengajuanItem',obj:x,field:'tglCair',value:TODAY});
+    if(full)ups.push({sheet:'PengajuanItem',obj:x,field:'noCair',value:no});
+    if(!seen[z.e.h.no]){seen[z.e.h.no]=1;ups.push({sheet:'Pengajuan',obj:z.e.h,field:'pencair',value:nm},{sheet:'Pengajuan',obj:z.e.h,field:'tglCair',value:TODAY})}
   });
-  commit('paCairForm',{updates:ups,ok:'Pencairan '+no+': '+sel0.length+' item, '+rp(sum(sel0,function(e){return e.x.total}))+' dari '+Object.keys(seen).length+' pengajuan.'});
+  commit('paCairForm',{updates:ups,ok:'Pencairan '+no+': '+sel0.length+' item, '+rp(tot)+' dari '+Object.keys(seen).length+' pengajuan'+(part?' ('+part+' item dicairkan sebagian, sisanya tetap menunggu)':'')+'.'});
 }
 function paRep(h){
   var it=paItems(S.data,h.no),c=paCair(S.data,h),rep=R('form','Form Pengajuan Anggaran','No. '+h.no+' | '+fd(h.tgl)+' | '+h.divisi);
