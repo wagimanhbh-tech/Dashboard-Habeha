@@ -2829,7 +2829,12 @@ function jneStPaket(st){
   return'';
 }
 function skRow(r){return r.filter(function(x){return x!==''&&x!=null&&x!=='-'}).slice(0,3).map(function(x){return String(x instanceof Date?fd(x):x).slice(0,40)}).join(' | ')}
-function skFooter(r,id){var t=String(id||'').trim();return!!t&&/(paket|total|jumlah|baris|data)\s*$/i.test(t)&&!r.slice(1).some(function(x){return x!==''&&x!=null&&x!=='-'})}
+function skFooter(r,id){
+  var first=r.filter(function(x){return x!==''&&x!=null&&x!=='-'})[0];
+  if(first!=null&&/^\s*(summary|ringkasan|total|jumlah|grand\s*total|sub\s*total)\b/i.test(String(first)))return true;
+  var t=String(id||'').trim();
+  if(/^[\d.,]+\s*(paket|pesanan|order|resi|data|baris)\s*$/i.test(t))return true;
+  return!!t&&/(paket|total|jumlah|baris|data)\s*$/i.test(t)&&!r.slice(1).some(function(x){return x!==''&&x!=null&&x!=='-'})}
 function skPush(list,no,id,why,r){list.push({baris:no,id:String(id||'').trim(),alasan:why,isi:skRow(r)})}
 function parsePengirimanJ(rows){
   var hd=findHeader(rows,['nama penerima','resi','harga cod','ongkos kirim','status transaksi']);if(!hd)return null;

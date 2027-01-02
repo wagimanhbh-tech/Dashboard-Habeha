@@ -1,4 +1,5 @@
-nerima (nama staf)','required autocomplete="off"')+'<label for="gkDiv" class="pf">Divisi<input id="gkDiv" list="dlGaDiv" autocomplete="off"></label>'+gaDivList()+inp('gkKet','Keterangan','autocomplete="off"','wide')+
+Catat pengeluaran atau pembagian',inp('gkTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('gkBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gkQty','Jumlah keluar','type="number" min="1" step="1" required')+
+    inp('gkPen','Penerima (nama staf)','required autocomplete="off"')+'<label for="gkDiv" class="pf">Divisi<input id="gkDiv" list="dlGaDiv" autocomplete="off"></label>'+gaDivList()+inp('gkKet','Keterangan','autocomplete="off"','wide')+
     '<label class="chk wide" for="gkLanjut" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="gkLanjut"> Tetap berikan seragam meski belum waktunya jatah</label>',
     'Simpan pengeluaran','Stok berkurang dan tidak boleh minus. Bila barang punya harga satuan, tercatat jurnal Dr Beban ATK dan Seragam (6350), Cr Persediaan (1450). Seragam yang sama untuk penerima yang sama dibatasi oleh interval jatah (lihat tab Jatah Seragam).','s12');
   return'<div class="grid">'+gaBanner()+form+'<section class="card s12"><h2>Pengeluaran terakhir</h2><div style="margin-top:12px">'+table('gakeluar',gaMutCols(),recent,{empty:'Belum ada pengeluaran.',nosort:true})+'</div></section></div>';
@@ -5216,5 +5217,4 @@ function kdChecks(){
   add('rugi','Penjualan','Harga jual di bawah HPP',D.penjualan.filter(function(x){var s=sn[x.produk];return x.status!=='Retur'&&s&&x.qty>0&&x.total/x.qty<s.hpp-0.5}).map(function(x){return x.faktur+' '+x.produk}),'Tinggi','penjualan','Harga per unit setelah diskon lebih rendah dari HPP saat ini.');
   add('hjualRendah','Persediaan','Harga jual di master stok lebih rendah dari HPP',D.stok.filter(function(s){return s.hjual>0&&s.hpp>0&&s.hjual<s.hpp}).map(function(s){return s.kode+' '+s.nama}),'Sedang','stok','Periksa harga jual atau harga pokok barang.');
   // 4. Stok negatif
-  add('stokNeg','Persediaan','Stok negatif',D.stok.filter(function(s){return s.stok<0}).map(function(s){return s.kode+' ('+s.stok+')'}),'Tinggi','stok','Ada pengeluaran atau penjualan tanpa penerimaan yang tercatat.');
-  var by=stokByGudang(D),neg=[];D.stok.forEach(function(s){Object.keys(by[s.kode]||{}).forEach(function(
+  add('stokNeg','Persediaan','Stok negatif',D

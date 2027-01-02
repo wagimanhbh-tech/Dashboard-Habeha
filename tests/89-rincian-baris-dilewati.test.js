@@ -9,7 +9,8 @@ const r=await pg.evaluate(()=>{const T=window.__T;
  const rows=[hd,[1,'OID-A1','Uji Satu','AW1','JNE','COD','Y',0,'Selesai','14 December 2026 10:43:38','14 December 2026 19:56:00','26 December 2026 19:38:00','Y'],
   [2,'OID-A2','Uji Dua','AW2','JNE','COD','Y',0,'Pending','14 December 2026 10:43:38','-','-','N'],
   [3,'OID-A3','Uji Tiga','AW3','JNE','COD','Y',0,'Pending','rusak','-','-','N'],
-  ['1.994 Paket','','','','','','','','','','','','']];
+  ['1.994 Paket','','','','','','','','','','','',''],
+  ['Summary','51 Paket',0,'','','','','','','','','','']];
  const P=T.parsePengirimanE(rows);const up=T.pgUpsert(P.objs.slice(0,1),P.objs);
  return{n:P.objs.length,sk:P.skipped,skips:P.skips,same:up.sameList.length}});
 console.log(JSON.stringify(r));
