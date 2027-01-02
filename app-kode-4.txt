@@ -1,4 +1,9 @@
-ion poGroups(list){return dgGroup(list,'no')}
+d(k))+(g.lines.some(poLate)?' '+chip('Terlambat','crit'):''):''},nw:1},
+    {k:'st',l:'Status',v:function(g){return poGroupStatus(g.lines)},f:function(g){return poStatusChip({status:poGroupStatus(g.lines)})}},
+    editCol('PO',function(g){return g.first})
+  ];
+}
+function poGroups(list){return dgGroup(list,'no')}
 function mutGroupCols(extra){
   var sgn=function(g){var L=g.lines,pos=dgSum(L.filter(function(x){return x.qty>0}),function(x){return x.qty}),neg=dgSum(L.filter(function(x){return x.qty<0}),function(x){return x.qty});return pos&&neg?pos:pos+neg};
   var c=[

@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';T.afterAccess()});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+const val=await pg.evaluate(()=>{const D=window.__T.S.data;const p=D.penjualan[0];const st=D.stok.find(s=>s.nama===p.produk);p.metode='COD';D.penjualan.filter(x=>x.faktur===p.faktur).forEach(x=>x.metode='COD');D.piutang=D.piutang.filter(x=>x.faktur!==p.faktur);window.__k=p.faktur;location.hash='#returjual';window.__T.renderView();return p.faktur+'|'+(st?st.kode:'')});
+await pg.waitForTimeout(500);
+const kb=await pg.evaluate(()=>window.__T.S.data.kas.length);
+await pg.selectOption('#rjItem',val);await pg.fill('#rjQty','1');await pg.fill('#rjKet','Retur COD');
+await pg.click('#rjForm button[type=submit]');await pg.waitForTimeout(700);
+const r=await pg.evaluate(()=>{const D=window.__T.S.data;return{kas:D.kas.length,settle:D.returjual.slice(-1)[0]&&D.returjual.slice(-1)[0].settle,bal:Math.round(D.jurnal.reduce((a,j)=>a+j.debit-j.kredit,0))}});
+console.log(JSON.stringify(r),kb);
+chk('COD: tidak ada pengembalian dana',r.kas===kb&&/tidak ada dana dikembalikan/.test(r.settle||''));
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

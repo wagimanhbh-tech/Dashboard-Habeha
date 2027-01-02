@@ -21,7 +21,7 @@ function viewReturJual(){
     gudInput('rjGud','Masuk ke gudang',GUDANG0)+
     sel('rjAkun','Akun kas bila ada dana dikembalikan',cashOptions())+
     inp('rjKet','Alasan retur','autocomplete="off" required','wide'),
-    'Simpan retur','Jurnal: Dr Penjualan 4100 dan PPN Keluaran 2200; Cr Piutang 1300 sebesar sisa piutang faktur, selebihnya dikembalikan lewat akun kas. Bila kondisi Baik: Dr Persediaan 1400, Cr HPP 5100 dan stok bertambah. Retur tidak melebihi jumlah terjual dan tidak mengembalikan ongkir.','s12');
+    'Simpan retur','Jurnal: Dr Penjualan 4100 dan PPN Keluaran 2200; Cr Piutang 1300 sebesar sisa piutang faktur, selebihnya dikembalikan lewat akun kas. Untuk faktur COD tidak ada dana yang dikembalikan: seluruh nilai retur mengurangi piutang. Bila kondisi Baik: Dr Persediaan 1400, Cr HPP 5100 dan stok bertambah. Retur tidak melebihi jumlah terjual dan tidak mengembalikan ongkir.','s12');
   var rows=S.data.returjual.slice().sort(function(a,b){return b.tgl-a.tgl});
   var cols=[{k:'no',l:'No Nota Kredit',v:function(x){return x.no},nw:1},{k:'tgl',l:'Tanggal',v:function(x){return x.tgl},f:function(x){return esc(fd(x.tgl))},nw:1},{k:'fk',l:'Faktur',v:function(x){return x.faktur},nw:1},{k:'pl',l:'Pelanggan',v:function(x){return x.pelanggan}},
     {k:'b',l:'Barang',v:function(x){return x.kode},f:function(x){return esc(brgName(x.kode)||x.kode)}},{k:'q',l:'Qty',al:'r',n:1,v:function(x){return x.qty},f:function(x){return nf.format(x.qty)}},
@@ -42,16 +42,16 @@ function onReturJual(){
   if(hg>Math.round(net)+1)return fail('rjForm','Harga retur melebihi harga jual bersih '+rp(Math.round(net))+'.');
   var val=q*hg;if(!(val>0))return fail('rjForm','Nilai retur harus lebih dari 0.');
   var ppn=rows[0].kenaPpn==='Tidak'?0:Math.round(val*ppnEff(S.tax)),kr=val+ppn;
-  var pi=S.data.piutang.find(function(p){return p.faktur===fk}),sisa=pi?sisaPiut(pi):0,off=Math.min(kr,sisa),refund=kr-off,ak=v('rjAkun')||'1100',baik=v('rjKond')==='Baik',cost=Math.round(q*s.hpp);
+  var pi=S.data.piutang.find(function(p){return p.faktur===fk}),sisa=pi?sisaPiut(pi):0,cod=rows.some(function(r){return/^cod$/i.test(String(r.metode||'').trim())}),offPi=Math.min(kr,sisa),off=cod?kr:offPi,refund=cod?0:kr-off,ak=v('rjAkun')||'1100',baik=v('rjKond')==='Baik',cost=Math.round(q*s.hpp);
   var no=nextNo(S.data.returjual,'no','RJ-'+TODAY.getFullYear()+'-',4),mno=docNo('RTJ'),pel=rows[0].pelanggan,alasan=v('rjKet').trim();
-  var settle=(off?'Kurangi piutang '+rp(off):'')+(off&&refund?' + ':'')+(refund?'Kembalikan dana '+rp(refund):'');
+  var settle=cod?'COD: tagihan dikurangi '+rp(kr)+', tidak ada dana dikembalikan':(off?'Kurangi piutang '+rp(off):'')+(off&&refund?' + ':'')+(refund?'Kembalikan dana '+rp(refund):'');
   var ket='Retur penjualan '+no+' atas '+fk+' - '+pel,apps=[['ReturJual',[{no:no,tgl:tgl,faktur:fk,pelanggan:pel,kode:kode,gudang:g,qty:q,harga:hg,ppn:ppn,kondisi:baik?'Baik':'Rusak',settle:settle,ket:alasan}]],
     ['Jurnal',jLines(tgl,ket,[['4100',val,0],['2200',ppn,0],['1300',0,off],[ak,0,refund],['1400',baik?cost:0,0],['5100',0,baik?cost:0]])]],ups=[];
   if(refund>0)apps.push(['Kas',[{tgl:tgl,ket:'Pengembalian dana '+no+' - '+pel,jenis:'Keluar',akun:accName(ak),jumlah:refund}]]);
   if(baik){apps.push(['Mutasi',[mutObj(mno,'Penerimaan',kode,g,q,ket,tgl)]]);ups.push({sheet:'Stok',obj:s,field:'stok',value:s.stok+q})}
-  if(pi&&off>0){
-    ups.push({sheet:'Piutang',obj:pi,field:'dibayar',value:pi.dibayar+off});
-    if(sisa-off<0.5)S.data.penjualan.filter(function(r){return r.faktur===fk}).forEach(function(r){ups.push({sheet:'Penjualan',obj:r,field:'status',value:'Lunas'})});
+  if(pi&&offPi>0){
+    ups.push({sheet:'Piutang',obj:pi,field:'dibayar',value:pi.dibayar+offPi});
+    if(sisa-offPi<0.5)S.data.penjualan.filter(function(r){return r.faktur===fk}).forEach(function(r){ups.push({sheet:'Penjualan',obj:r,field:'status',value:'Lunas'})});
   }
   commit('rjForm',{appends:apps,updates:ups,ok:'Retur '+no+' ('+rp(kr)+') tercatat. '+settle+'.'});
 }

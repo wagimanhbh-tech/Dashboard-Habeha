@@ -549,3 +549,5 @@ Kartu rencana impor kini menjelaskan "Kenapa belum jadi penjualan": baris tanpa 
 - Setiap paket yang punya resi langsung dicatat di **Penjualan**, apa pun statusnya (Dikemas, Dikirim, Transit, Diterima, Retur, Bermasalah, termasuk dibatalkan). Status yang tidak dikenali dianggap Dikemas.
 - **Stok dipotong** begitu status paket terkirim (Dikirim, Transit, atau Diterima), sekali saja per faktur.
 - **Piutang, kas, dan jurnal pendapatan** dicatat setelah paket **Diterima**. Bila paket yang sudah tercatat di Penjualan kemudian berubah menjadi Diterima (impor berikutnya), jurnalnya dibuat saat itu tanpa membuat faktur baru.
+
+Retur penjualan untuk faktur **COD** tidak mengembalikan dana: seluruh nilai retur mengurangi piutang dan tidak ada pengeluaran kas.

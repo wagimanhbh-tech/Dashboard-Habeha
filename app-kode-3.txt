@@ -1,4 +1,5 @@
-[k])kd.push(s.kode);else ks[k]=1});
+('resiGanda','Pengiriman','No resi ganda',Object.keys(rs).filter(function(k){return rs[k]>1}),'Tinggi','pkdaftar','Satu resi dipakai lebih dari satu paket.');
+  var ks={},kd=[];D.stok.forEach(function(s){var k=String(s.kode||'').trim().toLowerCase();if(!k)return;if(ks[k])kd.push(s.kode);else ks[k]=1});
   add('kodeGanda','Persediaan','Kode barang ganda di sheet Stok',kd,'Tinggi','stok','Kode ganda membuat stok dan harga pokok tertukar.');
   // 2. Nomor loncat
   var g={};D.penjualan.forEach(function(x){var m=/^INV-(\d{4})-(\d+)$/.exec(x.faktur);if(m)(g[m[1]]||(g[m[1]]={}))[+m[2]]=1});
@@ -5203,9 +5204,4 @@ function poGroupCols(){
     {k:'qty',l:'Total Qty',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.qty}))}},
     {k:'nilai',l:'Nilai',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty*x.harga})},f:function(g){return rp(dgSum(g.lines,function(x){return x.qty*x.harga}))}},
     {k:'dt',l:'Diterima',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.diterima})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.diterima}))+' / '+nf.format(dgSum(g.lines,function(x){return x.qty}))}},
-    {k:'kirim',l:'Tgl Kirim',v:function(g){return g.first.tglKirim||g.first.tgl},f:function(g){var k=g.first.tglKirim;return k?esc(fd(k))+(g.lines.some(poLate)?' '+chip('Terlambat','crit'):''):''},nw:1},
-    {k:'st',l:'Status',v:function(g){return poGroupStatus(g.lines)},f:function(g){return poStatusChip({status:poGroupStatus(g.lines)})}},
-    editCol('PO',function(g){return g.first})
-  ];
-}
-funct
+    {k:'kirim',l:'Tgl Kirim',v:function(g){return g.first.tglKirim||g.first.tgl},f:function(g){var k=g.first.tglKirim;return k?esc(f
