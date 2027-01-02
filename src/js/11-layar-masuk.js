@@ -389,6 +389,8 @@ document.addEventListener('click',function(e){var b=$('gsBox');if(b&&!b.hidden&&
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.id==='rptQ'){rptFilter(t.value);return}
+  if(t.id==='pbSup'){pbSupSisa();return}
+  if(t.dataset&&t.dataset.pb){pbRecalc(e);return}
   if(t.id==='sabRek'){S.sab=t.value;renderView();return}
   if(t.id&&t.id.indexOf('kal')===0&&kalInput(t))return;
   if(t.id&&t.id.indexOf('mgt')===0&&mtInput(t))return;
@@ -456,6 +458,8 @@ document.addEventListener('input',function(e){
   if(t.id==='rptCo'){saveSettings('',{perusahaan:t.value});var ph=$('phName');if(ph)ph.textContent=t.value}
 });
 document.addEventListener('change',function(e){
+  if(e.target.dataset&&e.target.dataset.pb){pbRecalc(e);return}
+  if(e.target.id==='pbSup'){pbSupSisa();return}
   var t=e.target;
   if(t.id==='kalBln'){kalGoto(t.value);return}
   if(t.id&&t.id.indexOf('isl')===0&&islChange(t))return;
@@ -576,6 +580,8 @@ document.addEventListener('click',function(e){
   else if(a==='ed-ajukan'){onAjukan()}
   else if(a==='gate-out'){logAdd('Logout','');if(S.ed)closeEditor();S.asUser=null;S.who=null;ssSet('dasbor.who','');if(S.secure){S.token='';try{sessionStorage.removeItem('dasbor.token')}catch(_){}S.data=emptyData();S.idx={};S.sig='';S.conn={state:'locked'}}S._gateHtml='';S.gmsg=null;renderAll();window.scrollTo(0,0)}
   else if(a==='gate-owner'){if(S.auth.isOwner){S.who={t:'owner'};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';afterAccess()}}
+  else if(a==='kas-ubah'){openEditor('Kas',+t.dataset.i)}
+  else if(a==='kas-hapus'){var kz=+t.dataset.i;openEditor('Kas',kz);if(!canDelete()){closeEditor();return delDenied()}S.ed.confirm=true;renderEditor()}
   else if(a==='cust-up'){onCustUp()}
   else if(a==='aud-fix'){onAudFix()}
   else if(a==='tg-fix'){onTgFix()}

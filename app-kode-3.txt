@@ -1,4 +1,26 @@
-';try{t=ringkasDok(sh,o)}catch(_){}return t||sh}
+,'Pembelian','Kas','Jurnal','Mutasi','ReturJual','ReturBeli','Pajak'];
+function sensOn(k){return getSet('gate.sens.'+k,'Tidak')==='Ya'}
+function sensExempt(){var A=access();return A.mode==='open'||A.mode!=='ok'||!!A.admin||A.peran==='Manager Operasional'||A.peran==='General Manager'}
+function sensHash(t){var h=5381;t=String(t);for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+function sensSig(o){return Object.keys(o).filter(function(k){return k.charAt(0)!=='_'}).sort().map(function(k){var x=o[k];return k+'='+(x instanceof Date?+x:x)}).join('|')}
+/* null = diblokir (pesan sudah tampil), array = pembaruan penanda izin terpakai yang harus ikut disimpan */
+function sensGuard(fid,spec){
+  if(fid!=='edForm'||!sensOn('edit')||sensExempt()||!gateOn())return[];
+  var dels=spec.deletes.filter(function(d){return SENS_SHEETS.indexOf(d.sheet)>=0&&d.objs.length}),ups=spec.updates.filter(function(u){return SENS_SHEETS.indexOf(u.sheet)>=0});
+  if(!dels.length&&!ups.length)return[];
+  var sh,o,key,dok,ring;
+  if(dels.length){
+    dok='Hapus Data';sh=dels[0].sheet;o=dels[0].objs[0];
+    key='DEL|'+sh+'|'+sensHash(dels.map(function(d){return d.sheet+':'+d.objs.map(sensSig).join('~')}).join('#'));
+    ring='Hapus data '+sh+(dels.reduce(function(a,d){return a+d.objs.length},0)>1?' ('+dels.reduce(function(a,d){return a+d.objs.length},0)+' baris termasuk transaksi terkait)':'')+': '+(safeRingkas(sh,o));
+  }else{
+    dok='Ubah Data';sh=ups[0].sheet;o=ups[0].obj;
+    key='EDT|'+sh+'|'+sensHash(ups.map(function(u){return u.sheet+':'+sensSig(u.obj)+'>'+u.field+'='+(u.value instanceof Date?+u.value:u.value)}).join('#'));
+    ring='Ubah data '+sh+': '+safeRingkas(sh,o)+' ('+ups.map(function(u){return u.field+' → '+(u.value instanceof Date?fd(u.value):u.value)}).slice(0,3).join(', ')+')';
+  }
+  return gateCheck(fid,dok,key,ring,SHEET_DIV[sh]||'');
+}
+function safeRingkas(sh,o){var t='';try{t=ringkasDok(sh,o)}catch(_){}return t||sh}
 function gateHpp(o){
   if(!sensOn('hpp')||sensExempt()||!gateOn())return[];
   var low=o.items.filter(function(x){var p=!x.bonus&&stokOf(x.kode);return p&&p.hpp>0&&x.harga<p.hpp});
@@ -5191,8 +5213,4 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 /* ---------- Fulfillment: Kirim Ulang Claim (antrean claim yang sudah disetujui) ---------- */
 function viewClaimKirim(){
   var A=kuAll(),q=A.filter(function(x){return x.status==='Disetujui'}).sort(function(a,b){return(a.tglsetuju||a.tgl||0)-(b.tglsetuju||b.tgl||0)}),dn=A.filter(function(x){return x.status==='Dikirim ulang'}).sort(function(a,b){return(b.tglkirim||0)-(a.tglkirim||0)});
-  var kp='<div class="kpis">'+kpi('Siap dikirim ulang',String(q.length),'<span>Sudah diperiksa dan disetujui</span>',q.length>0)+kpi('Sudah dikirim ulang',String(dn.length),'<span>Selesai</span>')+kpi('Masih diproses persetujuan',String(A.filter(function(x){return x.status==='Diajukan'||x.status==='Diperiksa'}).length),'<span>Belum masuk antrean</span>')+'</div>';
-  function cols(done){return[{k:'n',l:'No',v:function(x){return x.no},f:function(x){return'<b>'+esc(x.no)+'</b>'}},{k:'c',l:'Customer',v:function(x){return x.customer},f:function(x){return esc(x.customer)+'<br><small class="dim">'+esc(x.telp||'')+'</small>'}},{k:'al',l:'Alamat tujuan',ns:1,v:function(x){return x.alamat},f:function(x){return esc(x.alamat||'')}},{k:'b',l:'Produk',v:function(x){return kuStok(x.kode).nama},f:function(x){return esc(kuStok(x.kode).nama)+' x '+nf.format(x.qty)}},{k:'m',l:'Alasan',v:function(x){return x.alasan},f:function(x){return esc(x.alasan)+'<br><small class="dim">Ongkir: '+esc(x.biaya||'-')+'</small>'}},
-      {k:'p',l:'Persetujuan',ns:1,v:function(x){return''},f:function(x){return kuAlur(x)}},
-      done?{k:'r',l:'Pengiriman',v:function(x){return x.resibaru},f:function(x){return esc(x.resibaru||'-')+'<br><small class="dim">'+esc(x.tglkirim?fd(x.tglkirim):'')+(x.jr?' · '+esc(x.jr):'')+'</small>'}}:{k:'a',l:'Aksi',v:function(x){return''},f:function(x){return'<button type="button" class="btn sm" data-ku="cetak|'+esc(x.no)+'">Cetak surat</button><button type="button" class="btn sm primary" data-ku="kirim|'+esc(x.no)+'">Catat pengiriman</button>'}}]}
-  return'<div class="grid">'+nxBanner(KU_SHEETS,'Claim Customer')+nxColBanner('KirimUlang','Kolom persetujuan dan jurnal dipakai untuk antrean Fulfillment.')+'<div class="s12">'+kp+'</div><section class="card s12"><h2>Antrean kirim ulang claim</h2><p class="hint">Hanya claim yang sudah diperiksa Accounting dan disetujui Manager Operasional yang muncul di sini. Tekan Catat pengiriman untuk mengeluarkan stok dan menjurnal HPP serta ongkir otomatis.</p>'+table('kuqueue',cols(false),q,{empty:'Tidak ada claim yang menunggu pengiriman ulang.'})+'</section><section class="card s12"><h2>Riwayat dikirim ulang</h2>'+table('kudone',cols(true),dn,{empty:'Belum ada c
+  var kp='<div class="kpis">'+kpi('Siap dikirim ulang',String(q.length),'<span>Sudah diperiksa dan disetujui</span>',q.length>0)+kpi('Sudah dikirim ulang',String(dn.length),'<span>Selesai</span>')+kpi('Masih diproses persetujuan',String(A.filter(function(x){return x.status==='Diajukan'||x.status==='Diperik

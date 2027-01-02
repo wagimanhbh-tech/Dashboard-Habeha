@@ -17,7 +17,7 @@ function viewKas(){
     inp('kKet','Keterangan','required autocomplete="off"','wide'),
     'Simpan','Keluar: akun lawan didebit dan kas dikredit. Masuk: kas didebit dan akun lawan dikredit. Jurnalnya ikut tercatat.','s4');
   return'<div class="grid"><div class="s12">'+bal+'</div><section class="card s8"><h2>Arus kas 6 bulan terakhir</h2>'+cashChart()+'</section>'+form+
-    '<section class="card s12"><div class="sumline"><span>Masuk <b>'+rp(masuk)+'</b></span><span>Keluar <b>'+rp(keluar)+'</b></span><span>Bersih <b>'+rp(masuk-keluar)+'</b></span></div>'+table('kas',cols.concat([editCol('Kas')]),rows)+'</section></div>';
+    '<section class="card s12"><div class="sumline"><span>Masuk <b>'+rp(masuk)+'</b></span><span>Keluar <b>'+rp(keluar)+'</b></span><span>Bersih <b>'+rp(masuk-keluar)+'</b></span></div>'+table('kas',cols.concat([kasAksiCol()]),rows)+'</section></div>';
 }
 function piutangCols(){return[
   {k:'faktur',l:'No Faktur',v:function(p){return p.faktur},nw:1},{k:'pelanggan',l:'Pelanggan',v:function(p){return p.pelanggan}},
@@ -49,10 +49,11 @@ function viewHutang(){
     {k:'total',l:'Total',al:'r',n:1,v:function(b){return b.dpp+b.ppn},f:function(b){return rp(b.dpp+b.ppn)}},
     {k:'dibayar',l:'Dibayar',al:'r',n:1,v:function(b){return b.dibayar},f:function(b){return rp(b.dibayar)}},
     {k:'sisa',l:'Sisa',al:'r',n:1,v:sisaHut,f:function(b){return rp(sisaHut(b))}},
+    {k:'rin',l:'Rincian (qty x HPP)',v:function(b){return pbRincianTxt(b.faktur)},f:function(b){return'<small>'+esc(pbRincianTxt(b.faktur)||'-')+'</small>'}},
     {k:'umur',l:'Umur',v:late,f:function(b){var l=late(b);return l>0?chip('Terlambat '+l+' hari',l>30?'crit':'warn'):chip('Jatuh tempo '+(-l)+' hari lagi','')}}
   ];
   var opts=all.slice().sort(function(a,b){return a.jatuhTempo-b.jatuhTempo}).map(function(b){return'<option value="'+esc(b.faktur)+'">'+esc(b.faktur+' - '+b.pemasok+' (sisa '+rp(sisaHut(b))+')')+'</option>'}).join('');
-  var sup={};S.data.pembelian.forEach(function(x){if(x.pemasok)sup[x.pemasok]=1});
+  var sup={};S.data.pembelian.forEach(function(x){if(x.pemasok)sup[x.pemasok]=1});(S.data.pemasok||[]).forEach(function(x){if(x.nama)sup[x.nama]=1});
   var pay=formCard('hutForm','Catat pembayaran hutang',
     sel('hutFak','Faktur',opts||'<option value="">Tidak ada hutang terbuka</option>','wide')+inp('hutTgl','Tanggal bayar','type="date" required value="'+iso(TODAY)+'"')+
     inp('hutJml','Jumlah (Rp)','type="number" min="1" step="1" placeholder="Kosongkan untuk melunasi sisa"')+sel('hutAkun','Dibayar dari',cashOptions()),
@@ -61,10 +62,11 @@ function viewHutang(){
     inp('pbTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+
     '<label for="pbSup" class="wide">Pemasok<input id="pbSup" list="dlSup" required autocomplete="off"><datalist id="dlSup">'+Object.keys(sup).sort().map(function(p){return'<option value="'+esc(p)+'">'}).join('')+'</datalist></label>'+
     inp('pbKet','Keterangan','value="Pembelian barang dagang" required autocomplete="off"','wide')+
+    '<p class="hint wide" id="pbSisa" style="margin:0">Ketik nama pemasok untuk melihat sisa hutang saat ini.</p>'+pbRincianHtml()+
     inp('pbDpp','Nilai sebelum PPN (Rp)','type="number" min="1" step="1" required')+sel('pbPpn','PPN pembelian','<option value="Ya"'+(ppnDef()==='Ya'?' selected':'')+'>Tambah PPN ('+dec(ppnEff(S.tax)*100)+'% efektif)</option><option value="Tidak"'+(ppnDef()==='Tidak'?' selected':'')+'>Tanpa PPN</option>')+inp('pbTempo','Tempo (hari)','type="number" min="0" step="1" value="30" required')+
     inp('pbFp','No Faktur Pajak (jika ada)','autocomplete="off"')+sel('pbAkun','Akun yang didebit',acctOptions('1400',function(a){return a.tipe==='Aset'&&a.kode!=='1790'||a.tipe==='Beban'||a.tipe==='HPP'||a.kode==='2150'}),'wide'),
     'Simpan','Pilih "Tambah PPN" bila pemasok menagih PPN, atau "Tanpa PPN" bila tidak ada. '+(isPkp()?'':'Perusahaan belum PKP: bila ada PPN dari pemasok, PPN itu tidak dapat dikreditkan. ')+' Jurnal: debit akun pilihan (persediaan, atau 2150 bila barang sudah diterima lewat menu Penerimaan) dan PPN masukan, kredit hutang usaha.','s6');
-  return'<div class="grid"><section class="card s12"><div class="cardhead ctl"><h2>Umur hutang</h2>'+dlBtns('hutang')+'</div>'+agingBars(all.map(function(b){return{s:sisaHut(b),l:late(b)}}))+'</section>'+pay+buy+
+  return'<div class="grid">'+(nxColMissingSheet('PembelianItem')?nxBanner(['PembelianItem'],'Rincian qty x HPP pembelian memakai sheet baru PembelianItem.'):'')+'<section class="card s12"><div class="cardhead ctl"><h2>Umur hutang</h2>'+dlBtns('hutang')+'</div>'+agingBars(all.map(function(b){return{s:sisaHut(b),l:late(b)}}))+'</section>'+pay+buy+
     '<section class="card s12"><div class="sumline"><span><b>'+rows.length+'</b> faktur belum lunas</span><span>Sisa <b>'+rp(sum(rows,sisaHut))+'</b></span><span>Terlambat <b>'+rp(sum(od,sisaHut))+'</b> ('+od.length+' faktur)</span></div>'+table('hutang',cols.concat([editCol('Pembelian')]),rows)+'</section></div>';
 }
 function budgetRows(){

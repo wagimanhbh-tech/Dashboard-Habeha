@@ -794,9 +794,16 @@ function onHut(){
 }
 function onPb(){
   var tgl=pdate(v('pbTgl')),sup=v('pbSup').trim(),ket=v('pbKet').trim(),dpp=Math.round(num(v('pbDpp'))),tempo=Math.max(0,Math.floor(+v('pbTempo')||0)),fp=v('pbFp').trim();
+  var prow=pbRows();
+  if(prow.length){
+    if(prow.some(function(z){return!(z.hpp>0)}))return fail('pbForm','Isi harga HPP untuk setiap barang pada rincian.');
+    if(!S.demo&&!(S.idx.PembelianItem))return fail('pbForm','Sheet PembelianItem belum ada. Tekan "Buat sheet" pada kotak kuning di halaman ini, atau kosongkan rincian barang.');
+    dpp=prow.reduce(function(a,z){return a+z.total},0);
+  }
   if(!tgl||!sup||!ket||!(dpp>0))return fail('pbForm','Lengkapi tanggal, pemasok, keterangan, dan DPP.');
   var ppn=v('pbPpn')==='Ya'?Math.round(dpp*ppnEff(S.tax)):0,faktur=nextNo(S.data.pembelian,'faktur','PB-'+TODAY.getFullYear()+'-',4);
-  commit('pbForm',{appends:[['Pembelian',[{tgl:tgl,faktur:faktur,pemasok:sup,ket:ket,dpp:dpp,ppn:ppn,jatuhTempo:addDays(tgl,tempo),dibayar:0,fp:fp}]],['Jurnal',jLines(tgl,'Pembelian '+faktur+' - '+sup,[[v('pbAkun')||'1400',dpp,0],['1500',ppn,0],['2100',0,dpp+ppn]])]],ok:'Pembelian '+faktur+' tercatat.'});
+  var pbAp=[['Pembelian',[{tgl:tgl,faktur:faktur,pemasok:sup,ket:ket,dpp:dpp,ppn:ppn,jatuhTempo:addDays(tgl,tempo),dibayar:0,fp:fp}]],['PembelianItem',prow.map(function(z){var s=S.data.stok.find(function(x){return x.kode===z.kode});return{faktur:faktur,kode:z.kode,nama:s?s.nama:z.kode,qty:z.qty,hpp:z.hpp,total:z.total}})],['Jurnal',jLines(tgl,'Pembelian '+faktur+' - '+sup,[[v('pbAkun')||'1400',dpp,0],['1500',ppn,0],['2100',0,dpp+ppn]])]];if(!prow.length)pbAp=pbAp.filter(function(x){return x[0]!=='PembelianItem'});
+  commit('pbForm',{appends:pbAp,ok:'Pembelian '+faktur+' tercatat.'});
 }
 function onJrn(){
   var jf=S.jf,tgl=pdate(jf.tgl),ket=jf.ket.trim(),lines=[],td=0,tk=0;
@@ -871,6 +878,7 @@ var EC={
   Mutasi:{t:'Mutasi barang',f:[['tgl','Tanggal','date'],['no','No Dokumen'],['jenis','Jenis','sel',JENIS_MUT],['kode','Kode barang','sel',function(){return S.data.stok.map(function(s){return[s.kode,s.kode+' '+s.nama]})}],['gudang','Gudang'],['qty','Qty (minus = keluar)','num'],['ket','Keterangan']]}
 };
 var EHINT={Akun:'Kode akun bawaan dan akun yang sudah dipakai di jurnal dikunci agar laporan tetap konsisten, tetapi nama, tipe, dan saldo normalnya tetap bisa diubah. Akun berkode 1100 sampai 1249 dibaca sebagai rekening kas dan bank.',
+  Kas:'Tanggal, keterangan, dan jumlah diubah bersama jurnal terkaitnya bila ditemukan. Jenis dan akun tidak bisa diubah di sini: hapus lalu catat ulang. Hapus juga menghapus jurnal terkait.',
   Iklan:'Hanya baris di sheet Iklan yang berubah. Kas dan jurnal tidak ikut berubah. Untuk koreksi nilai spending, pakai Hapus beserta data terkait lalu catat ulang.',
   Target:'Mengubah brand atau periode tidak menggeser realisasi, karena realisasi dihitung dari Penjualan dan Iklan.',
   Paket:'Mengubah status di sini tidak menambah riwayat pelacakan dan tidak menjurnal ongkir. Untuk pembaruan status biasa, gunakan menu Pelacakan.',
@@ -1017,6 +1025,7 @@ function onEdSaveDoc(){
   commit('edForm',spec);
 }
 function onEdSave(){
+  if(S.ed.sheet==='Kas')return onKasEdit();
   if(DOCS[S.ed.sheet])return onEdSaveDoc();
   var c=EC[S.ed.sheet],o=S.ed.obj,ups=[],ef=edFields(S.ed.sheet);
   for(var n=0;n<ef.length;n++){
@@ -1036,6 +1045,7 @@ function onEdDelete(){
   if(!canDelete()){S.ed.confirm=false;renderEditor();return delDenied('edForm')}
   if(S.ed.sheet==='Akun'&&akunLocked(S.ed.obj)){S.ed.confirm=false;renderEditor();return fail('edForm','Akun '+S.ed.obj.kode+' tidak bisa dihapus karena akun bawaan atau sudah dipakai di jurnal. Ubah namanya saja bila perlu.')}
   var sh=S.ed.sheet,o=S.ed.obj,objs=DOCS[sh]?docRows(sh,o):[o];
+  if(sh==='Kas'){var kl=kasLink(o);if(kl)return commit('edForm',{deletes:[{sheet:'Kas',objs:[o]},{sheet:'Jurnal',objs:kl}],ok:'Transaksi kas dan jurnalnya dihapus.',after:function(){closeEditor();toast('Transaksi kas dan jurnalnya dihapus.')}})}
   commit('edForm',{deletes:[{sheet:sh,objs:objs}],ok:'Data dihapus.',after:function(){closeEditor();toast('Data dihapus.')}});
 }
 

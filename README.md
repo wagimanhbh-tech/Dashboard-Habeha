@@ -558,3 +558,7 @@ Ringkasan Audit: uji "Piutang sama dengan akun 1300" dan "Setiap faktur penjuala
 Nama customer (kolom Pelanggan, Penerima, Customer) selalu disimpan dengan HURUF KAPITAL untuk data baru, baik dari formulir maupun impor. Data lama dirapikan lewat kartu "Nama customer huruf kapital" di Master Data > Impor Data.
 
 Pencairan: Finance bisa menulis **catatan per item** (kolom "Catatan Finance") dan **catatan keseluruhan** pencairan. Keduanya tersimpan di kolom Riwayat Cair, tampil di Riwayat pencairan, di kolom Catatan Finance pada rincian pengajuan, dan di catatan form pengajuan (PDF).
+
+## Rincian pembelian (Qty x HPP) dan ubah/hapus kas
+- Form **Catat pembelian baru** (menu Hutang) punya rincian barang: pilih barang, isi Qty, harga HPP terisi otomatis dari Stok. Jumlah hutang = Qty x HPP dihitung otomatis dan menjadi nilai DPP. Rincian disimpan di sheet baru **PembelianItem** (tekan "Buat sheet" pada kotak kuning) dan tampil di kolom "Rincian (qty x HPP)". Saat mengetik pemasok, sisa hutang saat ini ditampilkan.
+- Tabel **Kas dan Bank**: kolom Tindakan berisi tombol **Ubah** dan **Hapus**. Mengubah tanggal, keterangan, atau jumlah ikut mengubah jurnal terkaitnya; menghapus juga menghapus jurnalnya. Jenis dan akun tidak bisa diubah pada transaksi yang sudah berjurnal (hapus lalu catat ulang).

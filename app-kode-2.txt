@@ -1,4 +1,7 @@
-true})+'</div></section></div>';
+1" step="1" required')+inp('gmHarga','Harga satuan beli (Rp, opsional)','type="number" min="0" step="1" value="0"')+
+    sel('gmAkun','Dibayar dari','<option value="">Tanpa jurnal (belum atau tidak dicatat)</option>'+cashOptions(),'wide')+inp('gmKet','Keterangan / pemasok / no nota','autocomplete="off"','wide'),
+    'Simpan barang masuk','Stok bertambah. Bila harga dan sumber pembayaran diisi, tercatat kas keluar dan jurnal Dr Persediaan ATK dan Seragam (1450), Cr Kas atau Bank. Harga satuan barang dihitung rata-rata tertimbang.','s12');
+  return'<div class="grid">'+gaBanner()+form+'<section class="card s12"><h2>Barang masuk terakhir</h2><div style="margin-top:12px">'+table('gamasuk',gaMutCols(),recent,{empty:'Belum ada barang masuk.',nosort:true})+'</div></section></div>';
 }
 function onGaMasuk(){
   if(roBlock())return;
@@ -1465,9 +1468,16 @@ function onHut(){
 }
 function onPb(){
   var tgl=pdate(v('pbTgl')),sup=v('pbSup').trim(),ket=v('pbKet').trim(),dpp=Math.round(num(v('pbDpp'))),tempo=Math.max(0,Math.floor(+v('pbTempo')||0)),fp=v('pbFp').trim();
+  var prow=pbRows();
+  if(prow.length){
+    if(prow.some(function(z){return!(z.hpp>0)}))return fail('pbForm','Isi harga HPP untuk setiap barang pada rincian.');
+    if(!S.demo&&!(S.idx.PembelianItem))return fail('pbForm','Sheet PembelianItem belum ada. Tekan "Buat sheet" pada kotak kuning di halaman ini, atau kosongkan rincian barang.');
+    dpp=prow.reduce(function(a,z){return a+z.total},0);
+  }
   if(!tgl||!sup||!ket||!(dpp>0))return fail('pbForm','Lengkapi tanggal, pemasok, keterangan, dan DPP.');
   var ppn=v('pbPpn')==='Ya'?Math.round(dpp*ppnEff(S.tax)):0,faktur=nextNo(S.data.pembelian,'faktur','PB-'+TODAY.getFullYear()+'-',4);
-  commit('pbForm',{appends:[['Pembelian',[{tgl:tgl,faktur:faktur,pemasok:sup,ket:ket,dpp:dpp,ppn:ppn,jatuhTempo:addDays(tgl,tempo),dibayar:0,fp:fp}]],['Jurnal',jLines(tgl,'Pembelian '+faktur+' - '+sup,[[v('pbAkun')||'1400',dpp,0],['1500',ppn,0],['2100',0,dpp+ppn]])]],ok:'Pembelian '+faktur+' tercatat.'});
+  var pbAp=[['Pembelian',[{tgl:tgl,faktur:faktur,pemasok:sup,ket:ket,dpp:dpp,ppn:ppn,jatuhTempo:addDays(tgl,tempo),dibayar:0,fp:fp}]],['PembelianItem',prow.map(function(z){var s=S.data.stok.find(function(x){return x.kode===z.kode});return{faktur:faktur,kode:z.kode,nama:s?s.nama:z.kode,qty:z.qty,hpp:z.hpp,total:z.total}})],['Jurnal',jLines(tgl,'Pembelian '+faktur+' - '+sup,[[v('pbAkun')||'1400',dpp,0],['1500',ppn,0],['2100',0,dpp+ppn]])]];if(!prow.length)pbAp=pbAp.filter(function(x){return x[0]!=='PembelianItem'});
+  commit('pbForm',{appends:pbAp,ok:'Pembelian '+faktur+' tercatat.'});
 }
 function onJrn(){
   var jf=S.jf,tgl=pdate(jf.tgl),ket=jf.ket.trim(),lines=[],td=0,tk=0;
@@ -1542,6 +1552,7 @@ var EC={
   Mutasi:{t:'Mutasi barang',f:[['tgl','Tanggal','date'],['no','No Dokumen'],['jenis','Jenis','sel',JENIS_MUT],['kode','Kode barang','sel',function(){return S.data.stok.map(function(s){return[s.kode,s.kode+' '+s.nama]})}],['gudang','Gudang'],['qty','Qty (minus = keluar)','num'],['ket','Keterangan']]}
 };
 var EHINT={Akun:'Kode akun bawaan dan akun yang sudah dipakai di jurnal dikunci agar laporan tetap konsisten, tetapi nama, tipe, dan saldo normalnya tetap bisa diubah. Akun berkode 1100 sampai 1249 dibaca sebagai rekening kas dan bank.',
+  Kas:'Tanggal, keterangan, dan jumlah diubah bersama jurnal terkaitnya bila ditemukan. Jenis dan akun tidak bisa diubah di sini: hapus lalu catat ulang. Hapus juga menghapus jurnal terkait.',
   Iklan:'Hanya baris di sheet Iklan yang berubah. Kas dan jurnal tidak ikut berubah. Untuk koreksi nilai spending, pakai Hapus beserta data terkait lalu catat ulang.',
   Target:'Mengubah brand atau periode tidak menggeser realisasi, karena realisasi dihitung dari Penjualan dan Iklan.',
   Paket:'Mengubah status di sini tidak menambah riwayat pelacakan dan tidak menjurnal ongkir. Untuk pembaruan status biasa, gunakan menu Pelacakan.',
@@ -1688,6 +1699,7 @@ function onEdSaveDoc(){
   commit('edForm',spec);
 }
 function onEdSave(){
+  if(S.ed.sheet==='Kas')return onKasEdit();
   if(DOCS[S.ed.sheet])return onEdSaveDoc();
   var c=EC[S.ed.sheet],o=S.ed.obj,ups=[],ef=edFields(S.ed.sheet);
   for(var n=0;n<ef.length;n++){
@@ -1707,6 +1719,7 @@ function onEdDelete(){
   if(!canDelete()){S.ed.confirm=false;renderEditor();return delDenied('edForm')}
   if(S.ed.sheet==='Akun'&&akunLocked(S.ed.obj)){S.ed.confirm=false;renderEditor();return fail('edForm','Akun '+S.ed.obj.kode+' tidak bisa dihapus karena akun bawaan atau sudah dipakai di jurnal. Ubah namanya saja bila perlu.')}
   var sh=S.ed.sheet,o=S.ed.obj,objs=DOCS[sh]?docRows(sh,o):[o];
+  if(sh==='Kas'){var kl=kasLink(o);if(kl)return commit('edForm',{deletes:[{sheet:'Kas',objs:[o]},{sheet:'Jurnal',objs:kl}],ok:'Transaksi kas dan jurnalnya dihapus.',after:function(){closeEditor();toast('Transaksi kas dan jurnalnya dihapus.')}})}
   commit('edForm',{deletes:[{sheet:sh,objs:objs}],ok:'Data dihapus.',after:function(){closeEditor();toast('Data dihapus.')}});
 }
 
@@ -5178,26 +5191,4 @@ function onRbSg(){
   commit('rbSgForm',{appends:[['Kas',kas],['Jurnal',jBatch(jr)]],updates:ups,ok:use.length+' mutasi bank dibukukan sebagai pelunasan.',after:function(){o.rbSg={}}});
 }
 /* ---------- Persetujuan perubahan sensitif: ubah atau hapus data transaksi, harga di bawah HPP ---------- */
-var SENS_SHEETS=['Penjualan','Piutang','Pembelian','Kas','Jurnal','Mutasi','ReturJual','ReturBeli','Pajak'];
-function sensOn(k){return getSet('gate.sens.'+k,'Tidak')==='Ya'}
-function sensExempt(){var A=access();return A.mode==='open'||A.mode!=='ok'||!!A.admin||A.peran==='Manager Operasional'||A.peran==='General Manager'}
-function sensHash(t){var h=5381;t=String(t);for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
-function sensSig(o){return Object.keys(o).filter(function(k){return k.charAt(0)!=='_'}).sort().map(function(k){var x=o[k];return k+'='+(x instanceof Date?+x:x)}).join('|')}
-/* null = diblokir (pesan sudah tampil), array = pembaruan penanda izin terpakai yang harus ikut disimpan */
-function sensGuard(fid,spec){
-  if(fid!=='edForm'||!sensOn('edit')||sensExempt()||!gateOn())return[];
-  var dels=spec.deletes.filter(function(d){return SENS_SHEETS.indexOf(d.sheet)>=0&&d.objs.length}),ups=spec.updates.filter(function(u){return SENS_SHEETS.indexOf(u.sheet)>=0});
-  if(!dels.length&&!ups.length)return[];
-  var sh,o,key,dok,ring;
-  if(dels.length){
-    dok='Hapus Data';sh=dels[0].sheet;o=dels[0].objs[0];
-    key='DEL|'+sh+'|'+sensHash(dels.map(function(d){return d.sheet+':'+d.objs.map(sensSig).join('~')}).join('#'));
-    ring='Hapus data '+sh+(dels.reduce(function(a,d){return a+d.objs.length},0)>1?' ('+dels.reduce(function(a,d){return a+d.objs.length},0)+' baris termasuk transaksi terkait)':'')+': '+(safeRingkas(sh,o));
-  }else{
-    dok='Ubah Data';sh=ups[0].sheet;o=ups[0].obj;
-    key='EDT|'+sh+'|'+sensHash(ups.map(function(u){return u.sheet+':'+sensSig(u.obj)+'>'+u.field+'='+(u.value instanceof Date?+u.value:u.value)}).join('#'));
-    ring='Ubah data '+sh+': '+safeRingkas(sh,o)+' ('+ups.map(function(u){return u.field+' → '+(u.value instanceof Date?fd(u.value):u.value)}).slice(0,3).join(', ')+')';
-  }
-  return gateCheck(fid,dok,key,ring,SHEET_DIV[sh]||'');
-}
-function safeRingkas(sh,o){var t='
+var SENS_SHEETS=['Penjualan','Piutang'
