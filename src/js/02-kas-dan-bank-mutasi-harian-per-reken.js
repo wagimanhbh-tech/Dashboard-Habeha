@@ -951,7 +951,8 @@ function planPosting(D,pgObjs,opt){
   var fk=lastNo(D.penjualan,'faktur','INV-'+(opt.year||new Date().getFullYear())+'-',4),jk=lastNo(D.jurnal,'no','JU-',4);
   function nf(){fk.n++;return fk.pre+pad(fk.n,fk.w)}
   function nj(){jk.n++;return jk.pre+pad(jk.n,jk.w)}
-  var A={Paket:[],Penjualan:[],Piutang:[],Kas:[],Jurnal:[],Mutasi:[]},U=[],run={},st={stokQty:0,stokFaktur:0,stokTanpa:[],paketBaru:0,paketUbah:0,jual:0,jualNilai:0,cair:0,cairNilai:0,potongan:0,lewat:0};
+  var A={Paket:[],Penjualan:[],Piutang:[],Kas:[],Jurnal:[],Mutasi:[]},U=[],run={},st={stokQty:0,stokFaktur:0,stokTanpa:[],paketBaru:0,paketUbah:0,jual:0,jualNilai:0,cair:0,cairNilai:0,potongan:0,lewat:0,why:{noResi:0,status:{},nilai0:0,off:0,sudah:0}};
+  (pgObjs||[]).forEach(function(x){if(!x.resi)st.why.noResi++});
   function jl(tgl,ket,lines){var no=nj();lines.filter(function(l){return l[1]||l[2]}).forEach(function(l){A.Jurnal.push({tgl:tgl,no:no,ket:ket,akun:l[0],debit:l[1],kredit:l[2]})})}
   all.forEach(function(r){
     var k=r.resi.toLowerCase(),pk=pkBy[k],pkNew=null,faktur=pk?pk.faktur:'',tglT=(r.jne&&cairBy[k]&&cairBy[k].tglSampai)||r.tglSelesai||r.tglKirim;
@@ -962,6 +963,11 @@ function planPosting(D,pgObjs,opt){
       A.Paket.push(pkNew);st.paketBaru++;pk=pkNew;pkBy[k]=pk;
     }
     if(newPk.indexOf(pk)>=0)pkNew=pk;
+    var pjE=faktur?pjBy[faktur]:null;
+    if(pjE)st.why.sudah++;
+    else if(!post)st.why.off++;
+    else if(r.status!=='Diterima')st.why.status[r.status||'-']=(st.why.status[r.status||'-']||0)+1;
+    else if(!(r.gt>0))st.why.nilai0++;
     if(!post||r.status!=='Diterima'||!(r.gt>0))return;
     var pj=faktur?pjBy[faktur]:null,pi=faktur?piBy[faktur]:null,newPj=null,newPi=null;
     if(!faktur||!pj){

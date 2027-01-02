@@ -1,4 +1,11 @@
-.stok.filter(function(s){return s.stok<0}).map(function(s){return s.kode+' ('+s.stok+')'}),'Tinggi','stok','Ada pengeluaran atau penjualan tanpa penerimaan yang tercatat.');
+.keys(pg[y]).map(Number));for(var i=1;i<mx;i++)if(!pg[y][i])pgap.push('PO-'+y+'-'+String(i).padStart(4,'0'))});
+  add('po','Pembelian','Nomor PO loncat',pgap,'Rendah','po','PO yang hilang bisa berarti dibatalkan atau dihapus tanpa catatan.');
+  // 3. Harga di bawah HPP
+  var sn={};D.stok.forEach(function(s){sn[s.nama]=s});
+  add('rugi','Penjualan','Harga jual di bawah HPP',D.penjualan.filter(function(x){var s=sn[x.produk];return x.status!=='Retur'&&s&&x.qty>0&&x.total/x.qty<s.hpp-0.5}).map(function(x){return x.faktur+' '+x.produk}),'Tinggi','penjualan','Harga per unit setelah diskon lebih rendah dari HPP saat ini.');
+  add('hjualRendah','Persediaan','Harga jual di master stok lebih rendah dari HPP',D.stok.filter(function(s){return s.hjual>0&&s.hpp>0&&s.hjual<s.hpp}).map(function(s){return s.kode+' '+s.nama}),'Sedang','stok','Periksa harga jual atau harga pokok barang.');
+  // 4. Stok negatif
+  add('stokNeg','Persediaan','Stok negatif',D.stok.filter(function(s){return s.stok<0}).map(function(s){return s.kode+' ('+s.stok+')'}),'Tinggi','stok','Ada pengeluaran atau penjualan tanpa penerimaan yang tercatat.');
   var by=stokByGudang(D),neg=[];D.stok.forEach(function(s){Object.keys(by[s.kode]||{}).forEach(function(gd){if(by[s.kode][gd]<-0.5)neg.push(s.kode+' di '+gd)})});
   add('stokGdNeg','Persediaan','Stok negatif per gudang',neg,'Tinggi','stokgudang','Biasanya karena transfer atau mutasi yang belum lengkap.');
   // 5. Data kosong
@@ -5201,16 +5208,4 @@ function mutGroupCols(extra){
     {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
     {k:'no',l:'No Dokumen',v:function(g){return g.first.no},f:function(g){return g.key?dgLink('Mutasi',g.key):esc(g.first.no||'')},nw:1},
     {k:'jenis',l:'Jenis',v:function(g){return g.first.jenis},f:function(g){var u=[];g.lines.forEach(function(x){if(u.indexOf(x.jenis)<0)u.push(x.jenis)});return u.length>1?chip(/^Transfer/.test(u[0])?'Transfer':u.join(' / '),''):chip(g.first.jenis,g.first.qty>0?'ok':g.first.qty<0?'warn':'')},nw:1},
-    {k:'brg',l:'Barang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return x.kode+' '+brgName(x.kode)})}},
-    {k:'gudang',l:'Gudang',v:function(g){return g.first.gudang},f:function(g){var u=[];g.lines.forEach(function(x){if(x.gudang&&u.indexOf(x.gudang)<0)u.push(x.gudang)});return esc(u.join(', '))}},
-    {k:'qty',l:'Total Qty',al:'r',n:1,v:sgn,f:function(g){var q=sgn(g);return(q>0?'+':'')+nf.format(q)}},
-    {k:'ket',l:'Keterangan',v:function(g){return g.first.ket},dim:1}
-  ];
-  return c.concat(extra||[],[editCol('Mutasi',function(g){return g.first})]);
-}
-function salesGroupCols(){
-  var SM=shipMap();
-  var tot=function(g){return dgSum(g.lines,function(x){return x.total})};
-  return[
-    {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
-    {k:'faktur',l:'No Faktur',v:function(g){return g.first.faktur},f:function(g){return g.key?dgLink('Penjualan',g.key):esc(g.f
+    {k:'brg',l:'B

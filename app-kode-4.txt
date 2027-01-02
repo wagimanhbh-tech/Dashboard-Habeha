@@ -1,4 +1,16 @@
-irst.faktur||'')},nw:1},
+arang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return x.kode+' '+brgName(x.kode)})}},
+    {k:'gudang',l:'Gudang',v:function(g){return g.first.gudang},f:function(g){var u=[];g.lines.forEach(function(x){if(x.gudang&&u.indexOf(x.gudang)<0)u.push(x.gudang)});return esc(u.join(', '))}},
+    {k:'qty',l:'Total Qty',al:'r',n:1,v:sgn,f:function(g){var q=sgn(g);return(q>0?'+':'')+nf.format(q)}},
+    {k:'ket',l:'Keterangan',v:function(g){return g.first.ket},dim:1}
+  ];
+  return c.concat(extra||[],[editCol('Mutasi',function(g){return g.first})]);
+}
+function salesGroupCols(){
+  var SM=shipMap();
+  var tot=function(g){return dgSum(g.lines,function(x){return x.total})};
+  return[
+    {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
+    {k:'faktur',l:'No Faktur',v:function(g){return g.first.faktur},f:function(g){return g.key?dgLink('Penjualan',g.key):esc(g.first.faktur||'')},nw:1},
     {k:'pelanggan',l:'Pelanggan',v:function(g){return g.first.pelanggan},f:function(g){var x=g.first;return esc(x.pelanggan)+(x.catatan?'<br><small class="dim" title="'+esc(x.catatan)+'">Catatan: '+esc(x.catatan.length>60?x.catatan.slice(0,60)+'…':x.catatan)+'</small>':'')}},
     {k:'produk',l:'Produk',v:function(g){return g.first.produk},f:function(g){return dgItems(g,function(x){return x.produk})}},
     {k:'brand',l:'Brand',v:function(g){return brandOfKat(S.data,g.first.kategori)},f:function(g){var u=[];g.lines.forEach(function(x){var b=brandOfKat(S.data,x.kategori);if(b&&u.indexOf(b)<0)u.push(b)});return u.length?esc(u.join(', ')):'<span class="dim">-</span>'}},

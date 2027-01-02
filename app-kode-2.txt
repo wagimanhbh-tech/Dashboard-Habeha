@@ -1,4 +1,9 @@
-Catat pengeluaran atau pembagian',inp('gkTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('gkBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gkQty','Jumlah keluar','type="number" min="1" step="1" required')+
+,kt,[['1450',nilai,0],[ak,0,nilai]])])}
+  commit('gmForm',{appends:ap,updates:ups,ok:no+': '+gaNm(it)+' bertambah '+nf.format(q)+' '+(it.satuan||'')+(hg>0&&ak?', dijurnal '+rp(nilai):'')+'.'});
+}
+function viewGaKeluar(){
+  var recent=S.data.gamutasi.filter(function(x){return x.jenis==='Keluar'}).slice(-15).reverse();
+  var form=formCard('gkForm','Catat pengeluaran atau pembagian',inp('gkTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('gkBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gkQty','Jumlah keluar','type="number" min="1" step="1" required')+
     inp('gkPen','Penerima (nama staf)','required autocomplete="off"')+'<label for="gkDiv" class="pf">Divisi<input id="gkDiv" list="dlGaDiv" autocomplete="off"></label>'+gaDivList()+inp('gkKet','Keterangan','autocomplete="off"','wide')+
     '<label class="chk wide" for="gkLanjut" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="gkLanjut"> Tetap berikan seragam meski belum waktunya jatah</label>',
     'Simpan pengeluaran','Stok berkurang dan tidak boleh minus. Bila barang punya harga satuan, tercatat jurnal Dr Beban ATK dan Seragam (6350), Cr Persediaan (1450). Seragam yang sama untuk penerima yang sama dibatasi oleh interval jatah (lihat tab Jatah Seragam).','s12');
@@ -4508,7 +4513,7 @@ function viewPkImpor(){
   var imp=S.imp&&S.imp.items||[],miss=S.conn.state==='ok'&&CAIR_SHEETS.some(function(n){return S.missing.indexOf(n)>=0}),o=impOpt();
   var P=impPlan(),jl=P.pl.appends.Jurnal.length,work=P.apps.length||P.upds.length;
   var last=function(a,f){var m=null;a.forEach(function(x){if(x[f]&&(!m||x[f]>m))m=x[f]});return m};
-  var plan=work?'<section class="card s12"><h2>Rencana penyimpanan</h2><div class="sumline" style="margin-top:10px"><span>'+esc(planText(P)||'-')+'</span></div>'+(P.st.stokTanpa&&P.st.stokTanpa.length?'<p class="hint" style="margin-top:8px"><b>'+P.st.stokTanpa.length+' penjualan tidak cocok dengan barang di sheet Stok</b>, jadi stoknya tidak dipotong. Samakan nama atau kode barang di Stok dengan isi paket. Contoh: '+P.st.stokTanpa.slice(0,5).map(function(z){return esc(z.faktur+' ('+String(z.isi||'-').slice(0,40)+')')}).join('; ')+(P.st.stokTanpa.length>5?', dan lainnya':'')+'.</p>':'')+
+  var plan=work?'<section class="card s12"><h2>Rencana penyimpanan</h2><div class="sumline" style="margin-top:10px"><span>'+esc(planText(P)||'-')+'</span></div>'+(function(){var w=P.st.why;if(!w||P.st.jual>0&&!w.noResi)return'';var t=[];if(w.noResi)t.push(w.noResi+' baris tanpa nomor resi (tidak dibaca)');if(w.off)t.push(w.off+' paket: opsi "Otomatis buat penjualan" dimatikan');Object.keys(w.status).forEach(function(k){t.push(w.status[k]+' paket berstatus "'+k+'" (penjualan baru dibuat setelah paket Diterima)')});if(w.nilai0)t.push(w.nilai0+' paket bernilai Rp 0');if(w.sudah)t.push(w.sudah+' paket sudah punya faktur penjualan');return t.length?'<p class="hint" style="margin-top:8px"><b>Kenapa belum jadi penjualan:</b> '+esc(t.join('; '))+'.</p>':''})()+(P.st.stokTanpa&&P.st.stokTanpa.length?'<p class="hint" style="margin-top:8px"><b>'+P.st.stokTanpa.length+' penjualan tidak cocok dengan barang di sheet Stok</b>, jadi stoknya tidak dipotong. Samakan nama atau kode barang di Stok dengan isi paket. Contoh: '+P.st.stokTanpa.slice(0,5).map(function(z){return esc(z.faktur+' ('+String(z.isi||'-').slice(0,40)+')')}).join('; ')+(P.st.stokTanpa.length>5?', dan lainnya':'')+'.</p>':'')+
     '<div class="kpis" style="margin-top:12px">'+kpi('Penjualan baru',String(P.st.jual),'<span>'+rpShort(P.st.jualNilai)+'</span>')+kpi('Pencairan diposting',String(P.st.cair),'<span>Bersih '+rpShort(P.st.cairNilai)+'</span>')+kpi('Potongan ongkir dan COD',rpShort(P.st.potongan),'<span>Ke akun 6400</span>')+kpi('Baris jurnal',String(jl),'<span>'+(o.post?'Akan dibuat':'Posting dimatikan')+'</span>')+kpi('COD selesai belum cair',String(P.st.lewat),'<span>Tetap di piutang 1300</span>')+'</div></section>':'';
   var form=formCard('impForm','Impor rekap pengiriman, pencairan, dan saldo',
     '<label class="wide" for="impFiles">File (.xlsx atau .csv), boleh beberapa sekaligus<input id="impFiles" type="file" multiple accept=".xlsx,.csv"></label>'+
@@ -5210,11 +5215,4 @@ function kdChecks(){
   var gap=[];Object.keys(g).forEach(function(y){var mx=Math.max.apply(null,Object.keys(g[y]).map(Number));for(var i=1;i<mx;i++)if(!g[y][i])gap.push('INV-'+y+'-'+String(i).padStart(4,'0'))});
   add('inv','Penjualan','Nomor faktur penjualan loncat',gap,'Sedang','penjualan','Nomor yang hilang bisa berarti faktur dihapus tanpa catatan.');
   var pg={};(D.po||[]).forEach(function(x){var m=/^PO-(\d{4})-(\d+)$/.exec(x.no);if(m)(pg[m[1]]||(pg[m[1]]={}))[+m[2]]=1});
-  var pgap=[];Object.keys(pg).forEach(function(y){var mx=Math.max.apply(null,Object.keys(pg[y]).map(Number));for(var i=1;i<mx;i++)if(!pg[y][i])pgap.push('PO-'+y+'-'+String(i).padStart(4,'0'))});
-  add('po','Pembelian','Nomor PO loncat',pgap,'Rendah','po','PO yang hilang bisa berarti dibatalkan atau dihapus tanpa catatan.');
-  // 3. Harga di bawah HPP
-  var sn={};D.stok.forEach(function(s){sn[s.nama]=s});
-  add('rugi','Penjualan','Harga jual di bawah HPP',D.penjualan.filter(function(x){var s=sn[x.produk];return x.status!=='Retur'&&s&&x.qty>0&&x.total/x.qty<s.hpp-0.5}).map(function(x){return x.faktur+' '+x.produk}),'Tinggi','penjualan','Harga per unit setelah diskon lebih rendah dari HPP saat ini.');
-  add('hjualRendah','Persediaan','Harga jual di master stok lebih rendah dari HPP',D.stok.filter(function(s){return s.hjual>0&&s.hpp>0&&s.hjual<s.hpp}).map(function(s){return s.kode+' '+s.nama}),'Sedang','stok','Periksa harga jual atau harga pokok barang.');
-  // 4. Stok negatif
-  add('stokNeg','Persediaan','Stok negatif',D
+  var pgap=[];Object.keys(pg).forEach(function(y){var mx=Math.max.apply(null,Object

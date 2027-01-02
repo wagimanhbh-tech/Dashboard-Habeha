@@ -542,3 +542,5 @@ Menu Impor Data kini menampilkan kartu "Rincian" per file: nomor baris, ID/resi,
 
 ## Perbaikan massal tanggal 2001
 Master Data > Impor Data memuat kartu "Perbaikan tanggal tahun 2001": memindai semua sheet, menampilkan jumlah tanggal bertahun sebelum 2015 per sheet, dan tombol "Perbaiki semua tanggal" mengganti tahunnya ke tahun berjalan (tanggal dan bulan tetap). Periode yang sudah ditutup buku tidak bisa diubah.
+
+Kartu rencana impor kini menjelaskan "Kenapa belum jadi penjualan": baris tanpa resi, paket yang belum berstatus Diterima, nilai Rp 0, atau opsi otomatis dimatikan.
