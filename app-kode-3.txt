@@ -1,4 +1,21 @@
-(bf[x.faktur])bd.push(x.faktur+' '+x.pemasok);else bf[x.faktur]=1});
+';try{t=ringkasDok(sh,o)}catch(_){}return t||sh}
+function gateHpp(o){
+  if(!sensOn('hpp')||sensExempt()||!gateOn())return[];
+  var low=o.items.filter(function(x){var p=!x.bonus&&stokOf(x.kode);return p&&p.hpp>0&&x.harga<p.hpp});
+  if(!low.length)return[];
+  var key='HPP|'+String(o.pel).toLowerCase()+'|'+low.map(function(x){return x.kode+':'+x.qty+':'+x.harga}).join(';');
+  return gateCheck('saleForm','Harga di Bawah HPP',key,'Harga di bawah HPP untuk '+o.pel+': '+low.map(function(x){var p=stokOf(x.kode);return p.nama+' jual '+rp(x.harga)+' vs HPP '+rp(p.hpp)}).slice(0,3).join('; '),'Penjualan');
+}
+/* ---------- Pemeriksa kualitas data (Audit Internal > Kualitas Data) ---------- */
+function kdChecks(){
+  var D=S.data,out=[];
+  function add(id,area,judul,list,risk,tab,desc,fix){out.push({id:id,area:area,judul:judul,list:list,n:list.length,risk:risk,tab:tab,desc:desc,fix:fix||null})}
+  // 1. Faktur ganda
+  var seen={},dup=[];D.penjualan.forEach(function(x){var k=[x.faktur,x.produk,x.qty,x.harga,x.total].join('|');if(seen[k]){if(dup.indexOf(x.faktur+' '+x.produk)<0)dup.push(x.faktur+' '+x.produk)}else seen[k]=1});
+  add('jualGanda','Penjualan','Baris penjualan ganda (faktur, produk, qty, dan harga sama)',dup,'Tinggi','penjualan','Bisa terjadi karena impor atau input dua kali. Periksa lalu hapus salah satunya di menu Penjualan.');
+  var pl={};D.penjualan.forEach(function(x){var e=pl[x.faktur]||(pl[x.faktur]={});e[x.pelanggan]=1});
+  add('jualBeda','Penjualan','Satu nomor faktur dipakai untuk pelanggan berbeda',Object.keys(pl).filter(function(f){return Object.keys(pl[f]).length>1}).map(function(f){return f+' ('+Object.keys(pl[f]).join(' / ')+')'}),'Tinggi','penjualan','Nomor faktur harus unik per pelanggan.');
+  var bf={},bd=[];D.pembelian.forEach(function(x){if(bf[x.faktur])bd.push(x.faktur+' '+x.pemasok);else bf[x.faktur]=1});
   add('beliGanda','Pembelian','Nomor faktur pembelian ganda',bd,'Tinggi','hutang','Faktur pemasok yang sama tercatat lebih dari sekali bisa membuat hutang dobel.');
   var pf={},pd=[];D.piutang.forEach(function(x){if(pf[x.faktur])pd.push(x.faktur+' '+x.pelanggan);else pf[x.faktur]=1});
   add('piutangGanda','Piutang','Nomor faktur piutang ganda',pd,'Tinggi','piutang','Satu faktur seharusnya hanya punya satu baris piutang.');
@@ -5178,32 +5195,4 @@ function viewClaimKirim(){
   function cols(done){return[{k:'n',l:'No',v:function(x){return x.no},f:function(x){return'<b>'+esc(x.no)+'</b>'}},{k:'c',l:'Customer',v:function(x){return x.customer},f:function(x){return esc(x.customer)+'<br><small class="dim">'+esc(x.telp||'')+'</small>'}},{k:'al',l:'Alamat tujuan',ns:1,v:function(x){return x.alamat},f:function(x){return esc(x.alamat||'')}},{k:'b',l:'Produk',v:function(x){return kuStok(x.kode).nama},f:function(x){return esc(kuStok(x.kode).nama)+' x '+nf.format(x.qty)}},{k:'m',l:'Alasan',v:function(x){return x.alasan},f:function(x){return esc(x.alasan)+'<br><small class="dim">Ongkir: '+esc(x.biaya||'-')+'</small>'}},
       {k:'p',l:'Persetujuan',ns:1,v:function(x){return''},f:function(x){return kuAlur(x)}},
       done?{k:'r',l:'Pengiriman',v:function(x){return x.resibaru},f:function(x){return esc(x.resibaru||'-')+'<br><small class="dim">'+esc(x.tglkirim?fd(x.tglkirim):'')+(x.jr?' · '+esc(x.jr):'')+'</small>'}}:{k:'a',l:'Aksi',v:function(x){return''},f:function(x){return'<button type="button" class="btn sm" data-ku="cetak|'+esc(x.no)+'">Cetak surat</button><button type="button" class="btn sm primary" data-ku="kirim|'+esc(x.no)+'">Catat pengiriman</button>'}}]}
-  return'<div class="grid">'+nxBanner(KU_SHEETS,'Claim Customer')+nxColBanner('KirimUlang','Kolom persetujuan dan jurnal dipakai untuk antrean Fulfillment.')+'<div class="s12">'+kp+'</div><section class="card s12"><h2>Antrean kirim ulang claim</h2><p class="hint">Hanya claim yang sudah diperiksa Accounting dan disetujui Manager Operasional yang muncul di sini. Tekan Catat pengiriman untuk mengeluarkan stok dan menjurnal HPP serta ongkir otomatis.</p>'+table('kuqueue',cols(false),q,{empty:'Tidak ada claim yang menunggu pengiriman ulang.'})+'</section><section class="card s12"><h2>Riwayat dikirim ulang</h2>'+table('kudone',cols(true),dn,{empty:'Belum ada claim yang dikirim ulang.'})+'</section></div>';
-}
-VIEWS.claimkirim=viewClaimKirim;TF.claimkirim='';
-/* ===== Tampilan ringkas: satu baris per nomor dokumen (PO, mutasi gudang, faktur penjualan). Rincian barang muncul saat nomor diklik. ===== */
-function dgGroup(rows,field){
-  var m={},o=[];
-  rows.forEach(function(r){var k=r[field];if(k===''||k==null){o.push({key:'',lines:[r],first:r});return}var g=m[k];if(!g){g=m[k]={key:k,lines:[],first:r};o.push(g)}g.lines.push(r)});
-  return o;
-}
-function dgLink(sheet,key){return'<button type="button" class="dglink" data-dg="'+sheet+'|'+esc(key)+'" title="Lihat rincian barang">'+esc(key)+'</button>'}
-function dgItems(g,nameFn){
-  var n=g.lines.length,a=nameFn(g.first);
-  return esc(a)+(n>1?'<br><small class="dim">+'+(n-1)+' barang lainnya</small>':'');
-}
-function dgSum(L,f){return sum(L,f)}
-function poGroupStatus(L){
-  var act=L.filter(function(p){return p.status!=='Dibatalkan'});
-  if(!act.length)return'Dibatalkan';
-  if(act.every(function(p){return p.status==='Diterima'}))return'Diterima';
-  if(act.some(function(p){return p.diterima>0||p.status==='Diterima Sebagian'}))return'Diterima Sebagian';
-  return'Dipesan';
-}
-function poGroupCols(){
-  return[
-    {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
-    {k:'no',l:'No PO',v:function(g){return g.first.no},f:function(g){return dgLink('PO',g.first.no)},nw:1},
-    {k:'pemasok',l:'Pemasok',v:function(g){return g.first.pemasok}},
-    {k:'brg',l:'Barang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return brgName(x.kode)||x.kode})}},
-    {k:'qty',l:'Total Qty',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.format(dgSum(g.lines,functio
+  return'<div class="grid">'+nxBanner(KU_SHEETS,'Claim Customer')+nxColBanner('KirimUlang','Kolom persetujuan dan jurnal dipakai untuk antrean Fulfillment.')+'<div class="s12">'+kp+'</div><section class="card s12"><h2>Antrean kirim ulang claim</h2><p class="hint">Hanya claim yang sudah diperiksa Accounting dan disetujui Manager Operasional yang muncul di sini. Tekan Catat pengiriman untuk mengeluarkan stok dan menjurnal HPP serta ongkir otomatis.</p>'+table('kuqueue',cols(false),q,{empty:'Tidak ada claim yang menunggu pengiriman ulang.'})+'</section><section class="card s12"><h2>Riwayat dikirim ulang</h2>'+table('kudone',cols(true),dn,{empty:'Belum ada c

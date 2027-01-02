@@ -556,3 +556,5 @@ Ringkasan Audit: uji "Piutang sama dengan akun 1300" dan "Setiap faktur penjuala
 
 ## Nama customer huruf kapital
 Nama customer (kolom Pelanggan, Penerima, Customer) selalu disimpan dengan HURUF KAPITAL untuk data baru, baik dari formulir maupun impor. Data lama dirapikan lewat kartu "Nama customer huruf kapital" di Master Data > Impor Data.
+
+Pencairan: Finance bisa menulis **catatan per item** (kolom "Catatan Finance") dan **catatan keseluruhan** pencairan. Keduanya tersimpan di kolom Riwayat Cair, tampil di Riwayat pencairan, di kolom Catatan Finance pada rincian pengajuan, dan di catatan form pengajuan (PDF).

@@ -1,4 +1,32 @@
-n(x){return x.qty}))}},
+laim yang dikirim ulang.'})+'</section></div>';
+}
+VIEWS.claimkirim=viewClaimKirim;TF.claimkirim='';
+/* ===== Tampilan ringkas: satu baris per nomor dokumen (PO, mutasi gudang, faktur penjualan). Rincian barang muncul saat nomor diklik. ===== */
+function dgGroup(rows,field){
+  var m={},o=[];
+  rows.forEach(function(r){var k=r[field];if(k===''||k==null){o.push({key:'',lines:[r],first:r});return}var g=m[k];if(!g){g=m[k]={key:k,lines:[],first:r};o.push(g)}g.lines.push(r)});
+  return o;
+}
+function dgLink(sheet,key){return'<button type="button" class="dglink" data-dg="'+sheet+'|'+esc(key)+'" title="Lihat rincian barang">'+esc(key)+'</button>'}
+function dgItems(g,nameFn){
+  var n=g.lines.length,a=nameFn(g.first);
+  return esc(a)+(n>1?'<br><small class="dim">+'+(n-1)+' barang lainnya</small>':'');
+}
+function dgSum(L,f){return sum(L,f)}
+function poGroupStatus(L){
+  var act=L.filter(function(p){return p.status!=='Dibatalkan'});
+  if(!act.length)return'Dibatalkan';
+  if(act.every(function(p){return p.status==='Diterima'}))return'Diterima';
+  if(act.some(function(p){return p.diterima>0||p.status==='Diterima Sebagian'}))return'Diterima Sebagian';
+  return'Dipesan';
+}
+function poGroupCols(){
+  return[
+    {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
+    {k:'no',l:'No PO',v:function(g){return g.first.no},f:function(g){return dgLink('PO',g.first.no)},nw:1},
+    {k:'pemasok',l:'Pemasok',v:function(g){return g.first.pemasok}},
+    {k:'brg',l:'Barang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return brgName(x.kode)||x.kode})}},
+    {k:'qty',l:'Total Qty',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.qty}))}},
     {k:'nilai',l:'Nilai',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty*x.harga})},f:function(g){return rp(dgSum(g.lines,function(x){return x.qty*x.harga}))}},
     {k:'dt',l:'Diterima',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.diterima})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.diterima}))+' / '+nf.format(dgSum(g.lines,function(x){return x.qty}))}},
     {k:'kirim',l:'Tgl Kirim',v:function(g){return g.first.tglKirim||g.first.tgl},f:function(g){var k=g.first.tglKirim;return k?esc(fd(k))+(g.lines.some(poLate)?' '+chip('Terlambat','crit'):''):''},nw:1},
