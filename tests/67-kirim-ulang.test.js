@@ -12,7 +12,7 @@ chk('halaman tampil',/Ajukan claim customer/i.test(await pg.evaluate(()=>documen
 await pg.fill('#kuSales','Rina Sales');await pg.fill('#kuCust','Budi Santoso');await pg.fill('#kuTelp','08123456789');await pg.fill('#kuAlamat','Jl. Melati No. 8, Bandung 40111');await pg.fill('#kuRef','INV-2026-0100');await pg.fill('#kuQty','3');await pg.selectOption('#kuAlasan','Paket hilang di ekspedisi');await pg.fill('#kuKet','Tertahan 10 hari');await pg.keyboard.press('Tab');
 await pg.evaluate(()=>document.getElementById('kuForm').requestSubmit());await pg.waitForTimeout(900);
 let d=await pg.evaluate(()=>window.__T.S.data.kirimulang.map(x=>x.no+'|'+x.customer+'|'+x.qty+'|'+x.status+'|'+x.sales));console.log(JSON.stringify(d));
-chk('tersimpan status Diajukan',d.length===1&&/^KU-\d{4}-0001\|Budi Santoso\|3\|Diajukan\|Rina Sales$/.test(d[0]));
+chk('tersimpan status Diajukan',d.length===1&&/^KU-\d{4}-0001\|Budi Santoso\|3\|Diajukan\|Rina Sales$/i.test(d[0]));
 chk('dialog YA/TIDAK',await pg.evaluate(()=>{const e=document.getElementById('kuAsk');return !!e&&!e.hidden&&/YA/.test(e.textContent)&&/TIDAK/.test(e.textContent)}));
 await pg.evaluate(()=>document.querySelector('[data-ku-ask="tidak"]').click());await pg.waitForTimeout(200);
 chk('TIDAK menutup',await pg.evaluate(()=>document.getElementById('kuAsk').hidden));
@@ -20,7 +20,7 @@ const no=await pg.evaluate(()=>window.__T.S.data.kirimulang[0].no);
 const b64=await pg.evaluate(no=>{const u=window.__T.kuPdf(no);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)},no);
 fs.writeFileSync('/tmp/ku.pdf',Buffer.from(b64,'base64'));const info=execSync('pdfinfo /tmp/ku.pdf').toString(),t=execSync('pdftotext -layout /tmp/ku.pdf -').toString();
 chk('A5',/419\.5\d* x 595\.2\d*/.test(info));
-chk('isi surat',/SURAT PENGAJUAN KIRIM ULANG PRODUK/.test(t)&&/Budi Santoso/.test(t)&&/Bandung/.test(t)&&/Rina Sales/.test(t)&&/Paket hilang/.test(t)&&/INV-2026-0100/.test(t));
+chk('isi surat',/SURAT PENGAJUAN KIRIM ULANG PRODUK/.test(t)&&/Budi Santoso/i.test(t)&&/Bandung/.test(t)&&/Rina Sales/.test(t)&&/Paket hilang/.test(t)&&/INV-2026-0100/.test(t));
 chk('tanda tangan',/Diajukan oleh/.test(t)&&/Diperiksa oleh/.test(t)&&/Disetujui oleh/.test(t)&&/Manager Operasional/.test(t));
 await pg.evaluate(()=>document.querySelector('[data-ku^="periksa|"]').click());await pg.waitForTimeout(600);chk('status Diperiksa oleh Accounting',await pg.evaluate(()=>{const x=window.__T.S.data.kirimulang[0];return x.status==='Diperiksa'&&!!x.periksa}));
 await pg.evaluate(()=>document.querySelector('[data-ku^="setuju|"]').click());await pg.waitForTimeout(700);

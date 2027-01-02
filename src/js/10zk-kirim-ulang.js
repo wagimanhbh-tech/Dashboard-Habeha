@@ -59,7 +59,7 @@ function kuAct(z){
   if(k==='del'&&o.jr)return setMsg('kuForm','Pengajuan '+o.no+' sudah dijurnal ('+o.jr+') dan stok sudah keluar. Batalkan lewat Jurnal Pembalik, jangan dihapus.',true),renderView();
   if(k==='del')return commit('kuForm',{deletes:[{sheet:'KirimUlang',objs:[o]}],ok:'Pengajuan '+o.no+' dihapus.'});
   if(k==='kirim')return kuKirimAsk(o);
-  if(nxColMissing('KirimUlang')&&(k==='periksa'||k==='setuju'))return setMsg('kuForm','Kolom persetujuan belum ada di sheet KirimUlang. Tekan "Tambah kolom otomatis" di bagian atas halaman.',true),renderView();
+  if(nxColMissing('KirimUlang')&&(k==='periksa'||k==='setuju'))return toast('Kolom persetujuan belum ada di sheet KirimUlang. Tekan tombol kuning "Tambah kolom otomatis" di bagian atas halaman Claim Customer dulu.',true),setMsg('kuForm','Kolom persetujuan belum ada di sheet KirimUlang. Tekan "Tambah kolom otomatis" di bagian atas halaman.',true),renderView();
   var U=function(fld,val){return{sheet:'KirimUlang',obj:o,field:fld,value:val}},nm=kuNama();
   if(k==='periksa'){if(o.status!=='Diajukan'||!kuAcc())return;return commit('kuForm',{updates:[U('status','Diperiksa'),U('periksa',nm),U('tglperiksa',TODAY)],ok:'Claim '+o.no+' sudah diperiksa Accounting. Menunggu persetujuan Manager Operasional.'})}
   if(k==='setuju'){if(o.status!=='Diperiksa'||!kuMgr())return;return commit('kuForm',{updates:[U('status','Disetujui'),U('setujuoleh',nm),U('tglsetuju',TODAY)],ok:'Claim '+o.no+' disetujui. Sekarang muncul di Fulfillment > Kirim Ulang Claim.'})}

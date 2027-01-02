@@ -1,4 +1,7 @@
-,'Pembelian','Kas','Jurnal','Mutasi','ReturJual','ReturBeli','Pajak'];
+){o.rbSg={}}});
+}
+/* ---------- Persetujuan perubahan sensitif: ubah atau hapus data transaksi, harga di bawah HPP ---------- */
+var SENS_SHEETS=['Penjualan','Piutang','Pembelian','Kas','Jurnal','Mutasi','ReturJual','ReturBeli','Pajak'];
 function sensOn(k){return getSet('gate.sens.'+k,'Tidak')==='Ya'}
 function sensExempt(){var A=access();return A.mode==='open'||A.mode!=='ok'||!!A.admin||A.peran==='Manager Operasional'||A.peran==='General Manager'}
 function sensHash(t){var h=5381;t=String(t);for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
@@ -5093,7 +5096,7 @@ function kuAct(z){
   if(k==='del'&&o.jr)return setMsg('kuForm','Pengajuan '+o.no+' sudah dijurnal ('+o.jr+') dan stok sudah keluar. Batalkan lewat Jurnal Pembalik, jangan dihapus.',true),renderView();
   if(k==='del')return commit('kuForm',{deletes:[{sheet:'KirimUlang',objs:[o]}],ok:'Pengajuan '+o.no+' dihapus.'});
   if(k==='kirim')return kuKirimAsk(o);
-  if(nxColMissing('KirimUlang')&&(k==='periksa'||k==='setuju'))return setMsg('kuForm','Kolom persetujuan belum ada di sheet KirimUlang. Tekan "Tambah kolom otomatis" di bagian atas halaman.',true),renderView();
+  if(nxColMissing('KirimUlang')&&(k==='periksa'||k==='setuju'))return toast('Kolom persetujuan belum ada di sheet KirimUlang. Tekan tombol kuning "Tambah kolom otomatis" di bagian atas halaman Claim Customer dulu.',true),setMsg('kuForm','Kolom persetujuan belum ada di sheet KirimUlang. Tekan "Tambah kolom otomatis" di bagian atas halaman.',true),renderView();
   var U=function(fld,val){return{sheet:'KirimUlang',obj:o,field:fld,value:val}},nm=kuNama();
   if(k==='periksa'){if(o.status!=='Diajukan'||!kuAcc())return;return commit('kuForm',{updates:[U('status','Diperiksa'),U('periksa',nm),U('tglperiksa',TODAY)],ok:'Claim '+o.no+' sudah diperiksa Accounting. Menunggu persetujuan Manager Operasional.'})}
   if(k==='setuju'){if(o.status!=='Diperiksa'||!kuMgr())return;return commit('kuForm',{updates:[U('status','Disetujui'),U('setujuoleh',nm),U('tglsetuju',TODAY)],ok:'Claim '+o.no+' disetujui. Sekarang muncul di Fulfillment > Kirim Ulang Claim.'})}
@@ -5212,5 +5215,4 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 
 /* ---------- Fulfillment: Kirim Ulang Claim (antrean claim yang sudah disetujui) ---------- */
 function viewClaimKirim(){
-  var A=kuAll(),q=A.filter(function(x){return x.status==='Disetujui'}).sort(function(a,b){return(a.tglsetuju||a.tgl||0)-(b.tglsetuju||b.tgl||0)}),dn=A.filter(function(x){return x.status==='Dikirim ulang'}).sort(function(a,b){return(b.tglkirim||0)-(a.tglkirim||0)});
-  var kp='<div class="kpis">'+kpi('Siap dikirim ulang',String(q.length),'<span>Sudah diperiksa dan disetujui</span>',q.length>0)+kpi('Sudah dikirim ulang',String(dn.length),'<span>Selesai</span>')+kpi('Masih diproses persetujuan',String(A.filter(function(x){return x.status==='Diajukan'||x.status==='Diperik
+  var A=kuAll(),q=A.filter(function(x){return x.status==='Disetujui'}).sort(function(a,b){return(a.tglsetuju||a.tgl||0)-(b.tglsetuju||b.tgl||0)}),dn=A.filter(function(x){return x.status==='Dikirim ulang'}).sort(function(a,b){return(b.tglkirim||0)-(a.tglki

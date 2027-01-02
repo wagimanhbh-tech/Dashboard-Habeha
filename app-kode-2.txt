@@ -1,4 +1,4 @@
-1" step="1" required')+inp('gmHarga','Harga satuan beli (Rp, opsional)','type="number" min="0" step="1" value="0"')+
+" required value="'+iso(TODAY)+'"')+sel('gmBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gmQty','Jumlah masuk','type="number" min="1" step="1" required')+inp('gmHarga','Harga satuan beli (Rp, opsional)','type="number" min="0" step="1" value="0"')+
     sel('gmAkun','Dibayar dari','<option value="">Tanpa jurnal (belum atau tidak dicatat)</option>'+cashOptions(),'wide')+inp('gmKet','Keterangan / pemasok / no nota','autocomplete="off"','wide'),
     'Simpan barang masuk','Stok bertambah. Bila harga dan sumber pembayaran diisi, tercatat kas keluar dan jurnal Dr Persediaan ATK dan Seragam (1450), Cr Kas atau Bank. Harga satuan barang dihitung rata-rata tertimbang.','s12');
   return'<div class="grid">'+gaBanner()+form+'<section class="card s12"><h2>Barang masuk terakhir</h2><div style="margin-top:12px">'+table('gamasuk',gaMutCols(),recent,{empty:'Belum ada barang masuk.',nosort:true})+'</div></section></div>';
@@ -5188,7 +5188,4 @@ function onRbSg(){
     ups.push({sheet:g.t==='pi'?'Piutang':'Pembelian',obj:ob,field:'dibayar',value:ob.dibayar+x.jml});
     if(g.t==='pi'&&x.jml>=sisaPiut(ob)-0.5)S.data.penjualan.filter(function(r){return r.faktur===g.faktur}).forEach(function(r){ups.push({sheet:'Penjualan',obj:r,field:'status',value:'Lunas'})});
   });
-  commit('rbSgForm',{appends:[['Kas',kas],['Jurnal',jBatch(jr)]],updates:ups,ok:use.length+' mutasi bank dibukukan sebagai pelunasan.',after:function(){o.rbSg={}}});
-}
-/* ---------- Persetujuan perubahan sensitif: ubah atau hapus data transaksi, harga di bawah HPP ---------- */
-var SENS_SHEETS=['Penjualan','Piutang'
+  commit('rbSgForm',{appends:[['Kas',kas],['Jurnal',jBatch(jr)]],updates:ups,ok:use.length+' mutasi bank dibukukan sebagai pelunasan.',after:function(
