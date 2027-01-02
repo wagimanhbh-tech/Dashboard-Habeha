@@ -1182,3 +1182,12 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--grid);b
 .rkcol{background:#f5f8fd;border-radius:8px;padding:8px;min-width:0}
 .rkcol h3{font-size:13px;margin:0 0 6px;border:0;padding:0}
 .rkc{background:#fff;border:1px solid var(--grid);border-radius:6px;padding:8px;margin-bottom:6px;overflow-wrap:anywhere}
+
+.pacat{margin-top:12px;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px dashed var(--grid)}
+.pacat-l{font-weight:600;color:var(--fg)}
+.pacat-l small{display:block;font-weight:400;color:var(--fg-2);margin-top:2px}
+.pacat textarea{width:100%;min-height:96px;resize:vertical;box-sizing:border-box;padding:10px 12px;border:1px solid var(--grid);border-radius:8px;font:inherit;line-height:1.45;background:var(--card,#fff);color:var(--fg)}
+.pacat textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pacat-a{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.pacat-a .btn{min-width:160px}
+@media(max-width:560px){.pacat-a{flex-direction:column-reverse}.pacat-a .btn{width:100%}}

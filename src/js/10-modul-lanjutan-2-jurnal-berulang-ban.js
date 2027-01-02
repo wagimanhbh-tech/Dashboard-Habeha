@@ -865,7 +865,7 @@ function paNotesBox(h){
   if(!items&&h.cat&&(h.status==='Ditolak'||!PA_NOTE.periksa[0]||true))items='<div class="clitem"><b>Catatan</b><p>'+esc(h.cat)+'</p></div>';
   var s=paNextStep(h.status),act='';
   if(s&&paCan(s)){var lbl=s==='periksa'?'Periksa':s==='setuju'?'Setujui':'Ketahui';
-    act='<div class="form-grid" id="paCatDForm" style="margin-top:10px"><label for="paCatD" class="wide">'+esc(PA_NOTE[s][1])+' <small class="dim">(wajib bila menolak)</small><textarea id="paCatD" rows="3" maxlength="900" placeholder="Tulis hasil pemeriksaan atau alasan, tampil di bawah rincian ini"></textarea></label><div class="actions wide"><button type="button" class="btn primary" data-pa="'+s+'|'+esc(h.no)+'">'+lbl+' pengajuan</button><button type="button" class="btn danger" data-pa="tolak|'+esc(h.no)+'">Tolak</button></div><p class="msg wide" data-for="paCatForm"></p></div>'}
+    act='<div class="pacat" id="paCatDForm"><label for="paCatD" class="pacat-l">'+esc(PA_NOTE[s][1])+'<small>Wajib diisi bila menolak</small></label><textarea id="paCatD" rows="4" maxlength="900" placeholder="Tulis hasil pemeriksaan atau alasan. Catatan ini tampil di bawah rincian pengajuan."></textarea><div class="pacat-a"><button type="button" class="btn danger" data-pa="tolak|'+esc(h.no)+'">Tolak</button><button type="button" class="btn primary" data-pa="'+s+'|'+esc(h.no)+'">'+lbl+' pengajuan</button></div><p class="msg" data-for="paCatForm"></p></div>'}
   return'<div class="clbox" style="margin-top:12px"><div class="signh">Catatan pemeriksaan</div>'+(items||'<p class="dim">Belum ada catatan.</p>')+act+'</div>';
 }
 function paNoteUps(h,step,text){

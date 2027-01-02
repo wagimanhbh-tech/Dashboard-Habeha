@@ -1,4 +1,4 @@
-mat(dgSum(g.lines,function(x){return x.qty}))}},
+n(x){return x.qty}))}},
     {k:'nilai',l:'Nilai',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty*x.harga})},f:function(g){return rp(dgSum(g.lines,function(x){return x.qty*x.harga}))}},
     {k:'dt',l:'Diterima',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.diterima})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.diterima}))+' / '+nf.format(dgSum(g.lines,function(x){return x.qty}))}},
     {k:'kirim',l:'Tgl Kirim',v:function(g){return g.first.tglKirim||g.first.tgl},f:function(g){var k=g.first.tglKirim;return k?esc(fd(k))+(g.lines.some(poLate)?' '+chip('Terlambat','crit'):''):''},nw:1},

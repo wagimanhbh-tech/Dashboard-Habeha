@@ -1,4 +1,4 @@
-an.forEach(function(x){if(bf[x.faktur])bd.push(x.faktur+' '+x.pemasok);else bf[x.faktur]=1});
+(bf[x.faktur])bd.push(x.faktur+' '+x.pemasok);else bf[x.faktur]=1});
   add('beliGanda','Pembelian','Nomor faktur pembelian ganda',bd,'Tinggi','hutang','Faktur pemasok yang sama tercatat lebih dari sekali bisa membuat hutang dobel.');
   var pf={},pd=[];D.piutang.forEach(function(x){if(pf[x.faktur])pd.push(x.faktur+' '+x.pelanggan);else pf[x.faktur]=1});
   add('piutangGanda','Piutang','Nomor faktur piutang ganda',pd,'Tinggi','piutang','Satu faktur seharusnya hanya punya satu baris piutang.');
@@ -5206,4 +5206,4 @@ function poGroupCols(){
     {k:'no',l:'No PO',v:function(g){return g.first.no},f:function(g){return dgLink('PO',g.first.no)},nw:1},
     {k:'pemasok',l:'Pemasok',v:function(g){return g.first.pemasok}},
     {k:'brg',l:'Barang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return brgName(x.kode)||x.kode})}},
-    {k:'qty',l:'Total Qty',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.for
+    {k:'qty',l:'Total Qty',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.format(dgSum(g.lines,functio
