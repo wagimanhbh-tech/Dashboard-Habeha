@@ -53,3 +53,36 @@ function onAudFix(){
   var ap=[['Jurnal',apps.Jurnal]];if(apps.Piutang.length)ap.push(['Piutang',apps.Piutang]);
   commit('audFix',{appends:ap,ok:fl.length+' faktur dibuatkan jurnal pendapatan.',after:function(){renderView()}});
 }
+
+/* ===== Nama customer selalu HURUF KAPITAL ===== */
+function custUp(v){return typeof v==='string'?v.replace(/\s+/g,' ').trim().toUpperCase():v}
+var CUST_F=null;
+function custFields(){
+  if(CUST_F)return CUST_F;CUST_F={};
+  SHEETS.forEach(function(n){var f=SCHEMA[n].cols.filter(function(c){return c[2]==='str'&&(c[1]==='pelanggan'||c[1]==='penerima'||c[1]==='customer')}).map(function(c){return c[1]});if(f.length)CUST_F[n]=f});
+  return CUST_F;
+}
+function custNormSpec(spec){
+  var CF=custFields();
+  (spec.appends||[]).forEach(function(a){var f=CF[a[0]];if(!f)return;a[1].forEach(function(o){f.forEach(function(k){if(typeof o[k]==='string')o[k]=custUp(o[k])})})});
+  (spec.updates||[]).forEach(function(u){var f=CF[u.sheet];if(f&&f.indexOf(u.field)>=0&&typeof u.value==='string')u.value=custUp(u.value)});
+}
+function custScan(){
+  var CF=custFields(),ups=[],n=0;
+  Object.keys(CF).forEach(function(name){
+    var sc=SCHEMA[name];if(!S.demo&&!S.idx[name])return;
+    (S.data[sc.key]||[]).forEach(function(o){CF[name].forEach(function(k){if(!S.demo&&S.idx[name][k]===undefined)return;var v=o[k];if(typeof v==='string'&&v&&v!==custUp(v)){ups.push({sheet:name,obj:o,field:k,value:custUp(v)});n++}})});
+  });
+  return{ups:ups,n:n};
+}
+function custCard(){
+  var C=custScan();
+  if(!C.n)return'<section class="card s12"><h2>Nama customer huruf kapital</h2><p class="hint">Semua nama customer sudah berhuruf kapital. Data baru otomatis disimpan dengan huruf kapital.</p></section>';
+  return'<section class="card s12"><h2>Nama customer huruf kapital</h2><p class="hint">Ada <b>'+C.n+'</b> nama customer yang belum berhuruf kapital (Penjualan, Piutang, Paket, Pengiriman, dan lainnya). Data baru sudah otomatis kapital; tombol ini merapikan data lama. Tulisan nama di keterangan jurnal lama tidak diubah.</p>'+
+    '<div class="actions"><button type="button" class="btn primary" data-act="cust-up"'+(S.busy||roHere()?' disabled':'')+'>Ubah semua nama customer ke huruf kapital</button></div><p class="msg" data-for="custUp" style="margin-top:8px"></p></section>';
+}
+function onCustUp(){
+  var C=custScan();if(!C.n)return setMsg('custUp','Sudah kapital semua.',false);
+  if(!confirm('Ubah '+C.n+' nama customer menjadi HURUF KAPITAL?'))return;
+  commit('custUp',{updates:C.ups,ok:C.n+' nama customer diubah ke huruf kapital.',after:function(){renderView()}});
+}

@@ -828,6 +828,7 @@ function editDraft(no){
   location.hash='#penjualan';
 }
 function saleSpec(o){
+  o.pel=custUp(o.pel);
   var all=o.items,items=all.filter(function(x){return!x.bonus}),bons=all.filter(function(x){return x.bonus}),need={};
   if(!items.length)return{err:'Tidak ada produk yang dijual.'};
   all.forEach(function(x){if(x.bonus!=='V')need[x.kode]=(need[x.kode]||0)+x.qty});

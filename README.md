@@ -553,3 +553,6 @@ Kartu rencana impor kini menjelaskan "Kenapa belum jadi penjualan": baris tanpa 
 Retur penjualan untuk faktur **COD** tidak mengembalikan dana: seluruh nilai retur mengurangi piutang dan tidak ada pengeluaran kas.
 
 Ringkasan Audit: uji "Piutang sama dengan akun 1300" dan "Setiap faktur penjualan punya jurnal" kini punya tombol **Buat jurnal otomatis** yang membuatkan jurnal pendapatan (dan data piutang bila belum ada) untuk faktur yang belum terjurnal.
+
+## Nama customer huruf kapital
+Nama customer (kolom Pelanggan, Penerima, Customer) selalu disimpan dengan HURUF KAPITAL untuk data baru, baik dari formulir maupun impor. Data lama dirapikan lewat kartu "Nama customer huruf kapital" di Master Data > Impor Data.

@@ -532,6 +532,7 @@ async function commit(fid,spec){
     while(S.busy){if(S._inCommit)return;if(!(await waitIdle(25000))){setMsg(fid,'Pembaruan data belum selesai. Klik Simpan sekali lagi.',true);return}}
   }
   spec.appends=spec.appends||[];spec.updates=spec.updates||[];spec.deletes=spec.deletes||[];
+  custNormSpec(spec);
   var lk=lockViolation(S.data,spec);
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);

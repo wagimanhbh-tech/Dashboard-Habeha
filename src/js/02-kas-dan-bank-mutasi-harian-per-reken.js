@@ -932,7 +932,7 @@ function brandKat(isi,stok,fix){
 }
 function pgRec(x){
   var kaj=x.sumber==='KiriminAja',cod=x.jenis==='COD';
-  return{jne:x.sumber==='JNE',src:kaj?'KAJ':'CS',resi:x.resi,oid:kaj?String(x.id):'',status:x.stPaket||'Dikemas',tglKirim:x.tglKirim,tglSelesai:x.stPaket==='Diterima'?(x.tglStatus||x.tglKirim):null,penerima:x.penerima,kab:x.kab,isi:x.isi,qty:Math.max(1,Math.round(x.qty||1)),gt:cod?(x.cod>0?x.cod:x.nilai):x.nilai,cod:cod,ongkir:kaj?Math.max(0,(x.tagihan||0)-(x.fee||0)):null,pot:kaj?null:(x.tagihan||0),cs:x.cs,telp:x.telp,alamat:x.alamat,kec:x.kec,prov:x.prov,pos:x.pos,jenis:x.jenis,kurir:x.eks||'KiriminAja',ket:'Rekap pengiriman '+x.sumber};
+  return{jne:x.sumber==='JNE',src:kaj?'KAJ':'CS',resi:x.resi,oid:kaj?String(x.id):'',status:x.stPaket||'Dikemas',tglKirim:x.tglKirim,tglSelesai:x.stPaket==='Diterima'?(x.tglStatus||x.tglKirim):null,penerima:custUp(x.penerima),kab:x.kab,isi:x.isi,qty:Math.max(1,Math.round(x.qty||1)),gt:cod?(x.cod>0?x.cod:x.nilai):x.nilai,cod:cod,ongkir:kaj?Math.max(0,(x.tagihan||0)-(x.fee||0)):null,pot:kaj?null:(x.tagihan||0),cs:x.cs,telp:x.telp,alamat:x.alamat,kec:x.kec,prov:x.prov,pos:x.pos,jenis:x.jenis,kurir:x.eks||'KiriminAja',ket:'Rekap pengiriman '+x.sumber};
 }
 /* Membuat rencana tulis penjualan, piutang, kas, dan jurnal (tidak mengubah D).
    pgObjs: baris Pengiriman (lama dan baru). opt: {post, akunNon, newPaket, nameOf, year} */

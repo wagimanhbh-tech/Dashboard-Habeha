@@ -1,4 +1,6 @@
-(){
+true})+'</div></section></div>';
+}
+function onGaMasuk(){
   if(roBlock())return;
   if(gaMissing())return fail('gmForm','Sheet GA belum ada.');
   var it=gaItem(v('gmBrg')),q=Math.round(num(v('gmQty'))),tgl=pdate(v('gmTgl')),hg=Math.max(0,Math.round(num(v('gmHarga')))),ak=v('gmAkun');
@@ -4545,7 +4547,7 @@ function viewPkImpor(){
   var cnt=[['Rekap pengiriman',S.data.pengiriman,'tglKirim'],['Paket cair',S.data.pencairan,'tglCair'],['Mutasi saldo',S.data.saldok,'tgl']].map(function(e){return'<span>'+e[0]+' <b>'+e[1].length+'</b> baris'+(last(e[1],e[2])?' · terakhir '+esc(fd(last(e[1],e[2]))):'')+'</span>'}).join('');
   var st='<section class="card s12"><h2>Data yang sudah tersimpan</h2><div class="sumline" style="margin-top:10px">'+cnt+'</div>'+
     (miss?'<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="mk-cair"'+(S.busy?' disabled':'')+'>Buat sheet yang belum ada</button><span class="hint">Sheet Pengiriman, Pencairan, SaldoKurir, Paket, dan Lacak dibuat berisi judul kolom saja, tanpa menyentuh sheet lain.</span></div>':'')+'</section>';
-  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+detail+tgFixCard()+st+'</div>';
+  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+detail+tgFixCard()+custCard()+st+'</div>';
 }
 async function onImpFiles(files){
   var items=[];
@@ -5210,4 +5212,4 @@ function kdChecks(){
   add('jualGanda','Penjualan','Baris penjualan ganda (faktur, produk, qty, dan harga sama)',dup,'Tinggi','penjualan','Bisa terjadi karena impor atau input dua kali. Periksa lalu hapus salah satunya di menu Penjualan.');
   var pl={};D.penjualan.forEach(function(x){var e=pl[x.faktur]||(pl[x.faktur]={});e[x.pelanggan]=1});
   add('jualBeda','Penjualan','Satu nomor faktur dipakai untuk pelanggan berbeda',Object.keys(pl).filter(function(f){return Object.keys(pl[f]).length>1}).map(function(f){return f+' ('+Object.keys(pl[f]).join(' / ')+')'}),'Tinggi','penjualan','Nomor faktur harus unik per pelanggan.');
-  var bf={},bd=[];D.pembelian.forEach(function(x){if(bf[x.faktur])bd.push(x.faktur+' '+x.pe
+  var bf={},bd=[];D.pembeli

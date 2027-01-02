@@ -3280,7 +3280,7 @@ function brandKat(isi,stok,fix){
 }
 function pgRec(x){
   var kaj=x.sumber==='KiriminAja',cod=x.jenis==='COD';
-  return{jne:x.sumber==='JNE',src:kaj?'KAJ':'CS',resi:x.resi,oid:kaj?String(x.id):'',status:x.stPaket||'Dikemas',tglKirim:x.tglKirim,tglSelesai:x.stPaket==='Diterima'?(x.tglStatus||x.tglKirim):null,penerima:x.penerima,kab:x.kab,isi:x.isi,qty:Math.max(1,Math.round(x.qty||1)),gt:cod?(x.cod>0?x.cod:x.nilai):x.nilai,cod:cod,ongkir:kaj?Math.max(0,(x.tagihan||0)-(x.fee||0)):null,pot:kaj?null:(x.tagihan||0),cs:x.cs,telp:x.telp,alamat:x.alamat,kec:x.kec,prov:x.prov,pos:x.pos,jenis:x.jenis,kurir:x.eks||'KiriminAja',ket:'Rekap pengiriman '+x.sumber};
+  return{jne:x.sumber==='JNE',src:kaj?'KAJ':'CS',resi:x.resi,oid:kaj?String(x.id):'',status:x.stPaket||'Dikemas',tglKirim:x.tglKirim,tglSelesai:x.stPaket==='Diterima'?(x.tglStatus||x.tglKirim):null,penerima:custUp(x.penerima),kab:x.kab,isi:x.isi,qty:Math.max(1,Math.round(x.qty||1)),gt:cod?(x.cod>0?x.cod:x.nilai):x.nilai,cod:cod,ongkir:kaj?Math.max(0,(x.tagihan||0)-(x.fee||0)):null,pot:kaj?null:(x.tagihan||0),cs:x.cs,telp:x.telp,alamat:x.alamat,kec:x.kec,prov:x.prov,pos:x.pos,jenis:x.jenis,kurir:x.eks||'KiriminAja',ket:'Rekap pengiriman '+x.sumber};
 }
 /* Membuat rencana tulis penjualan, piutang, kas, dan jurnal (tidak mengubah D).
    pgObjs: baris Pengiriman (lama dan baru). opt: {post, akunNon, newPaket, nameOf, year} */
@@ -4037,6 +4037,7 @@ async function commit(fid,spec){
     while(S.busy){if(S._inCommit)return;if(!(await waitIdle(25000))){setMsg(fid,'Pembaruan data belum selesai. Klik Simpan sekali lagi.',true);return}}
   }
   spec.appends=spec.appends||[];spec.updates=spec.updates||[];spec.deletes=spec.deletes||[];
+  custNormSpec(spec);
   var lk=lockViolation(S.data,spec);
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
@@ -5534,6 +5535,7 @@ function editDraft(no){
   location.hash='#penjualan';
 }
 function saleSpec(o){
+  o.pel=custUp(o.pel);
   var all=o.items,items=all.filter(function(x){return!x.bonus}),bons=all.filter(function(x){return x.bonus}),need={};
   if(!items.length)return{err:'Tidak ada produk yang dijual.'};
   all.forEach(function(x){if(x.bonus!=='V')need[x.kode]=(need[x.kode]||0)+x.qty});
@@ -11799,7 +11801,7 @@ function viewPkImpor(){
   var cnt=[['Rekap pengiriman',S.data.pengiriman,'tglKirim'],['Paket cair',S.data.pencairan,'tglCair'],['Mutasi saldo',S.data.saldok,'tgl']].map(function(e){return'<span>'+e[0]+' <b>'+e[1].length+'</b> baris'+(last(e[1],e[2])?' · terakhir '+esc(fd(last(e[1],e[2]))):'')+'</span>'}).join('');
   var st='<section class="card s12"><h2>Data yang sudah tersimpan</h2><div class="sumline" style="margin-top:10px">'+cnt+'</div>'+
     (miss?'<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" data-act="mk-cair"'+(S.busy?' disabled':'')+'>Buat sheet yang belum ada</button><span class="hint">Sheet Pengiriman, Pencairan, SaldoKurir, Paket, dan Lacak dibuat berisi judul kolom saja, tanpa menyentuh sheet lain.</span></div>':'')+'</section>';
-  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+detail+tgFixCard()+st+'</div>';
+  return'<div class="grid">'+(nxColMissing('Pengiriman')?nxColBanner('Pengiriman','Alamat, kecamatan, provinsi, dan kode pos dari file platform disimpan di kolom baru sheet Pengiriman, lalu dipakai untuk mengisi rincian faktur.'):'')+(nxColMissing('Penjualan')?nxColBanner('Penjualan','Rincian faktur (sales, divisi, alamat, metode bayar, ekspedisi) memakai kolom opsional di sheet Penjualan.'):'')+form+plan+prev+detail+tgFixCard()+custCard()+st+'</div>';
 }
 async function onImpFiles(files){
   var items=[];
@@ -18657,6 +18659,39 @@ function onAudFix(){
   var ap=[['Jurnal',apps.Jurnal]];if(apps.Piutang.length)ap.push(['Piutang',apps.Piutang]);
   commit('audFix',{appends:ap,ok:fl.length+' faktur dibuatkan jurnal pendapatan.',after:function(){renderView()}});
 }
+
+/* ===== Nama customer selalu HURUF KAPITAL ===== */
+function custUp(v){return typeof v==='string'?v.replace(/\s+/g,' ').trim().toUpperCase():v}
+var CUST_F=null;
+function custFields(){
+  if(CUST_F)return CUST_F;CUST_F={};
+  SHEETS.forEach(function(n){var f=SCHEMA[n].cols.filter(function(c){return c[2]==='str'&&(c[1]==='pelanggan'||c[1]==='penerima'||c[1]==='customer')}).map(function(c){return c[1]});if(f.length)CUST_F[n]=f});
+  return CUST_F;
+}
+function custNormSpec(spec){
+  var CF=custFields();
+  (spec.appends||[]).forEach(function(a){var f=CF[a[0]];if(!f)return;a[1].forEach(function(o){f.forEach(function(k){if(typeof o[k]==='string')o[k]=custUp(o[k])})})});
+  (spec.updates||[]).forEach(function(u){var f=CF[u.sheet];if(f&&f.indexOf(u.field)>=0&&typeof u.value==='string')u.value=custUp(u.value)});
+}
+function custScan(){
+  var CF=custFields(),ups=[],n=0;
+  Object.keys(CF).forEach(function(name){
+    var sc=SCHEMA[name];if(!S.demo&&!S.idx[name])return;
+    (S.data[sc.key]||[]).forEach(function(o){CF[name].forEach(function(k){if(!S.demo&&S.idx[name][k]===undefined)return;var v=o[k];if(typeof v==='string'&&v&&v!==custUp(v)){ups.push({sheet:name,obj:o,field:k,value:custUp(v)});n++}})});
+  });
+  return{ups:ups,n:n};
+}
+function custCard(){
+  var C=custScan();
+  if(!C.n)return'<section class="card s12"><h2>Nama customer huruf kapital</h2><p class="hint">Semua nama customer sudah berhuruf kapital. Data baru otomatis disimpan dengan huruf kapital.</p></section>';
+  return'<section class="card s12"><h2>Nama customer huruf kapital</h2><p class="hint">Ada <b>'+C.n+'</b> nama customer yang belum berhuruf kapital (Penjualan, Piutang, Paket, Pengiriman, dan lainnya). Data baru sudah otomatis kapital; tombol ini merapikan data lama. Tulisan nama di keterangan jurnal lama tidak diubah.</p>'+
+    '<div class="actions"><button type="button" class="btn primary" data-act="cust-up"'+(S.busy||roHere()?' disabled':'')+'>Ubah semua nama customer ke huruf kapital</button></div><p class="msg" data-for="custUp" style="margin-top:8px"></p></section>';
+}
+function onCustUp(){
+  var C=custScan();if(!C.n)return setMsg('custUp','Sudah kapital semua.',false);
+  if(!confirm('Ubah '+C.n+' nama customer menjadi HURUF KAPITAL?'))return;
+  commit('custUp',{updates:C.ups,ok:C.n+' nama customer diubah ke huruf kapital.',after:function(){renderView()}});
+}
 /* ---------- layar masuk ---------- */
 var memSS={};
 function ssGet(k){try{var v=sessionStorage.getItem(k);return v==null?memSS[k]:v}catch(_){return memSS[k]}}
@@ -19235,6 +19270,7 @@ document.addEventListener('click',function(e){
   else if(a==='ed-ajukan'){onAjukan()}
   else if(a==='gate-out'){logAdd('Logout','');if(S.ed)closeEditor();S.asUser=null;S.who=null;ssSet('dasbor.who','');if(S.secure){S.token='';try{sessionStorage.removeItem('dasbor.token')}catch(_){}S.data=emptyData();S.idx={};S.sig='';S.conn={state:'locked'}}S._gateHtml='';S.gmsg=null;renderAll();window.scrollTo(0,0)}
   else if(a==='gate-owner'){if(S.auth.isOwner){S.who={t:'owner'};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';afterAccess()}}
+  else if(a==='cust-up'){onCustUp()}
   else if(a==='aud-fix'){onAudFix()}
   else if(a==='tg-fix'){onTgFix()}
   else if(a==='mk-cair'){makeCairSheets()}

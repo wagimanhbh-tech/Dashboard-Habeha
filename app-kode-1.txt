@@ -1988,7 +1988,7 @@ function brandKat(isi,stok,fix){
 }
 function pgRec(x){
   var kaj=x.sumber==='KiriminAja',cod=x.jenis==='COD';
-  return{jne:x.sumber==='JNE',src:kaj?'KAJ':'CS',resi:x.resi,oid:kaj?String(x.id):'',status:x.stPaket||'Dikemas',tglKirim:x.tglKirim,tglSelesai:x.stPaket==='Diterima'?(x.tglStatus||x.tglKirim):null,penerima:x.penerima,kab:x.kab,isi:x.isi,qty:Math.max(1,Math.round(x.qty||1)),gt:cod?(x.cod>0?x.cod:x.nilai):x.nilai,cod:cod,ongkir:kaj?Math.max(0,(x.tagihan||0)-(x.fee||0)):null,pot:kaj?null:(x.tagihan||0),cs:x.cs,telp:x.telp,alamat:x.alamat,kec:x.kec,prov:x.prov,pos:x.pos,jenis:x.jenis,kurir:x.eks||'KiriminAja',ket:'Rekap pengiriman '+x.sumber};
+  return{jne:x.sumber==='JNE',src:kaj?'KAJ':'CS',resi:x.resi,oid:kaj?String(x.id):'',status:x.stPaket||'Dikemas',tglKirim:x.tglKirim,tglSelesai:x.stPaket==='Diterima'?(x.tglStatus||x.tglKirim):null,penerima:custUp(x.penerima),kab:x.kab,isi:x.isi,qty:Math.max(1,Math.round(x.qty||1)),gt:cod?(x.cod>0?x.cod:x.nilai):x.nilai,cod:cod,ongkir:kaj?Math.max(0,(x.tagihan||0)-(x.fee||0)):null,pot:kaj?null:(x.tagihan||0),cs:x.cs,telp:x.telp,alamat:x.alamat,kec:x.kec,prov:x.prov,pos:x.pos,jenis:x.jenis,kurir:x.eks||'KiriminAja',ket:'Rekap pengiriman '+x.sumber};
 }
 /* Membuat rencana tulis penjualan, piutang, kas, dan jurnal (tidak mengubah D).
    pgObjs: baris Pengiriman (lama dan baru). opt: {post, akunNon, newPaket, nameOf, year} */
@@ -2745,6 +2745,7 @@ async function commit(fid,spec){
     while(S.busy){if(S._inCommit)return;if(!(await waitIdle(25000))){setMsg(fid,'Pembaruan data belum selesai. Klik Simpan sekali lagi.',true);return}}
   }
   spec.appends=spec.appends||[];spec.updates=spec.updates||[];spec.deletes=spec.deletes||[];
+  custNormSpec(spec);
   var lk=lockViolation(S.data,spec);
   if(lk){setMsg(fid,'Periode '+ymLabel(lk)+' sudah ditutup buku, jadi transaksi pada tanggal itu tidak bisa ditambah, diubah, atau dihapus. Admin dapat membukanya di Accounting > Tutup Buku, atau ubah tanggal transaksi.',true);toast('Periode '+ymLabel(lk)+' sudah ditutup buku.',true);return}
   var sg=sensGuard(fid,spec);if(sg===null)return;if(sg.length)spec.updates=spec.updates.concat(sg);
@@ -4242,6 +4243,7 @@ function editDraft(no){
   location.hash='#penjualan';
 }
 function saleSpec(o){
+  o.pel=custUp(o.pel);
   var all=o.items,items=all.filter(function(x){return!x.bonus}),bons=all.filter(function(x){return x.bonus}),need={};
   if(!items.length)return{err:'Tidak ada produk yang dijual.'};
   all.forEach(function(x){if(x.bonus!=='V')need[x.kode]=(need[x.kode]||0)+x.qty});
@@ -5958,6 +5960,4 @@ function viewGaMasuk(){
   var form=formCard('gmForm','Catat barang masuk',inp('gmTgl','Tanggal','type="date" required value="'+iso(TODAY)+'"')+sel('gmBrg','Barang',gaOpts()||'<option value="">Belum ada barang</option>','wide')+inp('gmQty','Jumlah masuk','type="number" min="1" step="1" required')+inp('gmHarga','Harga satuan beli (Rp, opsional)','type="number" min="0" step="1" value="0"')+
     sel('gmAkun','Dibayar dari','<option value="">Tanpa jurnal (belum atau tidak dicatat)</option>'+cashOptions(),'wide')+inp('gmKet','Keterangan / pemasok / no nota','autocomplete="off"','wide'),
     'Simpan barang masuk','Stok bertambah. Bila harga dan sumber pembayaran diisi, tercatat kas keluar dan jurnal Dr Persediaan ATK dan Seragam (1450), Cr Kas atau Bank. Harga satuan barang dihitung rata-rata tertimbang.','s12');
-  return'<div class="grid">'+gaBanner()+form+'<section class="card s12"><h2>Barang masuk terakhir</h2><div style="margin-top:12px">'+table('gamasuk',gaMutCols(),recent,{empty:'Belum ada barang masuk.',nosort:true})+'</div></section></div>';
-}
-function onGaMasuk
+  return'<div class="grid">'+gaBanner()+form+'<section class="card s12"><h2>Barang masuk terakhir</h2><div style="margin-top:12px">'+table('gamasuk',gaMutCols(),recent,{empty:'Belum ada barang masuk.',nosort:
