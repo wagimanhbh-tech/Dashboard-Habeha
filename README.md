@@ -544,3 +544,8 @@ Menu Impor Data kini menampilkan kartu "Rincian" per file: nomor baris, ID/resi,
 Master Data > Impor Data memuat kartu "Perbaikan tanggal tahun 2001": memindai semua sheet, menampilkan jumlah tanggal bertahun sebelum 2015 per sheet, dan tombol "Perbaiki semua tanggal" mengganti tahunnya ke tahun berjalan (tanggal dan bulan tetap). Periode yang sudah ditutup buku tidak bisa diubah.
 
 Kartu rencana impor kini menjelaskan "Kenapa belum jadi penjualan": baris tanpa resi, paket yang belum berstatus Diterima, nilai Rp 0, atau opsi otomatis dimatikan.
+
+## Impor pengiriman: semua status masuk Penjualan
+- Setiap paket yang punya resi langsung dicatat di **Penjualan**, apa pun statusnya (Dikemas, Dikirim, Transit, Diterima, Retur, Bermasalah, termasuk dibatalkan). Status yang tidak dikenali dianggap Dikemas.
+- **Stok dipotong** begitu status paket terkirim (Dikirim, Transit, atau Diterima), sekali saja per faktur.
+- **Piutang, kas, dan jurnal pendapatan** dicatat setelah paket **Diterima**. Bila paket yang sudah tercatat di Penjualan kemudian berubah menjadi Diterima (impor berikutnya), jurnalnya dibuat saat itu tanpa membuat faktur baru.

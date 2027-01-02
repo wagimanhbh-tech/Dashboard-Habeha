@@ -1,4 +1,12 @@
-,kt,[['1450',nilai,0],[ak,0,nilai]])])}
+(){
+  if(roBlock())return;
+  if(gaMissing())return fail('gmForm','Sheet GA belum ada.');
+  var it=gaItem(v('gmBrg')),q=Math.round(num(v('gmQty'))),tgl=pdate(v('gmTgl')),hg=Math.max(0,Math.round(num(v('gmHarga')))),ak=v('gmAkun');
+  if(!it||!tgl)return fail('gmForm','Pilih barang dan tanggal.');if(!(q>0))return fail('gmForm','Jumlah harus lebih dari 0.');
+  var no=gaNo('GAM'),nilai=q*hg,ups=[{sheet:'GaStok',obj:it,field:'stok',value:it.stok+q}],ket=v('gmKet').trim();
+  var ap=[['GaMutasi',[{tgl:tgl,no:no,jenis:'Masuk',kode:it.kode,qty:q,penerima:'',divisi:'',ket:ket,nilai:nilai}]]];
+  if(hg>0){var nh=Math.round((Math.max(0,it.stok)*(it.harga||0)+nilai)/(Math.max(0,it.stok)+q));ups.push({sheet:'GaStok',obj:it,field:'harga',value:nh})}
+  if(hg>0&&ak){var kt='Pembelian GA '+no+' - '+gaNm(it)+(ket?' ('+ket+')':'');ap.push(['Kas',[{tgl:tgl,ket:kt,jenis:'Keluar',akun:accName(ak),jumlah:nilai}]]);ap.push(['Jurnal',jLines(tgl,kt,[['1450',nilai,0],[ak,0,nilai]])])}
   commit('gmForm',{appends:ap,updates:ups,ok:no+': '+gaNm(it)+' bertambah '+nf.format(q)+' '+(it.satuan||'')+(hg>0&&ak?', dijurnal '+rp(nilai):'')+'.'});
 }
 function viewGaKeluar(){
@@ -4488,7 +4496,7 @@ function impPlan(){
     else if(x.kind==='SaldoKurir')fSk=fSk.concat(x.fresh);
     else if(x.kind==='Pengiriman'){pgFresh=pgFresh.concat(x.fresh);pgUp=pgUp.concat(x.upd);x.all.forEach(function(r){pgOver[pgKey(r)]=r})}
   });
-  var D=S.data,D2={stok:D.stok,paket:D.paket,penjualan:D.penjualan,piutang:D.piutang,jurnal:D.jurnal,kas:D.kas,pencairan:D.pencairan.concat(fPc),saldok:D.saldok.concat(fSk)};
+  var D=S.data,D2={stok:D.stok,paket:D.paket,penjualan:D.penjualan,piutang:D.piutang,jurnal:D.jurnal,mutasi:D.mutasi,kas:D.kas,pencairan:D.pencairan.concat(fPc),saldok:D.saldok.concat(fSk)};
   var allPg=D.pengiriman.map(function(r){return pgOver[pgKey(r)]||r}).concat(pgFresh);
   var pp=pgPlan(D.paket,allPg,D2.pencairan,TODAY),pl=planPosting(D2,allPg,{post:o.post,akunNon:o.akun,newPaket:pp.add,nameOf:accName,year:TODAY.getFullYear(),stok:o.stok!==false});
   var A=pl.appends,apps=[['Pengiriman',pgFresh],['Pencairan',fPc],['SaldoKurir',fSk],['Paket',pp.add.concat(A.Paket)],['Lacak',pp.lac],['Penjualan',A.Penjualan],['Piutang',A.Piutang],['Kas',A.Kas],['Jurnal',A.Jurnal],['Mutasi',A.Mutasi]].filter(function(a){return a[1].length});
@@ -4513,7 +4521,7 @@ function viewPkImpor(){
   var imp=S.imp&&S.imp.items||[],miss=S.conn.state==='ok'&&CAIR_SHEETS.some(function(n){return S.missing.indexOf(n)>=0}),o=impOpt();
   var P=impPlan(),jl=P.pl.appends.Jurnal.length,work=P.apps.length||P.upds.length;
   var last=function(a,f){var m=null;a.forEach(function(x){if(x[f]&&(!m||x[f]>m))m=x[f]});return m};
-  var plan=work?'<section class="card s12"><h2>Rencana penyimpanan</h2><div class="sumline" style="margin-top:10px"><span>'+esc(planText(P)||'-')+'</span></div>'+(function(){var w=P.st.why;if(!w||P.st.jual>0&&!w.noResi)return'';var t=[];if(w.noResi)t.push(w.noResi+' baris tanpa nomor resi (tidak dibaca)');if(w.off)t.push(w.off+' paket: opsi "Otomatis buat penjualan" dimatikan');Object.keys(w.status).forEach(function(k){t.push(w.status[k]+' paket berstatus "'+k+'" (penjualan baru dibuat setelah paket Diterima)')});if(w.nilai0)t.push(w.nilai0+' paket bernilai Rp 0');if(w.sudah)t.push(w.sudah+' paket sudah punya faktur penjualan');return t.length?'<p class="hint" style="margin-top:8px"><b>Kenapa belum jadi penjualan:</b> '+esc(t.join('; '))+'.</p>':''})()+(P.st.stokTanpa&&P.st.stokTanpa.length?'<p class="hint" style="margin-top:8px"><b>'+P.st.stokTanpa.length+' penjualan tidak cocok dengan barang di sheet Stok</b>, jadi stoknya tidak dipotong. Samakan nama atau kode barang di Stok dengan isi paket. Contoh: '+P.st.stokTanpa.slice(0,5).map(function(z){return esc(z.faktur+' ('+String(z.isi||'-').slice(0,40)+')')}).join('; ')+(P.st.stokTanpa.length>5?', dan lainnya':'')+'.</p>':'')+
+  var plan=work?'<section class="card s12"><h2>Rencana penyimpanan</h2><div class="sumline" style="margin-top:10px"><span>'+esc(planText(P)||'-')+'</span></div>'+(function(){var w=P.st.why,t=[];if(w.noResi)t.push(w.noResi+' baris tanpa nomor resi tidak dibaca');if(w.off)t.push(w.off+' paket tidak dijadikan penjualan karena opsi otomatis dimatikan');if(P.st.belum)t.push(P.st.belum+' paket belum Diterima: penjualannya sudah dicatat, sedangkan piutang, kas, dan jurnal pendapatan menyusul otomatis setelah paket Diterima (stok sudah dipotong bila paket berstatus terkirim)');return t.length?'<p class="hint" style="margin-top:8px"><b>Catatan:</b> '+esc(t.join('; '))+'.</p>':''})()+(P.st.stokTanpa&&P.st.stokTanpa.length?'<p class="hint" style="margin-top:8px"><b>'+P.st.stokTanpa.length+' penjualan tidak cocok dengan barang di sheet Stok</b>, jadi stoknya tidak dipotong. Samakan nama atau kode barang di Stok dengan isi paket. Contoh: '+P.st.stokTanpa.slice(0,5).map(function(z){return esc(z.faktur+' ('+String(z.isi||'-').slice(0,40)+')')}).join('; ')+(P.st.stokTanpa.length>5?', dan lainnya':'')+'.</p>':'')+
     '<div class="kpis" style="margin-top:12px">'+kpi('Penjualan baru',String(P.st.jual),'<span>'+rpShort(P.st.jualNilai)+'</span>')+kpi('Pencairan diposting',String(P.st.cair),'<span>Bersih '+rpShort(P.st.cairNilai)+'</span>')+kpi('Potongan ongkir dan COD',rpShort(P.st.potongan),'<span>Ke akun 6400</span>')+kpi('Baris jurnal',String(jl),'<span>'+(o.post?'Akan dibuat':'Posting dimatikan')+'</span>')+kpi('COD selesai belum cair',String(P.st.lewat),'<span>Tetap di piutang 1300</span>')+'</div></section>':'';
   var form=formCard('impForm','Impor rekap pengiriman, pencairan, dan saldo',
     '<label class="wide" for="impFiles">File (.xlsx atau .csv), boleh beberapa sekaligus<input id="impFiles" type="file" multiple accept=".xlsx,.csv"></label>'+
@@ -5208,11 +5216,4 @@ function kdChecks(){
   add('piutangGanda','Piutang','Nomor faktur piutang ganda',pd,'Tinggi','piutang','Satu faktur seharusnya hanya punya satu baris piutang.');
   var rs={};D.paket.forEach(function(p){if(p.resi)rs[p.resi]=(rs[p.resi]||0)+1});
   add('resiGanda','Pengiriman','No resi ganda',Object.keys(rs).filter(function(k){return rs[k]>1}),'Tinggi','pkdaftar','Satu resi dipakai lebih dari satu paket.');
-  var ks={},kd=[];D.stok.forEach(function(s){var k=String(s.kode||'').trim().toLowerCase();if(!k)return;if(ks[k])kd.push(s.kode);else ks[k]=1});
-  add('kodeGanda','Persediaan','Kode barang ganda di sheet Stok',kd,'Tinggi','stok','Kode ganda membuat stok dan harga pokok tertukar.');
-  // 2. Nomor loncat
-  var g={};D.penjualan.forEach(function(x){var m=/^INV-(\d{4})-(\d+)$/.exec(x.faktur);if(m)(g[m[1]]||(g[m[1]]={}))[+m[2]]=1});
-  var gap=[];Object.keys(g).forEach(function(y){var mx=Math.max.apply(null,Object.keys(g[y]).map(Number));for(var i=1;i<mx;i++)if(!g[y][i])gap.push('INV-'+y+'-'+String(i).padStart(4,'0'))});
-  add('inv','Penjualan','Nomor faktur penjualan loncat',gap,'Sedang','penjualan','Nomor yang hilang bisa berarti faktur dihapus tanpa catatan.');
-  var pg={};(D.po||[]).forEach(function(x){var m=/^PO-(\d{4})-(\d+)$/.exec(x.no);if(m)(pg[m[1]]||(pg[m[1]]={}))[+m[2]]=1});
-  var pgap=[];Object.keys(pg).forEach(function(y){var mx=Math.max.apply(null,Object
+  var ks={},kd=[];D.stok.forEach(function(s){var k=String(s.kode||'').trim().toLowerCase();if(!k)return;if(ks

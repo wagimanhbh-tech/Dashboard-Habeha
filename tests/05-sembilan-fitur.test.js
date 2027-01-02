@@ -21,7 +21,7 @@ console.log('lacak',await pg.evaluate(()=>JSON.stringify(window.__T.S.data.lacak
 await go('pkkurir');await pg.screenshot({path:SP+'pkkurir.png'});
 console.log('rep',await pg.evaluate(()=>{const T=window.__T;return T.reportToCsv(T.buildReport('kurir',T.S.data,T.repOpts('kurir'))).split('\n').slice(3,6).join('|')}));
 // 5. non cod file rekon
-await pg.evaluate(()=>{const T=window.__T,S=T.S;const x=S.data.penjualan.find(p=>p.faktur==='INV-2026-0001');S.data.penjualan.filter(p=>p.faktur===x.faktur).forEach(p=>{p.metode='Non COD';p.status='Belum Lunas'});const pi=S.data.piutang.find(p=>p.faktur===x.faktur)||(S.data.piutang.push({faktur:x.faktur,pelanggan:x.pelanggan,tglFaktur:x.tgl,jatuhTempo:x.tgl,jumlah:1000000,dibayar:0}),S.data.piutang.slice(-1)[0]);pi.dibayar=0;window.__nnF=x.faktur;window.__nnJ=pi.jumlah});
+await pg.evaluate(()=>{const T=window.__T,S=T.S;const x=S.data.penjualan.find(p=>p.faktur===('INV-'+new Date().getFullYear()+'-0001'));S.data.penjualan.filter(p=>p.faktur===x.faktur).forEach(p=>{p.metode='Non COD';p.status='Belum Lunas'});const pi=S.data.piutang.find(p=>p.faktur===x.faktur)||(S.data.piutang.push({faktur:x.faktur,pelanggan:x.pelanggan,tglFaktur:x.tgl,jatuhTempo:x.tgl,jumlah:1000000,dibayar:0}),S.data.piutang.slice(-1)[0]);pi.dibayar=0;window.__nnF=x.faktur;window.__nnJ=pi.jumlah});
 const [f,j]=await pg.evaluate(()=>[window.__nnF,window.__nnJ]);
 require('fs').writeFileSync(SP+'fixtures/nn.csv','No Faktur,Jumlah Diterima,Biaya Admin,Tgl Cair\n'+f+','+(j-10000)+',10000,2026-12-09\n');
 await go('rekonnon');await pg.setInputFiles('#nnFile',SP+'fixtures/nn.csv');await pg.waitForTimeout(600);await pg.screenshot({path:SP+'nnfile.png',fullPage:true});

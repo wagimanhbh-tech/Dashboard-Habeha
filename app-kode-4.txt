@@ -1,4 +1,11 @@
-arang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return x.kode+' '+brgName(x.kode)})}},
+ion poGroups(list){return dgGroup(list,'no')}
+function mutGroupCols(extra){
+  var sgn=function(g){var L=g.lines,pos=dgSum(L.filter(function(x){return x.qty>0}),function(x){return x.qty}),neg=dgSum(L.filter(function(x){return x.qty<0}),function(x){return x.qty});return pos&&neg?pos:pos+neg};
+  var c=[
+    {k:'tgl',l:'Tanggal',v:function(g){return g.first.tgl},f:function(g){return esc(fd(g.first.tgl))},nw:1},
+    {k:'no',l:'No Dokumen',v:function(g){return g.first.no},f:function(g){return g.key?dgLink('Mutasi',g.key):esc(g.first.no||'')},nw:1},
+    {k:'jenis',l:'Jenis',v:function(g){return g.first.jenis},f:function(g){var u=[];g.lines.forEach(function(x){if(u.indexOf(x.jenis)<0)u.push(x.jenis)});return u.length>1?chip(/^Transfer/.test(u[0])?'Transfer':u.join(' / '),''):chip(g.first.jenis,g.first.qty>0?'ok':g.first.qty<0?'warn':'')},nw:1},
+    {k:'brg',l:'Barang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return x.kode+' '+brgName(x.kode)})}},
     {k:'gudang',l:'Gudang',v:function(g){return g.first.gudang},f:function(g){var u=[];g.lines.forEach(function(x){if(x.gudang&&u.indexOf(x.gudang)<0)u.push(x.gudang)});return esc(u.join(', '))}},
     {k:'qty',l:'Total Qty',al:'r',n:1,v:sgn,f:function(g){var q=sgn(g);return(q>0?'+':'')+nf.format(q)}},
     {k:'ket',l:'Keterangan',v:function(g){return g.first.ket},dim:1}

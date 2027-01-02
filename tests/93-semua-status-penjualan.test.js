@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const pg=await b.newPage({viewport:{width:1300,height:900}});pg.on('pageerror',e=>errs.push(e.message));
+await pg.route('**/script.google.com/**',r=>r.abort());await pg.route('**/fonts.*/**',r=>r.abort());
+await pg.goto('file://'+SP+'test.html');await pg.waitForTimeout(800);
+await pg.evaluate(()=>{const T=window.__T,S=T.S;S.data=Object.assign({},S.data,T.genData(new Date(),31337));S.data.akun=T.defaultAkun();S.data.pengguna=[{nama:'Admin',userId:'admin',peran:'Admin',akses:'',mode:'Edit',aktif:'Ya',sandi:'demo'}];S.who={u:'admin'};S.period='semua';try{localStorage.setItem('dasbor.tour.admin','1')}catch(e){}T.afterAccess();location.hash='#laporan'});
+let ok=true;const chk=(n,c)=>{console.log(c?'OK ':'GAGAL',n);if(!c)ok=false};
+const r=await pg.evaluate(()=>{const T=window.__T;
+ const stok=[{kode:'UJI-60',nama:'Produk Uji 60',stok:50,hpp:30000,kategori:'Uji'}];
+ const mk=(resi,st,cod)=>({sumber:'KiriminAja',id:resi,resi:resi,tglKirim:new Date(2026,11,10),tglStatus:new Date(2026,11,12),stPaket:st,status:st,penerima:'Pembeli Uji',isi:'Produk Uji 60',qty:2,nilai:100000,jenis:cod?'COD':'Non COD',eks:'JNT',total:100000,ongkir:0});
+ const paket=['R1','R2','R3'].map(x=>({resi:x,faktur:'',tgl:new Date(2026,11,10),status:'Dikemas'}));
+ const D={stok:stok,paket:paket,penjualan:[],piutang:[],jurnal:[],kas:[],pencairan:[],saldok:[],mutasi:[]};
+ const a=T.planPosting(D,[mk('R1','Dikirim',false),mk('R2','Dikemas',false),mk('R3','Retur',false)],{post:true,akunNon:'1200'});
+ const out={pj:a.appends.Penjualan.length,mut:a.appends.Mutasi.length,rev:a.appends.Jurnal.filter(l=>l.akun==='4100').length,belum:a.stats.belum};
+ /* terapkan, lalu paket R1 menjadi Diterima */
+ a.appends.Penjualan.forEach(x=>D.penjualan.push(x));a.appends.Jurnal.forEach(x=>D.jurnal.push(x));a.appends.Mutasi.forEach(x=>D.mutasi.push(x));
+ a.updates.forEach(u=>{if(u.sheet==='Paket')u.obj[u.field]=u.value});
+ const b=T.planPosting(D,[mk('R1','Diterima',false)],{post:true,akunNon:'1200'});
+ out.pj2=b.appends.Penjualan.length;out.mut2=b.appends.Mutasi.length;out.rev2=b.appends.Jurnal.filter(l=>l.akun==='4100').length;out.kas2=b.appends.Kas.length;
+ return out});
+console.log(JSON.stringify(r));
+chk('semua status masuk Penjualan',r.pj===3);
+chk('stok dipotong hanya untuk yang terkirim',r.mut===1);
+chk('belum Diterima belum ada jurnal pendapatan',r.rev===0&&r.belum===3);
+chk('saat Diterima: jurnal pendapatan dibuat, tanpa penjualan/potong stok baru',r.pj2===0&&r.mut2===0&&r.rev2===1&&r.kas2===1);
+console.log(ok?'SEMUA OK':'ADA GAGAL');console.log('ERR',errs.join('|')||'none');await b.close()})();

@@ -24,7 +24,7 @@ async function proses(no){
 }
 const sel0=()=>pg.evaluate(()=>{const c=window.__T.integritas(window.__T.S.data,new Date()).find(x=>x.id==='persediaan');return(c.detail.match(/selisih ([^.]*)/)||['','nol'])[1]});
 const d0=await sel0();
-await ajukan('Cust A','Perusahaan','25000');await proses('KU-2026-0001');
+await ajukan('Cust A','Perusahaan','25000');await proses('KU-'+new Date().getFullYear()+'-0001');
 const r=await pg.evaluate(()=>{const D=window.__T.S.data,x=D.kirimulang[0],jl=D.jurnal.filter(j=>j.no===x.jr);return{st:x.status,jr:x.jr,nomut:x.nomut,ong:x.ongkir,jl:jl.map(j=>j.akun+':'+j.debit+'/'+j.kredit),mut:D.mutasi.find(m=>m.no===x.nomut),kas:D.kas[D.kas.length-1],stok:D.stok[0].stok,akun:D.akun.map(a=>a.kode).filter(k=>k==='6710'||k==='6410')}});
 console.log(JSON.stringify(r));
 chk('status Dikirim ulang dan nomor jurnal terisi',r.st==='Dikirim ulang'&&/^JU-/.test(r.jr));
@@ -35,16 +35,16 @@ chk('mutasi Pengeluaran -3 tercatat',r.mut&&r.mut.jenis==='Pengeluaran'&&r.mut.q
 chk('stok berkurang 3',r.stok===K.st-3);
 chk('kas keluar ongkir tercatat',r.kas&&r.kas.jenis==='Keluar'&&r.kas.jumlah===25000);
 chk('akun baru 6710 dan 6410 ditambahkan',r.akun.length===2);
-await pg.evaluate(()=>{const b=document.querySelector('[data-ku="del|KU-2026-0001"]');b&&b.click()});await pg.waitForTimeout(400);
+await pg.evaluate(()=>{const b=document.querySelector(`[data-ku="del|KU-${new Date().getFullYear()}-0001"]`);b&&b.click()});await pg.waitForTimeout(400);
 chk('pengajuan yang sudah dijurnal tidak bisa dihapus',await pg.evaluate(()=>window.__T.S.data.kirimulang.length===1&&/sudah dijurnal/.test(document.getElementById('view').innerText)));
-await ajukan('Cust B','Ekspedisi','');await proses('KU-2026-0002');
+await ajukan('Cust B','Ekspedisi','');await proses('KU-'+new Date().getFullYear()+'-0002');
 const r2=await pg.evaluate(()=>{const D=window.__T.S.data,x=D.kirimulang[1];return D.jurnal.filter(j=>j.no===x.jr).map(j=>j.akun)});
 chk('ongkir ditanggung ekspedisi: hanya jurnal HPP',r2.length===2&&r2.includes('6710')&&r2.includes('1400'));
 await ajukan('Cust C','Perusahaan','');
-await pg.evaluate(()=>document.querySelector('[data-ku="periksa|KU-2026-0003"]').click());await pg.waitForTimeout(600);
-await pg.evaluate(()=>document.querySelector('[data-ku="setuju|KU-2026-0003"]').click());await pg.waitForTimeout(600);
+await pg.evaluate(()=>document.querySelector(`[data-ku="periksa|KU-${new Date().getFullYear()}-0003"]`).click());await pg.waitForTimeout(600);
+await pg.evaluate(()=>document.querySelector(`[data-ku="setuju|KU-${new Date().getFullYear()}-0003"]`).click());await pg.waitForTimeout(600);
 await pg.evaluate(()=>{location.hash='#claimkirim'});await pg.waitForTimeout(600);
-await pg.evaluate(()=>document.querySelector('[data-ku="kirim|KU-2026-0003"]').click());await pg.waitForTimeout(300);
+await pg.evaluate(()=>document.querySelector(`[data-ku="kirim|KU-${new Date().getFullYear()}-0003"]`).click());await pg.waitForTimeout(300);
 await pg.fill('#kkGud','Gudang Kosong');await pg.evaluate(()=>document.querySelector('[data-ku-k="ok"]').click());await pg.waitForTimeout(500);
 chk('stok gudang tidak cukup ditolak dengan pesan',/hanya 0/.test(await pg.evaluate(()=>document.getElementById('kuKMsg').textContent))&&await pg.evaluate(()=>window.__T.S.data.kirimulang[2].status==='Disetujui'));
 chk('rekonsiliasi Persediaan (Stok vs akun 1400) selisihnya tidak berubah oleh kirim ulang',(await sel0())===d0);
