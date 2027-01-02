@@ -3332,10 +3332,10 @@ function viewAudit(){
   var skor=Math.round((okI+ok2)/(I.length+T.length)*100);
   var kp=kpi('Skor kontrol',skor+'%','<span>'+(okI+ok2)+' dari '+(I.length+T.length)+' uji lulus</span>',skor<80)+kpi('Temuan terbuka',nf.format(open.length),'<span>'+hi+' berisiko tinggi</span>',hi>0)+kpi('Lewat tenggat',nf.format(late),'<span>Tindak lanjut terlambat</span>',late>0)+kpi('Temuan selesai',nf.format(R.filter(function(x){return x.status==='Selesai'}).length),'<span>Dari '+nf.format(R.length)+' tercatat</span>');
   var cols=[{k:'r',l:'Risiko',v:function(x){return AUD_RISK.indexOf(x.risk)},f:function(x){return chip(x.risk,x.risk==='Tinggi'?'crit':x.risk==='Sedang'?'warn':'')},nw:1},{k:'a',l:'Area',v:function(x){return x.area},nw:1},{k:'j',l:'Pengecualian',v:function(x){return x.judul},f:function(x){return'<b>'+esc(x.judul)+'</b><br><span class="dim">'+esc(x.ex.join('; '))+(x.n>x.ex.length?'; +'+(x.n-x.ex.length)+' lagi':'')+'</span>'}},{k:'n',l:'Jumlah',al:'r',n:1,v:function(x){return x.n},f:function(x){return nf.format(x.n)}},{k:'t',l:'',ns:1,v:function(){return 0},f:function(x){return'<button type="button" class="btn sm" data-act="aud-from" data-j="'+esc(x.judul)+'">Catat temuan</button>'}}];
-  var ic=[{k:'s',l:'Status',v:function(x){return x.ok?1:0},f:function(x){return chip(x.ok?'Lulus':x.level==='warn'?'Perhatian':'Gagal',x.ok?'ok':x.level==='warn'?'warn':'crit')},nw:1},{k:'j',l:'Uji rekonsiliasi',v:function(x){return x.judul}},{k:'d',l:'Hasil',v:function(x){return x.detail}},{k:'a',l:'Tindakan',ns:1,v:function(x){return''},f:function(x){return!x.ok&&x.tab&&canTab(x.tab)?'<a class="btn sm" href="#'+x.tab+'">Perbaiki</a>':''}}];
+  var ic=[{k:'s',l:'Status',v:function(x){return x.ok?1:0},f:function(x){return chip(x.ok?'Lulus':x.level==='warn'?'Perhatian':'Gagal',x.ok?'ok':x.level==='warn'?'warn':'crit')},nw:1},{k:'j',l:'Uji rekonsiliasi',v:function(x){return x.judul}},{k:'d',l:'Hasil',v:function(x){return x.detail}},{k:'a',l:'Tindakan',ns:1,v:function(x){return''},f:function(x){if(x.ok)return'';var fx=(x.id==='jual'||x.id==='piutang')&&audNoJurnal().length?'<button type="button" class="btn sm primary" data-act="aud-fix"'+(S.busy?' disabled':'')+'>Buat jurnal otomatis</button> ':'';return fx+(x.tab&&canTab(x.tab)?'<a class="btn sm" href="#'+x.tab+'">Buka</a>':'')}}];
   return'<div class="grid"><div class="s12"><div class="kpis">'+kp+'</div></div>'+
     '<section class="card s12"><h2>Pengecualian yang perlu ditinjau</h2>'+table('audexc',cols,exc.sort(function(a,b){return AUD_RISK.indexOf(a.risk)-AUD_RISK.indexOf(b.risk)}),{nosort:true,empty:'Semua uji pengecualian lulus. Tidak ada transaksi yang perlu ditinjau.'})+'</section>'+
-    '<section class="card s12"><h2>Rekonsiliasi buku besar dengan sub-ledger</h2>'+table('audint',ic,I,{nosort:true})+'</section></div>';
+    '<section class="card s12"><h2>Rekonsiliasi buku besar dengan sub-ledger</h2>'+(audNoJurnal().length?'<p class="hint">Ada '+audNoJurnal().length+' faktur penjualan yang belum punya jurnal. Tombol <b>Buat jurnal otomatis</b> membuatkan jurnal pendapatan (dan piutang bila belum ada) untuk faktur itu, sehingga selisih Piutang dan akun 1300 ikut hilang.</p>':'')+table('audint',ic,I,{nosort:true})+'<p class="msg" data-for="audFix" style="margin-top:8px"></p></section></div>';
 }
 function viewAudTemuan(){
   var R=audRows(),pre=S.audPre||{},A=access();
@@ -5210,9 +5210,4 @@ function kdChecks(){
   add('jualGanda','Penjualan','Baris penjualan ganda (faktur, produk, qty, dan harga sama)',dup,'Tinggi','penjualan','Bisa terjadi karena impor atau input dua kali. Periksa lalu hapus salah satunya di menu Penjualan.');
   var pl={};D.penjualan.forEach(function(x){var e=pl[x.faktur]||(pl[x.faktur]={});e[x.pelanggan]=1});
   add('jualBeda','Penjualan','Satu nomor faktur dipakai untuk pelanggan berbeda',Object.keys(pl).filter(function(f){return Object.keys(pl[f]).length>1}).map(function(f){return f+' ('+Object.keys(pl[f]).join(' / ')+')'}),'Tinggi','penjualan','Nomor faktur harus unik per pelanggan.');
-  var bf={},bd=[];D.pembelian.forEach(function(x){if(bf[x.faktur])bd.push(x.faktur+' '+x.pemasok);else bf[x.faktur]=1});
-  add('beliGanda','Pembelian','Nomor faktur pembelian ganda',bd,'Tinggi','hutang','Faktur pemasok yang sama tercatat lebih dari sekali bisa membuat hutang dobel.');
-  var pf={},pd=[];D.piutang.forEach(function(x){if(pf[x.faktur])pd.push(x.faktur+' '+x.pelanggan);else pf[x.faktur]=1});
-  add('piutangGanda','Piutang','Nomor faktur piutang ganda',pd,'Tinggi','piutang','Satu faktur seharusnya hanya punya satu baris piutang.');
-  var rs={};D.paket.forEach(function(p){if(p.resi)rs[p.resi]=(rs[p.resi]||0)+1});
-  add
+  var bf={},bd=[];D.pembelian.forEach(function(x){if(bf[x.faktur])bd.push(x.faktur+' '+x.pe

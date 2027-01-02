@@ -551,3 +551,5 @@ Kartu rencana impor kini menjelaskan "Kenapa belum jadi penjualan": baris tanpa 
 - **Piutang, kas, dan jurnal pendapatan** dicatat setelah paket **Diterima**. Bila paket yang sudah tercatat di Penjualan kemudian berubah menjadi Diterima (impor berikutnya), jurnalnya dibuat saat itu tanpa membuat faktur baru.
 
 Retur penjualan untuk faktur **COD** tidak mengembalikan dana: seluruh nilai retur mengurangi piutang dan tidak ada pengeluaran kas.
+
+Ringkasan Audit: uji "Piutang sama dengan akun 1300" dan "Setiap faktur penjualan punya jurnal" kini punya tombol **Buat jurnal otomatis** yang membuatkan jurnal pendapatan (dan data piutang bila belum ada) untuk faktur yang belum terjurnal.

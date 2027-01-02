@@ -1,4 +1,9 @@
-('resiGanda','Pengiriman','No resi ganda',Object.keys(rs).filter(function(k){return rs[k]>1}),'Tinggi','pkdaftar','Satu resi dipakai lebih dari satu paket.');
+masok);else bf[x.faktur]=1});
+  add('beliGanda','Pembelian','Nomor faktur pembelian ganda',bd,'Tinggi','hutang','Faktur pemasok yang sama tercatat lebih dari sekali bisa membuat hutang dobel.');
+  var pf={},pd=[];D.piutang.forEach(function(x){if(pf[x.faktur])pd.push(x.faktur+' '+x.pelanggan);else pf[x.faktur]=1});
+  add('piutangGanda','Piutang','Nomor faktur piutang ganda',pd,'Tinggi','piutang','Satu faktur seharusnya hanya punya satu baris piutang.');
+  var rs={};D.paket.forEach(function(p){if(p.resi)rs[p.resi]=(rs[p.resi]||0)+1});
+  add('resiGanda','Pengiriman','No resi ganda',Object.keys(rs).filter(function(k){return rs[k]>1}),'Tinggi','pkdaftar','Satu resi dipakai lebih dari satu paket.');
   var ks={},kd=[];D.stok.forEach(function(s){var k=String(s.kode||'').trim().toLowerCase();if(!k)return;if(ks[k])kd.push(s.kode);else ks[k]=1});
   add('kodeGanda','Persediaan','Kode barang ganda di sheet Stok',kd,'Tinggi','stok','Kode ganda membuat stok dan harga pokok tertukar.');
   // 2. Nomor loncat
@@ -5202,6 +5207,4 @@ function poGroupCols(){
     {k:'pemasok',l:'Pemasok',v:function(g){return g.first.pemasok}},
     {k:'brg',l:'Barang',v:function(g){return g.lines.length},f:function(g){return dgItems(g,function(x){return brgName(x.kode)||x.kode})}},
     {k:'qty',l:'Total Qty',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.qty}))}},
-    {k:'nilai',l:'Nilai',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.qty*x.harga})},f:function(g){return rp(dgSum(g.lines,function(x){return x.qty*x.harga}))}},
-    {k:'dt',l:'Diterima',al:'r',n:1,v:function(g){return dgSum(g.lines,function(x){return x.diterima})},f:function(g){return nf.format(dgSum(g.lines,function(x){return x.diterima}))+' / '+nf.format(dgSum(g.lines,function(x){return x.qty}))}},
-    {k:'kirim',l:'Tgl Kirim',v:function(g){return g.first.tglKirim||g.first.tgl},f:function(g){var k=g.first.tglKirim;return k?esc(f
+    {k:'nilai',

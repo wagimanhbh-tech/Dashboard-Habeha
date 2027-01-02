@@ -576,6 +576,7 @@ document.addEventListener('click',function(e){
   else if(a==='ed-ajukan'){onAjukan()}
   else if(a==='gate-out'){logAdd('Logout','');if(S.ed)closeEditor();S.asUser=null;S.who=null;ssSet('dasbor.who','');if(S.secure){S.token='';try{sessionStorage.removeItem('dasbor.token')}catch(_){}S.data=emptyData();S.idx={};S.sig='';S.conn={state:'locked'}}S._gateHtml='';S.gmsg=null;renderAll();window.scrollTo(0,0)}
   else if(a==='gate-owner'){if(S.auth.isOwner){S.who={t:'owner'};ssSet('dasbor.who',JSON.stringify(S.who));S._gateHtml='';afterAccess()}}
+  else if(a==='aud-fix'){onAudFix()}
   else if(a==='tg-fix'){onTgFix()}
   else if(a==='mk-cair'){makeCairSheets()}
   else if(a==='as-exit'){S.asUser=null;afterAccess()}

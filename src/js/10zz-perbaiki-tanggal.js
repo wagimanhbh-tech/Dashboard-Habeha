@@ -29,3 +29,27 @@ function onTgFix(){
   var ups=[];F.list.forEach(function(z){ups=ups.concat(z.ups)});
   commit('tgFix',{updates:ups,ok:F.tot+' tanggal di '+F.list.length+' sheet diperbaiki tahunnya.'});
 }
+
+/* ===== Perbaikan satu klik: faktur penjualan tanpa jurnal ===== */
+function audNoJurnal(){
+  var jk=S.data.jurnal.map(function(l){return l.ket}).join('|'),seen={},out=[];
+  S.data.penjualan.forEach(function(x){if(!x.faktur||seen[x.faktur])return;seen[x.faktur]=1;if(!hasRef(jk,x.faktur))out.push(x.faktur)});
+  return out;
+}
+function onAudFix(){
+  var fl=audNoJurnal();if(!fl.length)return setMsg('audFix','Semua faktur sudah punya jurnal.',false);
+  if(!confirm('Buat jurnal pendapatan untuk '+fl.length+' faktur yang belum terjurnal?\n\nContoh: '+fl.slice(0,3).join(', ')+'\nFaktur tanpa data piutang dicatat sebagai piutang (Belum Lunas) atau diterima di Kas (Lunas).'))return;
+  var apps={Jurnal:[],Piutang:[]},ppnR=ppnEff(S.tax);
+  fl.forEach(function(fk){
+    var rows=S.data.penjualan.filter(function(r){return r.faktur===fk}),r0=rows[0];
+    var dpp=sum(rows,function(r){return r.total}),ppn=rows.some(function(r){return r.kenaPpn==='Tidak'})?0:Math.round(dpp*ppnR);
+    var ong=sum(rows,function(r){return+r.ongkir||0}),fee=sum(rows,function(r){return+r.feeCod||0}),bul=sum(rows,function(r){return+r.bulat||0});
+    var pi=S.data.piutang.find(function(p){return p.faktur===fk});
+    var gross=pi?pi.jumlah:dpp+ppn+ong+fee+bul,tr=gross-dpp-ppn,lunas=!pi&&r0.status==='Lunas';
+    if(!pi&&!lunas)apps.Piutang.push({faktur:fk,pelanggan:r0.pelanggan,tglFaktur:r0.tgl,jatuhTempo:addDays(r0.tgl,14),jumlah:gross,dibayar:0});
+    var jn=jLines(r0.tgl,'Penjualan '+fk+' - '+r0.pelanggan,[[lunas?'1100':'1300',gross,0],['4100',0,dpp],['2200',0,ppn],['6400',tr<0?-tr:0,tr>0?tr:0]]),no=nextNo(S.data.jurnal.concat(apps.Jurnal),'no','JU-',4);
+    jn.forEach(function(l){l.no=no});apps.Jurnal=apps.Jurnal.concat(jn);
+  });
+  var ap=[['Jurnal',apps.Jurnal]];if(apps.Piutang.length)ap.push(['Piutang',apps.Piutang]);
+  commit('audFix',{appends:ap,ok:fl.length+' faktur dibuatkan jurnal pendapatan.',after:function(){renderView()}});
+}
